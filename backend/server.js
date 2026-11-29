@@ -3185,6 +3185,23 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
     }
   })
 
+  // Returns { code, message } when the upload itself is unusable, otherwise null.
+  function describeBadImage(file, error) {
+    if (!file.size) {
+      return { code: "EMPTY_FILE", message: `"${file.originalname}" is empty (0 KB). If it is stored in iCloud or Google Drive, download it to your device first, then upload it again.` }
+    }
+    if (!/unsupported image format/i.test(error.message || "")) return null
+    const head = Buffer.alloc(4)
+    try {
+      const fd = fs.openSync(file.path, "r")
+      try { fs.readSync(fd, head, 0, 4, 0) } finally { fs.closeSync(fd) }
+    } catch { return null }
+    if (head.toString("latin1") === "PK\x03\x04") {
+      return { code: "ZIP_NOT_IMAGE", message: `"${file.originalname}" is actually a ZIP file, not an image. Extract (unzip) it first, then upload the photo inside.` }
+    }
+    return { code: "INVALID_IMAGE", message: `"${file.originalname}" is not a valid image file. It may be damaged or renamed. Please upload a JPG, PNG or WebP image.` }
+  }
+
   // Compress Image endpoint
   app.post("/api/compress-image", upload.array("files", 500), fileSizeLimiter("compress-image"), batchLimiter("compress-image"), dailyConversionLimiter(), fileValidation, async (req, res) => {
     try {
@@ -3327,6 +3344,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 
       const compressedFiles = []
       const tooBigFiles = []
+      const badInputs = []  // why a file could never be compressed: the upload itself, not our bug
       let totalOriginalSize = 0
       let totalCompressedSize = 0
 
@@ -3435,9 +3453,14 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         } catch (compError) {
           console.error(`Error compressing ${file.originalname}:`, compError)
           if (/pixel limit/i.test(compError.message || "")) tooBigFiles.push(file.originalname)
+          // Empty uploads (iCloud placeholders) and non-images renamed to .jpg/.png (e.g. a ZIP)
+          // are the user's file, so they get a clear 422 and don't count in "Errors Today".
+          const badInput = describeBadImage(file, compError)
+          if (badInput) badInputs.push(badInput)
           // Record WHY (the 500s only ever said "No files compressed").
           logActivity({ type: "conversion", action: "compress_image_file_failed", tool: "compress-image",
-            filename: file.originalname, fileSize: file.size, error: compError.message, ip: req.clientIP, status: "error" })
+            filename: file.originalname, fileSize: file.size, error: badInput ? badInput.message : compError.message,
+            ip: req.clientIP, status: badInput || /pixel limit/i.test(compError.message || "") ? "warning" : "error" })
 
           try {
             if (fs.existsSync(file.path)) {
@@ -3450,15 +3473,19 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       }
 
       if (compressedFiles.length === 0) {
+        const inputProblem = badInputs.length + tooBigFiles.length === req.files.length
         logActivity({
           type: "conversion",
           action: "compress_image_failed",
           tool: "compress-image",
           error: "No files compressed",
           ip: req.clientIP,
-          status: "error",
+          status: inputProblem ? "warning" : "error",
         })
-        
+
+        if (inputProblem && badInputs.length) {
+          return res.status(422).json({ error: badInputs[0].message, code: badInputs[0].code })
+        }
         if (tooBigFiles.length === req.files.length) {
           return res.status(422).json({ error: "This image is too large to process (over 1,000 megapixels). Please resize it to a smaller width/height and try again.", code: "IMAGE_TOO_LARGE" })
         }
