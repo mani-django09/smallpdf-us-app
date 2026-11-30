@@ -2,7 +2,6 @@
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
-import AdSenseHeader from "../../components/AdSenseHeader"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -179,12 +178,6 @@ const router = useLocalizedRouter()
         title="WEBP to PNG - Convert WEBP Images Online"
         description="Convert WEBP images to PNG format instantly."
       >
-        {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
-          <div className="max-w-4xl mx-auto">
-            <AdSenseHeader />
-          </div>
-        </div>
 
         <style jsx global>{`
                     .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }

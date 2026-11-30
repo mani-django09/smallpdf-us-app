@@ -3,7 +3,6 @@ import { useLocalizedRouter } from "../lib/useLocalizedRouter"
 import Layout from "../components/Layout"
 import RelatedTools from "../components/RelatedTools"
 import SEOHead from "../components/SEOHead"
-import AdSenseHeader from "../components/AdSenseHeader"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../lib/i18nLoader'
 import { useFileSizeGuard } from "../hooks/useFileSizeGuard"
@@ -163,11 +162,6 @@ export default function CompressImageTo20KB() {
         structuredData={structuredData}
       />
       <Layout>
-        <div className="bg-white px-4 pt-5">
-          <div className="max-w-4xl mx-auto">
-            <AdSenseHeader />
-          </div>
-        </div>
 
         <div className="bg-gradient-to-b from-blue-50 to-white py-10 px-4">
           <div className="max-w-4xl mx-auto text-center">

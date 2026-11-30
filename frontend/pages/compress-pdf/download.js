@@ -28,7 +28,6 @@ import {
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import { printBlob, printFile } from "../../lib/fileActions"
 
@@ -283,13 +282,6 @@ export default function DownloadCompressPdf() {
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
 
-
-      {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
-        <div className="max-w-6xl mx-auto">
-          <AdSenseHeader />
-        </div>
-      </div>
 
       {/* Success Header */}
       <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">

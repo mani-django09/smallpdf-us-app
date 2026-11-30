@@ -40,7 +40,6 @@ import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 
 
@@ -243,13 +242,6 @@ export default function DownloadWebpToPng() {
         .font-body    { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
-
-      {/* Header Ad */}
-      <div className="bg-white px-4 pt-6">
-        <div className="max-w-6xl mx-auto">
-          <AdSenseHeader />
-        </div>
-      </div>
 
       {/* ── Page content ──────────────────────────────────────────────────── */}
       <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50 pt-8 pb-16">

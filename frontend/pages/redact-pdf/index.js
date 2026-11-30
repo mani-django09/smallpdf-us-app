@@ -5,7 +5,6 @@ import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import SEOHead from "../../components/SEOHead"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import RelatedTools from "../../components/RelatedTools"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -105,11 +104,6 @@ export default function RedactPdf() {
         ogImage="/og-redact-pdf.jpg"
         structuredData={structuredData}
       />
-
-      {/* Header Ad */}
-      <div className="bg-white px-4 pt-5">
-        <div className="max-w-4xl mx-auto"><AdSenseHeader /></div>
-      </div>
 
       {/* Hero + Upload */}
       <div className="bg-gradient-to-br from-slate-100 via-slate-50 to-red-50 py-10 px-4">
