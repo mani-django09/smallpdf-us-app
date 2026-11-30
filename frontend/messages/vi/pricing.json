@@ -132,7 +132,7 @@
       },
       {
         "q": "Chấp nhận những phương thức thanh toán nào?",
-        "a": "Các thẻ tín dụng/ghi nợ phổ biến (Visa, Mastercard) và PayPal, được xử lý an toàn qua đối tác thanh toán của chúng tôi. Phương thức khả dụng có thể khác nhau tùy quốc gia của bạn. Mọi giao dịch đều tuân thủ PCI-DSS."
+        "a": "Các thẻ tín dụng/ghi nợ phổ biến (Visa, Mastercard), Apple Pay và Google Pay, được xử lý an toàn qua đối tác thanh toán của chúng tôi. Phương thức khả dụng có thể khác nhau tùy quốc gia của bạn. Mọi giao dịch đều tuân thủ PCI-DSS."
       },
       {
         "q": "Tệp của tôi sẽ ra sao sau thời gian lưu giữ?",

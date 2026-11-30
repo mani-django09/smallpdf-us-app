@@ -132,7 +132,7 @@
       },
       {
         "q": "Jakie metody płatności przyjmujecie?",
-        "a": "Najpopularniejsze karty kredytowe i debetowe (Visa, Mastercard) oraz PayPal. W Indiach dostępne są też UPI, net banking i portfele, obsługiwane przez Razorpay. Wszystkie transakcje są zgodne z PCI-DSS."
+        "a": "Najpopularniejsze karty kredytowe i debetowe (Visa, Mastercard), a także Apple Pay i Google Pay. W Indiach dostępne są też UPI, net banking i portfele, obsługiwane przez Razorpay. Wszystkie transakcje są zgodne z PCI-DSS."
       },
       {
         "q": "Co dzieje się z moimi plikami po upływie czasu przechowywania?",

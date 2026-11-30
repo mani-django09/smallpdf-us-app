@@ -64,7 +64,7 @@ export default function UpgradeUpsell({ className = "" }) {
         <p className="text-xs text-slate-500 mt-0.5">
           {isIndia
             ? "Starter plan · ₹399/mo · UPI · Card · Net Banking"
-            : "Starter plan · $9/mo · Card · PayPal · Cancel anytime"}
+            : "Starter plan · $9/mo · Card · Cancel anytime"}
         </p>
       </div>
       <Link
