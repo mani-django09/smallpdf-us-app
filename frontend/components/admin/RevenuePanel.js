@@ -3,6 +3,7 @@ import { CalendarClock, CreditCard, Download, IndianRupee, TrendingUp, UserCheck
 import { Badge, Card, EmptyState, ErrorNote, Skeleton, StatCard, downloadCsv, fmtMoney, fmtNum, pct, useAdminData } from "./adminUi"
 import { Donut, HBars } from "./charts"
 import { formatIST, formatISTDate, timeAgo } from "../../lib/adminTime"
+import FunnelCard from "./FunnelCard"
 
 const GATEWAY = {
   razorpay: { label: "Razorpay (INR)", color: "#3b82f6" }, razorpay_intl: { label: "Razorpay (USD)", color: "#06b6d4" },
@@ -40,6 +41,8 @@ export default function RevenuePanel({ api, token, onUnauthorized, openUser }) {
         <StatCard label="Paying customers" icon={UserCheck} tone="violet" value={fmtNum(d.activeSubscribers)} sub={`${pct(f.conversionRate, 2)} of ${fmtNum(f.totalUsers)} users`} />
         <StatCard label="Failed payments (30 d)" icon={CreditCard} tone="rose" value={fmtNum(d.history.failedLast30d)} sub={d.history.failedLast30d ? "follow up with these users" : "none - great"} />
       </div>
+
+      <FunnelCard api={api} token={token} onUnauthorized={onUnauthorized} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Plans" subtitle="Active paying customers">

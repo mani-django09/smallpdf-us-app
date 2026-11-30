@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 import { safeRedirect } from "../../lib/safeRedirect"
+import { track, planInRedirect } from "../../lib/funnel"
 
 const PERK_ICONS = ['🚀', '🔐', '📦', '💳']
 
@@ -36,6 +37,14 @@ export default function SignupPage() {
   const { signup, loginWithGoogle } = useAuth()
   const { t } = useTranslations()
   const redirect = safeRedirect(router.query.redirect)
+
+  // Funnel: a would-be buyer reached signup (only when they came from a buy button).
+  const buyPlan = planInRedirect(redirect)
+  useEffect(() => {
+    if (router.isReady && buyPlan) track('signup_view', { plan: buyPlan, src: 'signup' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady])
+  const trackDone = () => { if (buyPlan) track('signup_done', { plan: buyPlan, u: 1, src: 'signup' }) }
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -69,7 +78,7 @@ export default function SignupPage() {
 
   const handleGoogleSuccess = async (response) => {
     setError(''); setLoading(true)
-    try { await loginWithGoogle(response.credential); router.push(redirect) }
+    try { await loginWithGoogle(response.credential); trackDone(); router.push(redirect) }
     catch (err) { setError(err.message) }
     finally { setLoading(false) }
   }
@@ -85,6 +94,7 @@ export default function SignupPage() {
       // paid-plan CTA can go straight on to checkout. Showing them the "check
       // your email" screen instead used to strand them: the only way onward was
       // "Go to login", and login refuses unverified accounts.
+      trackDone()
       if (redirect && redirect !== '/') {
         router.push(redirect)
         return

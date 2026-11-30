@@ -213,7 +213,7 @@
     "heroTagline": "File Anda, privasi Anda. Kami memproses dokumen lalu menghapusnya, tidak lebih.",
     "onThisPage": "Di halaman ini",
     "payIndiaDesc": "UPI, kartu, net banking - pembayaran dalam INR",
-    "payIntlDesc": "Pembayaran USD lewat PayPal untuk pengguna internasional",
+    "payIntlDesc": "Pembayaran USD lewat Lemon Squeezy untuk pengguna internasional",
     "heroBadge": "Kebijakan Privasi",
     "viewTheirPolicy": "Lihat Kebijakan Privasi mereka →",
     "bottomRefund": "Kebijakan Pengembalian Dana"
@@ -267,7 +267,7 @@
     "s12BillingTitle": "Penagihan",
     "s12BillingList": [
       "Pengguna di India ditagih dalam INR melalui Razorpay (UPI, kartu, perbankan online). Langganan diperbarui otomatis setiap bulan atau tahun hingga dibatalkan.",
-      "Pengguna internasional ditagih dalam USD melalui Lemon Squeezy (kartu, PayPal, Apple Pay, dll). Langganan diperbarui otomatis setiap bulan atau tahun hingga dibatalkan.",
+      "Pengguna internasional ditagih dalam USD melalui Lemon Squeezy (kartu, Apple Pay, dll). Langganan diperbarui otomatis setiap bulan atau tahun hingga dibatalkan.",
       "Semua harga sudah termasuk pajak yang berlaku kecuali dinyatakan lain."
     ],
     "s12CancelTitle": "Pembatalan",

@@ -8,6 +8,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../context/AuthContext'
+import { track } from '../lib/funnel'
 
 const API_BASE = typeof window !== 'undefined'
   ? (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
@@ -101,6 +102,7 @@ export function useSubscription() {
     }
 
     setLoading(true)
+    track('checkout_start', { plan, interval, gw: 'razorpay', u: 1 })
     try {
       const loaded = await loadRazorpayScript()
       if (!loaded || typeof window.Razorpay === 'undefined') {
@@ -147,7 +149,7 @@ export function useSubscription() {
           },
 
           modal: {
-            ondismiss: () => { resolve(); setLoading(false) },
+            ondismiss: () => { track('checkout_dismiss', { plan, interval, gw: 'razorpay', u: 1 }); resolve(); setLoading(false) },
           },
         }
 
@@ -155,9 +157,11 @@ export function useSubscription() {
         rzp.on('payment.failed', (response) => {
           reject(new Error(response.error?.description || 'Payment failed. Please try again.'))
         })
+        track('checkout_open', { plan, interval, gw: 'razorpay', u: 1 })
         rzp.open()
       })
     } catch (err) {
+      track('checkout_error', { plan, interval, gw: 'razorpay', u: 1, d: err.message })
       setError(err.message)
     } finally {
       setLoading(false)
@@ -178,6 +182,7 @@ export function useSubscription() {
 
     setLoading(true)
     try {
+      track('checkout_start', { plan, interval, gw: 'lemonsqueezy', u: 1 })
       const res  = await authFetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -186,9 +191,11 @@ export function useSubscription() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to create checkout')
       if (!data.checkoutUrl) throw new Error('No checkout URL received. Please try again.')
+      track('checkout_open', { plan, interval, gw: 'lemonsqueezy', u: 1 })
       window.location.href = data.checkoutUrl
       // setLoading stays true — page navigates away
     } catch (err) {
+      track('checkout_error', { plan, interval, gw: 'lemonsqueezy', u: 1, d: err.message })
       setError(err.message)
       setLoading(false)
     }

@@ -213,7 +213,7 @@
     "heroTagline": "Dosyalarınız, gizliliğiniz. Belgeleri işler ve sileriz; daha fazlasını değil.",
     "onThisPage": "Bu Sayfada",
     "payIndiaDesc": "UPI, kartlar, internet bankacılığı: INR ödemeleri",
-    "payIntlDesc": "Uluslararası kullanıcılar için PayPal ile USD ödemeleri",
+    "payIntlDesc": "Uluslararası kullanıcılar için Lemon Squeezy ile USD ödemeleri",
     "heroBadge": "Gizlilik Politikası",
     "viewTheirPolicy": "Gizlilik Politikalarını görün →",
     "bottomRefund": "İade Politikası"
@@ -267,7 +267,7 @@
     "s12BillingTitle": "Faturalama",
     "s12BillingList": [
       "Hindistan'daki kullanıcılar Razorpay üzerinden (UPI, kartlar, internet bankacılığı) INR olarak faturalanır. Abonelikler iptal edilene kadar aylık ya da yıllık otomatik yenilenir.",
-      "Uluslararası kullanıcılar Lemon Squeezy üzerinden (kartlar, PayPal, Apple Pay ve daha fazlası) USD olarak faturalanır. Abonelikler iptal edilene kadar aylık ya da yıllık otomatik yenilenir.",
+      "Uluslararası kullanıcılar Lemon Squeezy üzerinden (kartlar, Apple Pay ve daha fazlası) USD olarak faturalanır. Abonelikler iptal edilene kadar aylık ya da yıllık otomatik yenilenir.",
       "Aksi belirtilmedikçe tüm fiyatlar geçerli vergileri içerir."
     ],
     "s12CancelTitle": "İptal",

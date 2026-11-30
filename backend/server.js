@@ -1010,6 +1010,7 @@ const fileValidation = (req, res, next) => {
 // New dashboard data endpoints (overview / charts / tools / revenue / health / user detail / exports)
 require("./admin/dashboardRoutes")(app, adminAuth)
 { const vt = require("./admin/visitTracking"); vt.registerVisitBeacon(app); vt.registerSourceRoutes(app, adminAuth) }
+{ const ft = require("./admin/funnelTracking"); ft.registerFunnelBeacon(app); ft.registerFunnelRoutes(app, adminAuth) }
 
 app.get("/api/admin/ip/:ipAddress", adminAuth, async (req, res) => {
   try {

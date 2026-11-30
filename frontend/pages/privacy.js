@@ -216,7 +216,7 @@ export default function Privacy() {
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[
                       { name: "Razorpay (India)", desc: t('privacy.payIndiaDesc'), url: "https://razorpay.com/privacy/" },
-                      { name: "Razorpay + PayPal (Intl)", desc: t('privacy.payIntlDesc'), url: "https://www.paypal.com/in/legalhub/privacy-full" },
+                      { name: "Lemon Squeezy (Intl)", desc: t('privacy.payIntlDesc'), url: "https://www.lemonsqueezy.com/privacy" },
                     ].map((p, i) => (
                       <div key={i} className="bg-purple-50 border border-purple-100 rounded-xl p-4">
                         <p className="text-xs font-black text-purple-900 mb-1">{p.name}</p>

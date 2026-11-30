@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 import { safeRedirect } from "../../lib/safeRedirect"
+import { track, planInRedirect } from "../../lib/funnel"
 
 const FEATURE_ICONS = ['⚡', '🔒', '🌍', '♾️']
 
@@ -52,6 +53,14 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false)
 
   const redirect = safeRedirect(router.query.redirect)
+
+  // Funnel: a would-be buyer reached login (only when they came from a buy button).
+  const buyPlan = planInRedirect(redirect)
+  useEffect(() => {
+    if (router.isReady && buyPlan) track('signup_view', { plan: buyPlan, src: 'login' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady])
+  const trackDone = () => { if (buyPlan) track('signup_done', { plan: buyPlan, u: 1, src: 'login' }) }
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   useEffect(() => {
@@ -76,14 +85,14 @@ export default function LoginPage() {
 
   const handleGoogleSuccess = async (response) => {
     setError(''); setLoading(true)
-    try { await loginWithGoogle(response.credential); router.push(redirect) }
+    try { await loginWithGoogle(response.credential); trackDone(); router.push(redirect) }
     catch (err) { setError(err.message) }
     finally { setLoading(false) }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault(); setError(''); setLoading(true); setShowResend(false)
-    try { await login({ email: form.email, password: form.password }); router.push(redirect) }
+    try { await login({ email: form.email, password: form.password }); trackDone(); router.push(redirect) }
     catch (err) { setError(err.message); if (err.message.toLowerCase().includes('verify')) setShowResend(true) }
     finally { setLoading(false) }
   }

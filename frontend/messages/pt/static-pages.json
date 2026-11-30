@@ -213,7 +213,7 @@
     "heroTagline": "Seus arquivos, sua privacidade. Processamos os documentos e os excluímos, nada além disso.",
     "onThisPage": "Nesta página",
     "payIndiaDesc": "UPI, cartões, internet banking - pagamentos em INR",
-    "payIntlDesc": "Pagamentos em USD via PayPal para usuários internacionais",
+    "payIntlDesc": "Pagamentos em USD via Lemon Squeezy para usuários internacionais",
     "heroBadge": "Política de Privacidade",
     "viewTheirPolicy": "Ver a Política de Privacidade deles →",
     "bottomRefund": "Política de Reembolso"
@@ -267,7 +267,7 @@
     "s12BillingTitle": "Cobrança",
     "s12BillingList": [
       "Usuários na Índia são cobrados em INR via Razorpay (UPI, cartões, banco online). As assinaturas se renovam automaticamente mensal ou anualmente até o cancelamento.",
-      "Usuários internacionais são cobrados em USD via Lemon Squeezy (cartões, PayPal, Apple Pay e mais). As assinaturas se renovam automaticamente mensal ou anualmente até o cancelamento.",
+      "Usuários internacionais são cobrados em USD via Lemon Squeezy (cartões, Apple Pay e mais). As assinaturas se renovam automaticamente mensal ou anualmente até o cancelamento.",
       "Todos os preços são inclusivos dos impostos aplicáveis, salvo indicação em contrário."
     ],
     "s12CancelTitle": "Cancelamento",

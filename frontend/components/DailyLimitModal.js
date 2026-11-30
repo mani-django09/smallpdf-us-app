@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Zap, Clock, ArrowRight, X, Flame } from "lucide-react"
 import { useTranslations } from "../lib/i18n"
+import { track } from "../lib/funnel"
 import { useAuth } from "../context/AuthContext"
 
 // Starter = the cheapest plan with no daily cap, so it is what we offer here.
@@ -33,6 +34,8 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
   const { user } = useAuth()
   const [region, setRegion] = useState("default")
   useEffect(() => { setRegion(detectRegion()) }, [])
+  // Funnel: count each time the popup actually opens.
+  useEffect(() => { if (isOpen) track("limit_shown", { u: user ? 1 : 0, src: toolName || null }) }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!isOpen) return null
 
   // The API falls back to the English words "midnight UTC"
@@ -118,7 +121,7 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
           <div className="space-y-2.5">
             <Link
               href={checkoutHref}
-              onClick={onClose}
+              onClick={() => { track("limit_cta", { plan: "starter", interval: "monthly", u: user ? 1 : 0, src: "limit" }); onClose() }}
               className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-orange-200 text-sm"
             >
               <Zap className="w-4 h-4" />
@@ -128,7 +131,7 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
 
             <Link
               href="/pricing?src=limit"
-              onClick={onClose}
+              onClick={() => { track("limit_all_plans", { u: user ? 1 : 0, src: "limit" }); onClose() }}
               className="block w-full text-center text-xs font-semibold text-orange-600 hover:text-orange-700 py-1"
             >
               {t("limits.daily.allPlans")}

@@ -14,6 +14,7 @@ import {
 import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
 import { useSubscription } from '../hooks/useSubscription'
+import { track } from '../lib/funnel'
 import { useTranslations } from '../lib/i18n'
 import { getPageMessages } from '../lib/i18nLoader'
 
@@ -495,6 +496,19 @@ export default function PricingPage() {
   // from signup would be sent to Lemon Squeezy instead of Razorpay.
   const [regionReady, setRegionReady] = useState(false)
   const autoStarted = useRef(false)
+  const viewTracked = useRef(false)
+
+  // Funnel: wrap every buy button so a click is recorded before checkout starts.
+  const buy = (gw, start) => (plan, iv) => {
+    track('plan_click', { plan, interval: iv, gw, u: user ? 1 : 0, src: router.query.src || null })
+    start(plan, iv)
+  }
+  useEffect(() => {
+    if (viewTracked.current || !router.isReady) return
+    viewTracked.current = true
+    track('pricing_view', { u: user ? 1 : 0, src: router.query.src || null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady])
   const { t } = useTranslations()
 
   // Detect India via timezone (IST = Asia/Kolkata, only used in India)
@@ -522,6 +536,7 @@ export default function PricingPage() {
     autoStarted.current = true
     const resumeInterval = router.query.interval === 'yearly' ? 'yearly' : 'monthly'
     setInterval(resumeInterval)
+    track('checkout_resume', { plan, interval: resumeInterval, gw: isIndia ? 'razorpay' : 'lemonsqueezy', u: 1, src: router.query.src || null })
     if (isIndia) startCheckout(plan, resumeInterval)
     else startLemonSqueezyCheckout(plan, resumeInterval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -705,8 +720,8 @@ export default function PricingPage() {
                 // greyed-out "Current Plan" button is a dead end. Guests get the
                 // sign-up CTA instead (the non-current branch in PlanCard).
                 isCurrentPlan={plan.id === 'free' ? (!!user && (!user.plan || user.plan === 'free')) : user?.plan === plan.id}
-                onCheckout={startLemonSqueezyCheckout}
-                onCheckoutInr={startCheckout}
+                onCheckout={buy('lemonsqueezy', startLemonSqueezyCheckout)}
+                onCheckoutInr={buy('razorpay', startCheckout)}
                 loading={loading}
                 isIndia={isIndia}
                 isIndonesia={isIndonesia}
@@ -913,7 +928,7 @@ export default function PricingPage() {
             )}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
-                onClick={() => isIndia ? startCheckout('pro', interval) : startLemonSqueezyCheckout('pro', interval)}
+                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy('lemonsqueezy', startLemonSqueezyCheckout))('pro', interval)}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white font-bold px-8 py-4 rounded-xl transition-all text-sm shadow-xl shadow-red-500/25 disabled:opacity-70 active:scale-[0.98]"
               >
@@ -923,7 +938,7 @@ export default function PricingPage() {
                   : (interval === 'yearly' ? `${t('pricing.plans.pro.cta')} - $190${t('pricing.perYear')}` : `${t('pricing.plans.pro.cta')} - $19${t('pricing.perMonth')}`)}
               </button>
               <button
-                onClick={() => isIndia ? startCheckout('starter', interval) : startLemonSqueezyCheckout('starter', interval)}
+                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy('lemonsqueezy', startLemonSqueezyCheckout))('starter', interval)}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-8 py-4 rounded-xl transition-all text-sm"
               >

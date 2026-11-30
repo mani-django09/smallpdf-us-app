@@ -213,7 +213,7 @@
     "heroTagline": "Tệp của bạn, quyền riêng tư của bạn. Chúng tôi xử lý tài liệu và xóa chúng - không hơn.",
     "onThisPage": "Trên trang này",
     "payIndiaDesc": "UPI, thẻ, ngân hàng trực tuyến - thanh toán INR",
-    "payIntlDesc": "Thanh toán USD qua PayPal cho người dùng quốc tế",
+    "payIntlDesc": "Thanh toán USD qua Lemon Squeezy cho người dùng quốc tế",
     "heroBadge": "Chính sách quyền riêng tư",
     "viewTheirPolicy": "Xem Chính sách quyền riêng tư của họ →",
     "bottomRefund": "Chính sách hoàn tiền"
@@ -267,7 +267,7 @@
     "s12BillingTitle": "Thanh toán",
     "s12BillingList": [
       "Người dùng ở Ấn Độ được tính phí bằng INR qua Razorpay (UPI, thẻ, ngân hàng trực tuyến). Gói đăng ký tự động gia hạn hằng tháng hoặc hằng năm cho đến khi bị hủy.",
-      "Người dùng quốc tế được tính phí bằng USD qua Lemon Squeezy (thẻ, PayPal, Apple Pay và nhiều hơn nữa). Gói đăng ký tự động gia hạn hằng tháng hoặc hằng năm cho đến khi bị hủy.",
+      "Người dùng quốc tế được tính phí bằng USD qua Lemon Squeezy (thẻ, Apple Pay và nhiều hơn nữa). Gói đăng ký tự động gia hạn hằng tháng hoặc hằng năm cho đến khi bị hủy.",
       "Mọi mức giá đều đã bao gồm các loại thuế áp dụng trừ khi có nêu khác."
     ],
     "s12CancelTitle": "Hủy gói",

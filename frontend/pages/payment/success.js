@@ -6,6 +6,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { CheckCircle, Zap, ArrowRight, Loader2, Receipt, Building2, FileText } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { track } from '../../lib/funnel'
 import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
@@ -29,6 +30,8 @@ export default function PaymentSuccess() {
 
   useEffect(() => {
     if (!router.isReady) return
+    const q = router.query
+    track('payment_success', { plan: q.plan, interval: q.interval, gw: q.gateway || 'razorpay', u: 1 })
 
     const activate = async () => {
       try {

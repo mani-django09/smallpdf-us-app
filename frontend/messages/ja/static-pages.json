@@ -213,7 +213,7 @@
     "heroTagline": "あなたのファイル、あなたのプライバシー。書類を処理して削除する、ただそれだけです。",
     "onThisPage": "このページの内容",
     "payIndiaDesc": "UPI、カード、ネットバンキング - INR決済",
-    "payIntlDesc": "海外のお客様向け：PayPalによるUSD決済",
+    "payIntlDesc": "海外のお客様向け：Lemon SqueezyによるUSD決済",
     "heroBadge": "プライバシーポリシー",
     "viewTheirPolicy": "各社のプライバシーポリシーを見る →",
     "bottomRefund": "返金ポリシー"
@@ -267,7 +267,7 @@
     "s12BillingTitle": "請求",
     "s12BillingList": [
       "インドのユーザーはRazorpay（UPI、カード、ネットバンキング）を通じてINRで請求されます。サブスクリプションはキャンセルされるまで毎月または毎年自動更新されます。",
-      "国際ユーザーはLemon Squeezy（カード、PayPal、Apple Payなど）を通じてUSDで請求されます。サブスクリプションはキャンセルされるまで毎月または毎年自動更新されます。",
+      "国際ユーザーはLemon Squeezy（カード、Apple Payなど）を通じてUSDで請求されます。サブスクリプションはキャンセルされるまで毎月または毎年自動更新されます。",
       "特に断りのない限り、すべての価格は適用税を含みます。"
     ],
     "s12CancelTitle": "キャンセル",
