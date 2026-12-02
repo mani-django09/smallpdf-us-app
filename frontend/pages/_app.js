@@ -5,6 +5,7 @@ import { pageview } from '../lib/analytics'
 import { getApiUrl } from '../lib/getApiUrl'
 import ThemeProvider from '../components/ThemeProvider'
 import ClarityLoader from '../components/ClarityLoader'
+import OutOfPageAds from '../components/OutOfPageAds'
 import { AuthProvider } from '../context/AuthContext'
 import { TranslationsProvider } from '../lib/i18n'
 import '../styles/globals.css'
@@ -14,8 +15,8 @@ function MyApp({ Component, pageProps }) {
   const router = useRouter()
 
   // ── Google Ad Manager (AdX): load GPT once. The header banner (components/HeaderAd.js) defines
-  // its own slot through the googletag.cmd queue. Out-of-page formats (interstitial / sticky
-  // anchor) are NOT used. gpt.js is ~1 s of main-thread work, so it is fetched after the page
+  // its own slot through the googletag.cmd queue; the out-of-page Interstitial + sticky bottom
+  // Anchor come from components/OutOfPageAds.js. gpt.js is ~1 s of main-thread work, so it is fetched after the page
   // has loaded and the browser is idle (max ~2.5 s) instead of right after hydration.
   useEffect(() => {
     if (router.pathname.startsWith('/admin')) return   // no ads on admin
@@ -132,6 +133,7 @@ function MyApp({ Component, pageProps }) {
         <AuthProvider>
           <ThemeProvider>
             <Component {...pageProps} />
+            <OutOfPageAds />
             <ClarityLoader />
           </ThemeProvider>
         </AuthProvider>
