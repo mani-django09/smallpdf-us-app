@@ -14,6 +14,7 @@ import {
   AlignCenter,
 } from "lucide-react"
 import { excelToPdfStore } from "./index"
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
@@ -222,6 +223,13 @@ export default function PreviewExcelToPDF() {
               <p className="font-body text-xs text-slate-600">{t("excelToPdf.configureStart")}</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 pt-6">
+        <div className="max-w-5xl mx-auto">
+          <HeaderAd />
         </div>
       </div>
 

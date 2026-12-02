@@ -7,6 +7,7 @@ import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import {
   Download,
@@ -258,6 +259,13 @@ export default function DownloadJpgToPdf() {
         .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 pt-6">
+        <div className="max-w-6xl mx-auto">
+          <HeaderAd />
+        </div>
+      </div>
 
       {/* Success Header */}
       <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">

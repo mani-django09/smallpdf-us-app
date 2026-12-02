@@ -28,6 +28,7 @@ import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 
 
@@ -636,6 +637,13 @@ export default function DownloadPdfToExcel() {
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
 
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="max-w-6xl mx-auto">
+          <HeaderAd />
+        </div>
+      </div>
 
       {/* Success Header */}
       <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import SEOHead from "../../components/SEOHead"
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import RelatedTools from "../../components/RelatedTools"
 import PrivacyNotice from "../../components/PrivacyNotice"
@@ -81,6 +82,12 @@ export default function ProtectDownload() {
     <Layout title={t("protectPdf.download.pageTitle")} description={t("protectPdf.download.subheading")}>
       <SEOHead title={t("protectPdf.download.pageTitle")} description="Download your password-protected PDF." noIndex={true} />
 
+
+      <div className="bg-white py-4 px-4 border-b border-slate-200">
+        <div className="max-w-6xl mx-auto">
+                    <div className="flex justify-center"><HeaderAd /></div>
+        </div>
+      </div>
 
       <div className="bg-slate-50 min-h-screen py-10 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

@@ -13,6 +13,37 @@ import '../styles/rtl.css'
 function MyApp({ Component, pageProps }) {
   const router = useRouter()
 
+  // ── Google Ad Manager (AdX): load GPT once. The header banner (components/HeaderAd.js) defines
+  // its own slot through the googletag.cmd queue. Out-of-page formats (interstitial / sticky
+  // anchor) are NOT used. gpt.js is ~1 s of main-thread work, so it is fetched after the page
+  // has loaded and the browser is idle (max ~2.5 s) instead of right after hydration.
+  useEffect(() => {
+    if (router.pathname.startsWith('/admin')) return   // no ads on admin
+    if (typeof window === 'undefined' || window.__gptInit) return
+    window.__gptInit = true
+
+    window.googletag = window.googletag || { cmd: [] }
+    const loadGpt = () => {
+      if (document.getElementById('gpt-js')) return
+      const s = document.createElement('script')
+      s.id = 'gpt-js'
+      s.async = true
+      s.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js'
+      document.head.appendChild(s)
+    }
+    const whenIdle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(loadGpt, { timeout: 2500 }) : setTimeout(loadGpt, 300))
+    if (document.readyState === 'complete') whenIdle()
+    else window.addEventListener('load', whenIdle, { once: true })
+
+    window.googletag.cmd.push(function () {
+      const pubads = window.googletag.pubads()
+      pubads.collapseEmptyDivs()
+      pubads.setTargeting('site', 'smallpdfus')
+      pubads.setTargeting('lang', document.documentElement.lang || 'en')
+      window.googletag.enableServices()
+    })
+  }, [])
+
   // ── Traffic source beacon: once per browser tab session, tell the server where this visit came
   // from (document.referrer + utm_* in the landing URL). Powers the admin 'Traffic sources' tab.
   useEffect(() => {

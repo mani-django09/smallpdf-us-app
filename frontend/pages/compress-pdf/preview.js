@@ -6,6 +6,7 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 import { FileText, ArrowLeft, Play, Trash2, CheckCircle, Minimize2, Target } from "lucide-react"
 import { compressPdfStore } from "./index"
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import useDailyLimit from "../../hooks/useDailyLimit"
@@ -270,6 +271,13 @@ export default function PreviewCompressPdf() {
               <p className="font-body text-xs text-slate-600">{t('compressPdf.preview.chooseTargetSize')}</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 pt-6">
+        <div className="max-w-4xl mx-auto">
+          <HeaderAd />
         </div>
       </div>
 

@@ -5,6 +5,7 @@ import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { FileText, ArrowLeft, Sparkles, Shield, Zap, Clock, Play, Trash2, CheckCircle } from "lucide-react"
+import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
 import ThumbEditControls from "../../components/ThumbEditControls"
@@ -192,6 +193,12 @@ export default function PreviewJpgToPdf() {
         noIndex={true}
       />
       <Layout>
+        {/* Leaderboard ad — full-width strip above content */}
+        <div className="bg-slate-50 px-4 pt-3 pb-1">
+          <div className="max-w-6xl mx-auto">
+            <HeaderAd />
+          </div>
+        </div>
 
         <div className="bg-gradient-to-br from-blue-50 via-white to-blue-50 min-h-screen py-4 px-4">
           <div className="max-w-6xl mx-auto">

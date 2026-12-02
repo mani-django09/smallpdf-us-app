@@ -2,6 +2,7 @@
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
+import HeaderAd from "../../components/HeaderAd"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -233,6 +234,12 @@ export default function ExcelToPDF() {
         title={t('excelToPdf.uploadTitle')}
         description={t('excelToPdf.uploadSubtitle')}
       >
+        {/* Header Ad */}
+        <div className="bg-white px-4 pt-5">
+          <div className="max-w-4xl mx-auto">
+            <HeaderAd />
+          </div>
+        </div>
 
         <style jsx global>{`
                     .font-display {
