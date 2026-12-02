@@ -16,6 +16,7 @@ import { editPdfStore } from "./index"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import SEOHead from "../../components/SEOHead"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -899,6 +900,11 @@ export default function EditPreview() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Header Ad */}
+        <div className="max-w-[1500px] mx-auto px-3 lg:px-4 pt-4">
+          <AdSenseHeader />
         </div>
 
         {error && (

@@ -13,6 +13,7 @@ import {
   Crown, CheckCircle2, AlertCircle,
 } from "lucide-react"
 import { ocrPdfStore } from "./index"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
@@ -171,6 +172,12 @@ export default function OcrPdfPreview() {
         </div>
 
         {/* Ad */}
+        {/* Ad */}
+        <div className="bg-slate-50 px-4 pt-5">
+          <div className="max-w-4xl mx-auto">
+            <AdSenseHeader />
+          </div>
+        </div>
 
         {/* Content */}
         <div className="bg-slate-50 min-h-screen py-6 px-4">

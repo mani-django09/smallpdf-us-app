@@ -5,6 +5,7 @@ import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { Presentation, ArrowLeft, Shield, Play, Trash2, CheckCircle, FileText } from "lucide-react"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
@@ -240,6 +241,13 @@ export default function PreviewPptToPdf() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Header Ad */}
+      <div className="bg-orange-50 px-4 pt-6">
+        <div className="max-w-7xl mx-auto">
+          <AdSenseHeader />
         </div>
       </div>
 

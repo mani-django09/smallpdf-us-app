@@ -8,6 +8,7 @@ import { localePath } from "@/lib/route-translations"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import { Upload, AlertCircle, ChevronDown, Trash2, Minimize2 } from "lucide-react"
 
 export default function CompressImage() {
@@ -218,6 +219,12 @@ export default function CompressImage() {
         structuredData={structuredData}
       />
       <Layout>
+        {/* Header Ad */}
+        <div className="bg-white px-4 pt-5">
+          <div className="max-w-4xl mx-auto">
+            <AdSenseHeader />
+          </div>
+        </div>
 
         {/* Hero Section */}
         <div className="bg-gradient-to-b from-blue-50 to-white py-10 px-4">

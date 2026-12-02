@@ -9,6 +9,7 @@ import { useTranslations } from "../lib/i18n"
 import { getPageMessages } from '../lib/i18nLoader'
 import { getLocalizedRoute } from "../lib/route-translations"
 import { useLocalizedRouter } from "../lib/useLocalizedRouter"
+import AdSenseHeader from "../components/AdSenseHeader"
 import HeroUpload from "../components/HeroUpload"
 import {
   FileText, Merge, Scissors, Gauge, FileImage, ArrowRight, ArrowUpRight, Check,
@@ -652,6 +653,11 @@ export default function HomePage() {
           {/* HOMEPAGE HEADER AD — directly under the site header (moved up from below the hero on
               2026-10-16: it sat below the fold and was rarely seen). Hidden for paid users; the box
               collapses to nothing when the ad slot comes back empty. */}
+          <div className="px-4 pt-3 sm:px-6">
+            <div className="mx-auto max-w-6xl">
+              <AdSenseHeader />
+            </div>
+          </div>
 
           <section className="mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6 md:pt-16">
             <div className="grid items-center gap-10 lg:grid-cols-[1.05fr,0.95fr] lg:gap-14">

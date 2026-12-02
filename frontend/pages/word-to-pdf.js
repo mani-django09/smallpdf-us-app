@@ -8,6 +8,7 @@ import { useTranslations } from "../lib/i18n"
 import { getPageMessages } from '../lib/i18nLoader'
 import { useFileSizeGuard } from "../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../hooks/useBatchGuard"
+import AdSenseHeader from "../components/AdSenseHeader"
 import useDailyLimit from '../hooks/useDailyLimit'
 
 // Store raw File object in memory — no base64, no sessionStorage size limit
@@ -214,6 +215,13 @@ export default function WordToPDF() {
           @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
           .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
         `}</style>
+
+        {/* Header Ad */}
+        <div className="bg-white px-4 pt-5">
+          <div className="max-w-4xl mx-auto">
+            <AdSenseHeader />
+          </div>
+        </div>
 
         {/* Hero Section */}
         <div className="bg-gradient-to-br from-white via-blue-50 to-blue-100 border-b border-blue-200">

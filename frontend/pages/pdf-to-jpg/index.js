@@ -2,6 +2,7 @@
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
+import AdSenseHeader from "../../components/AdSenseHeader"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -225,6 +226,12 @@ export default function PDFToJPG() {
 
   return (
     <Layout>
+      {/* Header Ad */}
+      <div className="bg-white px-4 pt-5">
+        <div className="max-w-4xl mx-auto">
+          <AdSenseHeader />
+        </div>
+      </div>
 
       {/*
         SEOHead must be inside Layout so Next.js <Head> merging works correctly.

@@ -5,6 +5,7 @@ import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { ArrowLeft, ImageIcon, Check, Download, AlertCircle } from "lucide-react"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import { goToDownload } from "../../lib/fullPageNav"
 
@@ -178,6 +179,13 @@ export default function PreviewPDFtoPNG() {
                 <p className="font-body text-xs text-slate-600">{conversionResult.originalName}</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Header Ad */}
+        <div className="bg-blue-50 px-4 pt-5">
+          <div className="max-w-5xl mx-auto">
+            <AdSenseHeader />
           </div>
         </div>
 

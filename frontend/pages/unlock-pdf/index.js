@@ -2,6 +2,7 @@
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
+import AdSenseHeader from "../../components/AdSenseHeader"
 import ToolGuide from "../../components/ToolGuide"
 import SEOHead from "../../components/SEOHead"
 import { Upload, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, Unlock } from "lucide-react"
@@ -208,6 +209,12 @@ export default function UnlockPdf() {
 
   return (
     <Layout>
+      {/* Header Ad */}
+      <div className="bg-white px-4 pt-5">
+        <div className="max-w-4xl mx-auto">
+          <AdSenseHeader />
+        </div>
+      </div>
 
       <SEOHead
         title={t("unlockPdf.pageTitle")}

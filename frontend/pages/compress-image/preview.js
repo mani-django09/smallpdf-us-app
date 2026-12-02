@@ -7,6 +7,7 @@ import { getPageMessages } from '../../lib/i18nLoader'
 import { Minimize2, ArrowLeft, Play, Trash2, CheckCircle, Settings, Target } from "lucide-react"
 import ThumbEditControls from "../../components/ThumbEditControls"
 import { bakeImageTransform, filterCssById, hasTransform } from "../../lib/imageEdit"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
@@ -303,6 +304,10 @@ export default function PreviewCompressImage() {
       />
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-8 px-4">
         <div className="max-w-5xl mx-auto">
+          {/* Header Ad */}
+          <div className="mb-6">
+            <AdSenseHeader />
+          </div>
 
           {/* Back button */}
           <button

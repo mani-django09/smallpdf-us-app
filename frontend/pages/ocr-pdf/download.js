@@ -18,6 +18,7 @@ import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile } from "../../lib/fileActions"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 
 
@@ -162,6 +163,13 @@ export default function OcrPdfDownload() {
           </div>
         </div>
 
+
+        {/* Ad */}
+        <div className="bg-slate-50 px-4 pt-6">
+          <div className="max-w-3xl mx-auto">
+            <AdSenseHeader />
+          </div>
+        </div>
 
         {/* Content */}
         <div className="bg-slate-50 min-h-screen py-8 px-4">

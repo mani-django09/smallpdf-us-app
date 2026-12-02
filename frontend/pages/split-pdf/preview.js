@@ -6,6 +6,7 @@ import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { FileText, ArrowLeft, Sparkles, Scissors, CheckCircle, Eye, X } from "lucide-react"
 import { splitPdfStore } from "./index"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
@@ -207,6 +208,13 @@ export default function PreviewSplitPdf() {
               <p className="font-body text-xs text-slate-600">{t("splitPdf.previewReadySubtitle")}</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 pt-5">
+        <div className="max-w-4xl mx-auto">
+          <AdSenseHeader />
         </div>
       </div>
 

@@ -7,6 +7,7 @@ import { FileText, ArrowLeft, Play, Layers, GripVertical, Trash2 } from "lucide-
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useAuth } from "../../context/AuthContext"
+import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import { usePdfThumbnail } from "../../hooks/usePdfThumbnail"
 import useDailyLimit from "../../hooks/useDailyLimit"
@@ -363,6 +364,13 @@ export default function PreviewMergePDF() {
               <p className="font-body text-xs text-slate-600">{t('mergePdf.preview.reviewOrder').replace('{n}', filesData.length)}</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Header Ad */}
+      <div className="bg-slate-50 px-4 pt-5">
+        <div className="max-w-7xl mx-auto">
+          <AdSenseHeader />
         </div>
       </div>
 
