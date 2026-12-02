@@ -3285,9 +3285,20 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       }
 
       async function compressToTargetSize(image, metadata, targetBytes, { fmt, ext }) {
+        const fullDim = Math.min(Math.max(metadata.width, metadata.height), compressionSettings.maxDimension || 4096)
+
+        // Decode (+ EXIF-rotate + cap to fullDim) ONCE into raw pixels. The search
+        // below runs up to ~16 encodes; each one used to re-read and re-decode the
+        // original file from disk, which was most of compress-image's time.
+        const { data: rawPixels, info: rawInfo } = await image.clone()
+          .resize(fullDim, fullDim, { fit: "inside", withoutEnlargement: true })
+          .raw()
+          .toBuffer({ resolveWithObject: true })
+        const rawOpts = { raw: { width: rawInfo.width, height: rawInfo.height, channels: rawInfo.channels } }
+
         const tryQuality = async (q, dim) => {
-          let pipeline = image.clone()
-          if (dim && (metadata.width > dim || metadata.height > dim)) {
+          let pipeline = sharp(rawPixels, rawOpts)
+          if (dim && (rawInfo.width > dim || rawInfo.height > dim)) {
             pipeline = pipeline.resize(dim, dim, { fit: "inside", withoutEnlargement: true })
           }
           return { buf: await encodeSameFormat(pipeline, fmt, q), ext }
@@ -3314,7 +3325,6 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         // photo "compressed to 50 KB" came out as a blocky 2250×3000 mess —
         // forms want a sharp, smaller photo, not a huge blurry one.
         const Q_ANCHOR = 72, QMAX = 92, DIM_MIN = 160
-        const fullDim = Math.min(Math.max(metadata.width, metadata.height), compressionSettings.maxDimension || 4096)
 
         // 1. Fits at full size with good quality? Then just raise quality.
         const atFull = await tryQuality(Q_ANCHOR, fullDim)
