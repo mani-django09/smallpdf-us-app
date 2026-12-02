@@ -5,7 +5,6 @@ import SEOHead from "../../components/SEOHead"
 import { FileText, ArrowLeft, Key, Shield, Zap, Clock, Unlock, Trash2, CheckCircle, Lock, AlertTriangle } from "lucide-react"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { unlockPdfStore } from "./index"
@@ -225,10 +224,6 @@ export default function PreviewUnlockPdf() {
       <SEOHead title={`${t("unlockPdf.previewTitle")} | SmallPDF.us`} noIndex={true} />
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-8 px-4">
         <div className="max-w-6xl mx-auto">
-          {/* Header Ad */}
-          <div className="mb-6">
-            <AdSenseHeader />
-          </div>
 
           <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
           <div className="min-w-0">

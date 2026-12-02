@@ -9,7 +9,6 @@ import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { Download, FileImage, CheckCircle, RefreshCw, Shield, Zap, Sparkles, Timer, ChevronRight, ArrowRight, Printer, Trash2 } from "lucide-react"
 import Link from "next/link"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import RelatedTools from "../../components/RelatedTools"
 import { useAuth } from "../../context/AuthContext"
@@ -161,13 +160,6 @@ export default function DownloadHeicToPng() {
         .animate-fade-up { animation: fade-up 0.5s ease-out forwards; }
       `}</style>
 
-
-      {/* Header Ad */}
-      <div className="bg-teal-50 px-4 pt-6">
-        <div className="max-w-6xl mx-auto">
-          <AdSenseHeader />
-        </div>
-      </div>
 
       {/* Success Header */}
       <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">

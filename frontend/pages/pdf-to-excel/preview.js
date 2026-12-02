@@ -10,7 +10,6 @@ import {
   Trash2,
   FileSpreadsheet,
 } from "lucide-react"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -471,13 +470,6 @@ export default function PreviewPdfToExcel() {
             <h1 className="font-display text-xl font-bold text-slate-900">{t.previewHeader}</h1>
             <div className="w-24" />
           </div>
-        </div>
-      </div>
-
-      {/* Header Ad */}
-      <div className="bg-slate-50 px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="max-w-6xl mx-auto">
-          <AdSenseHeader />
         </div>
       </div>
 

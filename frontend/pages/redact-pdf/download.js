@@ -4,7 +4,6 @@ import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
 import SEOHead from "../../components/SEOHead"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import RelatedTools from "../../components/RelatedTools"
 import PrivacyNotice from "../../components/PrivacyNotice"
@@ -89,12 +88,6 @@ export default function RedactDownload() {
     <Layout title={t("redactPdf.download.pageTitle")} description={t("redactPdf.download.subheading")}>
       <SEOHead title={t("redactPdf.download.pageTitle")} description="Download your redacted PDF." noIndex={true} />
 
-
-      <div className="bg-white py-4 px-4 border-b border-slate-200">
-        <div className="max-w-6xl mx-auto">
-                    <div className="flex justify-center"><AdSenseHeader /></div>
-        </div>
-      </div>
 
       <div className="bg-slate-50 min-h-screen py-10 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

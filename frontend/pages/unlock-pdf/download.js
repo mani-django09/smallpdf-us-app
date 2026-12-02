@@ -26,7 +26,6 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { printBlob, printFile } from "../../lib/fileActions"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 
 
@@ -193,11 +192,6 @@ export default function DownloadUnlockPdf() {
       <SEOHead title={`${t("unlockPdf.downloadSuccessTitle")} | SmallPDF.us`} description="Download your password-unlocked PDF." noIndex={true} />
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-8 px-4">
         <div className="max-w-4xl mx-auto">
-
-          {/* Header Ad */}
-          <div className="mb-6">
-            <AdSenseHeader />
-          </div>
 
           {/* Success Header */}
           <div className="text-center mb-8">

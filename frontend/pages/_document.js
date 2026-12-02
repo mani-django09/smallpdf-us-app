@@ -4,8 +4,6 @@ export default function MyDocument({ locale }) {
   return (
     <Html lang={locale || 'en'} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <Head>
-        {/* Google AdSense (Auto ads) */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6913093595582462" crossOrigin="anonymous"></script>
         {/* ========================================
             CRITICAL PERFORMANCE OPTIMIZATIONS
         ======================================== */}

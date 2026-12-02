@@ -7,7 +7,6 @@ import { getPageMessages } from '../../lib/i18nLoader'
 import { FileImage, ArrowLeft, Play, Trash2, CheckCircle } from "lucide-react"
 import ThumbEditControls from "../../components/ThumbEditControls"
 import { bakeImageTransform, filterCssById, hasTransform } from "../../lib/imageEdit"
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
@@ -214,13 +213,6 @@ export default function PreviewPngToWebp() {
               <p className="font-body text-xs text-slate-600">{t('pngToWebp.reviewAndConvert')}</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-5">
-        <div className="max-w-4xl mx-auto">
-          <AdSenseHeader />
         </div>
       </div>
 

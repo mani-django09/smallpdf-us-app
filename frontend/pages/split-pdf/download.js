@@ -32,7 +32,6 @@ import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
 
-import AdSenseHeader from "../../components/AdSenseHeader"
 import PromoBanner from "../../components/PromoBanner"
 
 export default function DownloadSplitPdf() {
@@ -244,13 +243,6 @@ export default function DownloadSplitPdf() {
         .animate-bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
       `}</style>
 
-
-      {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
-        <div className="max-w-6xl mx-auto">
-          <AdSenseHeader />
-        </div>
-      </div>
 
       {/* Success Header */}
       <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
