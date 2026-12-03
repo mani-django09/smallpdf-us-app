@@ -44,7 +44,8 @@ function fmtDate(iso) {
 
 function AccountPage() {
   const { user, logout, authFetch } = useAuth()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
+  const L = (map) => map[locale] ?? map.en
   const [tab, setTab] = useState('profile')
   const [name, setName] = useState(user?.name || '')
   const [passwords, setPasswords] = useState({ current: '', newPwd: '', confirm: '' })
@@ -117,13 +118,32 @@ function AccountPage() {
     finally { setSaving(false) }
   }
 
-  const planColors = { free: '#6b7280', pro: '#DC2626', enterprise: '#7c3aed' }
+  const planColors = { free: '#6b7280', starter: '#2563eb', pro: '#DC2626', agency: '#0891b2', enterprise: '#7c3aed' }
   const planColor = planColors[user?.plan] || planColors.free
 
+  // Starter and Agency used to fall through to "Free" here.
   const planBadgeLabel =
     user?.plan === 'pro' ? t('account.planBadgePro')
     : user?.plan === 'enterprise' ? t('account.planBadgeEnterprise')
+    : user?.plan === 'starter' ? 'Starter'
+    : user?.plan === 'agency' ? 'Agency'
     : t('account.planBadgeFree')
+
+  // Paid plans can manage / cancel at /account/subscription (it used to be linked only from the
+  // payment-success page, so subscribers could not find how to cancel).
+  const canManageSubscription = ['starter', 'pro', 'agency'].includes(user?.plan)
+  const subscriptionNavLabel = L({
+    en: 'Subscription', ja: 'サブスクリプション', de: 'Abonnement', fr: 'Abonnement', es: 'Suscripción',
+    it: 'Abbonamento', id: 'Langganan', pt: 'Assinatura', vi: 'Đăng ký', hi: 'सब्सक्रिप्शन',
+    ar: 'الاشتراك', tr: 'Abonelik', ru: 'Подписка', pl: 'Subskrypcja',
+  })
+  const manageSubscriptionLabel = L({
+    en: 'Manage or cancel subscription', ja: 'サブスクリプションの管理・解約', de: 'Abo verwalten oder kündigen',
+    fr: "Gérer ou résilier l'abonnement", es: 'Gestionar o cancelar la suscripción', it: "Gestisci o annulla l'abbonamento",
+    id: 'Kelola atau batalkan langganan', pt: 'Gerenciar ou cancelar assinatura', vi: 'Quản lý hoặc hủy đăng ký',
+    hi: 'सब्सक्रिप्शन प्रबंधित करें या रद्द करें', ar: 'إدارة الاشتراك أو إلغاؤه', tr: 'Aboneliği yönet veya iptal et',
+    ru: 'Управление подпиской или отмена', pl: 'Zarządzaj subskrypcją lub anuluj',
+  })
 
   const tabs = [
     { id: 'profile',  label: t('account.tabProfile')  },
@@ -171,6 +191,11 @@ function AccountPage() {
                   {item.label}
                 </button>
               ))}
+              {canManageSubscription && (
+                <Link href="/account/subscription" style={{ ...styles.navItem, textDecoration: 'none', display: 'block' }}>
+                  💳 {subscriptionNavLabel}
+                </Link>
+              )}
               <Link href="/account/files" style={{ ...styles.navItem, textDecoration: 'none', display: 'block' }}>
                 📁 My Files
               </Link>
@@ -277,6 +302,15 @@ function AccountPage() {
                     </span>
                   </div>
                 </div>
+
+                {canManageSubscription && (
+                  <Link
+                    href="/account/subscription"
+                    style={{ ...styles.btn, display: 'inline-block', alignSelf: 'flex-start', textDecoration: 'none', background: '#fff', color: '#374151', border: '1px solid #d1d5db' }}
+                  >
+                    {manageSubscriptionLabel} →
+                  </Link>
+                )}
 
                 {user?.plan === 'free' && (
                   <div>

@@ -5,8 +5,9 @@ import { Menu, MenuItem, Popover } from "react-aria-components"
 
 export default function AccountPanel({ user, logout, t, triggerRef, onOpenChange }) {
   const router = useRouter()
-  const plan = user?.plan === "pro" ? "⭐ Pro" : user?.plan === "enterprise" ? "🏢 Enterprise" : t("account.planBadgeFree")
-  const planColor = user?.plan === "pro" ? "bg-[#D6293E]" : user?.plan === "enterprise" ? "bg-[#6D3BFF]" : "bg-[#14130F]/60"
+  // Starter and Agency used to show as "Free" here.
+  const plan = user?.plan === "pro" ? "⭐ Pro" : user?.plan === "enterprise" ? "🏢 Enterprise" : user?.plan === "starter" ? "Starter" : user?.plan === "agency" ? "Agency" : t("account.planBadgeFree")
+  const planColor = user?.plan === "pro" ? "bg-[#D6293E]" : user?.plan === "enterprise" ? "bg-[#6D3BFF]" : user?.plan === "starter" ? "bg-[#2563EB]" : user?.plan === "agency" ? "bg-[#0891B2]" : "bg-[#14130F]/60"
   const close = () => onOpenChange(false)
   return (
     <Popover triggerRef={triggerRef} isOpen onOpenChange={onOpenChange} placement="bottom end" offset={12} className="z-50">
