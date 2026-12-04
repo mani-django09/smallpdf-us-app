@@ -537,6 +537,14 @@ export default function PricingPage() {
     const resumeInterval = router.query.interval === 'yearly' ? 'yearly' : 'monthly'
     setInterval(resumeInterval)
     track('checkout_resume', { plan, interval: resumeInterval, gw: isIndia ? 'razorpay' : 'lemonsqueezy', u: 1, src: router.query.src || null })
+    // Drop autostart from this history entry before leaving for checkout. Otherwise pressing
+    // Back on the Lemon Squeezy page lands on ?autostart=1 again and bounces the buyer
+    // straight back into checkout (seen in the funnel: resume → open → resume → open).
+    try {
+      const u = new URL(window.location.href)
+      u.searchParams.delete('autostart')
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash)
+    } catch { /* non-critical */ }
     if (isIndia) startCheckout(plan, resumeInterval)
     else startLemonSqueezyCheckout(plan, resumeInterval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
