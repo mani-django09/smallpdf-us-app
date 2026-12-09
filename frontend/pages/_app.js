@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/router'
-import Script from 'next/script'
 import { pageview } from '../lib/analytics'
+import { afterInteraction } from '../lib/afterInteraction'
 import { getApiUrl } from '../lib/getApiUrl'
 import ThemeProvider from '../components/ThemeProvider'
 import ClarityLoader from '../components/ClarityLoader'
@@ -32,9 +32,9 @@ function MyApp({ Component, pageProps }) {
       s.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js'
       document.head.appendChild(s)
     }
-    const whenIdle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(loadGpt, { timeout: 2500 }) : setTimeout(loadGpt, 300))
-    if (document.readyState === 'complete') whenIdle()
-    else window.addEventListener('load', whenIdle, { once: true })
+    // 2026-12-09: gpt.js + its impl were ~1.4 s of main-thread work on mobile (Total Blocking Time
+    // 830 ms, red in PageSpeed). Load on the first scroll/tap/key, or after 10 s for visitors who never interact.
+    afterInteraction(loadGpt)
 
     window.googletag.cmd.push(function () {
       const pubads = window.googletag.pubads()
@@ -42,6 +42,32 @@ function MyApp({ Component, pageProps }) {
       pubads.setTargeting('site', 'smallpdfus')
       pubads.setTargeting('lang', document.documentElement.lang || 'en')
       window.googletag.enableServices()
+    })
+  }, [])
+
+  // ── Google Analytics (gtag). The queue (dataLayer + gtag stub + config) is set up immediately so no
+  // event or pageview is lost; only the ~0.9 s gtag.js download/execute waits for the first interaction
+  // (or 10 s). It used to be a next/script lazyOnload tag, which still ran inside the measured load window.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (!window.__gaInit) {
+      window.__gaInit = true
+      window.dataLayer = window.dataLayer || []
+      window.gtag = function () { window.dataLayer.push(arguments) }
+      window.gtag('js', new Date())
+      window.gtag('config', 'G-603K8BH9MK', {
+        page_path: window.location.pathname,
+        anonymize_ip: true,
+        cookie_flags: 'SameSite=None;Secure',
+      })
+    }
+    return afterInteraction(() => {
+      if (document.getElementById('ga-js')) return
+      const s = document.createElement('script')
+      s.id = 'ga-js'
+      s.async = true
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-603K8BH9MK'
+      document.head.appendChild(s)
     })
   }, [])
 
@@ -105,28 +131,7 @@ function MyApp({ Component, pageProps }) {
 
   return (
     <>
-      {/* Google Analytics — lazyOnload (known-good, confirmed tracking). */}
-      <Script
-        strategy="lazyOnload"
-        src={`https://www.googletagmanager.com/gtag/js?id=G-603K8BH9MK`}
-      />
-      <Script
-        id="google-analytics"
-        strategy="lazyOnload"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-603K8BH9MK', {
-              page_path: window.location.pathname,
-              anonymize_ip: true,
-              cookie_flags: 'SameSite=None;Secure'
-            });
-          `,
-        }}
-      />
-
+      {/* Google Analytics is set up in the useEffect above (queued now, gtag.js loaded on first interaction). */}
 
       {/* Theme Provider - Prevents hydration errors */}
       <TranslationsProvider messages={pageProps.messages}>
