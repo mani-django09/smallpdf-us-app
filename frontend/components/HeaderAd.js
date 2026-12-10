@@ -62,6 +62,7 @@ export default function HeaderAd({ className = '' }) {
   if (isPaid) return null
   return (
     <div
+      role="group"
       aria-label="Advertisement"
       className={`${className} ${collapsed ? '' : 'min-h-[50px] md:min-h-[90px]'}`.trim()}
       style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', maxWidth: '100%' }}
