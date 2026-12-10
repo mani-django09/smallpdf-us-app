@@ -245,7 +245,16 @@
       "perMonth": "/tháng",
       "perDay": "khoảng {price} mỗi ngày",
       "allPlans": "So sánh tất cả gói",
-      "cancelAnytime": "Hủy bất cứ lúc nào"
+      "cancelAnytime": "Hủy bất cứ lúc nào",
+      "reward": {
+        "cta": "Xem một quảng cáo ngắn, nhận thêm 1 lượt chuyển đổi miễn phí",
+        "loading": "Đang tải quảng cáo...",
+        "granted": "Đã mở thêm 1 lượt chuyển đổi!",
+        "tryAgain": "Đóng cửa sổ này và nhấn lại nút chuyển đổi.",
+        "continue": "Tiếp tục",
+        "nofill": "Hiện chưa có quảng cáo. Hãy thử lại sau một phút, hoặc nâng cấp để dùng không giới hạn.",
+        "out": "Bạn đã dùng hết lượt thưởng quảng cáo hôm nay."
+      }
     },
     "size": {
       "body": "Tệp của bạn ({size}) vượt quá giới hạn {limit} của {tool}.",

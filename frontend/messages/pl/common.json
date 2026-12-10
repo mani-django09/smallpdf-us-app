@@ -245,7 +245,16 @@
       "perMonth": "/mies.",
       "perDay": "ok. {price} dziennie",
       "allPlans": "Porównaj wszystkie plany",
-      "cancelAnytime": "Anuluj w każdej chwili"
+      "cancelAnytime": "Anuluj w każdej chwili",
+      "reward": {
+        "cta": "Obejrzyj krótką reklamę i zyskaj 1 dodatkową darmową konwersję",
+        "loading": "Ładowanie reklamy...",
+        "granted": "Odblokowano 1 dodatkową konwersję!",
+        "tryAgain": "Zamknij to okno i ponownie kliknij przycisk konwersji.",
+        "continue": "Dalej",
+        "nofill": "Brak dostępnej reklamy. Spróbuj za minutę albo przejdź na plan bez limitów.",
+        "out": "Wykorzystano wszystkie dzisiejsze bonusy za reklamy."
+      }
     },
     "size": {
       "body": "Twój plik ({size}) przekracza limit {limit} dla narzędzia: {tool}.",

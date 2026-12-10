@@ -1011,6 +1011,7 @@ const fileValidation = (req, res, next) => {
 require("./admin/dashboardRoutes")(app, adminAuth)
 { const vt = require("./admin/visitTracking"); vt.registerVisitBeacon(app); vt.registerSourceRoutes(app, adminAuth) }
 { const ft = require("./admin/funnelTracking"); ft.registerFunnelBeacon(app); ft.registerFunnelRoutes(app, adminAuth) }
+require("./rewardedBonus").registerRewardedRoutes(app)   // daily-limit popup: watch an ad, +1 conversion
 
 app.get("/api/admin/ip/:ipAddress", adminAuth, async (req, res) => {
   try {

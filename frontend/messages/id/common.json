@@ -245,7 +245,16 @@
       "perMonth": "/bln",
       "perDay": "sekitar {price} per hari",
       "allPlans": "Bandingkan semua paket",
-      "cancelAnytime": "Batalkan kapan saja"
+      "cancelAnytime": "Batalkan kapan saja",
+      "reward": {
+        "cta": "Tonton iklan singkat, dapat 1 konversi gratis lagi",
+        "loading": "Memuat iklan...",
+        "granted": "1 konversi lagi terbuka!",
+        "tryAgain": "Tutup ini lalu klik tombol konversi lagi.",
+        "continue": "Lanjutkan",
+        "nofill": "Belum ada iklan yang tersedia. Coba lagi sebentar lagi, atau upgrade untuk pemakaian tanpa batas.",
+        "out": "Semua bonus iklan gratis hari ini sudah terpakai."
+      }
     },
     "size": {
       "body": "File Anda ({size}) melebihi batas {limit} untuk {tool}.",

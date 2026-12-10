@@ -181,33 +181,41 @@ async function dailyConvCheckAndIncrement(identifier, limit) {
 }
 
 /**
+ * Who a daily-limit counter belongs to: the account (or IP for guests) plus the
+ * browser id. Shared by the limiter and the rewarded-ad bonus (rewardedBonus.js).
+ */
+function dailyIdents(req) {
+  const user   = getUserFromRequestDC(req)
+  const plan   = user?.plan || (user ? 'free' : 'guest')
+  const dlimit = DAILY_CONV_LIMITS[plan] ?? DAILY_CONV_LIMITS.free
+
+  // Identifier: prefer user-id (survives IP change), fallback to IP
+  const identifier = user?.id
+    ? `u:${user.id}`
+    : `ip:${req.clientIP || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown'}`
+
+  // Second counter keyed on the browser (X-Client-Id, a random id the site
+  // keeps in localStorage). It is what makes the allowance 5 per day IN
+  // TOTAL: without it a visitor used 5 as a guest (counted by IP), logged
+  // in, and got another 5 (counted by account). Deliberately not the IP for
+  // logged-in users — carrier NAT puts many people behind one address.
+  const clientId = String(req.headers['x-client-id'] || '')
+  const deviceIdent = /^[a-z0-9-]{8,64}$/i.test(clientId) ? `d:${clientId.toLowerCase()}` : null
+  const idents = deviceIdent ? [identifier, deviceIdent] : [identifier]
+  return { user, plan, dlimit, idents }
+}
+
+/**
  * Middleware factory — drop into any conversion route.
  * Returns 429 { error: 'DAILY_LIMIT_EXCEEDED', ... } when over limit.
  */
 function dailyConversionLimiter() {
   return async (req, res, next) => {
     try {
-      // Identify user & plan
-      const user   = getUserFromRequestDC(req)
-      const plan   = user?.plan || (user ? 'free' : 'guest')
-      const dlimit = DAILY_CONV_LIMITS[plan] ?? DAILY_CONV_LIMITS.free
+      const { user, dlimit, idents } = dailyIdents(req)
 
       // Paid plans: skip entirely
       if (dlimit === 0) return next()
-
-      // Identifier: prefer user-id (survives IP change), fallback to IP
-      const identifier = user?.id
-        ? `u:${user.id}`
-        : `ip:${req.clientIP || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown'}`
-
-      // Second counter keyed on the browser (X-Client-Id, a random id the site
-      // keeps in localStorage). It is what makes the allowance 5 per day IN
-      // TOTAL: without it a visitor used 5 as a guest (counted by IP), logged
-      // in, and got another 5 (counted by account). Deliberately not the IP for
-      // logged-in users — carrier NAT puts many people behind one address.
-      const clientId = String(req.headers['x-client-id'] || '')
-      const deviceIdent = /^[a-z0-9-]{8,64}$/i.test(clientId) ? `d:${clientId.toLowerCase()}` : null
-      const idents = deviceIdent ? [identifier, deviceIdent] : [identifier]
 
       const checks = []
       for (const id of idents) checks.push(await dailyConvCheckAndIncrement(id, dlimit))
@@ -266,5 +274,8 @@ module.exports = {
   ocrIncrementDaily,
   cleanupExpiredRateLimits,
   dailyConversionLimiter,
+  dailyIdents,
+  nextUtcMidnight,
+  DAILY_CONV_BUCKET,
   DAILY_CONV_LIMITS,
 }

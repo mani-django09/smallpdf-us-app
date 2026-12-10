@@ -245,7 +245,16 @@
       "perMonth": "/mês",
       "perDay": "cerca de {price} por dia",
       "allPlans": "Comparar todos os planos",
-      "cancelAnytime": "Cancele quando quiser"
+      "cancelAnytime": "Cancele quando quiser",
+      "reward": {
+        "cta": "Assista a um anúncio curto e ganhe mais 1 conversão grátis",
+        "loading": "Carregando anúncio...",
+        "granted": "Mais 1 conversão liberada!",
+        "tryAgain": "Feche isto e clique no botão de converter novamente.",
+        "continue": "Continuar",
+        "nofill": "Nenhum anúncio disponível agora. Tente de novo em um minuto ou faça upgrade para uso ilimitado.",
+        "out": "Você já usou todos os bônus de anúncio de hoje."
+      }
     },
     "size": {
       "body": "Seu arquivo ({size}) ultrapassa o limite de {limit} para {tool}.",

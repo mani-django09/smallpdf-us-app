@@ -5,10 +5,12 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Zap, Clock, ArrowRight, X, Flame } from "lucide-react"
+import { Zap, Clock, ArrowRight, X, Flame, PlayCircle, CheckCircle2, Loader2 } from "lucide-react"
 import { useTranslations } from "../lib/i18n"
 import { track } from "../lib/funnel"
 import { useAuth } from "../context/AuthContext"
+import { getApiUrl } from "../lib/getApiUrl"
+import { showRewardedAd } from "../lib/rewardedAd"
 
 // Starter = the cheapest plan with no daily cap, so it is what we offer here.
 // Prices MUST match pages/pricing.js (INR_PRICES / USD_PRICES_ID / IDR_PRICES /
@@ -34,9 +36,54 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
   const { user } = useAuth()
   const [region, setRegion] = useState("default")
   useEffect(() => { setRegion(detectRegion()) }, [])
+  // Rewarded ad: idle | loading | granted | nofill | out (no bonus left today)
+  const [reward, setReward] = useState("idle")
+  const [bonusLeft, setBonusLeft] = useState(null)
+  useEffect(() => { if (isOpen && reward !== "loading") setReward("idle") }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   // Funnel: count each time the popup actually opens.
   useEffect(() => { if (isOpen) track("limit_shown", { u: user ? 1 : 0, src: toolName || null }) }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!isOpen) return null
+
+  // "Watch an ad, get 1 more conversion". The server hands out a signed one-time token first and
+  // only accepts it back after a few seconds (see backend/rewardedBonus.js), max 3 a day.
+  const watchAd = async () => {
+    if (reward === "loading") return
+    setReward("loading")
+    track("reward_click", { u: user ? 1 : 0, src: toolName || null })
+    try {
+      const api = getApiUrl()
+      const startRes = await fetch(`${api}/api/rewarded/start`, { method: "POST" })
+      const start = await startRes.json().catch(() => ({}))
+      if (!startRes.ok || !start.token) { setBonusLeft(0); setReward("out"); return }
+      const startedAt = Date.now()
+      const result = await showRewardedAd({ onShown: () => track("reward_shown", { u: user ? 1 : 0 }) })
+      if (result !== "granted") {
+        if (result === "closed") { setReward("idle"); return }
+        track("reward_nofill", { u: user ? 1 : 0, r: result })
+        setReward("nofill")
+        return
+      }
+      // The server refuses tokens younger than 8 s; a real ad is longer, but never race it.
+      const wait = 8500 - (Date.now() - startedAt)
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+      const grantRes = await fetch(`${api}/api/rewarded/grant`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: start.token }),
+      })
+      const grant = await grantRes.json().catch(() => ({}))
+      if (grantRes.ok && grant.ok) {
+        track("reward_granted", { u: user ? 1 : 0 })
+        setBonusLeft(grant.left)
+        setReward("granted")
+      } else {
+        setBonusLeft(0)
+        setReward("out")
+      }
+    } catch {
+      setReward("nofill")
+    }
+  }
 
   // The API falls back to the English words "midnight UTC"
   const resetTime = resetHr === "midnight UTC" ? "00:00 UTC" : resetHr
@@ -86,6 +133,20 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
             </div>
           </div>
 
+          {reward === "granted" && (
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-5 text-center">
+              <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
+              <p className="text-sm font-bold text-gray-900">{t("limits.daily.reward.granted")}</p>
+              <p className="text-xs text-gray-600 mt-1">{t("limits.daily.reward.tryAgain")}</p>
+              <button
+                onClick={onClose}
+                className="mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors"
+              >
+                {t("limits.daily.reward.continue")}
+              </button>
+            </div>
+          )}
+
           {/* Body */}
           <p className="text-sm text-gray-600 leading-relaxed mb-5">
             {t("limits.daily.body", { limit })}
@@ -128,6 +189,29 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
               {t("limits.daily.cta", { price: price.main })}
               <ArrowRight className="w-4 h-4" />
             </Link>
+
+            {/* Free alternative to buying: a rewarded ad unlocks one more conversion */}
+            {reward !== "granted" && reward !== "out" && (
+              <button
+                onClick={watchAd}
+                disabled={reward === "loading"}
+                className="flex items-center justify-center gap-2 w-full border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50 disabled:opacity-60 text-gray-800 font-semibold py-2.5 rounded-xl transition-colors text-sm"
+              >
+                {reward === "loading"
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <PlayCircle className="w-4 h-4 text-orange-500" />}
+                {reward === "loading" ? t("limits.daily.reward.loading") : t("limits.daily.reward.cta")}
+              </button>
+            )}
+            {reward === "nofill" && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.nofill")}</p>
+            )}
+            {reward === "out" && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
+            )}
+            {reward === "granted" && bonusLeft === 0 && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
+            )}
 
             <Link
               href="/pricing?src=limit"

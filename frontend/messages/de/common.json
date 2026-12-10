@@ -249,7 +249,16 @@
       "perMonth": "/Monat",
       "perDay": "etwa {price} pro Tag",
       "allPlans": "Alle Tarife vergleichen",
-      "cancelAnytime": "Jederzeit kündbar"
+      "cancelAnytime": "Jederzeit kündbar",
+      "reward": {
+        "cta": "Kurze Werbung ansehen, 1 weitere kostenlose Umwandlung erhalten",
+        "loading": "Werbung wird geladen...",
+        "granted": "1 weitere Umwandlung freigeschaltet!",
+        "tryAgain": "Schließen Sie dies und klicken Sie erneut auf Umwandeln.",
+        "continue": "Weiter",
+        "nofill": "Gerade ist keine Werbung verfügbar. Versuchen Sie es in einer Minute erneut oder upgraden Sie für unbegrenzte Nutzung.",
+        "out": "Sie haben alle Werbe-Boni für heute genutzt."
+      }
     },
     "size": {
       "body": "Deine Datei ({size}) überschreitet das Limit von {limit} für {tool}.",

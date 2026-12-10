@@ -245,7 +245,16 @@
       "perMonth": "/month",
       "perDay": "about {price} a day",
       "allPlans": "Compare all plans",
-      "cancelAnytime": "Cancel anytime"
+      "cancelAnytime": "Cancel anytime",
+      "reward": {
+        "cta": "Watch a short ad, get 1 more free conversion",
+        "loading": "Loading ad...",
+        "granted": "1 more conversion unlocked!",
+        "tryAgain": "Close this and click the convert button again.",
+        "continue": "Continue",
+        "nofill": "No ad is available right now. Try again in a minute, or upgrade for unlimited use.",
+        "out": "You've used all your free ad bonuses for today."
+      }
     },
     "size": {
       "body": "Your file ({size}) is over the {limit} limit for {tool}.",

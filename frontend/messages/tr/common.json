@@ -245,7 +245,16 @@
       "perMonth": "/ay",
       "perDay": "günde yaklaşık {price}",
       "allPlans": "Tüm planları karşılaştır",
-      "cancelAnytime": "İstediğin zaman iptal et"
+      "cancelAnytime": "İstediğin zaman iptal et",
+      "reward": {
+        "cta": "Kısa bir reklam izle, 1 ücretsiz dönüştürme daha kazan",
+        "loading": "Reklam yükleniyor...",
+        "granted": "1 dönüştürme daha açıldı!",
+        "tryAgain": "Bunu kapatıp dönüştür düğmesine tekrar tıkla.",
+        "continue": "Devam",
+        "nofill": "Şu anda reklam yok. Bir dakika sonra tekrar dene ya da sınırsız kullanım için yükselt.",
+        "out": "Bugünkü tüm reklam bonuslarını kullandın."
+      }
     },
     "size": {
       "body": "Dosyanız ({size}), {tool} için geçerli {limit} limitini aşıyor.",
