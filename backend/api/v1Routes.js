@@ -40,10 +40,26 @@ function cleanup(paths) {
   for (const p of paths) { try { if (p && fs.existsSync(p)) fs.unlinkSync(p) } catch (_) {} }
 }
 
-function sendPdf(res, buffer, filename) {
-  res.set('Content-Type', 'application/pdf')
+// JSON response mode for marketplaces whose consoles only handle JSON (Zyla):
+// send "X-Response-Format: json" (or ?format=json) to get the file base64-encoded.
+function wantsJson(res) {
+  const r = res.req || {}
+  return String(r.headers?.['x-response-format'] || r.query?.format || '').toLowerCase() === 'json'
+}
+
+function sendFileJson(res, buffer, contentType, filename) {
+  res.json({ success: true, filename, contentType, size: buffer.length, data: buffer.toString('base64') })
+}
+
+function sendBinary(res, buffer, contentType, filename) {
+  if (wantsJson(res)) return sendFileJson(res, buffer, contentType, filename)
+  res.set('Content-Type', contentType)
   res.set('Content-Disposition', `attachment; filename="${filename}"`)
   res.send(buffer)
+}
+
+function sendPdf(res, buffer, filename) {
+  sendBinary(res, buffer, 'application/pdf', filename)
 }
 
 // Wrap an async handler so thrown errors return JSON 500 and temp files clean up.
@@ -55,9 +71,11 @@ function isPdf(file) {
 router.post('/merge', apiKeyAuth, upload.array('files', 100), virusScan, async (req, res) => {
   const paths = (req.files || []).map((f) => f.path)
   try {
-    if (!req.files || req.files.length < 2) {
+    // One file is allowed (returned as-is, re-saved) so marketplace testers that
+    // can only send a single file still get a valid response.
+    if (!req.files || req.files.length < 1) {
       cleanup(paths)
-      return res.status(400).json({ error: 'Provide at least 2 PDF files in the "files" field.', code: 'BAD_INPUT' })
+      return res.status(400).json({ error: 'Provide PDF files in the "files" field.', code: 'BAD_INPUT' })
     }
     const merged = await PDFDocument.create()
     for (const f of req.files) {
@@ -104,7 +122,8 @@ router.post('/protect', apiKeyAuth, upload.single('file'), virusScan, async (req
   const out = p ? p.replace(/\.pdf$/i, '') + '-enc.pdf' : null
   try {
     if (!isPdf(req.file)) { cleanup([p]); return res.status(400).json({ error: 'Provide a PDF in the "file" field.', code: 'BAD_INPUT' }) }
-    const password = (req.body.password || '').toString()
+    // Also accepted as a header, for gateways that send the file as the only body part.
+    const password = (req.body.password || req.headers['x-pdf-password'] || '').toString()
     if (!password) { cleanup([p]); return res.status(400).json({ error: 'A "password" field is required.', code: 'BAD_INPUT' }) }
     try {
       await execFileP('qpdf', ['--encrypt', password, password, '256', '--', p, out])
@@ -170,11 +189,18 @@ function makeWork() {
 function rmrf(d) { try { fs.rmSync(d, { recursive: true, force: true }) } catch (_) {} }
 
 function sendZip(res, dir, files, zipName) {
-  res.set('Content-Type', 'application/zip')
-  res.set('Content-Disposition', `attachment; filename="${zipName}"`)
   const arch = archiver('zip', { zlib: { level: 9 } })
-  arch.on('error', () => { try { res.end() } catch (_) {} })
-  arch.pipe(res)
+  if (wantsJson(res)) {
+    const chunks = []
+    arch.on('data', (c) => chunks.push(c))
+    arch.on('end', () => sendFileJson(res, Buffer.concat(chunks), 'application/zip', zipName))
+    arch.on('error', () => { if (!res.headersSent) res.status(500).json({ error: 'Packaging failed.', code: 'PROCESSING_ERROR' }) })
+  } else {
+    res.set('Content-Type', 'application/zip')
+    res.set('Content-Disposition', `attachment; filename="${zipName}"`)
+    arch.on('error', () => { try { res.end() } catch (_) {} })
+    arch.pipe(res)
+  }
   for (const f of files) arch.file(path.join(dir, f), { name: f })
   arch.finalize()
 }
@@ -366,9 +392,7 @@ router.post('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, async 
     const buf = fs.readFileSync(outDocx)
     cleanup([p]); rmrf(work)
     await req.meterUsage()
-    res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-    res.set('Content-Disposition', 'attachment; filename="converted.docx"')
-    res.send(buf)
+    sendBinary(res, buf, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'converted.docx')
   } catch (err) {
     cleanup([p]); rmrf(work)
     console.error('[v1/pdf2word]', err.message)

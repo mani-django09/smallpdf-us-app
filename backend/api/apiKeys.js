@@ -60,6 +60,9 @@ function initApiTables() {
     ).then(() => {
       dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)').catch(() => {})
       dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash)').catch(() => {})
+      // Per-key monthly quota set by an admin (e.g. the key a marketplace such as
+      // Zyla uses for all its buyers). NULL = use the owner's plan quota.
+      dbRun('ALTER TABLE api_keys ADD COLUMN quota_override INTEGER').catch(() => {})
       console.log('✓ API keys + usage tables ready')
       resolve()
     }).catch((err) => {

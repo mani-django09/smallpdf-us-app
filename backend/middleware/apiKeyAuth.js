@@ -9,7 +9,15 @@ const { quotaForPlan, currentPeriod, getUsage, incrementUsage, findKeyRecord, to
 
 function extractKey(req) {
   const h = req.headers['x-api-key']
-  if (h && typeof h === 'string') return h.trim()
+  if (h && typeof h === 'string') {
+    // Some gateways (Zyla's file tester) merge a placeholder and the real key
+    // into one comma-separated header ("YOUR_API_KEY, sk_live_..."): use the sk_ one.
+    if (h.includes(',')) {
+      const real = h.split(',').map((s) => s.trim()).find((s) => s.startsWith('sk_'))
+      if (real) return real
+    }
+    return h.trim()
+  }
   const auth = req.headers.authorization
   if (auth && auth.startsWith('Bearer ')) {
     const t = auth.slice(7).trim()
@@ -39,6 +47,9 @@ async function apiKeyAuth(req, res, next) {
 
     const record = await findKeyRecord(rawKey)
     if (!record) {
+      // Diagnose marketplace gateways that mangle the header: log only a short,
+      // non-secret prefix and the length, never the key itself.
+      console.warn(`[apiKeyAuth] bad key prefix=${rawKey.slice(0, 12)} len=${rawKey.length} ua=${req.headers['user-agent'] || '-'}`)
       return res.status(401).json({ error: 'Invalid or revoked API key.', code: 'BAD_API_KEY' })
     }
 
@@ -50,7 +61,7 @@ async function apiKeyAuth(req, res, next) {
     if (user.is_banned) return res.status(403).json({ error: 'Account suspended.', code: 'BANNED' })
 
     const plan = getEffectivePlan(user)
-    const quota = quotaForPlan(plan)
+    const quota = record.quota_override > 0 ? record.quota_override : quotaForPlan(plan)
     const period = currentPeriod()
     const used = await getUsage(user.id, period)
 
