@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useCallback } from "react"
+import { useState, useRef, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import { getPageMessages } from "../../lib/i18nLoader"
@@ -28,6 +28,7 @@ import {
   AlertCircle,
   Trash2,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // i18n translations 
 const translations = {
@@ -1851,6 +1852,7 @@ export default function PdfToExcel() {
                     multiple
                     onChange={handleFileSelect}
                   />
+<PlanLimitsNote tool="pdf-to-excel" />
 
                   <div className="p-6 sm:p-10 text-center">
                     <div className="mb-3">

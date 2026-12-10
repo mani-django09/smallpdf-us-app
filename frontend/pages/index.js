@@ -624,6 +624,31 @@ export default function HomePage() {
   }
 
   const searchTools = tools.map((x, i) => ({ ...x, id: String(i) }))
+
+  // Task shortcuts shown next to the search box + the full list grouped by job.
+  const photoName = L(locale, { en: 'Photo for an application', de: 'Foto für eine Bewerbung', fr: 'Photo pour un dossier', es: 'Foto para una solicitud', it: 'Foto per una domanda', pt: 'Foto para um formulário', id: 'Foto untuk formulir', vi: 'Ảnh cho hồ sơ', hi: 'आवेदन के लिए फ़ोटो', ar: 'صورة للتقديم', tr: 'Başvuru için fotoğraf', ru: 'Фото для заявки', pl: 'Zdjęcie do wniosku', ja: '申込用の写真' })
+  const photoDesc = L(locale, { en: 'Resize to 20, 50 or 100 KB', de: 'Auf 20, 50 oder 100 KB verkleinern', fr: 'Réduire à 20, 50 ou 100 Ko', es: 'Reducir a 20, 50 o 100 KB', it: 'Riduci a 20, 50 o 100 KB', pt: 'Reduza para 20, 50 ou 100 KB', id: 'Kecilkan ke 20, 50, atau 100 KB', vi: 'Giảm còn 20, 50 hoặc 100 KB', hi: '20, 50 या 100 KB में बदलें', ar: 'قلّل الحجم إلى 20 أو 50 أو 100 كيلوبايت', tr: '20, 50 veya 100 KB’a küçült', ru: 'Уменьшить до 20, 50 или 100 КБ', pl: 'Zmniejsz do 20, 50 lub 100 KB', ja: '20・50・100KBに縮小' })
+  const byHref = (h) => tools.find((x) => x.href === h)
+  const shortcuts = [
+    byHref('/compress-pdf'),
+    byHref('/merge-pdf'),
+    byHref('/pdf-to-word'),
+    { ...byHref('/compress-image-to-50kb'), name: photoName, shortDesc: photoDesc },
+  ].filter((x) => x && x.href)
+  const GROUPS = [
+    { title: L(locale, { en: 'Convert', de: 'Konvertieren', fr: 'Convertir', es: 'Convertir', it: 'Converti', pt: 'Converter', id: 'Konversi', vi: 'Chuyển đổi', hi: 'कन्वर्ट', ar: 'تحويل', tr: 'Dönüştür', ru: 'Конвертация', pl: 'Konwertuj', ja: '変換' }),
+      hrefs: ['/pdf-to-word', '/word-to-pdf', '/pdf-to-excel', '/excel-to-pdf', '/pdf-to-ppt', '/ppt-to-pdf', '/pdf-to-jpg', '/pdf-to-png', '/jpg-to-pdf', '/png-to-pdf', '/ocr-pdf'] },
+    { title: L(locale, { en: 'Organize', de: 'Organisieren', fr: 'Organiser', es: 'Organizar', it: 'Organizza', pt: 'Organizar', id: 'Atur', vi: 'Sắp xếp', hi: 'व्यवस्थित करें', ar: 'تنظيم', tr: 'Düzenle', ru: 'Организация', pl: 'Organizuj', ja: '整理' }),
+      hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/compress-pdf'] },
+    { title: L(locale, { en: 'Edit & Secure', de: 'Bearbeiten & Schützen', fr: 'Modifier et sécuriser', es: 'Editar y proteger', it: 'Modifica e proteggi', pt: 'Editar e proteger', id: 'Edit & Amankan', vi: 'Chỉnh sửa & Bảo mật', hi: 'एडिट और सुरक्षा', ar: 'تحرير وحماية', tr: 'Düzenle ve Koru', ru: 'Правка и защита', pl: 'Edycja i ochrona', ja: '編集とセキュリティ' }),
+      hrefs: ['/edit-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
+    { title: L(locale, { en: 'Image Tools', de: 'Bildwerkzeuge', fr: 'Outils d’image', es: 'Herramientas de imagen', it: 'Strumenti immagine', pt: 'Ferramentas de imagem', id: 'Alat Gambar', vi: 'Công cụ ảnh', hi: 'इमेज टूल', ar: 'أدوات الصور', tr: 'Görsel Araçlar', ru: 'Инструменты для изображений', pl: 'Narzędzia obrazu', ja: '画像ツール' }),
+      hrefs: ['/compress-image', '/compress-image-to-20kb', '/compress-image-to-50kb', '/compress-image-to-100kb', '/webp-to-png', '/png-to-webp', '/heic-to-jpg', '/heic-to-png'] },
+  ].map((g) => ({ ...g, items: g.hrefs.map(byHref).filter(Boolean) }))
+  // anything not listed above still shows up, so a newly added tool is never hidden
+  const grouped = new Set(GROUPS.flatMap((g) => g.hrefs))
+  const ungrouped = tools.filter((x) => !grouped.has(x.href))
+  if (ungrouped.length) GROUPS[GROUPS.length - 1].items.push(...ungrouped)
   const formats = [
     { name: "PDF", formats: "PDF", label: "PDF", color: "#D6293E" },
     { name: "Word", formats: "DOC, DOCX", label: "DOC", color: "#2B5BFF" },
@@ -699,6 +724,20 @@ export default function HomePage() {
                     </ListBox>
                   </Popover>
                 </ComboBox>
+
+                <ul className="-mt-3 mb-6 flex max-w-xl flex-wrap gap-2" aria-label={S.search}>
+                  {shortcuts.map((x) => (
+                    <li key={x.href}>
+                      <Link
+                        href={hrefFor(x.href, locale)}
+                        locale={false}
+                        className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#14130F] bg-white px-3.5 py-1.5 text-xs font-bold transition hover:bg-[#C6F432] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
+                      >
+                        <x.Icon aria-hidden="true" className="h-3.5 w-3.5" />{x.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
 
                 <div className="mb-8 flex flex-wrap items-center gap-3">
                   <Link href="#tools" className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
@@ -785,9 +824,16 @@ export default function HomePage() {
               <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-4xl">{S.allH}</h2>
               <p className="text-[#14130F]/65">{S.allSub}</p>
             </div>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {tools.map((tool) => <li key={tool.href}><Tile tool={{ ...tool, badge: badgeText }} locale={locale} /></li>)}
-            </ul>
+            <div className="space-y-10">
+              {GROUPS.map((g) => (
+                <div key={g.title} role="group" aria-labelledby={`grp-${g.hrefs[0].slice(1)}`}>
+                  <h3 id={`grp-${g.hrefs[0].slice(1)}`} className="mb-4 text-lg font-extrabold tracking-tight sm:text-xl">{g.title}</h3>
+                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    {g.items.map((tool) => <li key={tool.href}><Tile tool={{ ...tool, badge: badgeText }} locale={locale} /></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* FILE FORMATS */}

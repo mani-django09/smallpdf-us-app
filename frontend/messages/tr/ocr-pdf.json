@@ -21,7 +21,7 @@
     "freeLimits": "Ücretsiz:",
     "freeLimitsValue": "10 MB · 2 sayfa · günde 1",
     "proLimits": "Pro:",
-    "proLimitsValue": "100 MB+ · Sınırsız sayfa · Toplu OCR",
+    "proLimitsValue": "100 MB · Sınırsız sayfa · Toplu OCR",
     "preparing": "OCR hazırlanıyor…",
     "preparingSubtitle": "Belgeniz yükleniyor ve sıraya alınıyor",
     "errorOnlyPdf": "Yalnızca PDF dosyaları kabul edilir. Lütfen bir .pdf dosyası yükleyin.",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Sıfır Bilgi Gizliliği",
-        "desc": "Aktarımda TLS 1.3, iş başına yalıtılmış hesaplama kapsayıcıları, 1 saat (ücretsiz) ya da 72 saat (ücretli) içinde otomatik silme. Belge içeriğinizi okumaz ya da paylaşmayız."
+        "desc": "Aktarımda TLS 1.3, iş başına yalıtılmış hesaplama kapsayıcıları, 1 saat (ücretsiz) ya da 24–48 saat (ücretli) içinde otomatik silme. Belge içeriğinizi okumaz ya da paylaşmayız."
       },
       {
         "title": "Word ve TXT Dışa Aktarma (Pro)",
@@ -140,7 +140,7 @@
       },
       {
         "q": "PDF'im gizli ve güvende mi?",
-        "a": "Gizlilik, SmallPDF.us'i nasıl kurduğumuzun temelidir. Her yükleme TLS 1.3 şifrelemesiyle yol alır. Dosyanız, işiniz tamamlanır tamamlanmaz yok edilen yalıtılmış, tek kullanımlık bir hesaplama kapsayıcısında işlenir. Ücretsiz paket dosyaları 1 saat içinde, ücretli paket dosyaları 72 saat içinde kalıcı olarak silinir. Belge içeriğinizi okumaz, dizinlemez, paylaşmaz ya da satmaz, onu yukarıdaki takvime göre sileriz. Tüm ayrıntılar için Gizlilik Politikamıza bakabilirsiniz."
+        "a": "Gizlilik, SmallPDF.us'i nasıl kurduğumuzun temelidir. Her yükleme TLS 1.3 şifrelemesiyle yol alır. Dosyanız, işiniz tamamlanır tamamlanmaz yok edilen yalıtılmış, tek kullanımlık bir hesaplama kapsayıcısında işlenir. Ücretsiz paket dosyaları 1 saat içinde, ücretli paket dosyaları 24–48 saat içinde kalıcı olarak silinir. Belge içeriğinizi okumaz, dizinlemez, paylaşmaz ya da satmaz, onu yukarıdaki takvime göre sileriz. Tüm ayrıntılar için Gizlilik Politikamıza bakabilirsiniz."
       },
       {
         "q": "OCR hangi dilleri destekliyor?",

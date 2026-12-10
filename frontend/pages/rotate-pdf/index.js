@@ -15,6 +15,7 @@ import {
   Upload, RotateCw, AlertCircle, CheckCircle2, Shield, Zap, Clock,
   ChevronDown, Eye, Sparkles, MonitorSmartphone, Gift,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory store — the File object survives client-side nav to /preview within
 // the same tab (no base64 / sessionStorage bloat for large PDFs).
@@ -137,6 +138,7 @@ export default function RotatePdf() {
                 type="file" id="rotate-upload" accept=".pdf,application/pdf" className="hidden" disabled={isProcessing}
                 multiple onChange={(e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = "" }}
               />
+<PlanLimitsNote tool="rotate-pdf" />
               {isProcessing ? (
                 <div className="space-y-3 py-2">
                   <div className="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg animate-pulse">

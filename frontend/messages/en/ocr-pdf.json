@@ -21,7 +21,7 @@
     "freeLimits": "Free:",
     "freeLimitsValue": "10 MB · 2 pages · 1/day",
     "proLimits": "Pro:",
-    "proLimitsValue": "100 MB+ · Unlimited pages · Batch OCR",
+    "proLimitsValue": "100 MB · Unlimited pages · Batch OCR",
     "preparing": "Preparing OCR…",
     "preparingSubtitle": "Uploading and queuing your document",
     "errorOnlyPdf": "Only PDF files are accepted. Please upload a .pdf file.",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Zero-Knowledge Privacy",
-        "desc": "TLS 1.3 in transit, isolated compute containers per job, auto-deletion within 1 hour (free) or 72 hours (paid). We do not read or share your document content."
+        "desc": "TLS 1.3 in transit, isolated compute containers per job, auto-deletion within 1 hour (free) or 24–48 hours (paid). We do not read or share your document content."
       },
       {
         "title": "Word & TXT Export (Pro)",
@@ -140,7 +140,7 @@
       },
       {
         "q": "Is my PDF kept private and secure?",
-        "a": "Privacy is fundamental to how we built SmallPDF.us. Every upload travels over TLS 1.3 encryption. Your file is processed in an isolated, single-use compute container that is destroyed immediately after your job completes. Free-plan files are permanently deleted within 1 hour; paid-plan files within 72 hours. We do not read, index, share or sell your document content, and we delete it on the schedule above. You can verify our Privacy Policy for full details."
+        "a": "Privacy is fundamental to how we built SmallPDF.us. Every upload travels over TLS 1.3 encryption. Your file is processed in an isolated, single-use compute container that is destroyed immediately after your job completes. Free-plan files are permanently deleted within 1 hour; paid-plan files within 24–48 hours. We do not read, index, share or sell your document content, and we delete it on the schedule above. You can verify our Privacy Policy for full details."
       },
       {
         "q": "What languages does the OCR support?",

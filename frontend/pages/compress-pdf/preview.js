@@ -11,6 +11,7 @@ import PromoBanner from "../../components/PromoBanner"
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import useDailyLimit from "../../hooks/useDailyLimit"
 import { goToDownload } from "../../lib/fullPageNav"
+import { stashFiles } from "../../lib/fileStash"
 
 // Dev: NEXT_PUBLIC_API_URL=http://localhost:5011 | Prod: same-origin
 function getApiUrl() {
@@ -180,6 +181,9 @@ export default function PreviewCompressPdf() {
       }),
     )
     
+    // Keep the originals in this browser (IndexedDB) so the result page can compress them
+    // again with another target / without some pages. The next page is a full page load.
+    await stashFiles(result.jobId, filesToCompress.map((f) => f.file))
     setTimeout(() => {
       goToDownload(router, `/compress-pdf/download?jobId=${result.jobId}`)
     }, 500)

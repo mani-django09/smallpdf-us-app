@@ -21,7 +21,7 @@
     "freeLimits": "Gratis:",
     "freeLimitsValue": "10 MB · 2 páginas · 1/día",
     "proLimits": "Pro:",
-    "proLimitsValue": "100 MB+ · Páginas ilimitadas · OCR por lotes",
+    "proLimitsValue": "100 MB · Páginas ilimitadas · OCR por lotes",
     "preparing": "Preparando OCR…",
     "preparingSubtitle": "Subiendo y poniendo en cola tu documento",
     "errorOnlyPdf": "Solo se aceptan archivos PDF. Por favor, sube un archivo .pdf.",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Privacidad de conocimiento cero",
-        "desc": "TLS 1.3 en tránsito, contenedores de cálculo aislados por trabajo, eliminación automática en 1 hora (gratis) o 72 horas (de pago). No leemos ni compartimos el contenido de tus documentos."
+        "desc": "TLS 1.3 en tránsito, contenedores de cálculo aislados por trabajo, eliminación automática en 1 hora (gratis) o 24–48 horas (de pago). No leemos ni compartimos el contenido de tus documentos."
       },
       {
         "title": "Exportación Word y TXT (Pro)",
@@ -140,7 +140,7 @@
       },
       {
         "q": "¿Mi PDF se mantiene privado y seguro?",
-        "a": "La privacidad es fundamental en cómo se construyó SmallPDF.us. Cada subida viaja con cifrado TLS 1.3. Tu archivo se procesa en un contenedor de cálculo aislado y de un solo uso, que se destruye inmediatamente después de terminar tu trabajo. Los archivos del plan gratuito se eliminan definitivamente en 1 hora; los de los planes de pago, en 72 horas. No leemos, indexamos, compartimos ni vendemos el contenido de tus documentos, y lo eliminamos según el calendario indicado. Puedes consultar nuestra Política de privacidad para ver todos los detalles."
+        "a": "La privacidad es fundamental en cómo se construyó SmallPDF.us. Cada subida viaja con cifrado TLS 1.3. Tu archivo se procesa en un contenedor de cálculo aislado y de un solo uso, que se destruye inmediatamente después de terminar tu trabajo. Los archivos del plan gratuito se eliminan definitivamente en 1 hora; los de los planes de pago, en 24–48 horas. No leemos, indexamos, compartimos ni vendemos el contenido de tus documentos, y lo eliminamos según el calendario indicado. Puedes consultar nuestra Política de privacidad para ver todos los detalles."
       },
       {
         "q": "¿Qué idiomas admite el OCR?",

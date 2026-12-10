@@ -13,6 +13,7 @@
 // "Your changes" list on the right.
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react"
 import { editPdfStore } from "./index"
+import { redactPdfStore } from "../redact-pdf/index"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import SEOHead from "../../components/SEOHead"
@@ -27,7 +28,7 @@ import useDailyLimit from "../../hooks/useDailyLimit"
 import {
   PenLine, ArrowLeft, Download, Shield, Zap, Clock, RotateCcw, X, Check,
   Plus, Minus, MousePointerClick, Type, Undo2, Redo2, ZoomIn, ZoomOut, Maximize2,
-  Highlighter, Bold, Italic, Trash2, FileText, Lightbulb, AlertTriangle, Palette,
+  Highlighter, Bold, Italic, Trash2, FileText, Lightbulb, AlertTriangle, Palette, EyeOff,
 } from "lucide-react"
 import { goToDownload } from "../../lib/fullPageNav"
 
@@ -426,6 +427,27 @@ function PageEditor({
   )
 }
 
+
+// "Remove sensitive information" shortcut: hands the ORIGINAL file to Redact PDF, which
+// permanently removes the text (Edit PDF only covers it with a matching-colour box).
+// [button label, tooltip, confirm when there are unsaved edits]
+const REDACT_TX = {
+  en: ["Remove sensitive info", "Permanently remove sensitive text with Redact PDF. Editing only covers text; redaction deletes it.", "Redact PDF opens the original file, so the edits you made here will not be included. Continue?"],
+  de: ["Sensible Daten entfernen", "Sensible Texte mit Redact PDF endgültig entfernen. Bearbeiten überdeckt Text nur, Schwärzen löscht ihn.", "Redact PDF öffnet die Originaldatei, deine Änderungen hier werden nicht übernommen. Fortfahren?"],
+  fr: ["Supprimer les infos sensibles", "Supprimez définitivement le texte sensible avec Redact PDF. La modification ne fait que le recouvrir, la rédaction le supprime.", "Redact PDF ouvre le fichier d'origine : vos modifications ici n'y seront pas incluses. Continuer ?"],
+  es: ["Quitar información sensible", "Elimina el texto sensible de forma permanente con Redact PDF. Editar solo lo tapa; redactar lo borra.", "Redact PDF abre el archivo original, así que tus ediciones aquí no se incluirán. ¿Continuar?"],
+  it: ["Rimuovi dati sensibili", "Rimuovi definitivamente il testo sensibile con Redact PDF. La modifica lo copre soltanto, la redazione lo elimina.", "Redact PDF apre il file originale, quindi le modifiche fatte qui non saranno incluse. Continuare?"],
+  pt: ["Remover informações sensíveis", "Remova o texto sensível de forma permanente com o Redact PDF. Editar apenas cobre o texto; a redação o apaga.", "O Redact PDF abre o arquivo original, então as edições feitas aqui não serão incluídas. Continuar?"],
+  id: ["Hapus info sensitif", "Hapus teks sensitif secara permanen dengan Redact PDF. Edit hanya menutupi teks, redaksi menghapusnya.", "Redact PDF membuka file asli, sehingga hasil edit di sini tidak ikut. Lanjutkan?"],
+  vi: ["Xóa thông tin nhạy cảm", "Xóa vĩnh viễn văn bản nhạy cảm bằng Redact PDF. Chỉnh sửa chỉ che chữ, còn che thông tin sẽ xóa hẳn.", "Redact PDF mở tệp gốc nên các chỉnh sửa ở đây sẽ không được đưa vào. Tiếp tục?"],
+  hi: ["संवेदनशील जानकारी हटाएँ", "Redact PDF से संवेदनशील टेक्स्ट हमेशा के लिए हटाएँ। एडिट केवल टेक्स्ट को ढकता है, रेडैक्शन उसे मिटा देता है।", "Redact PDF मूल फ़ाइल खोलता है, इसलिए यहाँ किए गए बदलाव शामिल नहीं होंगे। जारी रखें?"],
+  ar: ["إزالة المعلومات الحساسة", "أزل النص الحساس نهائيًا باستخدام Redact PDF. التحرير يغطي النص فقط، أما التنقيح فيحذفه.", "يفتح Redact PDF الملف الأصلي، لذا لن تُضمَّن التعديلات التي أجريتها هنا. هل تريد المتابعة؟"],
+  tr: ["Hassas bilgiyi kaldır", "Hassas metni Redact PDF ile kalıcı olarak kaldırın. Düzenleme metni yalnızca kapatır, karartma siler.", "Redact PDF orijinal dosyayı açar, bu yüzden buradaki düzenlemeler dahil edilmez. Devam edilsin mi?"],
+  ru: ["Удалить конфиденциальные данные", "Безвозвратно удалите конфиденциальный текст с помощью Redact PDF. Редактирование лишь закрашивает текст, редактирование для скрытия удаляет его.", "Redact PDF открывает исходный файл, поэтому внесённые здесь правки не попадут в результат. Продолжить?"],
+  pl: ["Usuń dane wrażliwe", "Trwale usuń wrażliwy tekst za pomocą Redact PDF. Edycja tylko zakrywa tekst, redakcja go usuwa.", "Redact PDF otwiera oryginalny plik, więc zmiany wprowadzone tutaj nie zostaną uwzględnione. Kontynuować?"],
+  ja: ["機密情報を削除", "Redact PDFで機密テキストを完全に削除します。編集は文字を覆うだけですが、墨消しは削除します。", "Redact PDFは元のファイルを開くため、ここでの編集は反映されません。続行しますか？"],
+}
+
 function ToolbarButton({ onClick, disabled, active, title, children, className = "" }) {
   return (
     <button
@@ -446,7 +468,8 @@ function ToolbarButton({ onClick, disabled, active, title, children, className =
 export default function EditPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
+  const RT = REDACT_TX[locale] || REDACT_TX.en
   const { authFetch } = useAuth()
   const { ready: pdfReady, renderPagesWithText } = usePdfTextPages()
 
@@ -518,6 +541,17 @@ export default function EditPreview() {
   }, [pages])
   const totalLines = useMemo(() => pages.reduce((s, p) => s + p.lines.length, 0), [pages])
   const changedCount = Object.values(edits).filter(editDiffers).length + newItems.filter((n) => n.text.trim()).length
+
+  // Hand the original PDF to Redact PDF (true redaction). Unsaved edits are not carried over.
+  const goRedact = () => {
+    if (!editPdfStore.file) return
+    if (changedCount > 0 && !window.confirm(RT[2])) return
+    redactPdfStore.file = editPdfStore.file
+    redactPdfStore.name = editPdfStore.name
+    redactPdfStore.size = editPdfStore.size
+    sessionStorage.setItem("redactPdfReady", "1")
+    router.push("/redact-pdf/preview")
+  }
 
   // ── History (one undo step per edit session / action) ─────────────────────
   // Snapshots are normalised (no untouched edit entries, no empty new boxes) so
@@ -858,6 +892,15 @@ export default function EditPreview() {
             <ToolbarButton onClick={() => setHighlight((v) => !v)} active={highlight} title={t("editPdf.preview.highlightToggle")} className="hidden sm:inline-flex">
               <Highlighter className="w-4 h-4" />
             </ToolbarButton>
+
+            <button
+              onClick={goRedact}
+              title={RT[1]}
+              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all"
+              data-testid="edit-to-redact"
+            >
+              <EyeOff className="w-4 h-4" /><span className="hidden lg:inline">{RT[0]}</span>
+            </button>
 
             <div className="h-6 w-px bg-slate-200 mx-0.5" />
             <ToolbarButton onClick={undo} disabled={!past.length} title={`${t("editPdf.preview.undo")} (Ctrl+Z)`}><Undo2 className="w-4 h-4" /></ToolbarButton>

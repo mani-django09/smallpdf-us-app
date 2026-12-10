@@ -1,4 +1,4 @@
-﻿// pages/ocr-pdf/index.js
+// pages/ocr-pdf/index.js
 // OCR PDF — Extract searchable text from scanned/image-based PDFs.
 // Free: 10 MB · 2 pages · 1 OCR/day · Standard speed
 // Pro : 100 MB+ · Unlimited pages · Batch OCR · Word/TXT export · Priority queue
@@ -20,6 +20,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // ── In-memory file store — survives client-side Next.js navigation ────────────
 export const ocrPdfStore = {
@@ -217,6 +218,7 @@ export default function OcrPdf() {
                   onClick={() => document.getElementById("ocr-file-upload").click()}
                 >
                   <input type="file" id="ocr-file-upload" className="hidden" accept=".pdf,application/pdf" multiple onChange={handleFileChange} />
+<PlanLimitsNote tool="ocr-pdf" />
                   <div className="p-6 sm:p-10 text-center">
                     <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-violet-600 rounded-2xl mb-3 sm:mb-4 shadow-lg animate-float">
                       <ScanText className="w-8 h-8 text-white" />

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -10,6 +10,7 @@ import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import HeaderAd from "../../components/HeaderAd"
 import { Upload, AlertCircle, ChevronDown, Trash2, Minimize2 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 export default function CompressImage() {
   const router = useLocalizedRouter()
@@ -279,6 +280,7 @@ export default function CompressImage() {
                   onChange={handleFileChange}
                   className="hidden"
                 />
+<PlanLimitsNote tool="compress-image" />
               </div>
             </div>
 

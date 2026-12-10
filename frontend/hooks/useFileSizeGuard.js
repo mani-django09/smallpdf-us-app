@@ -1,4 +1,4 @@
-﻿// hooks/useFileSizeGuard.js
+// hooks/useFileSizeGuard.js
 // Client-side file-size gate that mirrors the server limits.
 //
 // Usage in any tool page:
@@ -20,72 +20,9 @@ import { useAuth } from '../context/AuthContext'
 import PremiumModal from '../components/PremiumModal'
 import { useTranslations } from '../lib/i18n'
 
-// Hard per-file cap on the server (multer) for EVERY plan, Pro included.
-const MAX_FILE_BYTES = 100 * 1024 * 1024
-
-// ── Free-tier limits (bytes) — must match pricing table ─────────────────────
-const FREE_DEFAULT = 10 * 1024 * 1024  // 10 MB fallback
-
-export const FREE_LIMITS = {
-  'ocr-pdf':          10 * 1024 * 1024,   //  10 MB
-  'merge-pdf':        25 * 1024 * 1024,   //  25 MB
-  'split-pdf':        10 * 1024 * 1024,   //  10 MB
-  'compress-pdf':     20 * 1024 * 1024,   //  20 MB
-  'unlock-pdf':       10 * 1024 * 1024,   //  10 MB
-  'rotate-pdf':       10 * 1024 * 1024,   //  10 MB
-  'protect-pdf':      10 * 1024 * 1024,   //  10 MB
-  'redact-pdf':       10 * 1024 * 1024,   //  10 MB
-  'edit-pdf':         10 * 1024 * 1024,   //  10 MB
-
-  'word-to-pdf':       5 * 1024 * 1024,   //   5 MB
-  'ppt-to-pdf':        5 * 1024 * 1024,   //   5 MB
-  'excel-to-pdf':      5 * 1024 * 1024,   //   5 MB
-  'pdf-to-word':       5 * 1024 * 1024,   //   5 MB
-  'pdf-to-ppt':        5 * 1024 * 1024,   //   5 MB
-  'pdf-to-excel':      5 * 1024 * 1024,   //   5 MB
-
-  'pdf-to-jpg':        5 * 1024 * 1024,   //   5 MB
-  'pdf-to-png':        5 * 1024 * 1024,   //   5 MB
-  'jpg-to-pdf':        5 * 1024 * 1024,   //   5 MB
-  'png-to-pdf':        5 * 1024 * 1024,   //   5 MB
-  'webp-to-png':       5 * 1024 * 1024,   //   5 MB
-  'png-to-webp':       5 * 1024 * 1024,   //   5 MB
-  'heic-to-jpg':      10 * 1024 * 1024,   //  10 MB
-  'heic-to-png':      10 * 1024 * 1024,   //  10 MB
-  'compress-image':   15 * 1024 * 1024,   //  15 MB
-}
-
-// ── Starter-tier limits (bytes) — must match pricing table ───────────────────
-const STARTER_DEFAULT = 100 * 1024 * 1024  // 100 MB for PDF tools
-
-export const STARTER_LIMITS = {
-  // PDF tools: 100 MB
-  'merge-pdf':     200 * 1024 * 1024,   // 200 MB
-  'split-pdf':     100 * 1024 * 1024,   // 100 MB
-  'compress-pdf':  100 * 1024 * 1024,   // 100 MB
-  'unlock-pdf':    100 * 1024 * 1024,   // 100 MB
-  'rotate-pdf':    100 * 1024 * 1024,   // 100 MB
-  'protect-pdf':   100 * 1024 * 1024,   // 100 MB
-  'redact-pdf':    100 * 1024 * 1024,   // 100 MB
-  'edit-pdf':      100 * 1024 * 1024,   // 100 MB
-  // Office conversions: 20 MB
-  'word-to-pdf':    20 * 1024 * 1024,   //  20 MB
-  'ppt-to-pdf':     20 * 1024 * 1024,   //  20 MB
-  'excel-to-pdf':   20 * 1024 * 1024,   //  20 MB
-  'pdf-to-word':    20 * 1024 * 1024,   //  20 MB
-  'pdf-to-ppt':     20 * 1024 * 1024,   //  20 MB
-  'pdf-to-excel':   20 * 1024 * 1024,   //  20 MB
-  // Image tools: 20 MB
-  'pdf-to-jpg':     20 * 1024 * 1024,   //  20 MB
-  'pdf-to-png':     20 * 1024 * 1024,   //  20 MB
-  'jpg-to-pdf':     20 * 1024 * 1024,   //  20 MB
-  'png-to-pdf':     20 * 1024 * 1024,   //  20 MB
-  'webp-to-png':    20 * 1024 * 1024,   //  20 MB
-  'png-to-webp':    20 * 1024 * 1024,   //  20 MB
-  'heic-to-jpg':    40 * 1024 * 1024,   //  40 MB
-  'heic-to-png':    40 * 1024 * 1024,   //  40 MB
-  'compress-image': 20 * 1024 * 1024,   //  20 MB
-}
+// Limits live in lib/planLimits.js (single source, mirrored by the backend).
+import { MAX_FILE_BYTES, FREE_DEFAULT, STARTER_DEFAULT, FREE_LIMITS, STARTER_LIMITS } from '../lib/planLimits'
+export { FREE_LIMITS, STARTER_LIMITS }
 
 function fmtMB(bytes) {
   const mb = bytes / (1024 * 1024)

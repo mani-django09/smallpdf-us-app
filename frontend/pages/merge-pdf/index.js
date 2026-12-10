@@ -1,4 +1,4 @@
-﻿import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -19,6 +19,7 @@ import {
   ChevronDown,
   Layers,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory store — File objects survive client-side navigation within the same tab.
 // Avoids sessionStorage base64 bloat that causes QuotaExceededError on large PDFs.
@@ -310,6 +311,7 @@ const router = useLocalizedRouter()
                           multiple
                           onChange={handleFileChange}
                         />
+<PlanLimitsNote tool="merge-pdf" />
 
                         <div className="p-6 sm:p-10 text-center">
                           <div className="mb-3">

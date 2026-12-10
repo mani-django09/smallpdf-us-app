@@ -17,6 +17,7 @@ import { useSubscription } from '../hooks/useSubscription'
 import { track } from '../lib/funnel'
 import { useTranslations } from '../lib/i18n'
 import { getPageMessages } from '../lib/i18nLoader'
+import { PRICING_TOOL_GROUPS, BATCH_LIMITS, RETENTION_HOURS, MAX_FILE_MB, describeLimits, maxFilesFor } from '../lib/planLimits'
 
 // ── Plan definitions ──────────────────────────────────────────────────────────
 // yearly = monthly × 10  (2 months free = ~17% off)
@@ -107,16 +108,38 @@ const PLANS = [
   },
 ]
 
-// ── Compare rows — values that stay the same in every locale ──────────────────
-// (sizes, counts). Only the label keys and special string values are translated.
+// ── Compare rows + per-tool tables are GENERATED from lib/planLimits.js ──────
+// (the same numbers the upload boxes and the backend enforce). Only labels and
+// special string values ('unlimited', 'priority', ...) are translated.
+const toolKeys = PRICING_TOOL_GROUPS.flatMap((g) => g.tools.map(([, k]) => k))
+const rangeMb = (plan, keys) => {
+  const v = keys.map((k) => describeLimits(k, plan).perFileMb)
+  const lo = Math.min(...v), hi = Math.max(...v)
+  return lo === hi ? `${lo} MB` : `${lo}–${hi} MB`
+}
+const rangeFiles = (plan) => {
+  const v = toolKeys.map((k) => maxFilesFor(k, plan)).filter((n) => n != null && n < 999)
+  const lo = Math.min(...v), hi = Math.max(...v)
+  return lo === hi ? `${lo} files` : `${lo}–${hi} files`
+}
+const PDF_KEYS = PRICING_TOOL_GROUPS[0].tools.map(([, k]) => k)
+const OFFICE_KEYS = PRICING_TOOL_GROUPS[1].tools.map(([, k]) => k)
+const IMAGE_KEYS = PRICING_TOOL_GROUPS[2].tools.map(([, k]) => k)
+const totalRange = (plan, keys) => {
+  const v = keys.map((k) => describeLimits(k, plan).perFileMb) // per-file cap (Merge's 200 MB is a combined size, noted in the plan card)
+  const lo = Math.min(...v), hi = Math.max(...v)
+  return lo === hi ? `${lo} MB` : `${lo}–${hi} MB`
+}
+
 const COMPARE_ROW_DEFS = [
   { labelKey: 'dailyUses',        free: 'fivePerDay', starter: 'unlimited',   pro: 'unlimited' },
-  { labelKey: 'pdfToolSize',      free: '10–25 MB',  starter: '100–200 MB',   pro: '100 MB'    },
-  { labelKey: 'officeConversions',free: '5 MB',      starter: '20 MB',        pro: '100 MB'    },
-  { labelKey: 'imageTools',       free: '5–15 MB',   starter: '20 MB',        pro: '100 MB'    },
-  { labelKey: 'batchFiles',       free: '1–5 files', starter: '10 files',     pro: '10–20 files' },
+  // Per-file cap is 100 MB for everyone; Free/Starter are also capped on the combined size of a batch.
+  { labelKey: 'pdfToolSize',      free: totalRange('free', PDF_KEYS),   starter: totalRange('starter', PDF_KEYS),   pro: `${MAX_FILE_MB} MB` },
+  { labelKey: 'officeConversions',free: totalRange('free', OFFICE_KEYS), starter: totalRange('starter', OFFICE_KEYS), pro: `${MAX_FILE_MB} MB` },
+  { labelKey: 'imageTools',       free: totalRange('free', IMAGE_KEYS),  starter: totalRange('starter', IMAGE_KEYS),  pro: `${MAX_FILE_MB} MB` },
+  { labelKey: 'batchFiles',       free: rangeFiles('free'), starter: rangeFiles('starter'), pro: rangeFiles('pro') },
   { labelKey: 'processingSpeed',  free: 'standard',  starter: 'standard',     pro: 'priority'  },
-  { labelKey: 'fileRetention',    free: '1 hour',    starter: '24 hours',     pro: '48 hours'  },
+  { labelKey: 'fileRetention',    free: `${RETENTION_HOURS.free} hour`, starter: `${RETENTION_HOURS.starter} hours`, pro: `${RETENTION_HOURS.pro} hours` },
   { labelKey: 'ads',              free: 'yes',       starter: 'none',         pro: 'none'      },
   { labelKey: 'apiAccess',        free: true,        starter: true,           pro: true        },
   { labelKey: 'teamSeats',        free: false,       starter: false,          pro: false       },
@@ -124,47 +147,27 @@ const COMPARE_ROW_DEFS = [
 ]
 
 // ── Per-tool limits — tool names stay in EN (they are brand names) ──────────
-const TOOL_GROUPS_DEF = [
-  {
-    groupKey: 'pdfTools',
-    tools: [
-      { name: 'OCR PDF',      free: { size: '10 MB',  batch: '1 file · 2 pages · 1/day' }, starter: { size: '100 MB',  batch: '10 files' }, pro: { size: '100 MB', batch: '10 files'  } },
-      { name: 'Merge PDF',    free: { size: '25 MB',  batch: '2 files'  }, starter: { size: '200 MB',  batch: '10 files' }, pro: { size: '100 MB', batch: 'Unlimited' } },
-      { name: 'Split PDF',    free: { size: '10 MB',  batch: '1 file'   }, starter: { size: '100 MB',  batch: '10 files' }, pro: { size: '100 MB', batch: '10 files'  } },
-      { name: 'Compress PDF', free: { size: '20 MB',  batch: '2 files'  }, starter: { size: '100 MB',  batch: '10 files' }, pro: { size: '100 MB', batch: '10 files'  } },
-      { name: 'Rotate PDF',   free: { size: '10 MB',  batch: '-'        }, starter: { size: '100 MB',  batch: '-'        }, pro: { size: '100 MB', batch: '-'          } },
-      { name: 'Unlock PDF',   free: { size: '10 MB',  batch: '5 files'  }, starter: { size: '100 MB',  batch: '10 files' }, pro: { size: '100 MB', batch: '20 files'   } },
-      { name: 'Protect PDF',  free: { size: '10 MB',  batch: '-'        }, starter: { size: '100 MB',  batch: '-'        }, pro: { size: '100 MB', batch: '-'          } },
-      { name: 'Redact PDF',   free: { size: '10 MB',  batch: '-'        }, starter: { size: '100 MB',  batch: '-'        }, pro: { size: '100 MB', batch: '-'          } },
-      { name: 'Edit PDF',     free: { size: '10 MB',  batch: '-'        }, starter: { size: '100 MB',  batch: '-'        }, pro: { size: '100 MB', batch: '-'          } },
-    ],
-  },
-  {
-    groupKey: 'officeConversions',
-    tools: [
-      { name: 'Word → PDF',   free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'PPT → PDF',    free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'Excel → PDF',  free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'PDF → Word',   free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'PDF → PPT',    free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'PDF → Excel',  free: { size: '5 MB', batch: '1 file'  }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-    ],
-  },
-  {
-    groupKey: 'imageTools',
-    tools: [
-      { name: 'PDF → JPG',       free: { size: '5 MB',  batch: '2 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '10 files' } },
-      { name: 'PDF → PNG',       free: { size: '5 MB',  batch: '-'       }, starter: { size: '20 MB', batch: '-'        }, pro: { size: '100 MB', batch: '-'         } },
-      { name: 'JPG → PDF',       free: { size: '5 MB',  batch: '2 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'PNG → PDF',       free: { size: '5 MB',  batch: '5 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'WebP → PNG',      free: { size: '5 MB',  batch: '2 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'PNG → WebP',      free: { size: '5 MB',  batch: '2 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'Compress Image',  free: { size: '15 MB', batch: '2 files' }, starter: { size: '20 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'HEIC → JPG',      free: { size: '10 MB', batch: '5 files' }, starter: { size: '40 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-      { name: 'HEIC → PNG',      free: { size: '10 MB', batch: '5 files' }, starter: { size: '40 MB', batch: '10 files' }, pro: { size: '100 MB', batch: '20 files' } },
-    ],
-  },
-]
+const filesCell = (tool, plan) => {
+  const n = maxFilesFor(tool, plan)
+  if (n == null || n <= 1 && !BATCH_LIMITS[tool]) return '-'
+  if (n >= 999) return 'Unlimited'
+  const d = describeLimits(tool, plan)
+  const base = n === 1 ? '1 file' : `${n} files`
+  return plan === 'free' && d.ocrMaxPages ? `${base} · ${d.ocrMaxPages} pages · 1/day` : base
+}
+const sizeCell = (tool, plan) => {
+  const d = describeLimits(tool, plan)
+  return `${d.totalMb ?? d.perFileMb} MB`
+}
+const TOOL_GROUPS_DEF = PRICING_TOOL_GROUPS.map((g) => ({
+  groupKey: g.groupKey,
+  tools: g.tools.map(([name, key]) => ({
+    name,
+    free:    { size: sizeCell(key, 'free'),    batch: BATCH_LIMITS[key] ? filesCell(key, 'free')    : '-' },
+    starter: { size: sizeCell(key, 'starter'), batch: BATCH_LIMITS[key] ? filesCell(key, 'starter') : '-' },
+    pro:     { size: `${MAX_FILE_MB} MB`,      batch: BATCH_LIMITS[key] ? filesCell(key, 'pro')     : '-' },
+  })),
+}))
 
 // "10 files", "1–5 files", "1 file · 2 pages · 1/day", "24 hours" → the visitor's language (sizes like "10 MB" stay).
 function localizeLimit(str, t) {
@@ -617,7 +620,7 @@ export default function PricingPage() {
         url: 'https://smallpdf.us/',
         offers: [
           usd('Free', '0', 1, '5 conversions per day, no account needed. Ads shown; PDF tools up to 10 MB per file (Merge 25 MB, Compress 20 MB), Office and image conversions 5-15 MB.'),
-          usd('Starter (monthly)', '9.00', 1, 'No ads, 100 MB per file for PDF tools (200 MB for Merge), 20 MB for Office and image conversions, 10 files per batch, files kept 24 hours.'),
+          usd('Starter (monthly)', '9.00', 1, 'No ads, 100 MB per file for PDF tools (200 MB combined for Merge), 20 MB for Office and image conversions, 10 files per batch, files kept 24 hours.'),
           usd('Starter (yearly)', '90.00', 12, 'Same as Starter, billed yearly (2 months free).'),
           usd('Pro (monthly)', '19.00', 1, 'Everything in Starter, files up to 100 MB on all tools, batches of 10 to 20 files, priority queue, files kept 48 hours.'),
           usd('Pro (yearly)', '190.00', 12, 'Same as Pro, billed yearly (2 months free).'),

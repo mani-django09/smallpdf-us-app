@@ -174,7 +174,7 @@
     "items": {
       "bigger": {
         "title": "Tệp lớn hơn",
-        "desc": "Tối đa 200 MB, tùy công cụ, với Starter - không giới hạn với Pro. Không còn bị chặn giữa chừng công việc."
+        "desc": "Tối đa 100 MB mỗi tệp với Starter và Pro (tổng 200 MB khi ghép). Không còn bị chặn giữa chừng."
       },
       "batch": {
         "title": "Xử lý hàng loạt",

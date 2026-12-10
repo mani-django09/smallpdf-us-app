@@ -49,7 +49,7 @@
       },
       {
         "title": "Confidentialité zéro connaissance",
-        "desc": "TLS 1.3 en transit, conteneurs de calcul isolés par tâche, suppression automatique sous 1 heure (gratuit) ou 72 heures (payant). Nous ne lisons ni ne partageons le contenu de vos documents."
+        "desc": "TLS 1.3 en transit, conteneurs de calcul isolés par tâche, suppression automatique sous 1 heure (gratuit) ou 24–48 heures (payant). Nous ne lisons ni ne partageons le contenu de vos documents."
       },
       {
         "title": "Export Word et TXT (Pro)",
@@ -140,7 +140,7 @@
       },
       {
         "q": "Mon PDF est-il gardé privé et sécurisé ?",
-        "a": "La confidentialité est au cœur de la conception de SmallPDF.us. Chaque envoi transite avec un chiffrement TLS 1.3. Votre fichier est traité dans un conteneur de calcul isolé à usage unique, détruit immédiatement après la fin de votre tâche. Les fichiers de l'offre gratuite sont définitivement supprimés sous 1 heure, ceux des offres payantes sous 72 heures. Nous ne lisons, n'indexons, ne partageons ni ne vendons le contenu de vos documents, et nous le supprimons selon le calendrier ci-dessus. Vous pouvez consulter notre Politique de confidentialité pour tous les détails."
+        "a": "La confidentialité est au cœur de la conception de SmallPDF.us. Chaque envoi transite avec un chiffrement TLS 1.3. Votre fichier est traité dans un conteneur de calcul isolé à usage unique, détruit immédiatement après la fin de votre tâche. Les fichiers de l'offre gratuite sont définitivement supprimés sous 1 heure, ceux des offres payantes sous 24–48 heures. Nous ne lisons, n'indexons, ne partageons ni ne vendons le contenu de vos documents, et nous le supprimons selon le calendrier ci-dessus. Vous pouvez consulter notre Politique de confidentialité pour tous les détails."
       },
       {
         "q": "Quelles langues l'OCR prend-il en charge ?",

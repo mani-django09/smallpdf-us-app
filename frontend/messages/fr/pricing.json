@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "Fichiers plus volumineux",
-        "desc": "Jusqu'à 200 Mo selon l'outil avec Starter, illimité avec Pro. Fini les blocages en plein travail."
+        "desc": "Jusqu'à 100 Mo par fichier avec Starter et Pro (200 Mo au total pour la fusion). Fini les blocages en plein travail."
       },
       "batch": {
         "title": "Traitement par lot",

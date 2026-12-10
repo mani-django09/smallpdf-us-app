@@ -21,7 +21,7 @@
     "freeLimits": "Grátis:",
     "freeLimitsValue": "10 MB · 2 páginas · 1/dia",
     "proLimits": "Pro:",
-    "proLimitsValue": "100 MB+ · Páginas ilimitadas · OCR em lote",
+    "proLimitsValue": "100 MB · Páginas ilimitadas · OCR em lote",
     "preparing": "Preparando OCR…",
     "preparingSubtitle": "Enviando e enfileirando seu documento",
     "errorOnlyPdf": "Apenas arquivos PDF são aceitos. Carregue um arquivo .pdf.",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Privacidade zero-knowledge",
-        "desc": "TLS 1.3 em trânsito, contêineres de computação isolados por tarefa, exclusão automática em até 1 hora (gratuito) ou 72 horas (pago). Não lemos nem compartilhamos o conteúdo dos seus documentos."
+        "desc": "TLS 1.3 em trânsito, contêineres de computação isolados por tarefa, exclusão automática em até 1 hora (gratuito) ou 24–48 horas (pago). Não lemos nem compartilhamos o conteúdo dos seus documentos."
       },
       {
         "title": "Exportação Word e TXT (Pro)",
@@ -140,7 +140,7 @@
       },
       {
         "q": "Meu PDF é mantido privado e seguro?",
-        "a": "A privacidade é fundamental na forma como o SmallPDF.us foi construído. Todo envio trafega com criptografia TLS 1.3. Seu arquivo é processado em um contêiner de computação isolado e de uso único, destruído logo após a conclusão da tarefa. Arquivos do plano gratuito são excluídos permanentemente em até 1 hora; os de planos pagos, em até 72 horas. Não lemos, indexamos, compartilhamos nem vendemos o conteúdo dos seus documentos, e o excluímos conforme o cronograma acima. Você pode consultar nossa Política de Privacidade para ver todos os detalhes."
+        "a": "A privacidade é fundamental na forma como o SmallPDF.us foi construído. Todo envio trafega com criptografia TLS 1.3. Seu arquivo é processado em um contêiner de computação isolado e de uso único, destruído logo após a conclusão da tarefa. Arquivos do plano gratuito são excluídos permanentemente em até 1 hora; os de planos pagos, em até 24–48 horas. Não lemos, indexamos, compartilhamos nem vendemos o conteúdo dos seus documentos, e o excluímos conforme o cronograma acima. Você pode consultar nossa Política de Privacidade para ver todos os detalhes."
       },
       {
         "q": "Quais idiomas o OCR suporta?",

@@ -28,32 +28,9 @@ import { useState, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import BatchLimitModal from '../components/BatchLimitModal'
 
-// ── Per-tool limits — keep in sync with middleware/batchLimiter.js ────────────
-// Pricing: Free=per-tool, Starter=10, Pro=20, Agency=50 files per batch
-// Must match backend/middleware/batchLimiter.js exactly
-export const BATCH_LIMITS = {
-  'ocr-pdf':        { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'merge-pdf':      { free: 2,  starter: 10, pro: 999, ent: 999 }, // Unlimited
-  'split-pdf':      { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'compress-pdf':   { free: 2,  starter: 10, pro: 10,  ent: 10  },
-  'unlock-pdf':     { free: 5,  starter: 10, pro: 20,  ent: 20  },
-  'word-to-pdf':    { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'ppt-to-pdf':     { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'excel-to-pdf':   { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'pdf-to-word':    { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'pdf-to-ppt':     { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'pdf-to-excel':   { free: 1,  starter: 10, pro: 10,  ent: 10  },
-  'pdf-to-jpg':     { free: 2,  starter: 10, pro: 10,  ent: 10  },
-  'jpg-to-pdf':     { free: 2,  starter: 10, pro: 20,  ent: 20  },
-  'png-to-pdf':     { free: 5,  starter: 10, pro: 20,  ent: 20  },
-  'compress-image': { free: 2,  starter: 10, pro: 20,  ent: 20  },
-  'webp-to-png':    { free: 2,  starter: 10, pro: 20,  ent: 20  },
-  'png-to-webp':    { free: 2,  starter: 10, pro: 20,  ent: 20  },
-  'heic-to-jpg':    { free: 5,  starter: 10, pro: 20,  ent: 20  },
-  'heic-to-png':    { free: 5,  starter: 10, pro: 20,  ent: 20  },
-  'rotate-pdf':     { free: 1,  starter: 10, pro: 20,  ent: 20  },
-  'protect-pdf':    { free: 1,  starter: 10, pro: 20,  ent: 20  },
-}
+// Per-tool limits live in lib/planLimits.js (single source, mirrored by backend/middleware/batchLimiter.js).
+import { BATCH_LIMITS } from '../lib/planLimits'
+export { BATCH_LIMITS }
 
 function getAllowedCount(limits, user) {
   if (!limits) return Infinity

@@ -1,4 +1,4 @@
-﻿import { useState, useCallback, useEffect, useRef } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -9,6 +9,7 @@ import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Module-level store for File objects — survives navigation within the session
 // but avoids bloating sessionStorage with base64 data (Bug #8 fix)
@@ -580,6 +581,7 @@ export default function PdfToWord() {
                         multiple
                         onChange={handleFileChange}
                       />
+<PlanLimitsNote tool="pdf-to-word" />
 
                       <div className="p-6 sm:p-10 text-center">
                         <div className="mb-3">

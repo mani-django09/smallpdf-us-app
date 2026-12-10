@@ -1,4 +1,4 @@
-﻿import { useState, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { getApiUrl } from "../../lib/getApiUrl"
 import Layout from "../../components/Layout"
@@ -22,6 +22,7 @@ import {
   Sparkles,
   Monitor,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 export default function PDFtoPNG() {
 const router = useLocalizedRouter()
@@ -326,6 +327,7 @@ const router = useLocalizedRouter()
                       multiple
                       onChange={handleFileChange}
                     />
+<PlanLimitsNote tool="pdf-to-png" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

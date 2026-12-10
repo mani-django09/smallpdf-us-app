@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "Größere Dateien",
-        "desc": "Je nach Tool bis zu 200 MB im Starter-Tarif, unbegrenzt in Pro. Schluss mit Abbrüchen mitten im Arbeitsablauf."
+        "desc": "Bis zu 100 MB pro Datei in Starter und Pro (200 MB insgesamt beim Zusammenführen). Schluss mit Abbrüchen mitten im Arbeitsablauf."
       },
       "batch": {
         "title": "Stapelverarbeitung",

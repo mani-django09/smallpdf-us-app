@@ -14,6 +14,7 @@ import {
   Upload, PenLine, AlertCircle, CheckCircle2, Shield, Zap, Clock,
   ChevronDown, Type, Sparkles, Gift,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory store — the File object survives client-side nav to /preview within
 // the same tab (no base64 / sessionStorage bloat for large PDFs).
@@ -130,6 +131,7 @@ export default function EditPdf() {
                 type="file" id="edit-upload" accept=".pdf,application/pdf" className="hidden" disabled={isProcessing}
                 onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = "" }}
               />
+<PlanLimitsNote tool="edit-pdf" />
               {isProcessing ? (
                 <div className="space-y-3 py-2">
                   <div className="w-16 h-16 mx-auto bg-gradient-to-br from-blue-600 to-slate-900 rounded-xl flex items-center justify-center shadow-lg animate-pulse">

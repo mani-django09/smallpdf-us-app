@@ -31,6 +31,8 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import { printBlob, printFile } from "../../lib/fileActions"
+import CompressVerify from "../../components/CompressVerify"
+import { loadStash, clearStash } from "../../lib/fileStash"
 
 export default function DownloadCompressPdf() {
   const router = useLocalizedRouter()
@@ -51,6 +53,8 @@ export default function DownloadCompressPdf() {
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [expired, setExpired] = useState(false)
   const [downloadError, setDownloadError] = useState("")
+  const [originals, setOriginals] = useState(null)        // original files kept in this browser (IndexedDB)
+  const [originalsChecked, setOriginalsChecked] = useState(false)
 
   // Upsell — auth + india detection
   const { user } = useAuth()
@@ -97,6 +101,13 @@ export default function DownloadCompressPdf() {
   useEffect(() => {
     const ts = parseInt(String(jobId || "").split("-")[0], 10)
     if (ts > 1e12) setCountdown(Math.max(0, Math.floor(3600 - (Date.now() - ts) / 1000)))
+  }, [jobId])
+
+  useEffect(() => {
+    if (!jobId) return
+    let dead = false
+    loadStash(String(jobId)).then((f) => { if (!dead) { setOriginals(f); setOriginalsChecked(true) } })
+    return () => { dead = true }
   }, [jobId])
 
   useEffect(() => {
@@ -170,6 +181,7 @@ export default function DownloadCompressPdf() {
   }
 
   const handleCompressAnother = () => {
+    if (jobId) clearStash(String(jobId))
     sessionStorage.removeItem("uploadedPdfFiles")
     sessionStorage.removeItem("pdfCompressResult")
     sessionStorage.removeItem("compressionLevel")
@@ -220,6 +232,7 @@ export default function DownloadCompressPdf() {
 
   const handleDelete = () => {
     if (!window.confirm(t("fileActions.deleteConfirm"))) return
+    if (jobId) clearStash(String(jobId))
     sessionStorage.removeItem("uploadedPdfFiles")
     sessionStorage.removeItem("pdfCompressResult")
     sessionStorage.removeItem("compressionLevel")
@@ -440,23 +453,9 @@ export default function DownloadCompressPdf() {
                     </div>
                   )}
 
-                  {/* Target size outcome (preview page "Target size" mode) */}
-                  {compressResult?.targetSizeKB > 0 && typeof compressResult?.targetReached === "boolean" && (
-                    <div className={`mt-4 rounded-xl border p-3 text-sm ${compressResult.targetReached ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
-                      {compressResult.targetReached
-                        ? t('compressPdf.download.targetReached', { kb: compressResult.targetSizeKB })
-                        : compressResult.minSizeKB > 0
-                          ? t('compressPdf.download.targetMissedMin', { kb: compressResult.targetSizeKB, min: compressResult.minSizeKB })
-                          : t('compressPdf.download.targetMissed', { kb: compressResult.targetSizeKB })}
-                      {!compressResult.targetReached && (
-                        <button
-                          onClick={() => router.push("/split-pdf")}
-                          className="mt-2 block font-semibold underline"
-                        >
-                          {t('compressPdf.download.splitCta')}
-                        </button>
-                      )}
-                    </div>
+                  {/* Check the result: sizes, limit pass/fail, readable preview, change target / remove pages */}
+                  {compressResult && (
+                    <CompressVerify result={compressResult} jobId={jobId} originals={originals} originalsChecked={originalsChecked} />
                   )}
 
                   {/* Stats */}

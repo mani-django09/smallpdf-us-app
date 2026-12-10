@@ -174,7 +174,7 @@
     "items": {
       "bigger": {
         "title": "Bigger files",
-        "desc": "Up to 200 MB, depending on the tool, on Starter - unlimited on Pro. Stop getting blocked mid-workflow."
+        "desc": "Up to 100 MB per file on Starter and Pro (200 MB combined for Merge). Stop getting blocked mid-workflow."
       },
       "batch": {
         "title": "Batch processing",

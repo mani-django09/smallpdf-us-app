@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "Archivos más grandes",
-        "desc": "Hasta 200 MB según la herramienta en Starter, ilimitado en Pro. Se acabó quedarte a medias en pleno trabajo."
+        "desc": "Hasta 100 MB por archivo en Starter y Pro (200 MB en total al combinar). Deja de toparte con bloqueos a mitad de tu trabajo."
       },
       "batch": {
         "title": "Procesamiento por lotes",

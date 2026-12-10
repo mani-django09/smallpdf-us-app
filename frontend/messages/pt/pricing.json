@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "Arquivos maiores",
-        "desc": "Até 200 MB, dependendo da ferramenta, no Starter e ilimitado no Pro. Chega de travar no meio do trabalho."
+        "desc": "Até 100 MB por arquivo no Starter e no Pro (200 MB no total ao mesclar). Chega de ser bloqueado no meio do trabalho."
       },
       "batch": {
         "title": "Processamento em lote",

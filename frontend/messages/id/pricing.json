@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "File lebih besar",
-        "desc": "Hingga 200 MB tergantung alatnya di Starter, tanpa batas di Pro. Tidak lagi terhenti di tengah pekerjaan."
+        "desc": "Hingga 100 MB per file di Starter dan Pro (200 MB total untuk Gabung). Tidak lagi terhenti di tengah pekerjaan."
       },
       "batch": {
         "title": "Pemrosesan massal",

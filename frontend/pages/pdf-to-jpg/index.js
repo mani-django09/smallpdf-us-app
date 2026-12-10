@@ -1,4 +1,4 @@
-﻿import { useState, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -22,6 +22,7 @@ import {
   Camera,
   Layers,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Picked file stays in memory for the preview page (see note in handler).
 export const pdfToJpgStore = { file: null }
@@ -324,6 +325,7 @@ export default function PDFToJPG() {
               onChange={handleFileChange}
               disabled={isProcessing}
             />
+<PlanLimitsNote tool="pdf-to-jpg" />
 
             <div
               onDragEnter={handleDrag}

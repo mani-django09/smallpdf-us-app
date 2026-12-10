@@ -1,4 +1,4 @@
-﻿import { useState, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -10,6 +10,7 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Store raw File objects in memory — no base64 conversion, no sessionStorage size limit
 // File objects survive Next.js client-side navigation within the same tab
@@ -304,6 +305,7 @@ export default function CompressPdf() {
                       multiple
                       onChange={handleFileChange}
                     />
+<PlanLimitsNote tool="compress-pdf" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

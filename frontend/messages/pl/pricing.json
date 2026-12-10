@@ -174,7 +174,7 @@
     "items": {
       "bigger": {
         "title": "Większe pliki",
-        "desc": "Do 100 MB na plik (200 MB przy łączeniu PDF), zależnie od narzędzia i planu. Koniec z blokadą w połowie pracy."
+        "desc": "Do 100 MB na plik w Starter i Pro (200 MB łącznie przy scalaniu). Koniec z blokadami w środku pracy."
       },
       "batch": {
         "title": "Przetwarzanie wsadowe",

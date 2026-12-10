@@ -1,4 +1,4 @@
-﻿import { useState, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -9,6 +9,7 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory file store - avoids sessionStorage quota errors with large images.
 // Survives Next.js client-side navigation within the same tab.
@@ -313,6 +314,7 @@ const router = useLocalizedRouter()
                       onChange={handleFileChange}
                       aria-label="Upload JPG or JPEG files"
                     />
+<PlanLimitsNote tool="jpg-to-pdf" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

@@ -10,6 +10,7 @@ import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import { Upload, ImageIcon, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, FileImage } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Picked files stay in memory for the preview page. They used to be base64'd
 // into sessionStorage (~5 MB quota): two ordinary iPhone photos (2–5 MB each)
@@ -205,6 +206,7 @@ export default function HeicToJpg() {
                     style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input type="file" id="file-upload" className="hidden" accept=".heic,.heif,image/heic,image/heif" multiple onChange={handleFileChange} />
+<PlanLimitsNote tool="heic-to-jpg" />
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
                         <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-orange-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">

@@ -5177,6 +5177,29 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
     const targetResults = []
     const targetMinSizes = [] // floors of files that could not reach the target
 
+    // Optional: drop pages first (form field removePages="2,5,7", 1-based, single PDF only).
+    // Lets someone shrink a PDF that cannot reach the target size as it is. The size
+    // reported as "original" stays the uploaded file's size (file.size is not touched).
+    if (typeof req.body.removePages === "string" && req.files.length === 1) {
+      const removeSet = new Set(req.body.removePages.split(",").map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= 100000))
+      if (removeSet.size) {
+        try {
+          const { PDFDocument: PageEditDoc } = require("pdf-lib")
+          const trimFile = req.files[0]
+          const srcDoc = await PageEditDoc.load(fs.readFileSync(trimFile.path))
+          const keep = [...Array(srcDoc.getPageCount()).keys()].filter((i) => !removeSet.has(i + 1))
+          if (keep.length > 0 && keep.length < srcDoc.getPageCount()) {
+            const outDoc = await PageEditDoc.create()
+            for (const pg of await outDoc.copyPages(srcDoc, keep)) outDoc.addPage(pg)
+            fs.writeFileSync(trimFile.path, await outDoc.save())
+            console.log(`  Removed ${srcDoc.getPageCount() - keep.length} page(s) before compressing`)
+          }
+        } catch (trimErr) {
+          console.warn(`  removePages skipped: ${trimErr.message}`)
+        }
+      }
+    }
+
     for (const file of req.files) {
       totalOriginalSize += file.size
 

@@ -15,6 +15,7 @@ import {
   Upload, Lock, AlertCircle, CheckCircle2, Shield, Zap, Clock,
   ChevronDown, KeyRound, ShieldCheck, MonitorSmartphone, Gift, Sparkles,
 } from "lucide-react"
+import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory store — File survives nav to /preview within the same tab.
 export const protectPdfStore = { file: null, files: [], name: "", size: 0 }
@@ -104,6 +105,7 @@ export default function ProtectPdf() {
             >
               <input type="file" id="protect-upload" accept=".pdf,application/pdf" className="hidden" disabled={isProcessing}
                 multiple onChange={(e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = "" }} />
+<PlanLimitsNote tool="protect-pdf" />
               {isProcessing ? (
                 <div className="space-y-3 py-2">
                   <div className="w-16 h-16 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg animate-pulse"><Lock className="w-8 h-8 text-white" /></div>

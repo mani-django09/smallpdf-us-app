@@ -190,7 +190,7 @@
     "items": {
       "bigger": {
         "title": "File più grandi",
-        "desc": "Fino a 200 MB a seconda dello strumento con Starter, illimitato con Pro. Basta blocchi a metà del lavoro."
+        "desc": "Fino a 100 MB per file con Starter e Pro (200 MB in totale per l'unione). Basta blocchi a metà del lavoro."
       },
       "batch": {
         "title": "Elaborazione in blocco",
