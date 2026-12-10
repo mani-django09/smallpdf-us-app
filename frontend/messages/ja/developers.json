@@ -6,6 +6,7 @@
   "heroDesc": "タスクごとにシンプルなRESTエンドポイントを1つ。PDFの結合・変換・圧縮・保護をどの言語からでも - SDKなし、サーバー不要、PDFライブラリ不要。",
   "heroCtaPrimary": "無料APIキーを取得",
   "heroCtaSecondary": "クイックスタート",
+  "heroCtaPostman": "Postmanで実行",
   "trust": {
     "endpoints": { "title": "11エンドポイント", "desc": "PDF・Word・画像" },
     "noSdk": { "title": "SDKなし", "desc": "シンプルなHTTP + multipart" },

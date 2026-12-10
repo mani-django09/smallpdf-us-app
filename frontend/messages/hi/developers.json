@@ -6,6 +6,7 @@
   "heroDesc": "हर काम के लिए एक सरल REST एंडपॉइंट। किसी भी भाषा से PDF जोड़ें, बदलें, कंप्रेस करें और सुरक्षित करें - न SDK, न सर्वर, न जूझने वाली PDF लाइब्रेरी।",
   "heroCtaPrimary": "अपनी मुफ़्त API कुंजी पाएँ",
   "heroCtaSecondary": "त्वरित शुरुआत",
+  "heroCtaPostman": "Postman में चलाएँ",
   "trust": {
     "endpoints": { "title": "11 एंडपॉइंट", "desc": "PDF, Word और इमेज" },
     "noSdk": { "title": "SDK नहीं", "desc": "सादा HTTP + multipart" },

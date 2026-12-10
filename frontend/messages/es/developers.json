@@ -6,6 +6,7 @@
   "heroDesc": "Un endpoint REST simple por tarea. Combina, convierte, comprime y protege PDFs desde cualquier lenguaje - sin SDK, sin servidores, sin librerías PDF.",
   "heroCtaPrimary": "Obtén tu clave API gratuita",
   "heroCtaSecondary": "Inicio rápido",
+  "heroCtaPostman": "Ejecutar en Postman",
   "trust": {
     "endpoints": { "title": "11 endpoints", "desc": "PDF, Word e imágenes" },
     "noSdk": { "title": "Sin SDK", "desc": "HTTP simple + multipart" },

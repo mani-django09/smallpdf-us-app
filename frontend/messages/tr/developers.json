@@ -6,6 +6,7 @@
   "heroDesc": "Her görev için tek bir basit REST uç noktası. PDF'leri her dilden birleştirin, dönüştürün, sıkıştırın ve koruyun; SDK yok, sunucu yok, uğraşacağınız PDF kütüphaneleri yok.",
   "heroCtaPrimary": "Ücretsiz API anahtarınızı alın",
   "heroCtaSecondary": "Hızlı başlangıç",
+  "heroCtaPostman": "Postman'de çalıştır",
   "trust": {
     "endpoints": { "title": "11 uç nokta", "desc": "PDF, Word ve görseller" },
     "noSdk": { "title": "SDK yok", "desc": "Düz HTTP + multipart" },

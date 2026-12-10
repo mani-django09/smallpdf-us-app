@@ -6,6 +6,7 @@
   "heroDesc": "Satu endpoint REST sederhana per tugas. Gabung, konversi, kompres, dan lindungi PDF dari bahasa apa pun - tanpa SDK, tanpa server, tanpa library PDF.",
   "heroCtaPrimary": "Dapatkan API key gratis",
   "heroCtaSecondary": "Mulai cepat",
+  "heroCtaPostman": "Jalankan di Postman",
   "trust": {
     "endpoints": { "title": "11 endpoint", "desc": "PDF, Word & gambar" },
     "noSdk": { "title": "Tanpa SDK", "desc": "HTTP biasa + multipart" },

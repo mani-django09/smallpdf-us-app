@@ -6,6 +6,7 @@
   "heroDesc": "نقطة نهاية REST بسيطة لكل مهمة. ادمج ملفات PDF وحوّلها واضغطها واحمِها من أي لغة، دون SDK ودون خوادم ودون مكتبات PDF تتعب معها.",
   "heroCtaPrimary": "احصل على مفتاح API مجاني",
   "heroCtaSecondary": "بداية سريعة",
+  "heroCtaPostman": "التشغيل في Postman",
   "trust": {
     "endpoints": { "title": "11 نقطة نهاية", "desc": "PDF وWord وصور" },
     "noSdk": { "title": "بلا SDK", "desc": "HTTP عادي + multipart" },

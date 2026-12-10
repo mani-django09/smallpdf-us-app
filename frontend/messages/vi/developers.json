@@ -6,6 +6,7 @@
   "heroDesc": "Mỗi tác vụ một điểm cuối REST đơn giản. Gộp, chuyển đổi, nén và bảo vệ PDF từ bất kỳ ngôn ngữ nào - không cần SDK, không cần máy chủ, không phải vật lộn với thư viện PDF.",
   "heroCtaPrimary": "Nhận khóa API miễn phí",
   "heroCtaSecondary": "Bắt đầu nhanh",
+  "heroCtaPostman": "Chạy trong Postman",
   "trust": {
     "endpoints": { "title": "11 điểm cuối", "desc": "PDF, Word & ảnh" },
     "noSdk": { "title": "Không cần SDK", "desc": "HTTP thuần + multipart" },

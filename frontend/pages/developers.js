@@ -7,10 +7,12 @@ import { useNamespaceMessages } from "../lib/i18n"
 import { getPageMessages } from "../lib/i18nLoader"
 import {
   Code2, KeyRound, Zap, Shield, Terminal, ChevronRight, Copy, Check,
-  Layers, FileText, Image as ImageIcon, Lock, Gauge, Server, Clock, Globe,
+  Layers, FileText, Image as ImageIcon, Lock, Gauge, Server, Clock, Globe, ExternalLink,
 } from "lucide-react"
 
 const BASE = "https://smallpdf.us/api/v1"
+// Public Postman workspace with the whole API as a ready-to-run collection.
+const POSTMAN_URL = "https://www.postman.com/smallpdf-us/smallpdf-us-pdf-api/overview"
 
 // ── Code sample generators ──────────────────────────────────────────────────
 function genCurl(ep) {
@@ -248,6 +250,10 @@ export default function Developers() {
             <a href="#quickstart" className="bg-white/10 hover:bg-white/20 ring-1 ring-white/15 px-6 py-3 rounded-lg font-semibold transition-colors">
               {d.heroCtaSecondary}
             </a>
+            <a href={POSTMAN_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 bg-[#FF6C37] hover:bg-[#ff5a1f] text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+              {d.heroCtaPostman}
+              <ExternalLink className="w-4 h-4" />
+            </a>
           </div>
           {/* trust bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto mt-12">
@@ -284,6 +290,9 @@ export default function Developers() {
             ))}
             <div className="pt-3">
               <Link href="/account/api" className="block px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100 transition-colors">→ {d.toc.apiKeys}</Link>
+              <a href={POSTMAN_URL} target="_blank" rel="noopener" className="mt-1 flex items-center gap-1.5 px-3 py-2 rounded-lg text-[#e35a26] font-semibold hover:bg-orange-50 transition-colors">
+                {d.heroCtaPostman} <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </nav>
         </aside>
