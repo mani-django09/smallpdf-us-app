@@ -212,7 +212,7 @@ function dailyIdents(req) {
 function dailyConversionLimiter() {
   return async (req, res, next) => {
     try {
-      const { user, dlimit, idents } = dailyIdents(req)
+      const { user, plan, dlimit, idents } = dailyIdents(req)
 
       // Paid plans: skip entirely
       if (dlimit === 0) return next()
@@ -241,6 +241,7 @@ function dailyConversionLimiter() {
 
       // Over limit — discard uploaded files and respond
       cleanupUploadedFiles(req)
+      req._dailyLimitCleaned = true
 
       const resetHr = resetTime
         ? resetTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
@@ -261,8 +262,14 @@ function dailyConversionLimiter() {
           : `You've reached your ${limit} free conversions for today. Upgrade to Pro for unlimited conversions. Resets at ${resetHr}.`,
       })
     } catch (err) {
-      // Never block a conversion due to a quota-check error
       console.error('[dailyConversionLimiter] error:', err.message)
+      // Uploads already discarded (over-limit path): passing on would make the
+      // tool fail on a missing file, so answer with the limit instead.
+      if (req._dailyLimitCleaned) {
+        if (res.headersSent) return
+        return res.status(429).json({ error: 'DAILY_LIMIT_EXCEEDED', upgradeUrl: '/pricing', loginUrl: '/auth/login' })
+      }
+      // Never block a conversion due to a quota-check error
       return next()
     }
   }
