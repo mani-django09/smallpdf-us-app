@@ -5154,7 +5154,10 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
     // passes had already produced a smaller file. Now each pass gets what is
     // left of ~270s, and a pass with no time left is skipped — the visitor
     // gets the best result so far instead of a gateway error.
-    const compressDeadline = Date.now() + 270000
+    // Cloudflare (in front since 2026-12-09) drops the request after 100s
+    // with a 524, so the real budget is ~85s: past that the user got nothing
+    // (a 6.9 MB PDF to 200 KB took 150s and was aborted 3 times).
+    const compressDeadline = Date.now() + 85000
     const passBudget = (capMs) => Math.min(capMs, compressDeadline - Date.now() - 10000)
 
     // Target mode: one quality knob q in [0,1]. 1 = near-original images
