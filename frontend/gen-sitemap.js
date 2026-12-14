@@ -108,29 +108,70 @@ function hreflangBlock(tool) {
   ].join('')
 }
 
-function urlEntry(loc, priority, changefreq, hreflang) {
-  return `<url><loc>${loc}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority>${hreflang}</url>\n`
+// ── Honest <lastmod> ────────────────────────────────────────────────────────
+// This used to stamp every URL with the build date, so all ~480 URLs "changed"
+// on every deploy. Google notices lastmod never matches real changes and stops
+// using it to schedule crawls. Now each URL's lastmod moves only when the files
+// that make up that page (its page source + its locale's message JSON) change.
+// The hash -> date memory lives outside the release dirs so it survives
+// blue/green deploys.
+const crypto = require('crypto')
+const STATE_FILE = process.env.SITEMAP_LASTMOD_FILE ||
+  (fs.existsSync('/var/www/smallpdf.us') ? '/var/www/smallpdf.us/sitemap-lastmod.json'
+                                         : path.join(__dirname, '.sitemap-lastmod.json'))
+let lastmodState = {}
+try { lastmodState = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) } catch {}
+const firstRun = Object.keys(lastmodState).length === 0
+
+function pageInputs(enSlug, locale) {
+  const msgLoc = locale === 'en' ? 'en' : locale
+  const candidates = [
+    `pages/${enSlug}/index.js`, `pages/${enSlug}.js`,
+    `messages/${msgLoc}/${enSlug}.json`,
+  ]
+  if (!fs.existsSync(path.join(__dirname, `messages/${msgLoc}/${enSlug}.json`))) {
+    candidates.push(`messages/${msgLoc}/static-pages.json`)
+  }
+  return candidates.map((f) => path.join(__dirname, f)).filter((f) => fs.existsSync(f))
+}
+
+function lastmodFor(url, files) {
+  const h = crypto.createHash('sha1')
+  let newest = 0
+  for (const f of files) {
+    h.update(fs.readFileSync(f))
+    newest = Math.max(newest, fs.statSync(f).mtimeMs)
+  }
+  const hash = h.digest('hex')
+  const prev = lastmodState[url]
+  if (prev && prev.hash === hash) return prev.lastmod
+  // First run: seed from file mtimes instead of marking everything "today".
+  const date = (firstRun && newest) ? new Date(newest).toISOString().slice(0, 10) : today
+  lastmodState[url] = { hash, lastmod: date }
+  return date
+}
+
+// One sitemap file per language, so Search Console shows indexing per locale.
+const buckets = {}
+function urlEntry(loc, priority, changefreq, hreflang, files, bucket) {
+  const mod = files ? lastmodFor(loc, files) : today
+  const entry = `<url><loc>${loc}</loc><lastmod>${mod}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority>${hreflang}</url>\n`
+  if (bucket) (buckets[bucket] = buckets[bucket] || []).push(entry)
+  return entry
 }
 
 let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 `
 
-for (const tool of TOOLS) {
-  const hreflang = hreflangBlock(tool)
-  xml += urlEntry(`${SITE_URL}/${tool.en}/`,    '0.9', 'weekly', hreflang)
-  xml += urlEntry(`${SITE_URL}/ja/${tool.en}/`, '0.9', 'weekly', hreflang)
+for (const row of [...TOOLS, ...STATIC_PAGES]) {
+  const hreflang = hreflangBlock(row)
+  const pr = row.priority || '0.9'
+  const cf = row.changefreq || 'weekly'
+  xml += urlEntry(`${SITE_URL}/${row.en}/`,    pr, cf, hreflang, pageInputs(row.en, 'en'), 'en')
+  xml += urlEntry(`${SITE_URL}/ja/${row.en}/`, pr, cf, hreflang, pageInputs(row.en, 'ja'), 'ja')
   for (const loc of ['de','fr','es','it','id','pt','vi','hi','ar','tr', 'ru', 'pl']) {
-    xml += urlEntry(`${SITE_URL}/${loc}/${tool[loc]}/`, '0.9', 'weekly', hreflang)
-  }
-}
-
-for (const page of STATIC_PAGES) {
-  const hreflang = hreflangBlock(page)
-  xml += urlEntry(`${SITE_URL}/${page.en}/`,    page.priority, page.changefreq, hreflang)
-  xml += urlEntry(`${SITE_URL}/ja/${page.en}/`, page.priority, page.changefreq, hreflang)
-  for (const loc of ['de','fr','es','it','id','pt','vi','hi','ar','tr', 'ru', 'pl']) {
-    xml += urlEntry(`${SITE_URL}/${loc}/${page[loc]}/`, page.priority, page.changefreq, hreflang)
+    xml += urlEntry(`${SITE_URL}/${loc}/${row[loc]}/`, pr, cf, hreflang, pageInputs(row.en, loc), loc)
   }
 }
 
@@ -143,27 +184,37 @@ const homeHreflang = [
   `<xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/"/>`,
   ...HOME_LOCALES.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}/${l}/"/>`),
 ].join('')
-xml += urlEntry(`${SITE_URL}/`, '1.0', 'daily', homeHreflang)
-for (const l of HOME_LOCALES) xml += urlEntry(`${SITE_URL}/${l}/`, '1.0', 'daily', homeHreflang)
+const homeInputs = (l) => ['pages/index.js', `messages/${l}/common.json`]
+  .map((f) => path.join(__dirname, f)).filter((f) => fs.existsSync(f))
+xml += urlEntry(`${SITE_URL}/`, '1.0', 'daily', homeHreflang, homeInputs('en'), 'en')
+for (const l of HOME_LOCALES) xml += urlEntry(`${SITE_URL}/${l}/`, '1.0', 'daily', homeHreflang, homeInputs(l), l)
 
 // Blog — English-only, so no hreflang. Posts come from the backend on this
 // same server; if it's unreachable the sitemap is still written without them.
 async function blogEntries() {
-  let out = urlEntry(`${SITE_URL}/blog/`, '0.6', 'weekly', '')
+  let out = ''
+  let newestPost = null
   try {
     const res = await fetch('http://127.0.0.1:5011/api/blog/posts?limit=100', { signal: AbortSignal.timeout(8000) })
     const { posts = [] } = await res.json()
     for (const p of posts) {
       if (!p.slug) continue
       const mod = String(p.updatedAt || p.updated_at || p.createdAt || p.created_at || today).slice(0, 10)
-      out += `<url><loc>${SITE_URL}/blog/${encodeURIComponent(p.slug)}/</loc><lastmod>${mod}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+      if (!newestPost || mod > newestPost) newestPost = mod
+      const entry = `<url><loc>${SITE_URL}/blog/${encodeURIComponent(p.slug)}/</loc><lastmod>${mod}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 `
+      out += entry
+      ;(buckets.en = buckets.en || []).push(entry)
     }
     console.log(`gen-sitemap: ${posts.length} blog post(s)`)
   } catch (e) {
     console.warn('gen-sitemap: blog posts skipped —', e.message)
   }
-  return out
+  // The blog index changes when a post is added, not on every deploy.
+  const indexEntry = `<url><loc>${SITE_URL}/blog/</loc><lastmod>${newestPost || today}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+`
+  ;(buckets.en = buckets.en || []).push(indexEntry)
+  return indexEntry + out
 }
 
 ;(async () => {
@@ -171,7 +222,26 @@ async function blogEntries() {
   xml += `</urlset>`
   // Write next to this script: with the blue/green deploy the build runs in a
   // release directory, so a hard-coded path updated the wrong copy.
-  const out = path.join(__dirname, 'public', 'sitemap-0.xml')
-  fs.writeFileSync(out, xml)
-  console.log(`Sitemap written to ${out} (${(xml.match(/<loc>/g) || []).length} URLs)`)
+  const pub = path.join(__dirname, 'public')
+  // sitemap-0.xml (everything) stays for anyone who submitted it directly.
+  fs.writeFileSync(path.join(pub, 'sitemap-0.xml'), xml)
+
+  const head = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+`
+  const index = []
+  for (const [lang, entries] of Object.entries(buckets)) {
+    fs.writeFileSync(path.join(pub, `sitemap-${lang}.xml`), head + entries.join('') + '</urlset>')
+    const newest = entries.map((e) => /<lastmod>([^<]+)/.exec(e)[1]).sort().pop()
+    index.push(`<sitemap><loc>${SITE_URL}/sitemap-${lang}.xml</loc><lastmod>${newest}</lastmod></sitemap>`)
+  }
+  fs.writeFileSync(path.join(pub, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${index.join('\n')}
+</sitemapindex>
+`)
+  try { fs.writeFileSync(STATE_FILE, JSON.stringify(lastmodState, null, 1)) }
+  catch (e) { console.warn('gen-sitemap: could not save lastmod state —', e.message) }
+  console.log(`Sitemap written: ${(xml.match(/<loc>/g) || []).length} URLs in ${index.length} language files`)
 })()

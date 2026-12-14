@@ -48,3 +48,5 @@ __pycache__/
 
 # runtime state (IndexNow hashes etc.)
 backend/data/
+
+frontend/.sitemap-lastmod.json
