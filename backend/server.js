@@ -8019,7 +8019,9 @@ def sanitize_excel(val):
     return cleaned or None
 
 
-NUM_RE = re.compile(r'^\\(?-?[$€£₹¥]?\\s?-?\\d{1,3}(?:[,\\s]\\d{3})*(?:\\.\\d+)?\\)?%?$|^\\(?-?[$€£₹¥]?\\s?-?\\d+(?:\\.\\d+)?\\)?%?$')
+# Third form: Indian lakh/crore grouping (1,05,651.00 / 12,34,567) used by
+# Indian bank statements; it used to stay text, so the column couldn't be summed.
+NUM_RE = re.compile(r'^\\(?-?[$€£₹¥]?\\s?-?\\d{1,3}(?:[,\\s]\\d{3})*(?:\\.\\d+)?\\)?%?$|^\\(?-?[$€£₹¥]?\\s?-?\\d+(?:\\.\\d+)?\\)?%?$|^\\(?-?[$€£₹¥]?\\s?-?\\d{1,2}(?:,\\d{2})+,\\d{3}(?:\\.\\d+)?\\)?$')
 
 def to_number(text):
     """'1,234.56' / '(1,234.56)' / '₹1,200' / '-12' / '12.5%' → number, so Excel
@@ -8063,6 +8065,174 @@ def safe_cell_write(ws, row, col, value):
             ws.cell(row=row, column=col, value=None)  # blank is better than a crash
         except Exception:
             pass
+
+def is_prose_table(tbl, words):
+    """A table found from text alignment that is really running text: its
+    column boundaries cut through words (a real table's never do)."""
+    xs = sorted(set(x for cell in tbl.cells for x in (cell[0], cell[2])))
+    inner = xs[1:-1]
+    if not inner:
+        return False
+    b = tbl.bbox
+    inside = [w for w in words
+              if b[0] <= (w['x0'] + w['x1']) / 2 <= b[2] and b[1] <= (w['top'] + w['bottom']) / 2 <= b[3]]
+    if not inside:
+        return False
+    cut = sum(1 for w in inside if any(w['x0'] + 1 < x < w['x1'] - 1 for x in inner))
+    return cut >= 3 and cut / len(inside) > 0.05
+
+def group_lines(words):
+    """Words → text lines (tops within 3 pt), each sorted left to right."""
+    lines = []
+    for w in sorted(words, key=lambda w: (round(w['top']), w['x0'])):
+        if lines and abs(lines[-1][0] - w['top']) <= 3:
+            lines[-1][1].append(w)
+        else:
+            lines.append([w['top'], [w]])
+    return [(top, sorted(ws_, key=lambda w: w['x0'])) for top, ws_ in lines]
+
+def split_phrases(words):
+    """A line's words → phrases, split where the gap is wider than a word space
+    (same rule as write_text_line)."""
+    phrases = []
+    for w in words:
+        if phrases and w['x0'] - phrases[-1]['x1'] < max(6, (w.get('size') or 10) * 0.9):
+            phrases[-1]['text'] += ' ' + w['text']
+            phrases[-1]['x1'] = w['x1']
+        else:
+            phrases.append({'text': w['text'], 'x0': w['x0'], 'x1': w['x1'], 'w': w})
+    return phrases
+
+def find_river_tables(lines):
+    """Borderless tables (bank statements, price lists) by whitespace rivers.
+    pdfplumber's text strategy needs 3+ words on a column edge, so a sparse,
+    right-aligned column (a "Credit" column with two entries) merged into its
+    neighbour. Here a block is a run of lines with 3+ phrases (plus wrapped
+    description lines), and a column boundary is any x that no phrase in the
+    block covers (one overflowing phrase is tolerated in long blocks).
+    Returns [(first_line, last_line, [(x0, x1), ...columns])]."""
+    info = [split_phrases(ws_) for _, ws_ in lines]
+    heights = [max(w['bottom'] for w in ws_) - min(w['top'] for w in ws_) for _, ws_ in lines]
+    blocks, i = [], 0
+    while i < len(lines):
+        if len(info[i]) < 3:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(lines):
+            nxt = info[j + 1]
+            gap = lines[j + 1][0] - lines[j][0]
+            if gap > max(heights[j], 8) * 3:
+                break
+            if len(nxt) >= 2 or (len(nxt) == 1 and not NUM_RE.match(nxt[0]['text'].strip())):
+                j += 1
+            else:
+                break
+        # a trailing run of 1-phrase lines is prose after the table, not part of it
+        while j > i and len(info[j]) < 2:
+            j -= 1
+        rows = [k for k in range(i, j + 1) if len(info[k]) >= 2]
+        if len(rows) >= 3:
+            lo = int(min(p['x0'] for k in rows for p in info[k]))
+            hi = int(max(p['x1'] for k in rows for p in info[k])) + 1
+            cover = [0] * (hi - lo + 1)
+            for k in rows:
+                for p in info[k]:
+                    for x in range(int(p['x0']) - lo, int(p['x1']) - lo + 1):
+                        cover[x] += 1
+            allowed = 1 if len(rows) >= 8 else 0
+            cols, start = [], None
+            for x, c in enumerate(cover):
+                if c > allowed and start is None:
+                    start = x
+                elif c <= allowed and start is not None:
+                    cols.append([start + lo, x + lo])
+                    start = None
+            if start is not None:
+                cols.append([start + lo, hi])
+            # gaps narrower than a word space are just spacing inside a column
+            merged = []
+            for c in cols:
+                if merged and c[0] - merged[-1][1] < 4:
+                    merged[-1][1] = c[1]
+                else:
+                    merged.append(c)
+            # every phrase must sit inside one column, else this isn't a table
+            def col_of(p):
+                cx = (p['x0'] + p['x1']) / 2
+                return next((ci for ci, (a, b) in enumerate(merged) if a - 2 <= cx <= b + 2), None)
+            if len(merged) >= 3 and all(col_of(p) is not None for k in rows for p in info[k]):
+                filled = sum(len(info[k]) for k in rows)
+                # mostly-empty grids are scattered text, not a table
+                if filled >= len(rows) * len(merged) * 0.4:
+                    blocks.append((i, j, [tuple(c) for c in merged]))
+                    i = j + 1
+                    continue
+        i = max(i + 1, j + 1) if j > i else i + 1
+    return blocks
+
+def write_river_page(ws, lines, blocks):
+    """Write a page that has whitespace-river tables: table rows on a column
+    grid (wrapped description lines joined into the row above), everything
+    else as text lines, in reading order."""
+    from openpyxl.styles import Font, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+    thin = Side(style='thin', color='AAAAAA')
+    by_start = {b[0]: b for b in blocks}
+    widths = {}
+    xl_row, k = 1, 0
+    while k < len(lines):
+        if k not in by_start:
+            write_text_line(ws, xl_row, lines[k][1])
+            xl_row += 1
+            k += 1
+            continue
+        first, last, cols = by_start[k]
+        if xl_row > 1:
+            xl_row += 1  # blank row before the table
+        def col_of(p):
+            cx = (p['x0'] + p['x1']) / 2
+            return min(range(len(cols)), key=lambda ci: 0 if cols[ci][0] - 2 <= cx <= cols[ci][1] + 2
+                       else min(abs(cx - cols[ci][0]), abs(cx - cols[ci][1])))
+        grid = []  # [{col: [phrase, ...]}]
+        for li in range(first, last + 1):
+            phrases = split_phrases(lines[li][1])
+            row = {}
+            for p in phrases:
+                row.setdefault(col_of(p), []).append(p)
+            # wrapped line: a single text phrase with nothing in the first column
+            if grid and len(phrases) == 1 and 0 not in row and not NUM_RE.match(phrases[0]['text'].strip()):
+                ci = next(iter(row))
+                grid[-1].setdefault(ci, []).append(phrases[0])
+                continue
+            grid.append(row)
+        for row in grid:
+            for ci in range(len(cols)):
+                ps = row.get(ci)
+                cell = ws.cell(row=xl_row, column=ci + 1)
+                cell.border = Border(left=thin, right=thin, top=thin, bottom=thin)
+                if not ps:
+                    continue
+                text = ' '.join(p['text'] for p in ps) if len(ps) > 1 and len(set(round(p['w']['top']) for p in ps)) == 1 \
+                    else '\\n'.join(p['text'] for p in ps)
+                safe_cell_write(ws, xl_row, ci + 1, text)
+                cell = ws.cell(row=xl_row, column=ci + 1)
+                w = ps[0]['w']
+                fn, fs = w.get('fontname', ''), w.get('size') or 11
+                color = color_to_hex(w.get('non_stroking_color')) or '000000'
+                if is_light(color):
+                    color = '000000'
+                cell.font = Font(name=excel_font_name(fn), bold=is_bold(fn), italic=is_italic(fn),
+                                 size=max(min(round(fs), 36), 8), color=color)
+                numeric = isinstance(cell.value, (int, float))
+                cell.alignment = Alignment(horizontal='right' if numeric else 'left', vertical='top', wrap_text='\\n' in text)
+                widths[ci + 1] = max(widths.get(ci + 1, 0), max(len(t) for t in text.split('\\n')))
+            xl_row += 1
+        xl_row += 1  # blank row after the table
+        k = last + 1
+    for ci, n in widths.items():
+        letter = get_column_letter(ci)
+        ws.column_dimensions[letter].width = max(ws.column_dimensions[letter].width or 0, min(max(n + 2, 8), 60))
 
 def write_word_layout(ws, words):
     """Lay words out on a grid by clustering their positions: x-starts within
@@ -8147,8 +8317,15 @@ def convert_pdf_to_excel(input_pdf, output_xlsx):
                 all_chars = page.chars or []
                 all_rects = [r for r in (page.rects or []) if r.get('fill') and r.get('non_stroking_color') is not None]
 
+                try:
+                    page_words = page.extract_words(x_tolerance=3, y_tolerance=3,
+                                 extra_attrs=['fontname', 'size', 'non_stroking_color']) or []
+                except Exception:
+                    page_words = []
+
                 # ── Try table extraction: prefer line-based, fall back to text-based ──
                 found_tables = []
+                river_blocks = []
                 text_based = False
                 for strategy_idx, strategy in enumerate([
                     {"vertical_strategy": "lines",  "horizontal_strategy": "lines",  "snap_tolerance": 3, "join_tolerance": 3, "edge_min_length": 3},
@@ -8156,8 +8333,20 @@ def convert_pdf_to_excel(input_pdf, output_xlsx):
                     {"vertical_strategy": "text",   "horizontal_strategy": "lines",  "snap_tolerance": 3},
                     {"vertical_strategy": "text",   "horizontal_strategy": "text",   "snap_tolerance": 3},
                 ]):
+                    if strategy_idx == 2:
+                        # No ruled tables: try whitespace-river tables before
+                        # pdfplumber's text strategy (see find_river_tables).
+                        page_lines = group_lines(page_words)
+                        river_blocks = find_river_tables(page_lines)
+                        if river_blocks:
+                            break
                     try:
                         found_tables = page.find_tables(strategy)
+                        if found_tables and strategy_idx >= 2:
+                            # Text-alignment "tables" also match plain paragraphs
+                            # (justified prose → 15 columns cutting words in half:
+                            # "quarterly r | oadmap"). Real tables don't cut words.
+                            found_tables = [t for t in found_tables if not is_prose_table(t, page_words)]
                         if found_tables:
                             # Tables guessed from text alignment (no ruling lines)
                             # get spurious empty rows between every data row.
@@ -8166,7 +8355,11 @@ def convert_pdf_to_excel(input_pdf, output_xlsx):
                     except Exception:
                         pass
 
-                if found_tables:
+                if river_blocks:
+                    has_content = True
+                    write_river_page(ws, page_lines, river_blocks)
+
+                elif found_tables:
                     current_xl_row = 1
 
                     # Text OUTSIDE the tables (invoice title, "Billed to", notes,
@@ -8322,17 +8515,25 @@ def convert_pdf_to_excel(input_pdf, output_xlsx):
                         current_xl_row = next_row + 1   # table rows + 1 blank separator
 
                 else:
-                    # ── No table lines found: word-position layout ──
-                    words = page.extract_words(
-                        x_tolerance=4, y_tolerance=4,
-                        keep_blank_chars=False, use_text_flow=False,
-                    ) or []
-
-                    if not words:
+                    # ── No tables: one row per text line, one cell per phrase ──
+                    # (write_word_layout gave every word of a paragraph its own
+                    # column; it stays for OCR'd scans, whose words come without
+                    # reliable spacing.)
+                    if not page_words:
                         continue
 
                     has_content = True
-                    write_word_layout(ws, words)
+                    text_lines = []
+                    for w in sorted(page_words, key=lambda w: (round(w['top']), w['x0'])):
+                        if text_lines and abs(text_lines[-1][0] - w['top']) <= 3:
+                            text_lines[-1][1].append(w)
+                        else:
+                            text_lines.append([w['top'], [w]])
+                    for xl_row, (_, line_words) in enumerate(text_lines, 1):
+                        write_text_line(ws, xl_row, line_words)
+                    for col_cells in ws.columns:
+                        max_len = max((len(str(c.value or '')) for c in col_cells), default=0)
+                        ws.column_dimensions[col_cells[0].column_letter].width = max(min(max_len + 2, 100), 8)
 
         if not has_content:
             print("NO_TABLES_FOUND")
