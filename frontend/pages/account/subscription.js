@@ -43,6 +43,9 @@ function StatusBadge({ status, t }) {
     unpaid:        { bg: 'bg-red-100',   text: 'text-red-700',    labelKey: 'statusHalted'    },
     paused:        { bg: 'bg-amber-100', text: 'text-amber-700',  labelKey: 'statusPending'   },
     expired:       { bg: 'bg-gray-100',  text: 'text-gray-600',   labelKey: 'statusCompleted' },
+    // Dodo statuses (active/cancelled/expired/paused/past_due/pending shared above)
+    on_hold:       { bg: 'bg-red-100',   text: 'text-red-700',    labelKey: 'statusHalted'    },
+    failed:        { bg: 'bg-red-100',   text: 'text-red-700',    labelKey: 'statusHalted'    },
   }
   const s = map[status] || map.cancelled
   return (
@@ -189,12 +192,12 @@ export default function SubscriptionPage() {
               <div className="flex justify-between text-sm">
                 <dt className="text-gray-500">{t('auth.subscription.paymentProcessor')}</dt>
                 <dd className="font-medium text-gray-800">
-                  {{ lemonsqueezy: 'Lemon Squeezy', paypal: 'PayPal' }[status?.gateway] || 'Razorpay'}
+                  {{ lemonsqueezy: 'Lemon Squeezy', dodo: 'Dodo Payments', paypal: 'PayPal' }[status?.gateway] || 'Razorpay'}
                 </dd>
               </div>
             </dl>
 
-            {/* Lemon Squeezy hosts card updates, invoices and resume/cancel itself */}
+            {/* Lemon Squeezy / Dodo host card updates, invoices and resume/cancel themselves */}
             {(status?.updatePaymentUrl || status?.portalUrl) && (
               <div className="mt-4 flex flex-wrap gap-3 text-sm">
                 {status.updatePaymentUrl && (

@@ -193,12 +193,13 @@ async function userCol(name) {
 }
 
 // ── plan / gateway inference for a paid user ────────────────────────────────
-function describePaidUser(u, lastEvent, lsActive) {
+function describePaidUser(u, lastEvent, lsActive, dodoActive) {
   let gateway = 'manual'
   if (lastEvent?.gateway) gateway = lastEvent.gateway
   else if (u.paypal_subscription_id) gateway = 'paypal'
   else if (u.razorpay_subscription_id) gateway = 'razorpay'
   else if (lsActive) gateway = 'lemonsqueezy'
+  else if (dodoActive) gateway = 'dodo'
   const daysLeft = u.plan_expires_at ? (Date.parse(String(u.plan_expires_at).replace(' ', 'T') + (/[zZ]|\+/.test(String(u.plan_expires_at)) ? '' : 'Z')) - Date.now()) / DAY : null
   let interval = lastEvent?.interval || (daysLeft !== null && daysLeft > 45 ? 'yearly' : 'monthly')
   const currency = gateway === 'razorpay' ? 'INR' : 'USD'
@@ -352,9 +353,11 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
     const evByUser = Object.fromEntries(lastEvents.map((e) => [e.user_id, e]))
     const lsRows = await dbAll(`SELECT DISTINCT user_id FROM subscriptions WHERE gateway='lemonsqueezy' AND status='active'`)
     const lsSet = new Set(lsRows.map((r) => r.user_id))
+    const dodoRows = await dbAll(`SELECT DISTINCT user_id FROM subscriptions WHERE gateway='dodo' AND status='active'`)
+    const dodoSet = new Set(dodoRows.map((r) => r.user_id))
 
     const subscribers = paid.map((u) => {
-      const d = describePaidUser(u, evByUser[u.id], lsSet.has(u.id))
+      const d = describePaidUser(u, evByUser[u.id], lsSet.has(u.id), dodoSet.has(u.id))
       return { id: u.id, name: u.name, email: u.email, plan: u.plan, expiresAt: u.plan_expires_at, joinedAt: u.created_at, ...d }
     })
     const mrr = { USD: 0, INR: 0 }

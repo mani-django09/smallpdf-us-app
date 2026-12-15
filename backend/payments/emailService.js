@@ -129,6 +129,8 @@ function gatewayLabel(gateway) {
     case 'paypal':        return 'PayPal'
     case 'lemonsqueezy':
     case 'lemon squeezy': return 'Card (Lemon Squeezy)'
+    case 'dodo':
+    case 'dodo payments': return 'Card (Dodo Payments)'
     case 'paddle':        return 'Card / PayPal (Paddle)'
     default:              return gateway || '-'
   }

@@ -35,7 +35,7 @@ const STEPS = [
 ]
 const STEP_SET = new Set(STEPS.map(([k]) => k))
 const PLANS = new Set(['starter', 'pro', 'agency'])
-const GATEWAYS = new Set(['razorpay', 'lemonsqueezy'])
+const GATEWAYS = new Set(['razorpay', 'lemonsqueezy', 'dodo'])
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) || null
 
 let ready = null

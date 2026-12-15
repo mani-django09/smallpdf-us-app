@@ -51,7 +51,7 @@ export default function UserDrawer({ api, token, userId, onClose, onUnauthorized
                 <Row k="Joined"><span title={formatIST(u.created_at)}>{formatIST(u.created_at, { seconds: false })}</span></Row>
                 <Row k="Last login">{u.last_login_at ? <span title={formatIST(u.last_login_at)}>{timeAgo(u.last_login_at)}</span> : "Never"}</Row>
                 <Row k="Plan ends">{u.plan_expires_at ? formatISTDate(u.plan_expires_at) : u.plan === "free" ? "-" : "no expiry"}</Row>
-                <Row k="Gateway">{[u.has_razorpay && "Razorpay", u.has_paypal && "PayPal", data.subscriptions.some((s) => s.gateway === "lemonsqueezy") && "Lemon Squeezy"].filter(Boolean).join(", ") || "-"}</Row>
+                <Row k="Gateway">{[u.has_razorpay && "Razorpay", u.has_paypal && "PayPal", data.subscriptions.some((s) => s.gateway === "lemonsqueezy") && "Lemon Squeezy", data.subscriptions.some((s) => s.gateway === "dodo") && "Dodo"].filter(Boolean).join(", ") || "-"}</Row>
                 {u.is_banned && u.ban_reason ? <Row k="Ban reason">{u.ban_reason}</Row> : null}
               </Section>
 

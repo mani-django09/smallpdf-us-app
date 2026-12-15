@@ -4,6 +4,11 @@
 //   India (INR)          → Razorpay         [startCheckout]               UPI/Card/Net Banking
 //   International (USD)  → Lemon Squeezy    [startLemonSqueezyCheckout]   Card/Apple/Google Pay — PRIMARY
 //   International backup → PayPal Business  [startPayPalCheckout]         PayPal balance/card
+//   International NEW    → Dodo Payments    [startDodoCheckout]           replaces Lemon Squeezy
+//
+// Which one new international buyers get = INTL_GATEWAY (build-time env
+// NEXT_PUBLIC_INTL_GATEWAY=dodo). Default stays Lemon Squeezy. Existing
+// subscribers keep using their own gateway for status/cancel either way.
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/router'
@@ -21,6 +26,9 @@ const API_BASE = typeof window !== 'undefined'
 // has been configured (see payments/lemonSqueezyRoutes.js — falls back to
 // the standard variant automatically otherwise). Same detection pricing.js
 // uses to show the "≈ Rp" price hint.
+export const INTL_GATEWAY = process.env.NEXT_PUBLIC_INTL_GATEWAY === 'dodo' ? 'dodo' : 'lemonsqueezy'
+export const INTL_GATEWAY_NAME = INTL_GATEWAY === 'dodo' ? 'Dodo Payments' : 'Lemon Squeezy'
+
 function detectIndonesiaRegion() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -72,13 +80,19 @@ export function useSubscription() {
       if (data?.subscription) data = { ...data, gateway: 'razorpay' }
 
       if (!data?.subscription && ['starter', 'pro', 'agency'].includes(user.plan)) {
-        for (const gateway of ['lemonsqueezy', 'paypal']) {
+        // During the Lemon Squeezy → Dodo move a user can have an old
+        // (cancelled/expired) row on one gateway and a live one on the other,
+        // so prefer a subscription that is still running.
+        const found = []
+        for (const gateway of ['lemonsqueezy', 'dodo', 'paypal']) {
           try {
             const r = await authFetch(`${API_BASE}/api/${gateway}/subscription-status`)
             const d = r.ok ? await r.json() : null
-            if (d?.subscription) { data = { ...d, gateway }; break }
+            if (d?.subscription) found.push({ ...d, gateway })
           } catch { /* try the next gateway */ }
         }
+        const ended = (x) => ['expired', 'failed', 'cancelled'].includes(String(x.subscription.status).toLowerCase())
+        data = found.find((x) => !ended(x)) || found[0] || data
       }
 
       // PayPal reports ACTIVE/CANCELLED; the page's badges use lowercase.
@@ -171,7 +185,9 @@ export function useSubscription() {
   // ── International PRIMARY: Lemon Squeezy Checkout (USD, 50+ currencies) ────
   // Backend creates a hosted checkout URL → frontend redirects user there.
   // After payment LS webhook fires and activates the plan automatically.
-  const startLemonSqueezyCheckout = useCallback(async (plan, interval = 'monthly') => {
+  // Same hosted-checkout flow for Lemon Squeezy and Dodo: backend returns a
+  // checkout URL, the webhook activates the plan.
+  const startHostedCheckout = useCallback(async (gw, plan, interval = 'monthly') => {
     setError(null)
     if (!plan) { setError('No plan specified'); return }
 
@@ -182,8 +198,8 @@ export function useSubscription() {
 
     setLoading(true)
     try {
-      track('checkout_start', { plan, interval, gw: 'lemonsqueezy', u: 1 })
-      const res  = await authFetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
+      track('checkout_start', { plan, interval, gw, u: 1 })
+      const res  = await authFetch(`${API_BASE}/api/${gw}/create-checkout`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ plan, interval, region: detectIndonesiaRegion() }),
@@ -191,15 +207,20 @@ export function useSubscription() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to create checkout')
       if (!data.checkoutUrl) throw new Error('No checkout URL received. Please try again.')
-      track('checkout_open', { plan, interval, gw: 'lemonsqueezy', u: 1 })
+      track('checkout_open', { plan, interval, gw, u: 1 })
       window.location.href = data.checkoutUrl
       // setLoading stays true — page navigates away
     } catch (err) {
-      track('checkout_error', { plan, interval, gw: 'lemonsqueezy', u: 1, d: err.message })
+      track('checkout_error', { plan, interval, gw, u: 1, d: err.message })
       setError(err.message)
       setLoading(false)
     }
   }, [user, authFetch, router])
+
+  const startLemonSqueezyCheckout = useCallback((plan, interval) => startHostedCheckout('lemonsqueezy', plan, interval), [startHostedCheckout])
+  const startDodoCheckout         = useCallback((plan, interval) => startHostedCheckout('dodo', plan, interval), [startHostedCheckout])
+  // What the pricing page / limit popup use for non-India buyers.
+  const startIntlCheckout = INTL_GATEWAY === 'dodo' ? startDodoCheckout : startLemonSqueezyCheckout
 
   // ── Cancel Lemon Squeezy subscription ─────────────────────────────────────
   const cancelLemonSqueezySubscription = useCallback(async () => {
@@ -208,6 +229,24 @@ export function useSubscription() {
     setLoading(true)
     try {
       const res  = await authFetch(`${API_BASE}/api/lemonsqueezy/cancel-subscription`, { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Could not cancel subscription')
+      await fetchStatus()
+      return { success: true, message: data.message }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [user, authFetch, fetchStatus])
+
+  // ── Cancel Dodo subscription (at period end) ──────────────────────────────
+  const cancelDodoSubscription = useCallback(async () => {
+    setError(null)
+    if (!user) return
+    setLoading(true)
+    try {
+      const res  = await authFetch(`${API_BASE}/api/dodo/cancel-subscription`, { method: 'POST' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Could not cancel subscription')
       await fetchStatus()
@@ -294,9 +333,10 @@ export function useSubscription() {
   // Cancel through whichever gateway the current subscription belongs to.
   const cancelSubscription = useCallback(() => {
     if (status?.gateway === 'lemonsqueezy') return cancelLemonSqueezySubscription()
+    if (status?.gateway === 'dodo')         return cancelDodoSubscription()
     if (status?.gateway === 'paypal')       return cancelPayPalSubscription()
     return cancelRazorpaySubscription()
-  }, [status, cancelLemonSqueezySubscription, cancelPayPalSubscription, cancelRazorpaySubscription])
+  }, [status, cancelLemonSqueezySubscription, cancelDodoSubscription, cancelPayPalSubscription, cancelRazorpaySubscription])
 
   const refreshStatus = useCallback(() => fetchStatus(), [fetchStatus])
 
@@ -310,11 +350,16 @@ export function useSubscription() {
 
   return {
     startCheckout,                  // India (INR) via Razorpay
-    startLemonSqueezyCheckout,      // International PRIMARY via Lemon Squeezy
+    startLemonSqueezyCheckout,      // International via Lemon Squeezy
+    startDodoCheckout,              // International via Dodo Payments
+    startIntlCheckout,              // International: whichever INTL_GATEWAY says
+    intlGateway: INTL_GATEWAY,      // 'lemonsqueezy' | 'dodo'
+    intlGatewayName: INTL_GATEWAY_NAME,
     startPayPalCheckout,            // International BACKUP via PayPal
     cancelSubscription,             // Cancel via the subscription's own gateway
     cancelRazorpaySubscription,     // Cancel Razorpay subscription
     cancelLemonSqueezySubscription, // Cancel Lemon Squeezy subscription
+    cancelDodoSubscription,         // Cancel Dodo subscription
     cancelPayPalSubscription,       // Cancel PayPal subscription
     fetchStatus: refreshStatus,
     loading,

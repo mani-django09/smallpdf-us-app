@@ -7,7 +7,7 @@ import FunnelCard from "./FunnelCard"
 
 const GATEWAY = {
   razorpay: { label: "Razorpay (INR)", color: "#3b82f6" }, razorpay_intl: { label: "Razorpay (USD)", color: "#06b6d4" },
-  paypal: { label: "PayPal", color: "#f59e0b" }, lemonsqueezy: { label: "Lemon Squeezy", color: "#a855f7" }, manual: { label: "Manual / admin", color: "#94a3b8" },
+  paypal: { label: "PayPal", color: "#f59e0b" }, lemonsqueezy: { label: "Lemon Squeezy", color: "#a855f7" }, dodo: { label: "Dodo Payments", color: "#10b981" }, manual: { label: "Manual / admin", color: "#94a3b8" },
 }
 const PLAN_TONE = { starter: "amber", pro: "violet", agency: "green" }
 const EVENT_TONE = { activated: "green", renewed: "blue", failed: "red" }

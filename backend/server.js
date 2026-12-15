@@ -103,6 +103,7 @@ if (typeof globalThis.Path2D === 'undefined') {
   const { router: paymentRouter, webhookHandler, sendAbandonedCheckoutReminders, sendFreeUserNurtureReminders } = require('./payments/paymentRoutes')
   const { router: paypalRouter, paypalWebhookHandler } = require('./payments/paypalRoutes')
   const { router: lsRouter, webhookHandler: lsWebhookHandler } = require('./payments/lemonSqueezyRoutes')
+  const { router: dodoRouter, webhookHandler: dodoWebhookHandler } = require('./payments/dodoRoutes')
   const { router: appProRouter } = require('./payments/appProRoutes')
   const helmet = require('helmet')
   const rateLimit = require('express-rate-limit')
@@ -161,6 +162,8 @@ if (typeof globalThis.Path2D === 'undefined') {
   app.use('/api/paypal/webhook', express.raw({ type: 'application/json' }), paypalWebhookHandler)
   // ⚠️ Lemon Squeezy webhook MUST be before express.json() — needs raw body for HMAC verification
   app.use('/api/lemonsqueezy/webhook', express.raw({ type: 'application/json' }), lsWebhookHandler)
+  // ⚠️ Dodo Payments webhook MUST be before express.json() — raw body for Standard Webhooks signature
+  app.use('/api/dodo/webhook', express.raw({ type: 'application/json' }), dodoWebhookHandler)
 
   app.use(express.json())
   app.use("/uploads", express.static("uploads"))
@@ -189,6 +192,7 @@ if (typeof globalThis.Path2D === 'undefined') {
   app.use('/api/payments', paymentRouter)
   app.use('/api/paypal', paypalRouter)
   app.use('/api/lemonsqueezy', lsRouter)
+  app.use('/api/dodo', dodoRouter)
   app.use('/api/my-files', myFilesRouter)
 
   // SnapPDF Android app: exchange an active Play subscription (RevenueCat) for a Pro JWT.

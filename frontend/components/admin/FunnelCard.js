@@ -6,7 +6,7 @@ import { Badge, Card, EmptyState, ErrorNote, RangeTabs, Skeleton, fmtNum, useAdm
 import { formatIST, timeAgo } from "../../lib/adminTime"
 
 const TONE = { checkout_error: "red", checkout_dismiss: "amber", payment_success: "green" }
-const GW = { razorpay: "Razorpay", lemonsqueezy: "Lemon Squeezy" }
+const GW = { razorpay: "Razorpay", lemonsqueezy: "Lemon Squeezy", dodo: "Dodo" }
 
 export default function FunnelCard({ api, token, onUnauthorized }) {
   const [range, setRange] = useState("7d")

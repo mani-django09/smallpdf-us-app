@@ -52,11 +52,11 @@ export default function PaymentSuccess() {
 
         if (typeof refreshUser === 'function') {
           let fresh = await refreshUser()
-          // Lemon Squeezy activates the plan only via its webhook, which can
+          // Lemon Squeezy and Dodo activate the plan only via their webhook, which can
           // land after this redirect. A token minted before that still says
           // plan "free", and the upload limiters read the plan off the token,
           // so keep refreshing (up to ~20s) until the paid plan shows up.
-          for (let i = 0; i < 10 && gateway === 'lemonsqueezy' && fresh && fresh.plan === 'free'; i++) {
+          for (let i = 0; i < 10 && (gateway === 'lemonsqueezy' || gateway === 'dodo') && fresh && fresh.plan === 'free'; i++) {
             await new Promise((r) => setTimeout(r, 2000))
             fresh = await refreshUser()
           }

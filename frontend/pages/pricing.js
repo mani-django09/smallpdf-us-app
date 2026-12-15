@@ -379,7 +379,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           ) : (
-            /* International → Lemon Squeezy (card, Apple Pay, Google Pay) */
+            /* International → Lemon Squeezy or Dodo (NEXT_PUBLIC_INTL_GATEWAY) */
             <button
               onClick={() => onCheckout(plan.id, interval)}
               disabled={loading}
@@ -489,7 +489,7 @@ function BillingToggle({ interval, onChange, t }) {
 export default function PricingPage() {
   const router     = useRouter()
   const { user }   = useAuth()
-  const { startCheckout, startLemonSqueezyCheckout, loading, error } = useSubscription()
+  const { startCheckout, startIntlCheckout, intlGateway, intlGatewayName, loading, error } = useSubscription()
   const [cancelled, setCancelled] = useState(false)
   const [interval,  setInterval]  = useState('monthly')
   const [isIndia,   setIsIndia]   = useState(false)
@@ -539,7 +539,7 @@ export default function PricingPage() {
     autoStarted.current = true
     const resumeInterval = router.query.interval === 'yearly' ? 'yearly' : 'monthly'
     setInterval(resumeInterval)
-    track('checkout_resume', { plan, interval: resumeInterval, gw: isIndia ? 'razorpay' : 'lemonsqueezy', u: 1, src: router.query.src || null })
+    track('checkout_resume', { plan, interval: resumeInterval, gw: isIndia ? 'razorpay' : intlGateway, u: 1, src: router.query.src || null })
     // Drop autostart from this history entry before leaving for checkout. Otherwise pressing
     // Back on the Lemon Squeezy page lands on ?autostart=1 again and bounces the buyer
     // straight back into checkout (seen in the funnel: resume → open → resume → open).
@@ -549,7 +549,7 @@ export default function PricingPage() {
       window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash)
     } catch { /* non-critical */ }
     if (isIndia) startCheckout(plan, resumeInterval)
-    else startLemonSqueezyCheckout(plan, resumeInterval)
+    else startIntlCheckout(plan, resumeInterval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionReady, user, isIndia, router.isReady, router.query])
 
@@ -731,7 +731,7 @@ export default function PricingPage() {
                 // greyed-out "Current Plan" button is a dead end. Guests get the
                 // sign-up CTA instead (the non-current branch in PlanCard).
                 isCurrentPlan={plan.id === 'free' ? (!!user && (!user.plan || user.plan === 'free')) : user?.plan === plan.id}
-                onCheckout={buy('lemonsqueezy', startLemonSqueezyCheckout)}
+                onCheckout={buy(intlGateway, startIntlCheckout)}
                 onCheckoutInr={buy('razorpay', startCheckout)}
                 loading={loading}
                 isIndia={isIndia}
@@ -939,7 +939,7 @@ export default function PricingPage() {
             )}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
-                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy('lemonsqueezy', startLemonSqueezyCheckout))('pro', interval)}
+                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy(intlGateway, startIntlCheckout))('pro', interval)}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white font-bold px-8 py-4 rounded-xl transition-all text-sm shadow-xl shadow-red-500/25 disabled:opacity-70 active:scale-[0.98]"
               >
@@ -949,7 +949,7 @@ export default function PricingPage() {
                   : (interval === 'yearly' ? `${t('pricing.plans.pro.cta')} - $190${t('pricing.perYear')}` : `${t('pricing.plans.pro.cta')} - $19${t('pricing.perMonth')}`)}
               </button>
               <button
-                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy('lemonsqueezy', startLemonSqueezyCheckout))('starter', interval)}
+                onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy(intlGateway, startIntlCheckout))('starter', interval)}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-8 py-4 rounded-xl transition-all text-sm"
               >
@@ -960,7 +960,7 @@ export default function PricingPage() {
             </div>
             <p className="mt-5 text-xs text-gray-500">
               🔒 {t('pricing.socialProof.moneyBack')} · {t('pricing.socialProof.noHiddenFees')} · {t('pricing.socialProof.cancelAnytime')}
-              {' · '}{t('pricing.poweredBy', { name: isIndia ? 'Razorpay' : 'Lemon Squeezy' })}
+              {' · '}{t('pricing.poweredBy', { name: isIndia ? 'Razorpay' : intlGatewayName })}
             </p>
           </div>
         </section>
