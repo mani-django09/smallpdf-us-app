@@ -923,6 +923,8 @@ const fileValidation = (req, res, next) => {
         return await execPromise(injected, execOpts)
       } catch (err) {
         // One retry — LibreOffice intermittently fails under concurrency / profile locks.
+        // Not after a timeout: that just doubled the wait (excel-to-pdf: 2 × 180 s).
+        if (err && (err.killed || /timed out/i.test(String(err.message)))) throw err
         await new Promise((r) => setTimeout(r, 1000))
         return await execPromise(injected, execOpts)
       }
@@ -2570,6 +2572,14 @@ app.post("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-p
         const prepScript = `
 import sys, csv, datetime
 try:
+    # Hard memory cap: a 1 MB xlsx once took this script to 2.4 GB and the
+    # kernel OOM-killed it inside the backend's cgroup, restarting the whole
+    # backend. Over the cap Python raises MemoryError → PREP_SKIP instead.
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (900 * 1024 * 1024, 900 * 1024 * 1024))
+except Exception:
+    pass
+try:
     from openpyxl import Workbook, load_workbook
     from openpyxl.utils import get_column_letter
 
@@ -2622,10 +2632,17 @@ try:
             ws.sheet_properties.pageSetUpPr.fitToPage = True
 
         # Widen (never shrink) columns whose NUMBERS would not fit and print as ###.
+        # Only cells stored in the file are visited: iter_rows() built a cell
+        # for EVERY position of the used range (200k rows x 220 cols = 44 M
+        # objects when one stray format sat far away).
         need = {}
         has_border = False
-        for row in ws.iter_rows():
-            for c in row:
+        last_r = last_c = 0
+        for c in list(getattr(ws, "_cells", {}).values()):
+                v0 = c.value
+                if v0 is not None and not (isinstance(v0, str) and not v0.strip()):
+                    last_r = max(last_r, c.row)
+                    last_c = max(last_c, c.column)
                 b = c.border
                 if b and any(getattr(s, "style", None) for s in (b.left, b.right, b.top, b.bottom)):
                     has_border = True
@@ -2639,8 +2656,16 @@ try:
             if (dim.width or 8.43) < w:
                 dim.width = min(w, 40)
 
+        # Formatting / blank cells far past the data (whole-column borders,
+        # a stray space at XFD1048576) made LibreOffice lay out thousands of
+        # empty pages, past 3 minutes. No print area of the user's own →
+        # print just the data. Skipped when charts/images could sit outside it.
+        has_drawings = bool(getattr(ws, "_charts", None) or getattr(ws, "_images", None))
+        if last_r and not ws.print_area and not has_drawings and (ws.max_row > last_r + 20 or ws.max_column > last_c + 5):
+            ws.print_area = "A1:%s%d" % (get_column_letter(last_c), last_r)
+
         # Gridlines only for plain tables - never over bordered layouts or charts.
-        if not has_border and not getattr(ws, "_charts", None) and not getattr(ws, "_images", None):
+        if not has_border and not has_drawings:
             ws.print_options.gridLines = True
 
     wb.save(dst)
@@ -2660,7 +2685,7 @@ except Exception as e:
           // (multer keeps the original extension, so the script can tell CSV apart)
           const { stdout: prepOut } = await util.promisify(execFile)(pythonBin,
             [tempScriptPath, file.path, preparedPath, orientation, fitToPage ? "1" : "0", baseName.slice(0, 31)],
-            { timeout: 60000, maxBuffer: 10 * 1024 * 1024 })
+            { timeout: 20000, maxBuffer: 10 * 1024 * 1024 })
           if (prepOut.includes("PREP_OK") && fs.existsSync(preparedPath)) {
             sourceForLibreOffice = preparedPath
             console.log(`[prep] Excel pre-processed successfully`)
@@ -2684,7 +2709,9 @@ except Exception as e:
         const command = `"${libreOfficePath}" --headless --convert-to "pdf:calc_pdf_Export:{${pdfFilter}}" --outdir "${convertedDir}" "${sourceForLibreOffice}"`
         console.log(`Executing LibreOffice: ${command}`)
 
-        await runLibreOffice(command, { timeout: 180000, maxBuffer: 100 * 1024 * 1024 })
+        // 70 s: Cloudflare drops the request at 100 s (the user saw its error
+        // page after a 6-minute wait), so stop in time to say why.
+        await runLibreOffice(command, { timeout: 70000, maxBuffer: 100 * 1024 * 1024 })
 
         // Clean up prepared file
         await safeUnlink(preparedPath)
@@ -2749,6 +2776,12 @@ except Exception as e:
         status: "error",
       })
       
+      if (/timed out/.test(lastConvError)) {
+        return res.status(422).json({
+          error: "CONVERSION_TIMEOUT",
+          message: "This spreadsheet is too large to convert in one go. Set a print area in Excel (or delete unused rows and columns), save it and try again.",
+        })
+      }
       return res.status(422).json({
         error: "CONVERSION_FAILED",
         message: "We couldn't convert this spreadsheet. It may be damaged or password-protected - open it in Excel, save a new copy and try again.",
@@ -5368,7 +5401,13 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
         ])
         let pass3OK   = false
         let pass3Size = Infinity
-        try {
+        // Target mode far above the target: the search below re-encodes every
+        // image from this input anyway and runs qpdf on each try, so a
+        // lossless qpdf pass here only cost time (up to 33 s on big scans,
+        // saving ~1%). Kept for unreadable files: it is the corruption probe.
+        const searchWillRun = targetBytes && !hasForm && !unreadable && qpdfInput.size > targetBytes * 1.25
+        if (searchWillRun) console.log(`     Pass3 qpdf: skipped - target search will run`)
+        if (!searchWillRun) try {
           const qpdfCmd = `qpdf --compress-streams=y --object-streams=generate --recompress-flate --compression-level=9 --linearize "${qpdfInput.path}" "${pass3Path}"`
           const t3 = passBudget(60000)
           if (t3 < 5000) throw new Error("skipped - request time budget used up")
@@ -5419,8 +5458,11 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
             tryNo++
             ladderTmp.push(stepGs, stepQ)
             let res = null
+            const tGs0 = Date.now()
+            let tQ0 = 0
             try {
               await execPromise(buildGsCommand(searchInput, stepGs, qs), { timeout: tb, maxBuffer: 200 * 1024 * 1024 })
+              tQ0 = Date.now()
               const tq = passBudget(30000)
               if (tq >= 5000) {
                 try {
@@ -5429,7 +5471,7 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
               }
               res = pickSmallest([{ path: stepQ }, { path: stepGs }])
               if (res) res.qs = qs
-              console.log(`     Target try ${qs.colorDPI}dpi jpeg${qs.jpegQuality}: ${res ? formatFileSize(res.size) : "no output"}`)
+              console.log(`     Target try ${qs.colorDPI}dpi jpeg${qs.jpegQuality}: ${res ? formatFileSize(res.size) : "no output"} (gs ${((tQ0 - tGs0) / 1000).toFixed(1)}s + qpdf ${((Date.now() - tQ0) / 1000).toFixed(1)}s)`)
             } catch (stepErr) {
               console.log(`     Target try ${qs.colorDPI}dpi jpeg${qs.jpegQuality}: FAILED - ${stepErr.message.slice(0, 80)}`)
             }
@@ -5453,29 +5495,55 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
             if (fitsIn(r) && (!best || r.size > best.size)) best = r
           }
           let outOfTime = false
-          // Precise (within 1.5%) for a real target; the relaxed floor+15%
-          // limit is only a soft bound, so 90% of it is close enough there.
-          let closeEnough = 0.985
-          const searchBetween = async (lo, hi) => {
-            for (let i = 0; i < 12 && !outOfTime && best && best.size < limit * closeEnough; i++) {
-              const mid = (lo + hi) / 2
-              const r = await tryQuality(mid)
-              if (r === undefined) { outOfTime = true; break }
-              consider(r)
-              if (fitsIn(r)) lo = mid; else hi = mid
+          // Within 3% for a real target (500 KB → 485-500 KB): the last 1.5%
+          // cost 3 more full Ghostscript runs, ~20 s on a 19 MB scan. The
+          // relaxed floor+15% limit is only a soft bound, so 90% is enough there.
+          let closeEnough = 0.97
+          // Size grows roughly like DPI^2.3, so log(size) is close to linear
+          // in log(DPI): guess the q whose DPI should land just under the
+          // limit instead of halving the range. Measured on a 19 MB scan to
+          // 500 KB: 10 Ghostscript runs (76 s) with bisection. Each guess is
+          // kept inside the middle 80% of the bracket so it always shrinks,
+          // and a failed try falls back to plain halving.
+          const logDpi = (q) => Math.log(30 + 270 * q)
+          const qOfLogDpi = (x) => (Math.exp(x) - 30) / 270
+          const qKey = (q) => { const p = qualityAt(q); return `${p.colorDPI}-${p.jpegQuality}` }
+          const searchBetween = async (lo, hi, loSize, hiSize) => {
+            for (let i = 0; i < 6 && !outOfTime && best && best.size < limit * closeEnough; i++) {
+              const guess = (aim) => {
+                if (!(loSize > 0 && hiSize > loSize)) return (lo + hi) / 2
+                const f = Math.min(0.9, Math.max(0.1, Math.log(aim / loSize) / Math.log(hiSize / loSize)))
+                return qOfLogDpi(logDpi(lo) + (logDpi(hi) - logDpi(lo)) * f)
+              }
+              // Two guesses per round on the 2 cores: one aimed just under the
+              // limit, one a little lower, so one round usually brackets it.
+              const qs = [guess(limit * (1 + closeEnough) / 2), guess(limit * (closeEnough - 0.03))]
+                .filter((q, j, a) => a.findIndex((o) => qKey(o) === qKey(q)) === j)
+                .sort((a, b) => a - b)
+              const rs = await Promise.all(qs.map((q) => tryQuality(q)))
+              if (rs.some((r) => r === undefined)) outOfTime = true
+              rs.forEach((r, j) => {
+                if (r === undefined) return
+                consider(r)
+                if (fitsIn(r)) { if (qs[j] > lo) { lo = qs[j]; loSize = r.size } }
+                else if (qs[j] < hi) { hi = qs[j]; hiSize = r ? r.size : 0 }
+              })
+              if (qKey(lo) === qKey(hi) || hi - lo < 1e-4) break
             }
           }
 
-          const top = await tryQuality(1)
+          // Both ends at once: the server has 2 cores and the bottom end is
+          // needed whenever the top one does not fit (nearly always).
+          const [top, bottomEarly] = await Promise.all([tryQuality(1), tryQuality(0)])
           consider(top)
           if (top === undefined) outOfTime = true
           if (top !== undefined && !fitsIn(top)) {
-            const bottom = await tryQuality(0)
+            const bottom = bottomEarly
             consider(bottom)
             if (bottom === undefined) outOfTime = true
             else if (fitsIn(bottom)) {
               // Fits at q=0 but not q=1: search between. Stop once within 1.5%.
-              await searchBetween(0, 1)
+              await searchBetween(0, 1, bottom.size, top ? top.size : 0)
             } else if (bottom) {
               // Unreachable: remember the floor, then aim for quality near it.
               minSizeBytes = smallest.size
@@ -5484,7 +5552,7 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
               closeEnough = 0.9
               for (const r of [lossless, ...cache.values()]) consider(r)
               console.log(`     Target unreachable: floor ${formatFileSize(minSizeBytes)}, keeping quality up to ${formatFileSize(limit)}`)
-              await searchBetween(0, 1)
+              await searchBetween(0, 1, bottom.size, top ? top.size : 0)
             }
           }
           // Fine-tune: integer DPI/JPEG steps are coarse together, so nudge
@@ -5492,7 +5560,7 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
           // under the limit. Also runs when even q=1 fits (JPEG can go to 100).
           const nudge = async (field, max) => {
             let lo = best.qs[field], hi = max + 1
-            for (let i = 0; i < 5 && !outOfTime && hi - lo > 1 && best.size < limit * 0.985; i++) {
+            for (let i = 0; i < 5 && !outOfTime && hi - lo > 1 && best.size < limit * 0.97; i++) {
               const mid = Math.floor((lo + hi) / 2)
               const qs = { ...best.qs, [field]: mid }
               if (field === "colorDPI") qs.grayDPI = mid
