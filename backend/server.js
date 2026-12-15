@@ -4110,15 +4110,36 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         return res.status(400).json({ error: "No redaction areas were selected." })
       }
 
-      const inputPath = req.file.path
-      const pdfBytes = fs.readFileSync(inputPath)
-
+      // Encrypted PDFs (permissions-only locks, e.g. contracts/bank bills with an
+      // empty open password) must be decrypted first: Ghostscript can't open
+      // AES-256 R5 files ("requires a password", no PNG → 500), and pdf-lib with
+      // ignoreEncryption copies still-encrypted streams into a corrupt output.
+      // `inputPath` below is the file BOTH pdf-lib and Ghostscript read.
+      const uploadPath = req.file.path
+      const decryptedPath = uploadPath + ".dec.pdf"
+      let inputPath = uploadPath
       let srcDoc
       try {
-        srcDoc = await PDFLibDocument.load(pdfBytes, { ignoreEncryption: true })
-      } catch (e) {
-        if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath)
-        return res.status(400).json({ error: "Could not read the PDF. It may be corrupted or password-protected." })
+        srcDoc = await PDFLibDocument.load(fs.readFileSync(uploadPath))
+      } catch (loadErr) {
+        let qpdfMsg = ""
+        try {
+          await util.promisify(require("child_process").execFile)("qpdf", ["--decrypt", uploadPath, decryptedPath], { timeout: 90000 })
+        } catch (e) { qpdfMsg = String(e.stderr || e.message || "") /* exit 3 = warnings, output still written */ }
+        if (fs.existsSync(decryptedPath) && fs.statSync(decryptedPath).size > 0) {
+          try { srcDoc = await PDFLibDocument.load(fs.readFileSync(decryptedPath)); inputPath = decryptedPath } catch (_) {}
+        }
+        if (!srcDoc) {
+          try { fs.unlinkSync(decryptedPath) } catch (_) {}
+          if (fs.existsSync(uploadPath)) fs.unlinkSync(uploadPath)
+          const isLocked = /encrypt/i.test(loadErr.message) || /password/i.test(qpdfMsg)
+          return res.status(422).json({
+            error: isLocked
+              ? "This PDF is password-protected. Unlock it first, then redact it."
+              : "Could not read the PDF. It may be damaged.",
+            code: isLocked ? "PASSWORD_PROTECTED" : "CORRUPT_PDF",
+          })
+        }
       }
 
       const pageCount = srcDoc.getPageCount()
@@ -4238,7 +4259,8 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       const outputPath = path.join("./uploads", storedFilename)
       fs.writeFileSync(outputPath, outBytes)
 
-      if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath)
+      if (fs.existsSync(uploadPath)) fs.unlinkSync(uploadPath)
+      try { fs.unlinkSync(decryptedPath) } catch (_) {}
 
       if (req.user) {
         await recordUserFile({
@@ -4275,6 +4297,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       if (req.file && fs.existsSync(req.file.path)) {
         try { fs.unlinkSync(req.file.path) } catch (_) {}
       }
+      if (req.file) { try { fs.unlinkSync(req.file.path + ".dec.pdf") } catch (_) {} }
       logActivity({
         type: "conversion",
         action: "redact_pdf_failed",
