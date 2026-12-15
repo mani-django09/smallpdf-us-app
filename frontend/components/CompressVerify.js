@@ -187,8 +187,8 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
   if (!result) return null
   return (
-    <section className="mt-6 rounded-xl border border-slate-200 p-4 sm:p-5" aria-label={L[0]} data-testid="compress-verify">
-      <h3 className="font-display text-base font-bold text-slate-900 mb-3">{L[0]}</h3>
+    <section className="mt-6 rounded-[20px] border-2 border-[#14130F]/10 p-4 sm:p-5" aria-label={L[0]} data-testid="compress-verify">
+      <h3 className="text-base font-bold text-[#14130F] mb-3">{L[0]}</h3>
 
       {/* 1. sizes + limit check */}
       {hasTarget && (
@@ -247,7 +247,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
       {/* 3. fix it here */}
       <div className="mt-4 border-t border-slate-100 pt-3">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-sm font-semibold text-rose-700 underline underline-offset-2">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-sm font-semibold text-[#14130F] underline underline-offset-2">
           {passed === false ? L[8] : L[9]}
         </button>
         {open && (
@@ -264,7 +264,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                   <div className="flex flex-wrap items-center gap-2">
                     {PRESETS.map((kb) => (
                       <button key={kb} type="button" onClick={() => { setNewTarget(kb); setCustom('') }}
-                        className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${!custom && newTarget === kb ? 'border-rose-600 bg-rose-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-rose-400'}`}>
+                        className={`rounded-full border-2 px-3 py-1.5 text-sm font-semibold ${!custom && newTarget === kb ? 'border-[#14130F] bg-[#14130F] text-white' : 'border-[#14130F]/20 bg-white text-[#14130F] hover:border-[#14130F]'}`}>
                         {kb} KB
                       </button>
                     ))}
@@ -283,10 +283,10 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                         return (
                           <li key={n}>
                             <button type="button" onClick={() => toggleRemove(n)} aria-pressed={on} aria-label={`${n}`}
-                              className={`relative block w-full overflow-hidden rounded border-2 ${on ? 'border-rose-600' : 'border-slate-200'}`}>
+                              className={`relative block w-full overflow-hidden rounded border-2 ${on ? 'border-[#D6293E]' : 'border-slate-200'}`}>
                               <img src={src} alt="" className={`block w-full ${on ? 'opacity-40' : ''}`} />
                               <span className="absolute left-0.5 top-0.5 rounded bg-slate-900/70 px-1 text-[10px] font-bold text-white">{n}</span>
-                              {on && <Trash2 className="absolute inset-0 m-auto h-5 w-5 text-rose-700" aria-hidden="true" />}
+                              {on && <Trash2 className="absolute inset-0 m-auto h-5 w-5 text-[#D6293E]" aria-hidden="true" />}
                             </button>
                           </li>
                         )
@@ -297,7 +297,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
                 {err && <p role="alert" className="text-sm font-medium text-red-700">{err}</p>}
                 <button type="button" onClick={recompress} disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-rose-700 disabled:opacity-60">
+                  className="inline-flex items-center gap-2 rounded-full bg-[#14130F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#2B5BFF] disabled:opacity-60">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
                   {busy ? L[15] : remove.length ? fill(L[14], { n: remove.length }) : L[11]}
                 </button>

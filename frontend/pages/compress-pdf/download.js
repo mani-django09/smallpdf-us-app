@@ -247,13 +247,13 @@ export default function DownloadCompressPdf() {
           description="Download your compressed PDF files."
           noIndex={true}
         />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
-              <div className="absolute inset-0 border-3 border-t-rose-600 rounded-full animate-spin"></div>
+              <div className="absolute inset-0 border-[3px] border-[#14130F]/10 rounded-full"></div>
+              <div className="absolute inset-0 border-[3px] border-t-[#14130F] rounded-full animate-spin"></div>
             </div>
-            <p className="text-slate-600 font-medium text-sm">{t('compressPdf.preparingFiles')}</p>
+            <p className="text-[#14130F]/65 font-medium text-sm">{t('compressPdf.preparingFiles')}</p>
           </div>
         </div>
       </Layout>
@@ -283,9 +283,6 @@ export default function DownloadCompressPdf() {
         noIndex={true}
       />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .font-body { font-family: 'DM Sans', sans-serif; }
         @keyframes checkmark-draw { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
         @keyframes fade-up { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
         @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
@@ -294,34 +291,28 @@ export default function DownloadCompressPdf() {
         .animate-fade-up-delay-1 { animation: fade-up 0.5s ease-out 0.1s forwards; opacity: 0; }
         .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
+        @media (prefers-reduced-motion: reduce) { .btn-shimmer { animation: none; } }
       `}</style>
+
+      {/* Homepage look (cream / ink), same as the compress-pdf upload page. 2026-12-15 */}
+      <div className="bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
 
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
-        <div className="absolute inset-0 opacity-10">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)`,
-              backgroundSize: "24px 24px",
-            }}
-          ></div>
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="border-b border-[#14130F]/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className={`relative flex-shrink-0 ${mounted ? "animate-fade-up" : ""}`}>
-                <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none">
+                <div className="w-14 h-14 bg-[#C6F432] rounded-2xl flex items-center justify-center">
+                  <svg className="w-7 h-7 text-[#14130F]" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M5 13l4 4L19 7"
                       stroke="currentColor"
@@ -334,21 +325,21 @@ export default function DownloadCompressPdf() {
                 </div>
               </div>
               <div className={`${mounted ? "animate-fade-up-delay-1" : "opacity-0"}`}>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
                   {t('compressPdf.download.compressionComplete')}
                 </h1>
-                <p className="font-body text-slate-600 text-sm">
+                <p className="text-[#14130F]/65 text-sm">
                   {fileCount} PDF{fileCount > 1 ? "s" : ""} {t('compressPdf.download.compressedSuccess')}
                 </p>
               </div>
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-[#14130F]/15 px-3 py-1.5 rounded-full text-xs font-semibold">
                 <Timer className="w-3.5 h-3.5" />
                 <span>{formatTime(countdown)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-[#14130F]/15 px-3 py-1.5 rounded-full text-xs font-semibold">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('compressPdf.download.secure')}</span>
               </div>
@@ -358,28 +349,28 @@ export default function DownloadCompressPdf() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 py-8 sm:py-12 px-4">
+      <div className="py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Main Download Section */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+              <div className="bg-white rounded-[28px] border-2 border-[#14130F] overflow-hidden shadow-[0_28px_60px_-24px_rgba(20,19,15,0.35)]">
                 {/* File Header */}
-                <div className="bg-slate-800 px-6 py-5">
+                <div className="bg-[#14130F] px-6 py-5">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-rose-600 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center flex-shrink-0">
                       <Minimize2 className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="font-display text-lg sm:text-xl font-semibold text-white truncate">
+                      <h2 className="text-lg sm:text-xl font-bold text-white truncate">
                         {displayName}
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
-                        <span className="inline-flex items-center gap-1.5 bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          <span className="w-1.5 h-1.5 bg-rose-400 rounded-full"></span>
+                        <span className="inline-flex items-center gap-1.5 bg-[#C6F432] text-[#14130F] px-2.5 py-0.5 rounded-full text-xs font-bold">
+                          <span className="w-1.5 h-1.5 bg-[#14130F] rounded-full"></span>
                           {t('compressPdf.download.readyStatus')}
                         </span>
-                        <span className="text-slate-400 text-sm">
+                        <span className="text-white/60 text-sm">
                           {fileCount} {t('compressPdf.download.files')} PDF{fileCount > 1 ? "s" : ""}
                         </span>
                       </div>
@@ -392,7 +383,7 @@ export default function DownloadCompressPdf() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-rose-600 text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:bg-rose-700 overflow-hidden"
+                    className="group relative w-full bg-[#14130F] text-white py-4 sm:py-5 px-6 rounded-full font-bold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 hover:bg-[#2B5BFF] overflow-hidden focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
                   >
                     <div className="absolute inset-0 btn-shimmer"></div>
                     {downloading ? (
@@ -415,7 +406,7 @@ export default function DownloadCompressPdf() {
                   </button>
 
                   {(expired || downloadError) && (
-                    <div role="alert" className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-800">
+                    <div role="alert" className="mt-4 bg-[#FFDCDC] rounded-2xl p-4 text-sm font-medium text-[#14130F]">
                       <p>{expired ? t('compressPdf.download.errorExpired') : downloadError}</p>
                       {expired && (
                         <button onClick={handleCompressAnother} className="mt-2 font-semibold underline">
@@ -427,25 +418,25 @@ export default function DownloadCompressPdf() {
 
                   {/* Before → after */}
                   {originalSize > 0 && compressedSize > 0 && (
-                    <div className="mt-6 rounded-xl border border-slate-200 p-4">
+                    <div className="mt-6 rounded-[20px] bg-[#F7F5F0] p-4">
                       <div className="flex items-end justify-between gap-3 mb-3">
                         <div className="min-w-0">
-                          <div className="text-xs text-slate-500">{t('compressPdf.download.originalSize')}</div>
-                          <div className="font-display text-lg font-bold text-slate-400 line-through decoration-2">{formatFileSize(originalSize)}</div>
+                          <div className="text-xs text-[#14130F]/55">{t('compressPdf.download.originalSize')}</div>
+                          <div className="text-lg font-bold text-[#14130F]/40 line-through decoration-2">{formatFileSize(originalSize)}</div>
                         </div>
-                        <ArrowRight className="w-5 h-5 text-slate-400 mb-1.5 flex-shrink-0" />
+                        <ArrowRight className="w-5 h-5 text-[#14130F]/40 mb-1.5 flex-shrink-0" />
                         <div className="min-w-0 text-right">
-                          <div className="text-xs text-slate-500">{t('compressPdf.download.compressedSize')}</div>
-                          <div className={`font-display text-2xl font-bold ${alreadyOptimized ? 'text-emerald-600' : 'text-rose-600'}`}>{formatFileSize(compressedSize)}</div>
+                          <div className="text-xs text-[#14130F]/55">{t('compressPdf.download.compressedSize')}</div>
+                          <div className="text-2xl font-extrabold text-[#0F8F4F]">{formatFileSize(compressedSize)}</div>
                         </div>
                       </div>
-                      <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-2.5 bg-white rounded-full overflow-hidden border border-[#14130F]/10">
                         <div
-                          className={`h-full rounded-full ${alreadyOptimized ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                          className="h-full rounded-full bg-[#0F8F4F]"
                           style={{ width: `${Math.max(3, Math.min(100, (compressedSize / originalSize) * 100))}%` }}
                         />
                       </div>
-                      <p className="text-xs text-slate-600 mt-2">
+                      <p className="text-xs text-[#14130F]/65 mt-2">
                         {alreadyOptimized
                           ? t('compressPdf.download.alreadyOptimizedDesc')
                           : t('compressPdf.download.savedBytes', { size: formatFileSize(originalSize - compressedSize) })}
@@ -460,32 +451,32 @@ export default function DownloadCompressPdf() {
 
                   {/* Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{fileCount}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t('compressPdf.download.files')}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-2xl">
+                      <div className="text-2xl sm:text-3xl font-extrabold">{fileCount}</div>
+                      <div className="text-xs text-[#14130F]/55 mt-1">{t('compressPdf.download.files')}</div>
                     </div>
-                    <div className={`text-center p-4 rounded-xl border ${alreadyOptimized ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'}`}>
-                      <div className={`font-display text-2xl sm:text-3xl font-bold ${alreadyOptimized ? 'text-emerald-600' : 'text-rose-600'}`}>{savingsDisplay}%</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{alreadyOptimized ? t('compressPdf.download.alreadyOptimized') : t('compressPdf.download.smaller')}</div>
+                    <div className="text-center p-4 rounded-2xl bg-[#D5F1DE]">
+                      <div className="text-2xl sm:text-3xl font-extrabold text-[#0F8F4F]">{savingsDisplay}%</div>
+                      <div className="text-xs text-[#14130F]/55 mt-1">{alreadyOptimized ? t('compressPdf.download.alreadyOptimized') : t('compressPdf.download.smaller')}</div>
                     </div>
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{t('compressPdf.download.format')}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t('compressPdf.download.format')}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-2xl">
+                      <div className="text-2xl sm:text-3xl font-extrabold">{t('compressPdf.download.format')}</div>
+                      <div className="text-xs text-[#14130F]/55 mt-1">{t('compressPdf.download.format')}</div>
                     </div>
                   </div>
 
                   {/* Secondary Actions */}
-                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-slate-100">
+                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-[#14130F]/10">
                     <button
                       onClick={handleCompressAnother}
-                      className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="flex-1 py-3 px-4 rounded-full font-bold text-sm border-2 border-[#14130F] hover:bg-[#14130F] hover:text-white transition-colors flex items-center justify-center gap-2"
                     >
                       <RefreshCw className="w-4 h-4" />
                       <span>{t('compressPdf.download.compressMore')}</span>
                     </button>
                     <button
                       onClick={handleShare}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#14130F] transition-colors flex items-center justify-center gap-2"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -493,22 +484,23 @@ export default function DownloadCompressPdf() {
                       onClick={handlePrint}
                       disabled={printing}
                       title={t("fileActions.print")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
+                      className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#14130F] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                     >
-                      {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
+                      {printing ? <div className="w-4 h-4 border-2 border-[#14130F]/40 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      aria-label={t("fileActions.delete")}
+                      className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#D6293E] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#14130F] transition-colors flex items-center justify-center gap-2"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-rose-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="compress-pdf" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${compressResult?.jobId}`} fileName={"compressed.pdf"} />
@@ -526,28 +518,26 @@ export default function DownloadCompressPdf() {
                     icon: TrendingDown,
                     title: t('compressPdf.download.sizeReduced'),
                     desc: alreadyOptimized ? t('compressPdf.download.alreadyOptimized') : `${savingsDisplay}% ${t('compressPdf.download.smaller')}`,
-                    color: "bg-rose-600",
+                    color: "",
                   },
-                  { icon: Zap,       title: t('compressPdf.download.fastProcessing'),  desc: t('compressPdf.download.fastProcessingDesc'),    color: "bg-amber-500" },
-                  { icon: Shield,    title: t('compressPdf.download.securePrivate'),    desc: t('compressPdf.download.securePrivateDesc'),     color: "bg-slate-600" },
-                  { icon: FileText,  title: t('compressPdf.download.fullyFunctional'), desc: t('compressPdf.download.fullyFunctionalDesc'),   color: "bg-slate-800" },
+                  { icon: Zap,       title: t('compressPdf.download.fastProcessing'),  desc: t('compressPdf.download.fastProcessingDesc'),    color: "" },
+                  { icon: Shield,    title: t('compressPdf.download.securePrivate'),    desc: t('compressPdf.download.securePrivateDesc'),     color: "" },
+                  { icon: FileText,  title: t('compressPdf.download.fullyFunctional'), desc: t('compressPdf.download.fullyFunctionalDesc'),   color: "" },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white p-5 rounded-xl border border-slate-200">
-                    <div
-                      className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}
-                    >
-                      <item.icon className="w-5 h-5 text-white" />
+                  <div key={i} className="bg-white p-5 rounded-[24px] border-2 border-[#14130F]/10">
+                    <div className="w-10 h-10 bg-[#D5F1DE] rounded-xl flex items-center justify-center mb-3">
+                      <item.icon className="w-5 h-5 text-[#0F8F4F]" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className="font-bold mb-1">{item.title}</h3>
+                    <p className="text-sm text-[#14130F]/65">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* More Tools */}
-              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-slate-50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t('compressPdf.download.exploreTools')}</h3>
+              <div className="bg-white rounded-[28px] border-2 border-[#14130F]/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#14130F]/10">
+                  <h3 className="text-lg font-extrabold tracking-tight">{t('compressPdf.download.exploreTools')}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -556,24 +546,24 @@ export default function DownloadCompressPdf() {
                         name: t('compressPdf.download.tool1Name'),
                         desc: t('compressPdf.download.tool1Desc'),
                         href: "/merge-pdf",
-                        color: "bg-slate-600",
+                        color: "",
                       },
-                      { name: t('compressPdf.download.tool2Name'), desc: t('compressPdf.download.tool2Desc'), href: "/pdf-to-png",   color: "bg-teal-600" },
-                      { name: t('compressPdf.download.tool3Name'), desc: t('compressPdf.download.tool3Desc'), href: "/png-to-webp",  color: "bg-emerald-600" },
+                      { name: t('compressPdf.download.tool2Name'), desc: t('compressPdf.download.tool2Desc'), href: "/pdf-to-png",   color: "" },
+                      { name: t('compressPdf.download.tool3Name'), desc: t('compressPdf.download.tool3Desc'), href: "/png-to-webp",  color: "" },
                     ].map((tool) => (
                       <a
                         key={tool.name}
                         href={tool.href}
-                        className="group p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-lg transition-all duration-300 bg-white"
+                        className="group p-4 rounded-[20px] border-2 border-[#14130F]/10 hover:border-[#14130F] transition-all duration-300 bg-[#F7F5F0]"
                       >
                         <div
-                          className={`w-10 h-10 ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}
+                          className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-3"
                         >
-                          <FileText className="w-5 h-5 text-white" />
+                          <FileText className="w-5 h-5 text-[#14130F]" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-rose-600 transition-colors">
+                        <h4 className="font-bold mb-0.5">{tool.name}</h4>
+                        <p className="text-sm text-[#14130F]/60 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-bold">
                           {t('compressPdf.download.tryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -583,7 +573,7 @@ export default function DownloadCompressPdf() {
                 </div>
               </div>
               {/* Mid-content Ad */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3">
+              <div className="p-3">
               </div>
 
             </div>
@@ -592,18 +582,19 @@ export default function DownloadCompressPdf() {
             <div className="lg:col-span-4 space-y-6">
 
               {/* Sidebar Ad */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3">
+              <div className="bg-white rounded-[24px] border-2 border-[#14130F]/10 p-3">
                 <PromoBanner slot={0} />
               </div>
 
               {/* Sidebar Ad 2 */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3">
+              <div className="bg-white rounded-[24px] border-2 border-[#14130F]/10 p-3">
                 <PromoBanner slot={1} />
               </div>
 
             </div>
           </div>
         </div>
+      </div>
       </div>
     </Layout>
   )
