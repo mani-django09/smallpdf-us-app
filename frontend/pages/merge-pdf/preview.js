@@ -12,6 +12,7 @@ import PromoBanner from "../../components/PromoBanner"
 import { usePdfThumbnail } from "../../hooks/usePdfThumbnail"
 import useDailyLimit from "../../hooks/useDailyLimit"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Inline translations for strings not yet in JSON files
 const INLINE_T = {
@@ -201,7 +202,6 @@ export default function PreviewMergePDF() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -228,10 +228,10 @@ export default function PreviewMergePDF() {
 
       const API_URL = getApiUrl()
 
-      const mergeResponse = await authFetch(`${API_URL}/api/merge-pdf`, {
+      const mergeResponse = await postWithProgress(`${API_URL}/api/merge-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       if (!mergeResponse.ok) {
         let body = null

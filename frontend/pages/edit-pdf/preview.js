@@ -31,6 +31,7 @@ import {
   Highlighter, Bold, Italic, Trash2, FileText, Lightbulb, AlertTriangle, Palette, EyeOff,
 } from "lucide-react"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 const COLOR_SWATCHES = ["#0f172a", "#dc2626", "#2563eb", "#16a34a", "#ffffff"]
 const NEW_TEXT_FONT_SIZE = 16
@@ -781,7 +782,7 @@ export default function EditPreview() {
     ]
     setStage(t("editPdf.preview.stagePreparing"))
     let i = 0
-    const tick = () => { if (i < stages.length) { setProgress(stages[i].p); setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
+    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
     tick()
 
     try {
@@ -789,7 +790,7 @@ export default function EditPreview() {
       fd.append("file", editPdfStore.file, editPdfStore.name)
       fd.append("edits", JSON.stringify(payload))
 
-      const resp = await authFetch(`${getApiUrl()}/api/edit-pdf`, { method: "POST", body: fd })
+      const resp = await postWithProgress(`${getApiUrl()}/api/edit-pdf`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
       if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }
       if (!resp.ok || !data.success) {

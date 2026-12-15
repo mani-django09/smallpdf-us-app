@@ -13,6 +13,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { webpToPngStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewWebpToPng() {
   const router = useLocalizedRouter()
@@ -78,7 +79,6 @@ export default function PreviewWebpToPng() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -112,10 +112,10 @@ export default function PreviewWebpToPng() {
       }
 
       const API_URL = getApiUrl()
-      const convertResponse = await fetch(`${API_URL}/api/webp-to-png`, {
+      const convertResponse = await postWithProgress(`${API_URL}/api/webp-to-png`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       const result = await convertResponse.json()
       if (handleDailyLimitError(convertResponse.status, result)) return  // daily-limit upgrade modal

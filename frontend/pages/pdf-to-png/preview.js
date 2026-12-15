@@ -71,23 +71,9 @@ export default function PreviewPDFtoPNG() {
     setProgress(0)
     setStage(t('pdfToPng.previewStagePreparing') || "Preparing images...")
 
-    const stages = [
-      { progress: 20, text: t('pdfToPng.previewStageSelecting') || "Selecting pages...", delay: 300 },
-      { progress: 45, text: t('pdfToPng.previewStagePreparingPng') || "Preparing PNG files...", delay: 400 },
-      { progress: 70, text: t('pdfToPng.previewStageCreatingArchive') || "Creating archive...", delay: 500 },
-      { progress: 90, text: t('pdfToPng.previewStageFinalizing') || "Finalizing...", delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
+    // The PNGs were already made on the previous step; nothing is uploaded
+    // here. The old staged animation set 100% and then its timers dragged
+    // the bar back to 45/70/90%, so it just completes now.
 
     try {
       // Store download info

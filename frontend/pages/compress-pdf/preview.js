@@ -12,6 +12,7 @@ import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import useDailyLimit from "../../hooks/useDailyLimit"
 import { goToDownload } from "../../lib/fullPageNav"
 import { stashFiles } from "../../lib/fileStash"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Dev: NEXT_PUBLIC_API_URL=http://localhost:5011 | Prod: same-origin
 function getApiUrl() {
@@ -21,33 +22,6 @@ function getApiUrl() {
     return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
   }
   return `${protocol}//${hostname}`
-}
-
-// POST with real upload progress (fetch can't report it). XHR bypasses the
-// global fetch wrapper in AuthContext, so the login token is attached here.
-function uploadWithProgress(url, formData, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open("POST", url)
-    try {
-      const token = localStorage.getItem("auth_token")
-      if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`)
-      // Same browser id the fetch wrapper sends (AuthContext) — XHR bypasses it.
-      const cid = localStorage.getItem("sp_client_id")
-      if (cid) xhr.setRequestHeader("X-Client-Id", cid)
-    } catch (_) {}
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total) }
-    xhr.upload.onload = () => onProgress(1)
-    xhr.onload = () => {
-      let body = null
-      try { body = JSON.parse(xhr.responseText) } catch (_) {}
-      resolve({ status: xhr.status, body })
-    }
-    const fail = () => { const err = new Error("network"); err.network = true; reject(err) }
-    xhr.onerror = fail
-    xhr.ontimeout = fail
-    xhr.send(formData)
-  })
 }
 
 export default function PreviewCompressPdf() {
@@ -116,26 +90,19 @@ export default function PreviewCompressPdf() {
   setProgress(0)
   setStage(t('compressPdf.preview.stages.uploading'))
 
-  // Upload progress is real (0–70%); after that the server is working, so the
-  // bar creeps towards 95% while the stage text moves through the steps.
-  let creep = null
+  // Real progress (lib/postWithProgress): upload bytes to 45%, then the
+  // server phase keeps creeping instead of freezing at 95% after 13 s.
+  // The stage text follows the bar.
   const serverStages = [
     t('compressPdf.preview.stages.analyzing'),
     t('compressPdf.preview.stages.optimizing'),
     t('compressPdf.preview.stages.compressing'),
     t('compressPdf.preview.stages.finalizing'),
   ]
-  const startServerPhase = () => {
-    if (creep) return
-    let p = 70, i = 0
-    setProgress(p); setStage(serverStages[0])
-    creep = setInterval(() => {
-      p = Math.min(95, p + (p < 85 ? 3 : 1))
-      i = Math.min(serverStages.length - 1, Math.floor((p - 70) / 7))
-      setProgress(p); setStage(serverStages[i])
-    }, 800)
+  const onProgress = (p) => {
+    setProgress(p)
+    if (p >= 45) setStage(serverStages[Math.min(serverStages.length - 1, Math.floor((p - 45) / 13))])
   }
-  const stop = () => { if (creep) clearInterval(creep); creep = null }
 
   try {
     const formData = new FormData()
@@ -146,11 +113,9 @@ export default function PreviewCompressPdf() {
     }
     formData.append("targetSizeKB", String(targetSizeKB))
 
-    const { status, body } = await uploadWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, formData, (frac) => {
-      if (frac >= 1) startServerPhase()
-      else setProgress(Math.round(frac * 70))
-    })
-    stop()
+    const resp = await postWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, { method: "POST", body: formData }, onProgress, { slow: 3 })
+    const status = resp.status
+    const body = await resp.json().catch(() => null)
 
     if (status < 200 || status >= 300) {
       // Limit modals take over — put the page back so the user can continue.
@@ -188,7 +153,6 @@ export default function PreviewCompressPdf() {
       goToDownload(router, `/compress-pdf/download?jobId=${result.jobId}`)
     }, 500)
   } catch (error) {
-    stop()
     console.error("Compression Error:", error)
     // Previously the spinner just vanished with no message, so people kept
     // clicking Compress (13 retries in a minute seen in the logs).

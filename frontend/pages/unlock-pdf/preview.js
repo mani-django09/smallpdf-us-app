@@ -10,6 +10,7 @@ import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { unlockPdfStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Per-file results from the server (error codes → localized text).
 const INLINE_T = {
@@ -123,7 +124,6 @@ export default function PreviewUnlockPdf() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -154,10 +154,10 @@ export default function PreviewUnlockPdf() {
         }
         return `${protocol}//${hostname}`
       })()
-      const response = await fetch(`${API_URL}/api/unlock-pdf`, {
+      const response = await postWithProgress(`${API_URL}/api/unlock-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       setProgress(100)
       setStage(t("unlockPdf.previewStageDone"))

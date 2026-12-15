@@ -12,6 +12,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Dev: NEXT_PUBLIC_API_URL=http://localhost:5011 | Prod: same-origin
 function getApiUrl() {
@@ -67,7 +68,6 @@ export default function PreviewWordToPDF() {
     setError("")
     const updateProgress = () => {
       if (!stopped && currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -81,10 +81,10 @@ export default function PreviewWordToPDF() {
       formData.append("file", wordToPdfStore.file, wordToPdfStore.file.name)
 
       const API_URL = getApiUrl()
-      const convertResponse = await fetch(`${API_URL}/api/word-to-pdf`, {
+      const convertResponse = await postWithProgress(`${API_URL}/api/word-to-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 2 })
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await convertResponse.json().catch(() => ({}))

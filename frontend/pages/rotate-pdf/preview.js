@@ -17,6 +17,7 @@ import {
   RotateCw, RotateCcw, ArrowLeft, FileText, Play,
 } from "lucide-react"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function RotatePreview() {
   const router = useLocalizedRouter()
@@ -73,7 +74,7 @@ export default function RotatePreview() {
     ]
     setStage(t("rotatePdf.preview.stagePreparing"))
     let i = 0
-    const tick = () => { if (i < stages.length) { setProgress(stages[i].p); setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
+    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
     tick()
 
     try {
@@ -83,7 +84,7 @@ export default function RotatePreview() {
       files.forEach((f) => fd.append(multi ? "files" : "file", f, f.name))
       fd.append("angle", String(rotation))
 
-      const resp = await authFetch(`${getApiUrl()}/api/rotate-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd })
+      const resp = await postWithProgress(`${getApiUrl()}/api/rotate-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
       if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
       if (!resp.ok || !data.success) {

@@ -13,6 +13,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Get API URL - use environment variable or empty string for relative URLs
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ""
@@ -88,7 +89,6 @@ export default function PreviewPdfToWord() {
     let currentStage = 0
     const progressInterval = setInterval(() => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
       }
@@ -114,10 +114,10 @@ export default function PreviewPdfToWord() {
       }
 
       // Call the conversion API
-      const convertResponse = await fetch(`${API_BASE_URL}/api/pdf-to-word`, {
+      const convertResponse = await postWithProgress(`${API_BASE_URL}/api/pdf-to-word`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 2 })
 
       clearInterval(progressInterval)
 

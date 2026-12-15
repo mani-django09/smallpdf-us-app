@@ -20,6 +20,7 @@ import {
   EyeOff, ArrowLeft, Play, Lock, Trash2, X, Search, Undo2, Mail, Phone, Plus,
 } from "lucide-react"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 const MIN_BOX = 6 // ignore accidental tiny drags (natural px)
 
@@ -295,7 +296,7 @@ export default function RedactPreview() {
     setStage(t("redactPdf.preview.stagePreparing"))
     let i = 0
     let stopped = false
-    const tick = () => { if (!stopped && i < stages.length) { setProgress(stages[i].p); setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
+    const tick = () => { if (!stopped && i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
     tick()
 
     try {
@@ -303,7 +304,7 @@ export default function RedactPreview() {
       fd.append("file", redactPdfStore.file, redactPdfStore.name)
       fd.append("boxes", JSON.stringify(boxes))
 
-      const resp = await authFetch(`${getApiUrl()}/api/redact-pdf`, { method: "POST", body: fd })
+      const resp = await postWithProgress(`${getApiUrl()}/api/redact-pdf`, { method: "POST", body: fd }, setProgress, { slow: 2 })
       // A proxy error page (413/502) isn't JSON — don't surface "Unexpected token <".
       const data = await resp.json().catch(() => ({}))
       if (handleDailyLimitError(resp.status, data)) { stopped = true; setProcessing(false); setProgress(0); return }

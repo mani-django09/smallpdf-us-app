@@ -17,6 +17,7 @@ import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 
 const STAGES_EN = [
@@ -76,7 +77,6 @@ export default function OcrPdfPreview() {
     const tick = setInterval(() => {
       if (stageIdx < STAGES.length - 1) {
         stageIdx++
-        setProgress(STAGES[stageIdx].pct)
         setStage(STAGES[stageIdx].label)
       }
     }, 900)
@@ -94,10 +94,10 @@ export default function OcrPdfPreview() {
 
       // authFetch attaches the stored JWT — `user.token` never existed, so paid
       // users were always treated as free (1 OCR/day, 2 pages).
-      const res = await authFetch(`${API_URL}/api/ocr-pdf`, {
+      const res = await postWithProgress(`${API_URL}/api/ocr-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 3 })
 
       clearInterval(tick)
 

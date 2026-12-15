@@ -18,6 +18,7 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { pdfToExcelStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 
 // ── i18n translations ──────────────────────────────────────────────────────────
@@ -367,7 +368,6 @@ export default function PreviewPdfToExcel() {
     let stopped = false
     const updateProgress = () => {
       if (!stopped && currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -383,10 +383,10 @@ export default function PreviewPdfToExcel() {
       }
 
       const apiUrl = getApiUrl()
-      const convertResponse = await fetch(`${apiUrl}/api/pdf-to-excel`, {
+      const convertResponse = await postWithProgress(`${apiUrl}/api/pdf-to-excel`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 2 })
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await convertResponse.json().catch(() => ({}))

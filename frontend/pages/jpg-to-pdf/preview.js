@@ -14,6 +14,7 @@ import { bakeImageTransform, filterCssById, hasTransform } from "../../lib/image
 import { jpgFileStore } from "./index"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewJpgToPdf() {
   const router = useLocalizedRouter()
@@ -105,7 +106,6 @@ export default function PreviewJpgToPdf() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -134,7 +134,6 @@ export default function PreviewJpgToPdf() {
         }
       }
 
-      setProgress(95)
       setStage(t('jpgToPdf.preview.stages.sending'))
 
       const { hostname, protocol } = window.location
@@ -142,10 +141,10 @@ export default function PreviewJpgToPdf() {
         ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
         : `${protocol}//${hostname}`
 
-      const response = await fetch(`${API_URL}/api/jpg-to-pdf`, {
+      const response = await postWithProgress(`${API_URL}/api/jpg-to-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       if (!response.ok) {
         let _dlBody = null; try { _dlBody = await response.clone().json() } catch (_) {}

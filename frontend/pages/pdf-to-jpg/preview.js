@@ -19,6 +19,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { pdfToJpgStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 
 export default function PreviewPDFToJPG() {
@@ -61,7 +62,6 @@ export default function PreviewPDFToJPG() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -79,10 +79,10 @@ export default function PreviewPDFToJPG() {
       formData.append("quality", quality)
 
       const API_URL = getApiUrl()
-      const convertResponse = await fetch(`${API_URL}/api/pdf-to-jpg`, {
+      const convertResponse = await postWithProgress(`${API_URL}/api/pdf-to-jpg`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       const result = await convertResponse.json()
       if (handleDailyLimitError(convertResponse.status, result)) return  // daily-limit upgrade modal

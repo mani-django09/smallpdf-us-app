@@ -15,6 +15,7 @@ import { usePdfThumbnail } from "../../hooks/usePdfThumbnail"
 import { Lock, ArrowLeft, FileText, Eye, EyeOff } from "lucide-react"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 function strength(pw) {
   let s = 0
@@ -76,7 +77,7 @@ export default function ProtectPreview() {
     ]
     setStage(t("protectPdf.preview.stagePreparing"))
     let i = 0
-    const tick = () => { if (i < stages.length) { setProgress(stages[i].p); setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
+    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
     tick()
 
     try {
@@ -85,7 +86,7 @@ export default function ProtectPreview() {
       const multi = files.length > 1
       files.forEach((f) => fd.append(multi ? "files" : "file", f, f.name))
       fd.append("password", password)
-      const resp = await authFetch(`${getApiUrl()}/api/protect-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd })
+      const resp = await postWithProgress(`${getApiUrl()}/api/protect-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
       if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
       if (!resp.ok || !data.success) {

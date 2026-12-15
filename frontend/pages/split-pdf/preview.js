@@ -10,6 +10,7 @@ import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewSplitPdf() {
   const router = useLocalizedRouter()
@@ -52,7 +53,6 @@ export default function PreviewSplitPdf() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -70,10 +70,10 @@ export default function PreviewSplitPdf() {
         ? `${window.location.protocol}//${window.location.hostname}`
         : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
 
-      const splitResponse = await fetch(`${API_URL}/api/split-pdf`, {
+      const splitResponse = await postWithProgress(`${API_URL}/api/split-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       const result = await splitResponse.json()
       if (handleDailyLimitError(splitResponse.status, result)) return  // daily-limit upgrade modal

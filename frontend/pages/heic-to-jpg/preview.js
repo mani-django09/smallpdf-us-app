@@ -13,6 +13,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { heicToJpgStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewHeicToJpg() {
   const router = useLocalizedRouter()
@@ -74,7 +75,6 @@ export default function PreviewHeicToJpg() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -102,7 +102,7 @@ export default function PreviewHeicToJpg() {
       const API_URL = getApiUrl()
       const headers = {} // auth header comes from the global fetch wrapper (AuthContext)
 
-      const convertResponse = await fetch(`${API_URL}/api/heic-to-jpg`, { method: "POST", headers, body: formData })
+      const convertResponse = await postWithProgress(`${API_URL}/api/heic-to-jpg`, { method: "POST", headers, body: formData }, setProgress)
 
       if (convertResponse.status === 429) {
         const data = await convertResponse.json()

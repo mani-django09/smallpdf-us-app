@@ -20,6 +20,7 @@ import LoadingPromo from "../../components/LoadingPromo"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 // Dev: NEXT_PUBLIC_API_URL=http://localhost:5011 | Prod: same-origin
 function getApiUrl() {
@@ -80,7 +81,6 @@ export default function PreviewExcelToPDF() {
     let stopped = false
     const updateProgress = () => {
       if (!stopped && currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -96,10 +96,10 @@ export default function PreviewExcelToPDF() {
       formData.append("fitToPage", fitToPage)
 
       const API_URL = getApiUrl()
-      const convertResponse = await fetch(`${API_URL}/api/excel-to-pdf`, {
+      const convertResponse = await postWithProgress(`${API_URL}/api/excel-to-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 2 })
 
       // Safe JSON parse — a proxy error page (413/502) is HTML
       const result = await convertResponse.json().catch(() => ({}))

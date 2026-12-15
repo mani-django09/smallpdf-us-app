@@ -11,6 +11,7 @@ import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewCompressImage() {
   const router = useLocalizedRouter()
@@ -131,7 +132,6 @@ export default function PreviewCompressImage() {
     let currentStage = 0
     const updateProgress = () => {
       if (currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -201,10 +201,10 @@ export default function PreviewCompressImage() {
       }
 
       const API_URL = getApiUrl()
-      const compressResponse = await fetch(`${API_URL}/api/compress-image`, {
+      const compressResponse = await postWithProgress(`${API_URL}/api/compress-image`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await compressResponse.json().catch(() => ({}))

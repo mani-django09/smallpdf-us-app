@@ -12,6 +12,7 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { pdfToPptStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
+import { postWithProgress } from "../../lib/postWithProgress"
 
 export default function PreviewPdfToPpt() {
   const router = useLocalizedRouter()
@@ -80,7 +81,6 @@ export default function PreviewPdfToPpt() {
     let stopped = false
     const updateProgress = () => {
       if (!stopped && currentStage < stages.length) {
-        setProgress(stages[currentStage].progress)
         setStage(stages[currentStage].text)
         currentStage++
         setTimeout(updateProgress, stages[currentStage - 1].delay)
@@ -96,10 +96,10 @@ export default function PreviewPdfToPpt() {
       }
 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5011"
-      const convertResponse = await fetch(`${apiUrl}/api/pdf-to-ppt`, {
+      const convertResponse = await postWithProgress(`${apiUrl}/api/pdf-to-ppt`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 2 })
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await convertResponse.json().catch(() => ({}))

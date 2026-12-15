@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { ocrPdfStore } from "./index"
 import useDailyLimit from '../../hooks/useDailyLimit'
+import { postWithProgress } from "../../lib/postWithProgress"
 
 const STAGES_EN = [
   { pct: 10, label: "Uploading document…"          },
@@ -62,7 +63,6 @@ export default function OcrPdfProcess() {
     const tick = setInterval(() => {
       if (stageIdx < STAGES.length - 1) {
         stageIdx++
-        setProgress(STAGES[stageIdx].pct)
         setStage(STAGES[stageIdx].label)
       }
     }, 900)
@@ -79,10 +79,10 @@ export default function OcrPdfProcess() {
           ? (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5011")
           : `${window.location.protocol}//${window.location.hostname}`
 
-      const res = await authFetch(`${API_URL}/api/ocr-pdf`, {
+      const res = await postWithProgress(`${API_URL}/api/ocr-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress, { slow: 3 })
 
       clearInterval(tick)
 
