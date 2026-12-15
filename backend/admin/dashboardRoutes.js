@@ -28,6 +28,9 @@ function istDayStart(offsetDays = 0, now = Date.now()) {
   return dayStart + offsetDays * DAY - IST_MIN * MIN
 }
 const num = (v) => Number(v) || 0
+// Our own smoke tests / debugging run from the server itself: keep them out of
+// the usage and error numbers (alerts already did this).
+const NOT_LOCAL = "COALESCE(ip_address,'') NOT IN ('127.0.0.1','::1','::ffff:127.0.0.1')"
 
 // Counts in a window (UTC bounds). Returns plain numbers.
 async function windowStats(fromMs, toMs) {
@@ -38,7 +41,7 @@ async function windowStats(fromMs, toMs) {
        SUM(CASE WHEN type = 'download' THEN 1 ELSE 0 END) AS downloads,
        SUM(CASE WHEN type = 'upload' THEN 1 ELSE 0 END) AS uploads,
        COUNT(DISTINCT ip_address) AS visitors
-     FROM activity_logs WHERE created_at >= ? AND created_at < ?`,
+     FROM activity_logs WHERE created_at >= ? AND created_at < ? AND ${NOT_LOCAL}`,
     [sqlTs(fromMs), sqlTs(toMs)]
   )
   const u = await dbGet('SELECT COUNT(*) AS n FROM users WHERE created_at >= ? AND created_at < ?', [sqlTs(fromMs), sqlTs(toMs)])
@@ -236,7 +239,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
          SUM(CASE WHEN status IN ('error','failed') THEN 1 ELSE 0 END) AS failures,
          SUM(CASE WHEN type='download' THEN 1 ELSE 0 END) AS downloads,
          COUNT(DISTINCT ip_address) AS visitors
-       FROM activity_logs WHERE created_at >= ? GROUP BY d`, [sqlTs(from7)]
+       FROM activity_logs WHERE created_at >= ? AND ${NOT_LOCAL} GROUP BY d`, [sqlTs(from7)]
     )
     const signupsDaily = await dbAll(
       `SELECT strftime('%Y-%m-%d', created_at, '+${IST_MIN} minutes') AS d, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY d`, [sqlTs(from7)]
@@ -257,7 +260,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
       `SELECT tool,
          SUM(CASE WHEN type='conversion' AND status='success' THEN 1 ELSE 0 END) AS conversions,
          SUM(CASE WHEN type='conversion' AND status IN ('error','failed') THEN 1 ELSE 0 END) AS errors
-       FROM activity_logs WHERE created_at >= ? AND tool IS NOT NULL AND tool != '' GROUP BY tool
+       FROM activity_logs WHERE created_at >= ? AND tool IS NOT NULL AND tool != '' AND ${NOT_LOCAL} GROUP BY tool
        HAVING conversions > 0 OR errors > 0 ORDER BY conversions DESC LIMIT 6`, [sqlTs(t0)]
     )
     const totals = await dbGet(`SELECT (SELECT COUNT(*) FROM users) AS users,
@@ -294,7 +297,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
          SUM(CASE WHEN type='download' THEN 1 ELSE 0 END) AS downloads,
          SUM(CASE WHEN type='upload' THEN 1 ELSE 0 END) AS uploads,
          COUNT(DISTINCT ip_address) AS visitors
-       FROM activity_logs WHERE created_at >= ? GROUP BY b`, [sqlTs(fromUtc)]
+       FROM activity_logs WHERE created_at >= ? AND ${NOT_LOCAL} GROUP BY b`, [sqlTs(fromUtc)]
     )
     const signups = await dbAll(`SELECT strftime('${fmt}', created_at, '+${IST_MIN} minutes') AS b, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY b`, [sqlTs(fromUtc)])
     const map = Object.fromEntries(rows.map((r) => [r.b, r]))
@@ -319,7 +322,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
          SUM(CASE WHEN type='conversion' AND status IN ('error','failed') THEN 1 ELSE 0 END) AS errors,
          SUM(CASE WHEN type='download' THEN 1 ELSE 0 END) AS downloads,
          COUNT(DISTINCT ip_address) AS visitors, MAX(created_at) AS last_used
-       FROM activity_logs WHERE created_at >= ? AND created_at < ? AND tool IS NOT NULL AND tool != '' GROUP BY tool`, [sqlTs(from), sqlTs(to)]
+       FROM activity_logs WHERE created_at >= ? AND created_at < ? AND tool IS NOT NULL AND tool != '' AND ${NOT_LOCAL} GROUP BY tool`, [sqlTs(from), sqlTs(to)]
     )
     const [cur, prev] = await Promise.all([q(now - span, now + 1000), q(now - 2 * span, now - span)])
     const prevMap = Object.fromEntries(prev.map((r) => [r.tool, num(r.success) + num(r.errors)]))

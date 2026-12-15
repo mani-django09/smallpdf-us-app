@@ -4364,6 +4364,16 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 
       let edits = []
       try { edits = JSON.parse(req.body.edits || "[]"); if (!Array.isArray(edits)) edits = [] } catch (_) { edits = [] }
+      // Malformed items (missing/NaN coordinates) made pdf-lib throw
+      // "options.y must be of type number" → 500. Fill baselineY from y when
+      // only one is sent; drop items with no usable position.
+      edits = edits.filter((e) => {
+        if (!e || typeof e !== "object" || !Number.isFinite(Number(e.x))) return false
+        const fs0 = Number(e.fontSize) || 12
+        if (!Number.isFinite(Number(e.baselineY)) && Number.isFinite(Number(e.y))) e.baselineY = Number(e.y) + fs0 * 0.8
+        if (!Number.isFinite(Number(e.y)) && Number.isFinite(Number(e.baselineY))) e.y = Number(e.baselineY) - fs0 * 0.8
+        return Number.isFinite(Number(e.baselineY))
+      })
 
       logActivity({ type: "upload", action: "pdf_uploaded_for_edit", tool: "edit-pdf", filename: req.file.originalname, fileSize: req.file.size, ip: req.clientIP, userAgent: req.headers["user-agent"], status: "processing" })
 
@@ -6811,6 +6821,11 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
         const pageCount = pdfDoc.getPageCount()
 
         console.log(`PDF has ${pageCount} pages`)
+
+        // Owner-locked AES-256 (R5) files: Ghostscript renders nothing, so the
+        // Split page showed blank thumbnails. Real open passwords were already
+        // rejected by loadPdfForEditing above.
+        await decryptPdfInPlace(inputPath)
 
         const gsPath = getGhostscriptPath()
         const thumbnails = []
