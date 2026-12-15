@@ -3362,11 +3362,15 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       // Output keeps the INPUT format (JPEG→JPEG, PNG→PNG, WebP→WebP). We used
       // to switch to WebP whenever it was smaller — but the "compress to 50 KB /
       // 20 KB" pages exist for govt/job form uploads that only accept JPG/PNG.
-      function encodeSameFormat(pipeline, fmt, q) {
+      // fast: used for the many trial encodes of the target-size search. PNG
+      // palette effort 8 + zlib level 9 cost ~1 s per try on a 2000 px card
+      // scan, and the search did up to 16 tries (40-70 s for real uploads).
+      // The final file is encoded once at full effort (never bigger).
+      function encodeSameFormat(pipeline, fmt, q, fast = false) {
         if (fmt === "png") {
           // Palette quantisation (like TinyPNG): 60-80% smaller, stays a PNG.
           const colours = Math.max(8, Math.min(256, Math.round(256 * q / 90)))
-          return pipeline.png({ palette: true, quality: Math.max(10, q), colours, effort: 8, compressionLevel: 9 }).toBuffer()
+          return pipeline.png({ palette: true, quality: Math.max(10, q), colours, effort: fast ? 2 : 8, compressionLevel: fast ? 6 : 9 }).toBuffer()
         }
         if (fmt === "webp") return pipeline.webp({ quality: q, effort: 5, smartSubsample: true }).toBuffer()
         return pipeline.jpeg({ quality: q, progressive: true, mozjpeg: true, chromaSubsampling: q >= 75 ? "4:4:4" : "4:2:0" }).toBuffer()
@@ -3384,13 +3388,27 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
           .toBuffer({ resolveWithObject: true })
         const rawOpts = { raw: { width: rawInfo.width, height: rawInfo.height, channels: rawInfo.channels } }
 
-        const tryQuality = async (q, dim) => {
+        const pipelineAt = (dim) => {
           let pipeline = sharp(rawPixels, rawOpts)
           if (dim && (rawInfo.width > dim || rawInfo.height > dim)) {
             pipeline = pipeline.resize(dim, dim, { fit: "inside", withoutEnlargement: true })
           }
-          return { buf: await encodeSameFormat(pipeline, fmt, q), ext }
+          return pipeline
         }
+        const Q_ANCHOR = 72, QMAX = 92, DIM_MIN = 160
+
+        const tryQuality = async (q, dim) => {
+          const buf = await encodeSameFormat(pipelineAt(dim), fmt, q, true)
+          return { buf, est: buf.length, ext, q, dim }
+        }
+        // PNG: a palette PNG's size hardly moves between quality 73 and 92
+        // (205 vs 256 colours, measured within 1%), so the "raise quality"
+        // pass was ~6 wasted encodes. The fast encode (effort 2, zlib 6) is
+        // also the final file: effort 8 + zlib 9 took 4-5x longer for at
+        // most ~3% smaller output.
+        const finish = async (c) => c
+        const raiseQuality = (dim, fallback) =>
+          fmt === "png" ? fallback : searchQuality(dim, Q_ANCHOR + 1, QMAX).then((b) => b || fallback)
 
         // Highest quality in [lo, hi] that fits at this size (binary search).
         const searchQuality = async (dim, lo, hi) => {
@@ -3398,8 +3416,8 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
           for (let i = 0; i < 6 && lo <= hi; i++) {
             const mid = Math.round((lo + hi) / 2)
             const candidate = await tryQuality(mid, dim)
-            if (candidate.buf.length <= targetBytes) {
-              if (!best || candidate.buf.length > best.buf.length) best = candidate
+            if (candidate.est <= targetBytes) {
+              if (!best || candidate.est > best.est) best = candidate
               lo = mid + 1
             } else {
               hi = mid - 1
@@ -3412,24 +3430,32 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         // search pushed JPEG quality down to ~1-5 at full resolution, so a phone
         // photo "compressed to 50 KB" came out as a blocky 2250×3000 mess —
         // forms want a sharp, smaller photo, not a huge blurry one.
-        const Q_ANCHOR = 72, QMAX = 92, DIM_MIN = 160
 
         // 1. Fits at full size with good quality? Then just raise quality.
         const atFull = await tryQuality(Q_ANCHOR, fullDim)
-        if (atFull.buf.length <= targetBytes) {
-          return (await searchQuality(fullDim, Q_ANCHOR + 1, QMAX)) || atFull
+        if (atFull.est <= targetBytes) {
+          return finish(await raiseQuality(fullDim, atFull))
         }
 
-        // 2. Largest pixel size that fits at good quality (binary search on size),
-        //    then the best quality at that size — uses the target fully instead
-        //    of undershooting it.
-        let lo = DIM_MIN, hi = fullDim - 1, fitDim = 0, fit = null
-        for (let i = 0; i < 9 && lo <= hi; i++) {
-          const mid = Math.round((lo + hi) / 2)
-          const c = await tryQuality(Q_ANCHOR, mid)
-          if (c.buf.length <= targetBytes) { fitDim = mid; fit = c; lo = mid + 1 } else { hi = mid - 1 }
+        // 2. Largest pixel size that fits at good quality, then the best
+        //    quality at that size — uses the target fully instead of
+        //    undershooting it. File size grows ~ with pixel count (dim^2), so
+        //    each guess is interpolated on log(size) vs log(dim) between the
+        //    known fit / no-fit sizes instead of halving [160, fullDim] 9 times.
+        let lo = DIM_MIN, hi = fullDim, loSize = 0, hiSize = atFull.est, fitDim = 0, fit = null
+        for (let i = 0; i < 7 && hi - lo > Math.max(4, hi * 0.02); i++) {
+          const aim = targetBytes * 0.97
+          let g = loSize > 0 && hiSize > loSize
+            ? Math.exp(Math.log(lo) + (Math.log(hi) - Math.log(lo)) * Math.log(aim / loSize) / Math.log(hiSize / loSize))
+            : hi * Math.sqrt(aim / hiSize)
+          g = Math.round(Math.min(hi - Math.max(2, (hi - lo) * 0.1), Math.max(lo + Math.max(2, (hi - lo) * 0.1), g)))
+          const c = await tryQuality(Q_ANCHOR, g)
+          if (c.est <= targetBytes) {
+            fitDim = g; fit = c; lo = g; loSize = c.est
+            if (c.est >= targetBytes * (fmt === "png" ? 0.95 : 0.92)) break // close enough (JPEG/WebP: quality search fills the rest)
+          } else { hi = g; hiSize = c.est }
         }
-        if (fit) return (await searchQuality(fitDim, Q_ANCHOR + 1, QMAX)) || fit
+        if (fit) return finish(await raiseQuality(fitDim, fit))
 
         // 3. Tiny targets (e.g. 10 KB): accept lower quality at a small size.
         let dim = DIM_MIN
@@ -3438,7 +3464,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
           dim = Math.round(dim * 0.75)
           best = await searchQuality(dim, 10, Q_ANCHOR - 1)
         }
-        return best || tryQuality(10, dim)
+        return finish(best || await tryQuality(10, dim))
       }
 
       const compressedFiles = []

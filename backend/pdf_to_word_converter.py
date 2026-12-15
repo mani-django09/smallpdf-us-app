@@ -339,7 +339,23 @@ def polish_docx(docx_path):
 # draw ~1,500 tiny lines/boxes per page: 3 pages took ~2 min, 20+ pages never
 # finished and the request timed out). The Node caller kills us at 180 s, so
 # pdf2docx gets a time budget and heavy files go straight to pdfplumber.
-PDF2DOCX_BUDGET_SEC = int(os.environ.get("PDF2DOCX_BUDGET_SEC", "90"))
+PDF2DOCX_BUDGET_SEC = int(os.environ.get("PDF2DOCX_BUDGET_SEC", "72"))
+
+
+def pdf2docx_budget(pdf_path):
+    """Seconds pdf2docx may take before the fast fallback runs. Cloudflare drops
+    the request at 100 s: with the old flat 90 s, a 17-page bank statement that
+    stalled in "Analyzing document" finished on the fallback at 107 s, after
+    the user had already been shown an error. 20 s + 2 s per page, max 72:
+    the fallback needs ~0.15 s/page (106 pages: 16 s), so the answer still
+    comes back inside Cloudflare's 100 s."""
+    try:
+        import fitz
+        with fitz.open(pdf_path) as doc:
+            pages = doc.page_count
+    except Exception:
+        return PDF2DOCX_BUDGET_SEC
+    return int(min(PDF2DOCX_BUDGET_SEC, 20 + 2 * pages))
 HEAVY_VECTOR_SHAPES = int(os.environ.get("PDF2DOCX_MAX_SHAPES", "8000"))
 
 
@@ -413,9 +429,10 @@ def convert_pdf_to_word(pdf_path, docx_path):
     try:
         import time
         t0 = time.time()
-        if shapes <= HEAVY_VECTOR_SHAPES and run_pdf2docx_with_budget(pdf_path, docx_path, PDF2DOCX_BUDGET_SEC) \
+        budget = pdf2docx_budget(pdf_path)
+        if shapes <= HEAVY_VECTOR_SHAPES and run_pdf2docx_with_budget(pdf_path, docx_path, budget) \
                 and os.path.exists(docx_path) and os.path.getsize(docx_path) > 1000:
-            left = PDF2DOCX_BUDGET_SEC - (time.time() - t0)
+            left = budget - (time.time() - t0)
             if has_merged_rows(docx_path) and left >= 10:
                 alt = docx_path + ".nostream.docx"
                 if run_pdf2docx_with_budget(pdf_path, alt, left, stream_tables=False) \
