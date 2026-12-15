@@ -203,82 +203,68 @@ export default function CompressPdf() {
         title="Compress PDF - Reduce PDF File Size"
         description="Compress PDF files online for free with up to 90% size reduction."
       >
+        {/* Homepage look (cream / ink / lime). Pilot page for the site-wide restyle, 2026-12-15. */}
+        <div className="bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
+        <div className="px-4 pt-3 sm:px-6">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
         </div>
 
         <style jsx global>{`
-                    .font-display {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-          }
-          .font-body {
-            font-family: 'DM Sans', sans-serif;
-          }
-          
-
           @keyframes loading-bar {
-            0% {
-              width: 0%;
-            }
-            50% {
-              width: 70%;
-            }
-            100% {
-              width: 100%;
-            }
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
           }
           .animate-loading-bar {
             animation: loading-bar 2s ease-in-out infinite;
           }
           @keyframes bounce-slow {
-            0%,
-            100% {
-              transform: translateY(0);
-            }
-            50% {
-              transform: translateY(-4px);
-            }
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
           }
           .animate-bounce-slow {
             animation: bounce-slow 2s ease-in-out infinite;
           }
+          @media (prefers-reduced-motion: reduce) {
+            .animate-bounce-slow, .animate-loading-bar { animation: none; }
+          }
         `}</style>
 
         {/* Hero Section */}
-        <div className="bg-gradient-to-br from-white via-slate-50 to-slate-100 border-b border-slate-200">
-          <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-              {t('compressPdf.heroTitle')} <span className="text-rose-600">{t('compressPdf.heroTitleHighlight')}</span>
+        <section className="px-4 pt-8 pb-6 text-center sm:px-6 md:pt-12">
+          <div className="max-w-3xl mx-auto">
+            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5 text-xs font-semibold">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#14130F] text-white"><Minimize2 aria-hidden="true" className="h-3 w-3" /></span>
+              {t('compressPdf.badgeSmallerFiles')}
+            </span>
+            <h1 className="mb-4 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
+              {t('compressPdf.heroTitle')} <span className="text-[#2B5BFF]">{t('compressPdf.heroTitleHighlight')}</span>
             </h1>
-
-            <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">
+            <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#14130F]/70 sm:text-lg">
               {t('compressPdf.heroSubtitle')}
             </p>
           </div>
-        </div>
+        </section>
 
         {/* Upload Section */}
-        <div className="bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 py-8 px-4">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-rose-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-          <div className="absolute -bottom-8 right-20 w-64 h-64 bg-slate-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-
+        <section className="px-4 pb-14 sm:px-6">
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
+            <div className="rounded-[28px] border-2 border-[#14130F] bg-white p-4 sm:p-5 shadow-[0_28px_60px_-24px_rgba(20,19,15,0.5)]">
               {isProcessing ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
-                    <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
-                    <div className="absolute inset-0 border-4 border-t-rose-600 border-r-rose-600 rounded-full animate-spin"></div>
-                    <Minimize2 className="absolute inset-0 m-auto w-6 h-6 text-rose-600" />
+                    <div className="absolute inset-0 border-4 border-[#14130F]/10 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-t-[#14130F] border-r-[#14130F] rounded-full animate-spin"></div>
+                    <Minimize2 className="absolute inset-0 m-auto w-6 h-6 text-[#0F8F4F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t('compressPdf.gettingReady')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('compressPdf.preparingFiles')}</p>
+                  <h3 className="text-xl font-bold mb-2">{t('compressPdf.gettingReady')}</h3>
+                  <p className="text-sm text-[#14130F]/65">{t('compressPdf.preparingFiles')}</p>
                   <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-slate-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-rose-600 h-full rounded-full animate-loading-bar"></div>
+                    <div className="bg-[#F7F5F0] rounded-full h-2 overflow-hidden">
+                      <div className="bg-[#C6F432] h-full rounded-full animate-loading-bar"></div>
                     </div>
                   </div>
                 </div>
@@ -290,12 +276,11 @@ export default function CompressPdf() {
                     onDragLeave={handleDrag}
                     onDragOver={handleDrag}
                     onDrop={handleDrop}
-                    className={`relative rounded-xl transition-all duration-300 ${
+                    className={`relative rounded-[22px] border-2 border-dashed transition-all duration-300 ${
                       dragActive
-                        ? "border-4 border-rose-500 bg-rose-50 scale-102 shadow-lg"
-                        : "border-3 border-dashed border-slate-300 hover:border-rose-400 hover:bg-slate-50 hover:shadow-md"
+                        ? "border-[#14130F] bg-[#D5F1DE]"
+                        : "border-[#14130F]/25 bg-[#F7F5F0] hover:border-[#14130F]/60"
                     }`}
-                    style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input
                       type="file"
@@ -305,182 +290,121 @@ export default function CompressPdf() {
                       multiple
                       onChange={handleFileChange}
                     />
-<PlanLimitsNote tool="compress-pdf" />
+                    <PlanLimitsNote tool="compress-pdf" className="pt-3 px-3 !text-[#14130F]/60" />
 
-                    <div className="p-6 sm:p-10 text-center">
-                      <div className="mb-3">
-                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-rose-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
-                          <Minimize2 className="w-8 h-8 text-white animate-bounce-slow" />
-                        </div>
+                    <div className="px-6 pb-8 pt-4 sm:px-10 sm:pb-10 text-center">
+                      <div className="mb-3 inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D5F1DE]">
+                        <Minimize2 className="w-7 h-7 sm:w-8 sm:h-8 text-[#0F8F4F] animate-bounce-slow" />
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h3 className="text-xl font-bold mb-1.5">
                         {dragActive ? t('compressPdf.dropActive') : t('compressPdf.uploadPrompt')}
                       </h3>
-                      <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">
+                      <p className="text-sm text-[#14130F]/60 mb-5">
                         {t('compressPdf.dragHint')}
                       </p>
 
                       <button
                         type="button"
                         onClick={handleButtonClick}
-                        className="inline-flex items-center gap-2 bg-rose-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-rose-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                        className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-7 sm:px-9 py-3.5 sm:py-4 text-base font-bold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
                       >
                         <Upload className="w-5 h-5" />
                         <span>{t('compressPdf.chooseButton')}</span>
                       </button>
 
-                      <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-rose-600" />
+                      <ul className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+                        <li className="flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>{t('compressPdf.badgePdfOnly')}</span>
-                        </div>
-                        <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
-                        <div className="flex items-center gap-1">
-                          <Shield className="w-3.5 h-3.5 text-slate-600" />
+                        </li>
+                        <li className="flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5">
+                          <Shield className="w-3.5 h-3.5" />
                           <span>{t('compressPdf.badgeSecure')}</span>
-                        </div>
-                        <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
-                        <div className="flex items-center gap-1">
-                          <Zap className="w-3.5 h-3.5 text-amber-600" />
+                        </li>
+                        <li className="flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5">
+                          <Zap className="w-3.5 h-3.5" />
                           <span>{t('compressPdf.badgeSmallerFiles')}</span>
-                        </div>
-                      </div>
+                        </li>
+                      </ul>
                     </div>
                   </div>
                 </>
               )}
 
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+                <div role="alert" className="mt-4 bg-[#FFDCDC] rounded-2xl p-4 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-[#14130F] font-medium">{error}</p>
                 </div>
               )}
 
             </div>
           </div>
-        </div>
+        </section>
 
-        <ToolGuide tool="compress-pdf" />
+        <ToolGuide tool="compress-pdf" look="home" />
 
         {/* Features Section */}
-        <div className="bg-white py-12 px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">
+        <section className="px-4 py-14 sm:px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
                 {t('compressPdf.featuresTitle')}
               </h2>
-              <p className="font-body text-slate-600 max-w-3xl mx-auto">
+              <p className="max-w-3xl mx-auto text-[#14130F]/65">
                 {t('compressPdf.featuresSubtitle')}
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.feature1Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.feature1Desc')}
-                </p>
-              </div>
-
-              <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.feature2Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.feature2Desc')}
-                </p>
-              </div>
-
-              <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.feature3Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.feature3Desc')}
-                </p>
-              </div>
-            </div>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {[
+                { Icon: FileText, title: t('compressPdf.feature1Title'), desc: t('compressPdf.feature1Desc') },
+                { Icon: Zap, title: t('compressPdf.feature2Title'), desc: t('compressPdf.feature2Desc') },
+                { Icon: Shield, title: t('compressPdf.feature3Title'), desc: t('compressPdf.feature3Desc') },
+              ].map(({ Icon, title, desc }, i) => (
+                <li key={i} className="rounded-[28px] border-2 border-[#14130F]/10 bg-white p-6">
+                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D5F1DE] text-[#0F8F4F]"><Icon aria-hidden="true" className="h-6 w-6" /></span>
+                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/70">{desc}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        </section>
 
         {/* How It Works */}
-        <div className="bg-slate-50 py-12 px-4 border-y border-slate-200">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('compressPdf.stepsTitle')}</h2>
-              <p className="font-body text-slate-600">{t('compressPdf.stepsSubtitle')}</p>
+        <section className="bg-[#14130F] px-4 py-14 text-white sm:px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-4xl">{t('compressPdf.stepsTitle')}</h2>
+              <p className="text-white/65">{t('compressPdf.stepsSubtitle')}</p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="text-center">
-                <div className="w-14 h-14 bg-rose-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
-                  1
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.step1Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.step1Desc')}
-                </p>
-              </div>
-
-              <div className="text-center">
-                <div className="w-14 h-14 bg-rose-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
-                  2
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.step2Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.step2Desc')}
-                </p>
-              </div>
-
-              <div className="text-center">
-                <div className="w-14 h-14 bg-rose-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
-                  3
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{t('compressPdf.step3Title')}</h3>
-                <p className="font-body text-slate-600 text-sm">
-                  {t('compressPdf.step3Desc')}
-                </p>
-              </div>
-            </div>
+            <ol className="grid gap-4 md:grid-cols-3">
+              {[
+                [t('compressPdf.step1Title'), t('compressPdf.step1Desc')],
+                [t('compressPdf.step2Title'), t('compressPdf.step2Desc')],
+                [t('compressPdf.step3Title'), t('compressPdf.step3Desc')],
+              ].map(([title, desc], i) => (
+                <li key={i} className="rounded-[28px] bg-white p-6 text-[#14130F]">
+                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#C6F432] text-lg font-extrabold">{i + 1}</span>
+                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/65">{desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
+        </section>
 
         {/* Deep-dive — unique, tool-specific content (not shared boilerplate) */}
-        <div className="bg-emerald-50/40 py-12 px-4 border-t border-emerald-100">
+        <section className="px-4 py-14 sm:px-6">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('compressPdf.diveTitle')}</h2>
-              <p className="font-body text-slate-600">{t('compressPdf.diveSubtitle')}</p>
+            <div className="text-center mb-8">
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-4xl">{t('compressPdf.diveTitle')}</h2>
+              <p className="text-[#14130F]/65">{t('compressPdf.diveSubtitle')}</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
                 [t('compressPdf.dive1Title'), t('compressPdf.dive1Desc')],
                 [t('compressPdf.dive2Title'), t('compressPdf.dive2Desc')],
@@ -489,95 +413,87 @@ export default function CompressPdf() {
                 [t('compressPdf.dive5Title'), t('compressPdf.dive5Desc')],
                 [t('compressPdf.dive6Title'), t('compressPdf.dive6Desc')],
               ].map(([title, desc], i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <div key={i} className="rounded-[24px] border-2 border-[#14130F]/10 bg-white p-6 transition hover:border-[#14130F]">
+                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/70">{desc}</p>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </section>
 
         {/* FAQ Section */}
-        <div className="bg-white py-12 px-4">
+        <section className="bg-white px-4 py-14 sm:px-6">
           <div className="max-w-3xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('compressPdf.faqTitle')}</h2>
-              <p className="font-body text-slate-600">{t('compressPdf.faqSubtitle')}</p>
+            <div className="text-center mb-8">
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-4xl">{t('compressPdf.faqTitle')}</h2>
+              <p className="text-[#14130F]/65">{t('compressPdf.faqSubtitle')}</p>
             </div>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-[#14130F]/15 border-y border-[#14130F]/15">
               {faqs.map((faq, index) => (
-                <div
-                  key={index}
-                  className="border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow"
-                >
+                <div key={index}>
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between bg-white hover:bg-slate-50 transition-colors"
+                    aria-expanded={openFaq === index}
+                    className="group flex w-full items-center justify-between gap-4 py-5 text-left text-base font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F]"
                   >
-                    <span className="font-display font-semibold text-slate-900 pr-4">{faq.question}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-slate-500 flex-shrink-0 transition-transform duration-300 ${
-                        openFaq === index ? "rotate-180" : ""
-                      }`}
-                    />
+                    <span>{faq.question}</span>
+                    <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#14130F]/25 transition ${openFaq === index ? "rotate-180 bg-[#14130F] text-white" : ""}`}>
+                      <ChevronDown className="h-4 w-4" />
+                    </span>
                   </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ${
-                      openFaq === index ? "max-h-96" : "max-h-0"
-                    }`}
-                  >
-                    <div className="px-6 py-4 bg-slate-50 border-t border-slate-100">
-                      <p className="font-body text-slate-700 leading-relaxed">{faq.answer}</p>
-                    </div>
+                  <div className={`overflow-hidden transition-all duration-300 ${openFaq === index ? "max-h-96" : "max-h-0"}`}>
+                    <p className="pb-5 pr-10 text-sm leading-relaxed text-[#14130F]/70">{faq.answer}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </section>
 
         {/* SEO Content */}
-        <div className="bg-slate-50 py-12 px-4 border-t border-slate-200">
-          <div className="max-w-4xl mx-auto">
-            <div className="prose prose-slate max-w-none">
-              <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">
-                {t('compressPdf.seoTitle')}
-              </h2>
-              <p className="font-body text-slate-700 mb-4">
-                {t('compressPdf.seoP1')}
-              </p>
-              <p className="font-body text-slate-700 mb-4">
-                {t('compressPdf.seoP2')}
-              </p>
-              <h3 className="font-display text-xl font-bold text-slate-900 mb-3 mt-6">{t('compressPdf.seoSubtitle')}</h3>
-              <p className="font-body text-slate-700">
-                {t('compressPdf.seoP3')}
-              </p>
-            </div>
+        <section className="px-4 py-14 sm:px-6">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="mb-4 text-2xl font-extrabold tracking-tight">
+              {t('compressPdf.seoTitle')}
+            </h2>
+            <p className="mb-4 leading-relaxed text-[#14130F]/75">
+              {t('compressPdf.seoP1')}
+            </p>
+            <p className="mb-4 leading-relaxed text-[#14130F]/75">
+              {t('compressPdf.seoP2')}
+            </p>
+            <h3 className="mb-3 mt-6 text-xl font-bold">{t('compressPdf.seoSubtitle')}</h3>
+            <p className="leading-relaxed text-[#14130F]/75">
+              {t('compressPdf.seoP3')}
+            </p>
           </div>
-        </div>
+        </section>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-br from-rose-600 via-rose-700 to-rose-800 py-12 px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
-              {t('compressPdf.ctaTitle')}
-            </h2>
-            <p className="font-body text-lg text-rose-100 mb-8 max-w-2xl mx-auto">
-              {t('compressPdf.ctaSubtitle')}
-            </p>
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-2 bg-white text-rose-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-rose-50 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
-            >
-              <Minimize2 className="w-5 h-5" />
-              <span>{t('compressPdf.ctaButton')}</span>
-            </button>
+        <section className="px-4 pb-14 sm:px-6">
+          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[36px] bg-[#14130F] p-8 text-center text-white md:p-12">
+            <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#C6F432]/25 blur-3xl" />
+            <div className="relative">
+              <h2 className="mb-4 text-2xl font-extrabold leading-tight tracking-tight md:text-4xl">
+                {t('compressPdf.ctaTitle')}
+              </h2>
+              <p className="mx-auto mb-8 max-w-2xl text-white/75">
+                {t('compressPdf.ctaSubtitle')}
+              </p>
+              <button
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="group inline-flex items-center gap-2 rounded-full bg-[#C6F432] px-7 py-3.5 text-base font-bold text-[#14130F] transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14130F]"
+              >
+                <Minimize2 className="w-5 h-5" />
+                <span>{t('compressPdf.ctaButton')}</span>
+              </button>
+            </div>
           </div>
+        </section>
+        <RelatedTools current="compress-pdf" look="home" />
         </div>
-        <RelatedTools current="compress-pdf" />
       </Layout>
       {PremiumGateModal}
       {BatchGateModal}

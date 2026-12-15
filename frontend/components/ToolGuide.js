@@ -20,10 +20,35 @@ import { localePath } from '../lib/route-translations'
 
 const NAMESPACE = { 'compress-pdf': 'compressPdf', 'heic-to-jpg': 'heicToJpg', 'unlock-pdf': 'unlockPdf' }
 
-const H2 = 'font-display text-2xl md:text-3xl font-bold text-slate-900 mb-4'
-const H3 = 'font-display text-lg md:text-xl font-bold text-slate-900 mt-8 mb-3'
-const P = 'font-body text-slate-700 leading-relaxed mb-4'
-const LI = 'font-body text-slate-700 leading-relaxed'
+// look="home": the homepage style (cream/ink), used by pages already moved to it (compress-pdf pilot 2026-12-15).
+const STYLES = {
+  old: {
+    H2: 'font-display text-2xl md:text-3xl font-bold text-slate-900 mb-4',
+    H3: 'font-display text-lg md:text-xl font-bold text-slate-900 mt-8 mb-3',
+    P: 'font-body text-slate-700 leading-relaxed mb-4',
+    LI: 'font-body text-slate-700 leading-relaxed',
+    section: 'py-14 px-4 bg-white border-t border-slate-100',
+    tableWrap: 'overflow-x-auto rounded-xl border border-slate-200 mb-3',
+    thead: 'bg-slate-50 text-slate-900',
+    tbody: 'text-slate-700',
+    row: 'border-t border-slate-200',
+    strongCell: 'font-semibold text-slate-900',
+    note: 'font-body text-sm text-slate-500',
+  },
+  home: {
+    H2: 'text-2xl md:text-3xl font-extrabold tracking-tight text-[#14130F] mb-4',
+    H3: 'text-lg md:text-xl font-bold text-[#14130F] mt-8 mb-3',
+    P: 'text-[#14130F]/75 leading-relaxed mb-4',
+    LI: 'text-[#14130F]/75 leading-relaxed',
+    section: 'py-14 px-4 sm:px-6 bg-white',
+    tableWrap: 'overflow-x-auto rounded-[20px] border-2 border-[#14130F]/10 mb-3',
+    thead: 'bg-[#F7F5F0] text-[#14130F]',
+    tbody: 'text-[#14130F]/75',
+    row: 'border-t border-[#14130F]/10',
+    strongCell: 'font-semibold text-[#14130F]',
+    note: 'text-sm text-[#14130F]/55',
+  },
+}
 
 // "**bold**" and "[label](/en-path)" → React nodes. Plain text otherwise (no HTML is ever injected).
 function Inline({ text, locale }) {
@@ -49,34 +74,36 @@ function Inline({ text, locale }) {
   return <>{parts}</>
 }
 
-export default function ToolGuide({ tool }) {
+export default function ToolGuide({ tool, look = 'old' }) {
+  const S = STYLES[look] || STYLES.old
+  const { H2, H3, P, LI } = S
   const { locale } = useTranslations()
   const guide = useNamespaceMessages(NAMESPACE[tool])?.guide
   if (!guide || !guide.title) return null
 
   return (
-    <section className="py-14 px-4 bg-white border-t border-slate-100">
+    <section className={S.section}>
       <div className="max-w-3xl mx-auto">
         <h2 className={H2}>{guide.title}</h2>
         {guide.intro && <p className={P}><Inline text={guide.intro} locale={locale} /></p>}
 
         {guide.table && (
           <>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 mb-3">
-              <table className="w-full text-left font-body text-sm">
-                <thead className="bg-slate-50 text-slate-900">
+            <div className={S.tableWrap}>
+              <table className="w-full text-left text-sm">
+                <thead className={S.thead}>
                   <tr>{guide.table.headers.map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
                 </thead>
-                <tbody className="text-slate-700">
+                <tbody className={S.tbody}>
                   {guide.table.rows.map((r) => (
-                    <tr key={r[0]} className="border-t border-slate-200">
-                      {r.map((c, i) => <td key={i} className={`px-4 py-3 ${i === 0 ? 'font-semibold text-slate-900' : ''}`}>{c}</td>)}
+                    <tr key={r[0]} className={S.row}>
+                      {r.map((c, i) => <td key={i} className={`px-4 py-3 ${i === 0 ? S.strongCell : ''}`}>{c}</td>)}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {guide.table.note && <p className="font-body text-sm text-slate-500 mb-4">{guide.table.note}</p>}
+            {guide.table.note && <p className={`${S.note} mb-4`}>{guide.table.note}</p>}
           </>
         )}
 
@@ -96,7 +123,7 @@ export default function ToolGuide({ tool }) {
           )
         })}
 
-        {guide.footnote && <p className="font-body text-sm text-slate-500">{guide.footnote}</p>}
+        {guide.footnote && <p className={S.note}>{guide.footnote}</p>}
       </div>
     </section>
   )

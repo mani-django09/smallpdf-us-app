@@ -73,7 +73,8 @@ const RELATED_MAP = {
 // The target-size pages use shorter keys (nav.compressImage20kb, not compressImageTo20kb).
 const toKey = (slug) => slug.replace(/^compress-image-to-/, 'compress-image-').replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 
-export default function RelatedTools({ current }) {
+export default function RelatedTools({ current, look = 'old' }) {
+  const home = look === 'home'
   const { t, locale } = useTranslations()
   const keys = RELATED_MAP[current] || []
   if (keys.length === 0) return null
@@ -81,10 +82,10 @@ export default function RelatedTools({ current }) {
   const tr = (key, fallback) => { const v = t(key); return v === key ? fallback : v }
 
   return (
-    <section className="bg-gray-50 border-t border-gray-200 py-10 px-4">
+    <section className={home ? 'bg-[#F7F5F0] border-t border-[#14130F]/10 py-12 px-4 sm:px-6' : 'bg-gray-50 border-t border-gray-200 py-10 px-4'}>
       <div className="max-w-4xl mx-auto">
 
-        <h2 className="text-base font-bold text-gray-900 mb-4 uppercase tracking-wide">
+        <h2 className={home ? 'text-xl font-extrabold tracking-tight text-[#14130F] mb-4' : 'text-base font-bold text-gray-900 mb-4 uppercase tracking-wide'}>
           {tr('footer.moreFreeTools', 'More Free PDF Tools')}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -96,12 +97,12 @@ export default function RelatedTools({ current }) {
                 // Link straight to the translated slug (/id/kompres-pdf/), not /id/compress-pdf/ which 301s
                 href={localePath(tool.href, locale || 'en')}
                 locale={false}
-                className="flex flex-col items-center text-center bg-white rounded-xl p-3 border border-gray-100 shadow-sm hover:border-red-200 hover:shadow-md transition-all group"
+                className={home ? 'flex flex-col items-center text-center bg-white rounded-[20px] p-4 border-2 border-[#14130F]/10 hover:border-[#14130F] transition group' : 'flex flex-col items-center text-center bg-white rounded-xl p-3 border border-gray-100 shadow-sm hover:border-red-200 hover:shadow-md transition-all group'}
               >
-                <span className="text-xs font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-tight">
+                <span className={home ? 'text-xs font-bold text-[#14130F] leading-tight' : 'text-xs font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-tight'}>
                   {tr(`nav.${toKey(key)}`, tool.name)}
                 </span>
-                <span className="text-[11px] text-gray-500 mt-1 leading-tight">
+                <span className={home ? 'text-[11px] text-[#14130F]/60 mt-1 leading-tight' : 'text-[11px] text-gray-500 mt-1 leading-tight'}>
                   {tr(`navDesc.${toKey(key)}`, tool.desc)}
                 </span>
               </Link>
