@@ -31,10 +31,12 @@ def is_scanned_pdf(pdf_path):
         return False
 
 
-def convert_with_pdf2docx(pdf_path, docx_path):
+def convert_with_pdf2docx(pdf_path, docx_path, stream_tables=True):
     """
     Primary conversion using pdf2docx.
     Preserves: fonts, images, columns, tables, text positioning, colors.
+    stream_tables=False: borderless tables become tab-aligned lines instead
+    of guessed Word tables (see has_merged_rows).
     """
     from pdf2docx import Converter
 
@@ -49,6 +51,7 @@ def convert_with_pdf2docx(pdf_path, docx_path):
         # Improved accuracy settings
         debug=False,
         min_section_height=20,
+        parse_stream_table=stream_tables,
     )
     cv.close()
     return True
@@ -354,15 +357,29 @@ def estimate_vector_shapes(pdf_path):
         return 0
 
 
-def _pdf2docx_worker(pdf_path, docx_path):
-    convert_with_pdf2docx(pdf_path, docx_path)
+def _pdf2docx_worker(pdf_path, docx_path, stream_tables=True):
+    convert_with_pdf2docx(pdf_path, docx_path, stream_tables)
 
 
-def run_pdf2docx_with_budget(pdf_path, docx_path, budget):
+def has_merged_rows(docx_path):
+    """True if any table has vertically merged cells. pdf2docx's guessed
+    (borderless) tables do this when they misread rows: on a bank statement a
+    deposit cell was merged across five transactions and amounts sat on the
+    wrong row. Re-converting with stream tables off keeps every value on its
+    own line."""
+    import zipfile
+    try:
+        xml = zipfile.ZipFile(docx_path).read("word/document.xml")
+    except Exception:
+        return False
+    return b"<w:vMerge" in xml
+
+
+def run_pdf2docx_with_budget(pdf_path, docx_path, budget, stream_tables=True):
     """Run pdf2docx in a child process; kill it if it exceeds `budget` seconds."""
     import multiprocessing as mp
     ctx = mp.get_context("spawn" if sys.platform == "win32" else "fork")
-    proc = ctx.Process(target=_pdf2docx_worker, args=(pdf_path, docx_path), daemon=True)
+    proc = ctx.Process(target=_pdf2docx_worker, args=(pdf_path, docx_path, stream_tables), daemon=True)
     proc.start()
     proc.join(budget)
     if proc.is_alive():
@@ -394,8 +411,19 @@ def convert_pdf_to_word(pdf_path, docx_path):
     if shapes > HEAVY_VECTOR_SHAPES:
         print(f"WARNING: ~{shapes} vector shapes, skipping pdf2docx", file=sys.stderr)
     try:
+        import time
+        t0 = time.time()
         if shapes <= HEAVY_VECTOR_SHAPES and run_pdf2docx_with_budget(pdf_path, docx_path, PDF2DOCX_BUDGET_SEC) \
                 and os.path.exists(docx_path) and os.path.getsize(docx_path) > 1000:
+            left = PDF2DOCX_BUDGET_SEC - (time.time() - t0)
+            if has_merged_rows(docx_path) and left >= 10:
+                alt = docx_path + ".nostream.docx"
+                if run_pdf2docx_with_budget(pdf_path, alt, left, stream_tables=False) \
+                        and os.path.exists(alt) and os.path.getsize(alt) > 1000:
+                    os.replace(alt, docx_path)
+                    print("INFO: merged table rows found, re-converted without stream tables", file=sys.stderr)
+                elif os.path.exists(alt):
+                    os.remove(alt)
             try:
                 polish_docx(docx_path)
             except Exception as e:  # cosmetic step — never fail the conversion
