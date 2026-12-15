@@ -226,7 +226,8 @@ router.post('/cancel-subscription', requireAuth, async (req, res) => {
       console.error('[Dodo] cancel error:', r.status, JSON.stringify(r.body).slice(0, 500))
       return res.status(502).json({ error: errMsg(r, 'Cancellation failed') })
     }
-    await dbRun('UPDATE subscriptions SET cancel_at_period_end = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [row.id]).catch(() => {})
+    // cancel_at_period_end is set by the subscription.updated webhook, which
+    // also sends the confirmation email (it only fires on a 0 → 1 change).
     res.json({ success: true, message: 'Subscription will cancel at end of billing period' })
   } catch (err) {
     console.error('[Dodo] cancel exception:', err.message)
@@ -333,17 +334,24 @@ async function webhookHandler(req, res) {
       await dbRun('UPDATE users SET plan=?, plan_expires_at=COALESCE(?, plan_expires_at) WHERE id=?', [plan, periodEnd, userId])
       console.log(`[Dodo webhook] ✅ activated user=${userId} plan=${plan} expires=${periodEnd || '(kept existing)'}`)
     }
+    // Returns true only if the user was actually moved to free.
     async function deactivateUser() {
-      if (!userId) return
+      if (!userId) return false
       // Never downgrade someone who still pays through another subscription
       // (e.g. an old Lemon Squeezy one during the move).
       const other = await dbGet(
         "SELECT id FROM subscriptions WHERE user_id=? AND status='active' AND NOT (gateway=? AND gateway_subscription_id=?)",
         [userId, GATEWAY, subId]
       ).catch(() => null)
-      if (other) { console.log(`[Dodo webhook] skip deactivate user=${userId} - other active sub row ${other.id}`); return }
+      if (other) { console.log(`[Dodo webhook] skip deactivate user=${userId} - other active sub row ${other.id}`); return false }
+      // Razorpay/PayPal subscriptions live on the users row, not in subscriptions.
+      const u = await dbGet('SELECT * FROM users WHERE id=?', [userId]).catch(() => null)
+      if (u && (u.razorpay_subscription_id || u.paypal_subscription_id)) {
+        console.log(`[Dodo webhook] skip deactivate user=${userId} - has Razorpay/PayPal subscription`); return false
+      }
       await dbRun("UPDATE users SET plan='free', plan_expires_at=NULL WHERE id=?", [userId])
       console.log(`[Dodo webhook] ⬇ deactivated user=${userId} → free`)
+      return true
     }
     const mail = async (sender) => {
       if (!userId) return // never email someone who has no account here
@@ -365,33 +373,58 @@ async function webhookHandler(req, res) {
         break
       }
       case 'subscription.renewed': {
+        // Dodo also fires subscription.renewed for the FIRST charge (seen in
+        // test 2026-12-15, before subscription.active). Only a charge that
+        // moves an existing period forward is a real renewal.
+        const before = subId ? await dbGet(
+          'SELECT current_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
+        ).catch(() => null) : null
+        const isRealRenewal = !!(before?.current_period_end && periodEnd && before.current_period_end !== periodEnd)
         await upsertSub('active', !!data.cancel_at_next_billing_date)
         await activateUser(planName)
-        await mail(sendPlanRenewedEmail)
+        if (isRealRenewal) await mail(sendPlanRenewedEmail)
         break
       }
       case 'subscription.updated':
       case 'subscription.plan_changed': {
         const st = data.status || 'active'
-        await upsertSub(st, !!data.cancel_at_next_billing_date)
+        // Cancel-at-period-end (from our account page or Dodo's portal) only
+        // shows up here, as cancel_at_next_billing_date flipping to true.
+        const prev = subId ? await dbGet(
+          'SELECT cancel_at_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
+        ).catch(() => null) : null
+        const nowCancelling = !!data.cancel_at_next_billing_date
+        await upsertSub(st, nowCancelling)
         if (st === 'active') await activateUser(planName)
+        if (nowCancelling && prev && !prev.cancel_at_period_end) await mail(sendCancellationScheduledEmail)
         break
       }
       case 'subscription.cancelled': {
         // Keep access until the paid period ends; cleanupExpiredPlans()
         // downgrades after plan_expires_at.
+        const prevC = subId ? await dbGet(
+          'SELECT cancel_at_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
+        ).catch(() => null) : null
         await upsertSub('cancelled', true)
         if (userId && periodEnd) {
           await dbRun('UPDATE users SET plan_expires_at=? WHERE id=? AND plan != ?', [periodEnd, userId, 'free']).catch(() => {})
         }
-        await mail(sendCancellationScheduledEmail)
+        // Already told them when they scheduled the cancel (subscription.updated).
+        if (!prevC?.cancel_at_period_end) await mail(sendCancellationScheduledEmail)
         break
       }
-      case 'subscription.expired':
       case 'subscription.failed': {
-        await upsertSub(type === 'subscription.failed' ? 'failed' : 'expired', false)
-        await deactivateUser()
-        if (type === 'subscription.expired') await mail(sendPlanExpiredEmail)
+        // The first charge/mandate failed: this subscription never gave the
+        // user anything, so never touch their plan. They may already be paid
+        // through Razorpay or Lemon Squeezy (seen 2026-12-15: an India card
+        // failed with PAYMENT_METHOD_UNSUPPORTED and the old code downgraded).
+        await upsertSub('failed', false)
+        break
+      }
+      case 'subscription.expired': {
+        await upsertSub('expired', false)
+        // No "plan expired" email to someone who keeps a paid plan elsewhere.
+        if (await deactivateUser()) await mail(sendPlanExpiredEmail)
         break
       }
       case 'subscription.on_hold':
