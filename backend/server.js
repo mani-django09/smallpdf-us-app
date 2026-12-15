@@ -848,6 +848,24 @@ const fileValidation = (req, res, next) => {
     } catch (_) { return false }
   }
 
+  // Owner-locked PDFs (empty open password, "no copying/editing" permissions —
+  // contracts, bank statements): rewrite the upload decrypted, in place, before
+  // rendering. Ghostscript refuses AES-256 R5 files ("requires a password", no
+  // output) and pdf-lib's ignoreEncryption copies still-encrypted streams into a
+  // corrupt output. Call AFTER pdfRequiresPassword has rejected real open
+  // passwords. Returns true if the file was rewritten.
+  async function decryptPdfInPlace(filePath) {
+    const execFile = util.promisify(require("child_process").execFile)
+    try { await execFile("qpdf", ["--is-encrypted", filePath], { timeout: 30000 }) } catch (_) { return false } // exit 2 = not encrypted
+    const tmp = filePath + ".dec.pdf"
+    try { await execFile("qpdf", ["--decrypt", filePath, tmp], { timeout: 90000 }) } catch (_) { /* exit 3 = warnings, output still written */ }
+    try {
+      if (fs.existsSync(tmp) && fs.statSync(tmp).size > 0) { fs.renameSync(tmp, filePath); return true }
+    } catch (_) {}
+    try { fs.unlinkSync(tmp) } catch (_) {}
+    return false
+  }
+
   // Run a LibreOffice command with an isolated, per-call user profile so that
   // concurrent conversions don't fight over the same profile lock (a major
   // cause of "soffice exited with code 1" under load). Retries once on failure.
@@ -6087,6 +6105,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
       if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path)
       return res.status(422).json({ error: "PASSWORD_PROTECTED", message: req.file.originalname, fileName: req.file.originalname })
     }
+    await decryptPdfInPlace(req.file.path)
 
     logActivity({
       type: "upload",
@@ -6291,6 +6310,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
         if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path)
         return res.status(422).json({ error: "PASSWORD_PROTECTED", message: req.file.originalname, fileName: req.file.originalname })
       }
+      await decryptPdfInPlace(req.file.path)
 
       logActivity({
         type: "upload",
@@ -10207,6 +10227,13 @@ app.post('/api/ocr-pdf',
         })
       }
 
+      // Checked before the daily limit so a locked file doesn't use up the
+      // free user's one OCR of the day.
+      if (await pdfRequiresPassword(filePath)) {
+        cleanup()
+        return res.status(422).json({ error: 'PASSWORD_PROTECTED', message: 'This PDF is password-protected. Unlock it first, then run OCR.' })
+      }
+
       // ── Daily limit (free users) ─────────────────────────────────────────
       if (!isPro && !(await ocrCheckDaily(req.clientIP))) {
         cleanup()
@@ -10215,6 +10242,12 @@ app.post('/api/ocr-pdf',
           message: 'Free plan allows 1 OCR per day. Upgrade to Pro for unlimited OCR.',
         })
       }
+
+      // ── Encrypted input ──────────────────────────────────────────────────
+      // (Real open passwords were rejected above.) Owner-locked (empty open
+      // password) → decrypt first: with ignoreEncryption the text layer was written over
+      // still-encrypted page streams and the "successful" output didn't open.
+      await decryptPdfInPlace(filePath)
 
       // ── Load once: page count, sizes, rotation ───────────────────────────
       let pdfBuffer = fs.readFileSync(filePath)
