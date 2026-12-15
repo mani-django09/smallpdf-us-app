@@ -760,13 +760,68 @@ const fileValidation = (req, res, next) => {
   //  • JPG output gets a white background (transparent HEIC came out black).
   // Returns null when the file can't be decoded at all.
   const heicDecode = require("heic-decode")
+  // Two decoder threads (the VPS has 2 cores): see heic-worker.js. Falls back
+  // to decoding here if a worker can't be started.
+  const HEIC_WORKERS = 2, HEIC_DECODE_TIMEOUT_MS = 60000
+  const heicPool = []
+  let heicTaskId = 0
+  function heicWorker(slot) {
+    const { Worker } = require("worker_threads")
+    const w = new Worker(path.join(__dirname, "heic-worker.js"))
+    const entry = { w, busy: 0, tasks: new Map() }
+    const failAll = (err) => {
+      for (const t of entry.tasks.values()) { clearTimeout(t.timer); t.reject(err) }
+      entry.tasks.clear()
+      if (heicPool[slot] === entry) heicPool[slot] = null
+    }
+    w.on("message", (m) => {
+      const t = entry.tasks.get(m.id)
+      if (!t) return
+      entry.tasks.delete(m.id); clearTimeout(t.timer); entry.busy--
+      if (m.error) t.reject(new Error(m.error))
+      else t.resolve({ width: m.width, height: m.height, data: m.data })
+    })
+    w.on("error", failAll)
+    w.on("exit", () => failAll(new Error("HEIC worker exited")))
+    w.unref()
+    return entry
+  }
+  function heicDecodeInWorker(buf) {
+    let entry
+    try {
+      for (let i = 0; i < HEIC_WORKERS; i++) if (!heicPool[i]) heicPool[i] = heicWorker(i)
+      entry = heicPool.reduce((a, b) => (b.busy < a.busy ? b : a))
+    } catch (e) {
+      console.warn("HEIC worker unavailable, decoding on the main thread:", e.message)
+      return heicDecode({ buffer: buf })
+    }
+    return new Promise((resolve, reject) => {
+      const id = ++heicTaskId
+      const timer = setTimeout(() => {
+        // A hung decode: drop this worker (its other tasks fail too) and start fresh next time.
+        entry.w.terminate().catch(() => {})
+      }, HEIC_DECODE_TIMEOUT_MS)
+      entry.tasks.set(id, { resolve, reject, timer }); entry.busy++
+      entry.w.postMessage({ id, buf })
+    })
+  }
+  // Run fn over items, at most `limit` at a time; results keep the input order.
+  async function mapLimit(items, limit, fn) {
+    const out = new Array(items.length)
+    let next = 0
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) { const i = next++; out[i] = await fn(items[i], i) }
+    }))
+    return out
+  }
   const SEPIA = [[0.393, 0.769, 0.189], [0.349, 0.686, 0.168], [0.272, 0.534, 0.131]]
   const blendMatrix = (m, k) => m.map((row, i) => row.map((v, j) => k * v + (1 - k) * (i === j ? 1 : 0)))
   async function convertHeicImage(buf, format, transform = {}) {
-    let p = null
+    let p = null, rgba = null
     try {
-      const img = await heicDecode({ buffer: buf })
-      p = sharp(Buffer.from(img.data.buffer, img.data.byteOffset, img.data.byteLength), { raw: { width: img.width, height: img.height, channels: 4 } })
+      const img = await heicDecodeInWorker(buf)
+      rgba = Buffer.from(img.data.buffer, img.data.byteOffset, img.data.byteLength)
+      p = sharp(rgba, { raw: { width: img.width, height: img.height, channels: 4 } })
     } catch (_) {
       try {
         await sharp(buf).stats() // full decode - rejects corrupt/truncated data
@@ -786,7 +841,14 @@ const fileValidation = (req, res, next) => {
       case "invert": p = p.negate({ alpha: false }); break
     }
     if (format === "jpeg") return p.flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer()
-    // PNG: keep transparency only when the photo actually has some (smaller files)
+    // PNG: keep transparency only when the photo actually has some (smaller
+    // files). Check the decoded pixels directly (~30 ms for 12 MP): encoding,
+    // re-decoding for stats() and encoding again cost ~2.5 s per photo.
+    if (rgba) {
+      let opaque = true
+      for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 255) { opaque = false; break }
+      return (opaque ? p.removeAlpha() : p).png().toBuffer()
+    }
     const out = await p.png().toBuffer()
     try {
       if ((await sharp(out).stats()).isOpaque) return sharp(out).removeAlpha().png().toBuffer()
@@ -5790,6 +5852,11 @@ app.post("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to
     let transforms = []
     try { transforms = JSON.parse(req.body.transforms || "[]"); if (!Array.isArray(transforms)) transforms = [] } catch (_) { transforms = [] }
 
+    // Convert 2 files at a time (HEIC decode runs on worker threads). Each
+    // slot holds the output buffer or the Error; the loop below writes and
+    // reports them in upload order.
+    const converted = mapLimit(req.files, 2, (f, i) =>
+      convertHeicImage(fs.readFileSync(f.path), "jpeg", transforms[i] || {}).catch((e) => e))
     for (let i = 0; i < req.files.length; i++) {
       const file = req.files[i]
       totalOriginalSize += file.size
@@ -5799,8 +5866,9 @@ app.post("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to
       const baseName = path.basename(file.originalname, path.extname(file.originalname))
 
       try {
-        const inputBuffer = fs.readFileSync(file.path)
-        const outputBuffer = await convertHeicImage(inputBuffer, "jpeg", transforms[i] || {})
+        const result = (await converted)[i]
+        if (result instanceof Error) throw result
+        const outputBuffer = result
         if (!outputBuffer) throw new Error("Unreadable image")
 
         fs.writeFileSync(outputPath, outputBuffer)
@@ -6061,6 +6129,11 @@ app.post("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to
     let transforms = []
     try { transforms = JSON.parse(req.body.transforms || "[]"); if (!Array.isArray(transforms)) transforms = [] } catch (_) { transforms = [] }
 
+    // Convert 2 files at a time (HEIC decode runs on worker threads). Each
+    // slot holds the output buffer or the Error; the loop below writes and
+    // reports them in upload order.
+    const converted = mapLimit(req.files, 2, (f, i) =>
+      convertHeicImage(fs.readFileSync(f.path), "png", transforms[i] || {}).catch((e) => e))
     for (let i = 0; i < req.files.length; i++) {
       const file = req.files[i]
       totalOriginalSize += file.size
@@ -6070,8 +6143,9 @@ app.post("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to
       const baseName = path.basename(file.originalname, path.extname(file.originalname))
 
       try {
-        const inputBuffer = fs.readFileSync(file.path)
-        const outputBuffer = await convertHeicImage(inputBuffer, "png", transforms[i] || {})
+        const result = (await converted)[i]
+        if (result instanceof Error) throw result
+        const outputBuffer = result
         if (!outputBuffer) throw new Error("Unreadable image")
 
         fs.writeFileSync(outputPath, outputBuffer)
@@ -8036,10 +8110,28 @@ def is_italic(fontname):
     f = (fontname or '').lower()
     return any(kw in f for kw in ('italic', 'oblique', ',i', '-i'))
 
+_BAND = 20.0
+_char_index = [None, None]  # [chars list, {band: [(pos, char)]}] for the current page
+
 def chars_in_bbox(chars, x0, top, x1, bottom, tol=2):
-    return [c for c in chars
-            if c['x0'] >= x0 - tol and c['x1'] <= x1 + tol
-            and c['top'] >= top - tol and c['bottom'] <= bottom + tol]
+    # Called once per table cell; scanning every character of the page each
+    # time was ~40% of a ruled 25-page report's conversion. Index the page's
+    # characters by 20 pt bands once, then look only at the bands the cell
+    # spans (results keep the page's character order).
+    if _char_index[0] is not chars:
+        bands = {}
+        for pos, c in enumerate(chars):
+            bands.setdefault(int(c['top'] // _BAND), []).append((pos, c))
+        _char_index[0], _char_index[1] = chars, bands
+    bands = _char_index[1]
+    hits = []
+    for k in range(int((top - tol) // _BAND) - 1, int((bottom + tol) // _BAND) + 1):
+        for pos, c in bands.get(k, ()):
+            if (c['x0'] >= x0 - tol and c['x1'] <= x1 + tol
+                    and c['top'] >= top - tol and c['bottom'] <= bottom + tol):
+                hits.append((pos, c))
+    hits.sort(key=lambda h: h[0])
+    return [c for _, c in hits]
 
 def rects_in_bbox(rects, x0, top, x1, bottom, tol=3):
     return [r for r in rects
@@ -10407,11 +10499,19 @@ async function ocrPdfWords(pdfPath, maxPages) {
   }
   const n = Math.min(doc.getPageCount(), maxPages)
   const gsPath = getGhostscriptPath()
-  const pages = []
-  const worker = await createWorker('eng')
+  const pages = new Array(n)
+  // Two OCR workers on the 2 cores: pages used to go strictly one after
+  // another (~3 s each, a 20-page scan ~60 s, close to Cloudflare's 100 s).
+  const nWorkers = Math.min(2, n)
+  const workers = []
   try {
-    await worker.setParameters({ tessedit_pageseg_mode: '3' })
-    for (let i = 0; i < n; i++) {
+    for (let k = 0; k < nWorkers; k++) {
+      const w = await createWorker('eng')
+      workers.push(w)
+      await w.setParameters({ tessedit_pageseg_mode: '3' })
+    }
+    let nextPage = 0
+    const ocrPage = async (worker, i) => {
       const disp = displaySize(doc.getPage(i))
       const dpi = safeRenderDpi(disp.width, disp.height, 300, 35e6)
       const png = path.join(path.dirname(pdfPath), `${genJobId()}-xocr-${i + 1}.png`)
@@ -10435,16 +10535,19 @@ async function ocrPdfWords(pdfPath, maxPages) {
             phrases.push({ ...w })
           }
         }
-        pages.push(phrases.map((w) => ({ text: w.text, x0: w.x0, top: w.base - w.size * 0.8 })))
+        pages[i] = phrases.map((w) => ({ text: w.text, x0: w.x0, top: w.base - w.size * 0.8 }))
       } catch (e) {
         console.warn(`[pdf-to-excel OCR] page ${i + 1}: ${e.message}`)
-        pages.push([])
+        pages[i] = []
       } finally {
         try { fs.unlinkSync(png) } catch (_) {}
       }
     }
+    await Promise.all(workers.map(async (worker) => {
+      while (nextPage < n) await ocrPage(worker, nextPage++)
+    }))
   } finally {
-    await worker.terminate().catch(() => {})
+    await Promise.all(workers.map((w) => w.terminate().catch(() => {})))
   }
   return pages
 }
