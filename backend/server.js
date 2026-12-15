@@ -870,6 +870,36 @@ const fileValidation = (req, res, next) => {
     return false
   }
 
+  // PDF → JPG/PNG pages, written as <outputDir>/<base>-page-N.<ext>.
+  // Ghostscript first; if it crashes (seen: "Segmentation fault" on a Canva
+  // PDF) or renders nothing, retry with Poppler's pdftoppm. Not after a
+  // timeout: a second slow pass would only run past Cloudflare's 100 s.
+  async function rasterizePdfPages(gsCommand, inputPath, outputDir, base, fmt, dpi) {
+    const ext = fmt === "jpeg" ? "jpg" : "png"
+    const own = () => fs.readdirSync(outputDir).filter((f) => f.startsWith(base + "-page-") && f.endsWith("." + ext))
+    let gsErr = null
+    try { await execPromise(gsCommand, { timeout: 120000, maxBuffer: 50 * 1024 * 1024 }) } catch (e) { gsErr = e }
+    if (!gsErr && own().length) return
+    if (gsErr && (gsErr.killed || /timed out/i.test(String(gsErr.message)))) throw gsErr
+    const why = gsErr ? String(gsErr.message || "").trim().split("\n").pop().slice(0, 120) : "no pages written"
+    console.warn(`[rasterize] Ghostscript failed (${why}); retrying with pdftoppm`)
+    for (const f of own()) { try { fs.unlinkSync(path.join(outputDir, f)) } catch (_) {} }
+    const tmpBase = base + "-pp"
+    try {
+      const execFile = util.promisify(require("child_process").execFile)
+      const fmtArgs = fmt === "jpeg" ? ["-jpeg", "-jpegopt", "quality=95"] : ["-png"]
+      await execFile("pdftoppm", [...fmtArgs, "-r", String(dpi), inputPath, path.join(outputDir, tmpBase)], { timeout: 120000, maxBuffer: 10 * 1024 * 1024 })
+    } catch (ppErr) {
+      console.warn("[rasterize] pdftoppm failed:", String(ppErr.message || "").slice(0, 200))
+    }
+    // pdftoppm names pages <prefix>-1.png or -01.png (zero-padded by page count)
+    for (const f of fs.readdirSync(outputDir)) {
+      const m = f.startsWith(tmpBase + "-") && f.slice(tmpBase.length).match(/^-(\d+)\.(png|jpg)$/)
+      if (m) fs.renameSync(path.join(outputDir, f), path.join(outputDir, `${base}-page-${parseInt(m[1], 10)}.${ext}`))
+    }
+    if (!own().length && gsErr) throw gsErr
+  }
+
   // Run a LibreOffice command with an isolated, per-call user profile so that
   // concurrent conversions don't fight over the same profile lock (a major
   // cause of "soffice exited with code 1" under load). Retries once on failure.
@@ -2498,6 +2528,7 @@ app.post("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-p
 
     const libreOfficePath = getLibreOfficePath()
     const convertedFiles = []
+    let lastConvError = ""
 
     for (let i = 0; i < req.files.length; i++) {
       const file = req.files[i]
@@ -2697,6 +2728,7 @@ except Exception as e:
 
       } catch (convError) {
         console.error(`✗ Error converting ${file.originalname}:`, convError.message)
+        lastConvError = `${file.originalname}: ${/timed out/i.test(String(convError.message)) ? "LibreOffice timed out" : String(convError.message || "").trim().split("\n").pop()}`.slice(0, 300)
         if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
         const preparedPath = file.path + ".prepared.xlsx"
         if (fs.existsSync(preparedPath)) fs.unlinkSync(preparedPath)
@@ -2712,7 +2744,7 @@ except Exception as e:
         type: "conversion",
         action: "excel_to_pdf_failed",
         tool: "excel-to-pdf",
-        error: "No files converted",
+        error: lastConvError ? `No files converted (${lastConvError})` : "No files converted",
         ip: req.clientIP,
         status: "error",
       })
@@ -6156,10 +6188,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
     const command = `"${gsPath}" -dNOPAUSE -dBATCH -dSAFER -sDEVICE=jpeg -dJPEGQ=95 -r${dpi} -sOutputFile="${outputPattern}" "${inputPath}"`
 
     try {
-      await execPromise(command, {
-        timeout: 120000,
-        maxBuffer: 50 * 1024 * 1024,
-      })
+      await rasterizePdfPages(command, inputPath, outputDir, baseName, "jpeg", dpi)
 
       const files = fs.readdirSync(outputDir)
       const jpgFiles = files
@@ -6359,10 +6388,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
       const command = `"${gsPath}" -dNOPAUSE -dBATCH -dSAFER -sDEVICE=png16m -r${dpi} -sOutputFile="${outputPattern}" "${inputPath}"`
 
       try {
-        await execPromise(command, {
-          timeout: 120000,
-          maxBuffer: 50 * 1024 * 1024,
-        })
+        await rasterizePdfPages(command, inputPath, outputDir, jobId, "png", dpi)
 
         const files = fs.readdirSync(outputDir)
         const pngFiles = files
