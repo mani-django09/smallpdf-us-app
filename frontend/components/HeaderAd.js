@@ -1,18 +1,31 @@
 // Header ad: one Google Ad Manager (AdX) banner served through GPT, network /23028515350.
 // gpt.js is loaded once in pages/_app.js. Hidden for paid plans.
 //
-// Sizes: 728x90 on desktop, 320x50 on phones. The wrapper reserves exactly that height in
-// the server HTML (pure CSS, no JS state), so nothing moves when the ad arrives. It
+// Sizes by window width:
+//   >= 1000px : 970x250 billboard, 970x90, 728x90 (the auction picks one)
+//   768-999px : 728x90
+//   < 768px   : 320x50
+// The wrapper reserves the tallest possible height for that width in the server HTML
+// (pure CSS media queries, no JS state), so nothing moves when the ad arrives. On wide
+// screens it is 970px wide and breaks out of narrower page columns, centred. It
 // collapses only if AdX reports the slot empty.
+// The GAM ad unit must list every size below, or AdX won't serve it.
 import { useEffect, useRef, useState, useId } from 'react'
 import { useAuth } from '../context/AuthContext'
 
 const PAID_PLANS = ['starter', 'pro', 'agency', 'enterprise']
 
-// GAM ad unit with sizes 320x50 + 728x90.
 const AD_UNIT = '/23028515350/728x90'
+const BILLBOARD_MIN_WIDTH = 1000 // keep in sync with the min-[1000px] classes below
+const SIZES_WIDE = [[970, 250], [970, 90], [728, 90]]
 const SIZES_DESKTOP = [[728, 90]]
 const SIZES_MOBILE = [[320, 50]]
+
+function sizesForWindow(w) {
+  if (w >= BILLBOARD_MIN_WIDTH) return SIZES_WIDE
+  if (w >= 768) return SIZES_DESKTOP
+  return SIZES_MOBILE
+}
 
 export default function HeaderAd({ className = '' }) {
   const { user, loading } = useAuth()
@@ -26,7 +39,7 @@ export default function HeaderAd({ className = '' }) {
     // Wait for the login state so paid users never trigger an ad request.
     if (loading || isPaid) return
     if (typeof window === 'undefined') return
-    const sizes = window.innerWidth < 768 ? SIZES_MOBILE : SIZES_DESKTOP
+    const sizes = sizesForWindow(window.innerWidth)
     let onRendered = null
 
     window.googletag = window.googletag || { cmd: [] }
@@ -60,12 +73,13 @@ export default function HeaderAd({ className = '' }) {
   }, [loading, isPaid, divId])
 
   if (isPaid) return null
+  const reserve = collapsed ? '' : 'min-h-[50px] md:min-h-[90px] min-[1000px]:min-h-[250px]'
   return (
     <div
       role="group"
       aria-label="Advertisement"
-      className={`${className} ${collapsed ? '' : 'min-h-[50px] md:min-h-[90px]'}`.trim()}
-      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', maxWidth: '100%' }}
+      className={`${className} ${reserve} max-w-full min-[1000px]:max-w-none min-[1000px]:w-[970px] min-[1000px]:mx-[calc((100%_-_970px)/2)]`.trim()}
+      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}
     >
       <div id={divId} />
     </div>
