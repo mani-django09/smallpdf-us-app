@@ -30,6 +30,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
 import { printBlob, printFile } from "../../lib/fileActions"
 
@@ -470,6 +471,9 @@ export default function DownloadPngToPdf() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               {/* Sidebar Ad */}
               <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 p-3">

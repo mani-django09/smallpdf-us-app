@@ -34,6 +34,7 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadSplitPdf() {
   const router = useLocalizedRouter()
@@ -526,6 +527,9 @@ export default function DownloadSplitPdf() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               {/* Sidebar Ad */}
               <div className="bg-white rounded-2xl border border-slate-200 p-3">

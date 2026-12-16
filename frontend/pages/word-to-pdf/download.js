@@ -33,6 +33,7 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 
 
 export default function DownloadPage() {
@@ -525,6 +526,9 @@ export default function DownloadPage() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               {/* Sidebar Ad */}
               <div className="glass-card rounded-2xl border border-slate-200/60 p-3">

@@ -6,6 +6,7 @@ import ContinueWith from "../../components/ContinueWith"
 import SEOHead from "../../components/SEOHead"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
 import PrivacyNotice from "../../components/PrivacyNotice"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
@@ -174,6 +175,9 @@ export default function EditDownload() {
           </div>
 
           <div className="lg:col-span-1 space-y-4">
+            {/* Sidebar ad 300x600 (desktop only) */}
+            <SidebarAd />
+
             <div className="bg-white rounded-2xl border border-slate-200 p-3">
               <div className="flex justify-center"><PromoBanner slot={0} /></div>
             </div>

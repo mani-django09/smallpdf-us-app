@@ -20,6 +20,7 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 
 
 export default function OcrPdfDownload() {
@@ -378,6 +379,9 @@ export default function OcrPdfDownload() {
 
             {/* Two ads side-by-side so they don't stack into a tall empty gap when unfilled */}
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
+
               <div className="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
                 <div className="flex justify-center"><PromoBanner slot={0} /></div>
               </div>

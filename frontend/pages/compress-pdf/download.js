@@ -30,6 +30,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 import { printBlob, printFile } from "../../lib/fileActions"
 import CompressVerify from "../../components/CompressVerify"
 import { loadStash, clearStash } from "../../lib/fileStash"
@@ -580,6 +581,9 @@ export default function DownloadCompressPdf() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               {/* Sidebar Ad */}
               <div className="bg-white rounded-[24px] border-2 border-[#14130F]/10 p-3">

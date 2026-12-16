@@ -30,6 +30,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 import { printBlob, printFile } from "../../lib/fileActions"
 
 // Inline translations for strings not yet in JSON files
@@ -525,6 +526,9 @@ export default function DownloadExcelToPDF() {
 
           {/* Sidebar */}
           <div className="lg:w-72 xl:w-80 flex-shrink-0 space-y-4">
+
+            {/* Sidebar ad 300x600 (desktop only) */}
+            <SidebarAd />
 
             {/* Sidebar Ad */}
             <div className="bg-white rounded-xl p-3 shadow-sm border border-slate-200">

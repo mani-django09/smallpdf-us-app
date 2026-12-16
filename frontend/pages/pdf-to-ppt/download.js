@@ -32,6 +32,7 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 
 
 export default function DownloadPdfToPpt() {
@@ -526,6 +527,9 @@ export default function DownloadPdfToPpt() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               {/* Sidebar Ad */}
               <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">

@@ -32,6 +32,7 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 
 // Header ad
 
@@ -599,6 +600,9 @@ export default function DownloadMergePDF() {
 
             {/* Right Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
+
               {/* Ad Space 1 */}
               <div className="glass-card rounded-2xl border border-slate-200/60 p-4">
                 <div className="flex justify-center">

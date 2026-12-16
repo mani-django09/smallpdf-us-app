@@ -11,6 +11,7 @@ import { Download, FileImage, CheckCircle, RefreshCw, Shield, Zap, Sparkles, Tim
 import Link from "next/link"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
+import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
 import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
@@ -332,6 +333,9 @@ export default function DownloadHeicToPng() {
 
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
+
+              {/* Sidebar ad 300x600 (desktop only) */}
+              <SidebarAd />
 
               <div className="hidden lg:block bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
