@@ -72,14 +72,17 @@ export default function ProtectDownload() {
   if (!result) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("protectPdf.download.pageTitle")} description="Download your protected PDF." noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-10 h-10 border-3 border-slate-200 border-t-emerald-600 rounded-full animate-spin" /></div>
-      </Layout>
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]"><div className="w-10 h-10 border-3 border-slate-200 border-t-emerald-600 rounded-full animate-spin" /></div>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t("protectPdf.download.pageTitle")} description={t("protectPdf.download.subheading")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("protectPdf.download.pageTitle")} description="Download your password-protected PDF." noIndex={true} />
 
 
@@ -89,12 +92,12 @@ export default function ProtectDownload() {
         </div>
       </div>
 
-      <div className="bg-slate-50 min-h-screen py-10 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-10 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-6 text-center bg-slate-50 border-b border-slate-200">
-              <div className="w-14 h-14 mx-auto bg-white border border-slate-200 rounded-full flex items-center justify-center mb-3"><Lock className="w-8 h-8 text-slate-900" /></div>
-              <h1 className="text-2xl font-bold text-slate-900">{t("protectPdf.download.heading")}</h1>
+            <div className="p-6 text-center bg-[#F7F5F0] border-b border-slate-200">
+              <div className="w-14 h-14 mx-auto bg-white border border-slate-200 rounded-full flex items-center justify-center mb-3"><Lock className="w-8 h-8 text-[#14130F]" /></div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#14130F]">{t("protectPdf.download.heading")}</h1>
               <p className="text-slate-600 text-sm mt-1">{t("protectPdf.download.subheading")}</p>
             </div>
 
@@ -106,7 +109,7 @@ export default function ProtectDownload() {
               </div>
 
               <button onClick={handleDownload} disabled={downloading}
-                className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white py-4 px-6 rounded-xl font-semibold text-base hover:from-emerald-500 hover:to-emerald-600 transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-3">
+                className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-4 px-6 rounded-full font-semibold text-base hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-3">
                 {downloading
                   ? (<><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>{t("protectPdf.download.preparingDownload")}</span></>)
                   : done
@@ -114,7 +117,7 @@ export default function ProtectDownload() {
                   : (<><Download className="w-5 h-5" /><span>{t("protectPdf.download.downloadBtn")}</span></>)}
               </button>
 
-              {error && <p className="mt-3 text-sm text-red-700 font-medium text-center">{error}</p>}
+              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
               <PrivacyNotice className="mt-4" />
 
@@ -123,13 +126,13 @@ export default function ProtectDownload() {
 
               <EmailCapture className="mt-3" />
               <div className="grid grid-cols-3 gap-3 mt-6">
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100"><div className="text-xl font-bold text-emerald-600">AES-256</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.encryptedLabel")}</div></div>
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100"><div className="text-2xl font-bold text-slate-900">100%</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.qualityLabel")}</div></div>
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100"><div className="text-2xl font-bold text-slate-900">✓</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.secureLabel")}</div></div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100"><div className="text-xl font-bold text-[#0F8F4F]">AES-256</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.encryptedLabel")}</div></div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100"><div className="text-2xl font-bold text-[#14130F]">100%</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.qualityLabel")}</div></div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100"><div className="text-2xl font-bold text-[#14130F]">✓</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.secureLabel")}</div></div>
               </div>
 
               <div className="mt-4 flex items-center gap-3">
-                <button onClick={() => router.push("/protect-pdf")} className="flex-1 flex items-center justify-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium py-2">
+                <button onClick={() => router.push("/protect-pdf")} className="flex-1 flex items-center justify-center gap-2 text-[#0F8F4F] hover:text-[#0F8F4F] font-medium py-2">
                   <RefreshCw className="w-4 h-4" /> {t("protectPdf.download.protectAnother")}
                 </button>
                 {(result?.fileCount || 1) === 1 && <button onClick={handlePrint} disabled={printing} title={t("fileActions.print")}
@@ -137,7 +140,7 @@ export default function ProtectDownload() {
                   {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                 </button>}
                 <button onClick={handleDelete} title={t("fileActions.delete")}
-                  className="py-2 px-4 rounded-xl text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center text-red-600">
+                  className="py-2 px-4 rounded-xl text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center text-[#D6293E]">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -158,7 +161,8 @@ export default function ProtectDownload() {
       </div>
 
 
-      <RelatedTools current="protect-pdf" />
+      <RelatedTools look="home" current="protect-pdf" />
+          </div>
     </Layout>
   )
 }

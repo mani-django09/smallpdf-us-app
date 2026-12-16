@@ -227,12 +227,13 @@ export default function DownloadCompressImage() {
   if (!compressResult && !jobId) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("compressImage.downloadTitle")}
           description="Download your compressed image files."
           noIndex={true}
         />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -241,7 +242,8 @@ export default function DownloadCompressImage() {
             <p className="text-slate-600 font-medium text-sm">{t("compressImage.downloadLoadingFiles")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -256,13 +258,13 @@ export default function DownloadCompressImage() {
   return (
     <>
     <Layout title={t("compressImage.downloadTitle")} description={t("compressImage.downloadDescription")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("compressImage.downloadTitle")}
         description="Download your compressed image files."
         noIndex={true}
       />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
         @keyframes checkmark-draw {
@@ -294,14 +296,14 @@ export default function DownloadCompressImage() {
 
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -317,7 +319,7 @@ export default function DownloadCompressImage() {
             <div className="flex items-center gap-4">
               <div className={`relative flex-shrink-0 ${mounted ? "animate-fade-up" : ""}`}>
                 <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-7 h-7 text-[#14130F]" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M5 13l4 4L19 7"
                       stroke="currentColor"
@@ -330,10 +332,10 @@ export default function DownloadCompressImage() {
                 </div>
               </div>
               <div className={`${mounted ? "animate-fade-up-delay-1" : "opacity-0"}`}>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F] tracking-tight">
                   {t("compressImage.downloadSuccessTitle")}
                 </h1>
-                <p className="font-body text-slate-600 text-sm">
+                <p className=" text-slate-600 text-sm">
                   {t("compressImage.downloadSuccessDesc")
                     .replace("{count}", fileCount)
                     .replace("{plural}", fileCount > 1 ? "s" : "")
@@ -343,11 +345,11 @@ export default function DownloadCompressImage() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Timer className="w-3.5 h-3.5" />
                 <span>{formatTime(countdown)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("compressImage.downloadSecure")}</span>
               </div>
@@ -357,7 +359,7 @@ export default function DownloadCompressImage() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 py-8 sm:py-12 px-4">
+      <div className="bg-[#F7F5F0] py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
 
@@ -365,18 +367,18 @@ export default function DownloadCompressImage() {
             <div className="lg:col-span-8 space-y-6">
               <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
                 {/* File Header */}
-                <div className="bg-slate-800 px-6 py-5">
+                <div className="bg-[#14130F] px-6 py-5">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-purple-600 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                       <Minimize2 className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="font-display text-lg sm:text-xl font-semibold text-white truncate">
+                      <h2 className=" text-lg sm:text-xl font-semibold text-white truncate">
                         {fileCount > 1 ? `compressed-images.zip` : `compressed-image.${outputExt}`}
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
-                        <span className="inline-flex items-center gap-1.5 bg-purple-500/20 text-purple-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          <span className="w-1.5 h-1.5 bg-purple-400 rounded-full"></span>
+                        <span className="inline-flex items-center gap-1.5 bg-white/10 text-white/75 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                          <span className="w-1.5 h-1.5 bg-[#14130F] rounded-full"></span>
                           {t("compressImage.downloadReadyBadge")}
                         </span>
                         <span className="text-slate-400 text-sm">
@@ -394,7 +396,7 @@ export default function DownloadCompressImage() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-purple-600 text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:bg-purple-700 overflow-hidden"
+                    className="group relative w-full bg-[#14130F] text-white py-4 sm:py-5 px-6 rounded-full font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 hover: hover:bg-[#2B5BFF] overflow-hidden"
                   >
                     <div className="absolute inset-0 btn-shimmer pointer-events-none"></div>
                     {downloading ? (
@@ -420,23 +422,23 @@ export default function DownloadCompressImage() {
 
                   {/* Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{fileCount}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("compressImage.downloadImages")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{fileCount}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("compressImage.downloadImages")}</div>
                     </div>
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-green-600">
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#0F8F4F]">
                         {savedPercentage}%
                       </div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("compressImage.downloadSaved")}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("compressImage.downloadSaved")}</div>
                     </div>
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">
                         {compressedSize < 1024 * 1024
                           ? `${Math.max(1, Math.round(compressedSize / 1024))}KB`
                           : `${(compressedSize / 1024 / 1024).toFixed(1)}MB`}
                       </div>
-                      <div className="font-body text-xs text-slate-500 mt-1">
+                      <div className=" text-xs text-slate-500 mt-1">
                         {t("compressImage.downloadNewSize")}
                       </div>
                     </div>
@@ -468,7 +470,7 @@ export default function DownloadCompressImage() {
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -476,7 +478,7 @@ export default function DownloadCompressImage() {
                       onClick={handleCopyLink}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-purple-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="compress-image" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${jobId}`} fileName={"compressed-image.jpg"} />
@@ -495,7 +497,7 @@ export default function DownloadCompressImage() {
                     icon: Sparkles,
                     title: t("compressImage.downloadFeature1Title"),
                     desc: t("compressImage.downloadFeature1Desc"),
-                    color: "bg-purple-600",
+                    color: "bg-[#14130F]",
                   },
                   {
                     icon: Zap,
@@ -513,7 +515,7 @@ export default function DownloadCompressImage() {
                     icon: Minimize2,
                     title: t("compressImage.downloadFeature4Title").replace("{saved}", savedPercentage),
                     desc: t("compressImage.downloadFeature4Desc").replace("{saved}", savedPercentage),
-                    color: "bg-green-600",
+                    color: "bg-[#14130F]",
                   },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-xl border border-slate-200">
@@ -522,8 +524,8 @@ export default function DownloadCompressImage() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
+                    <p className=" text-sm text-slate-600">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -550,6 +552,7 @@ export default function DownloadCompressImage() {
           </div>
         </div>
       </div>
+          </div>
     </Layout>
     </>
   )

@@ -160,8 +160,9 @@ export default function PreviewPdfToWord() {
   if (files.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("pdfToWordPreview.layoutTitle")} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -170,7 +171,8 @@ export default function PreviewPdfToWord() {
             <p className="text-slate-600 font-medium text-sm">{t("pdfToWordPreview.loadingText")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -179,15 +181,15 @@ export default function PreviewPdfToWord() {
       title={t("pdfToWordPreview.layoutTitle")}
       description={t("pdfToWordPreview.layoutDesc")}
     >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("pdfToWordPreview.layoutTitle")} noIndex={true} />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
       {/* Compact Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -201,7 +203,7 @@ export default function PreviewPdfToWord() {
         <div className="relative max-w-5xl mx-auto px-4 py-5">
           <button
             onClick={() => router.push("/pdf-to-word")}
-            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors text-xs font-medium group"
+            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>{t("pdfToWordPreview.changeFiles")}</span>
@@ -209,13 +211,13 @@ export default function PreviewPdfToWord() {
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5 text-slate-900" />
+              <FileText className="w-5 h-5 text-[#14130F]" />
             </div>
             <div>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className=" text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">
                 {t("pdfToWordPreview.readyToConvert")}
               </h1>
-              <p className="font-body text-xs text-slate-600">
+              <p className=" text-xs text-slate-600">
                 {files.length > 1
                   ? t("pdfToWordPreview.headerSubtitle_plural")
                       .replace("{{count}}", files.length)
@@ -230,27 +232,27 @@ export default function PreviewPdfToWord() {
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-5">
+      <div className="bg-[#F7F5F0] px-4 pt-5">
         <div className="max-w-4xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-6 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Main Card */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {/* Files Header */}
-                <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
+                <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-11 h-11 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
                       <FileText className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-display text-sm font-semibold text-white truncate">
+                      <p className=" text-sm font-semibold text-white truncate">
                         {files.length === 1
                           ? files[0].name
                           : `${files.length} ${t("pdfToWordPreview.pdfDocuments")}`}
@@ -265,9 +267,9 @@ export default function PreviewPdfToWord() {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-emerald-500/20 px-2.5 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                      <span className="text-xs font-medium text-emerald-300">{t("pdfToWordPreview.ready")}</span>
+                    <div className="flex items-center gap-1.5 bg-[#0F8F4F]/20 px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
+                      <span className="text-xs font-medium text-[#0F8F4F]">{t("pdfToWordPreview.ready")}</span>
                     </div>
                   </div>
                 </div>
@@ -275,18 +277,18 @@ export default function PreviewPdfToWord() {
                 {/* Content */}
                 <div className="p-5">
                   {error && (
-                    <div className="mb-4 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-                      <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                    <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-lg p-4 flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-body text-sm text-red-800 font-medium">
+                        <p className=" text-sm text-[#D6293E] font-medium">
                           {t("pdfToWordPreview.conversionFailed")}
                         </p>
-                        <p className="font-body text-sm text-red-700 mt-1">{error}</p>
+                        <p className=" text-sm text-[#D6293E] mt-1">{error}</p>
                         {needsOcr && (
                           <button
                             type="button"
                             onClick={() => router.push("/ocr-pdf")}
-                            className="mt-2 text-sm font-semibold text-red-800 underline"
+                            className="mt-2 text-sm font-semibold text-[#D6293E] underline"
                           >
                             OCR PDF →
                           </button>
@@ -305,8 +307,8 @@ export default function PreviewPdfToWord() {
                           </p>
                           <div className="space-y-2">
                             {files.map((file, idx) => (
-                              <div key={idx} className="flex items-center gap-2 bg-slate-50 rounded-lg p-2">
-                                <FileText className="w-4 h-4 text-blue-600" />
+                              <div key={idx} className="flex items-center gap-2 bg-[#F7F5F0] rounded-lg p-2">
+                                <FileText className="w-4 h-4 text-[#14130F]" />
                                 <span className="text-sm text-slate-700 truncate flex-1">{file.name}</span>
                                 <span className="text-xs text-slate-500">
                                   {file.pageCount || 1} {t("pdfToWordPreview.pg")}
@@ -318,14 +320,14 @@ export default function PreviewPdfToWord() {
                       )}
 
                       {/* Status Card */}
-                      <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-6 text-center border border-slate-200 mb-5">
+                      <div className="bg-gradient-to-br from-[#F7F5F0] to-slate-100 rounded-xl p-6 text-center border border-slate-200 mb-5">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-white rounded-xl shadow-sm mb-3 border border-slate-200">
-                          <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                          <CheckCircle2 className="w-6 h-6 text-[#0F8F4F]" />
                         </div>
-                        <h3 className="font-display text-base font-bold text-slate-900 mb-1">
+                        <h3 className=" text-base font-bold text-[#14130F] mb-1">
                           {t("pdfToWordPreview.documentsValidated")}
                         </h3>
-                        <p className="font-body text-sm text-slate-600">
+                        <p className=" text-sm text-slate-600">
                           {t("pdfToWordPreview.validatedSubtitle")}
                         </p>
                       </div>
@@ -333,7 +335,7 @@ export default function PreviewPdfToWord() {
                       {/* Convert Button */}
                       <button
                         onClick={handleConvert}
-                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3.5 px-6 rounded-xl font-display font-semibold text-sm hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-500/25 transition-all flex items-center justify-center gap-2"
+                        className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 px-6 rounded-xl font-semibold text-sm hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg transition-all flex items-center justify-center gap-2"
                       >
                         <Play className="w-4 h-4" />
                         <span>{t("pdfToWordPreview.convertButton")}</span>
@@ -341,17 +343,17 @@ export default function PreviewPdfToWord() {
 
                       {/* Quick Stats */}
                       <div className="grid grid-cols-3 gap-3 mt-5">
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">{files.length}</div>
-                          <div className="font-body text-xs text-slate-500">{t("pdfToWordPreview.files")}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">{files.length}</div>
+                          <div className=" text-xs text-slate-500">{t("pdfToWordPreview.files")}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-emerald-600">&lt;10s</div>
-                          <div className="font-body text-xs text-slate-500">{t("pdfToWordPreview.estTime")}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#0F8F4F]">&lt;10s</div>
+                          <div className=" text-xs text-slate-500">{t("pdfToWordPreview.estTime")}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">.DOCX</div>
-                          <div className="font-body text-xs text-slate-500">{t("pdfToWordPreview.output")}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">.DOCX</div>
+                          <div className=" text-xs text-slate-500">{t("pdfToWordPreview.output")}</div>
                         </div>
                       </div>
                     </>
@@ -362,8 +364,8 @@ export default function PreviewPdfToWord() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className="font-display text-base font-bold text-slate-900 mb-0.5">{stage}</p>
-                        <p className="font-body text-sm text-slate-600">
+                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
+                        <p className=" text-sm text-slate-600">
                           {progress}
                           {t("pdfToWordPreview.percentComplete")}
                         </p>
@@ -371,13 +373,13 @@ export default function PreviewPdfToWord() {
 
                       <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
                         <div
-                          className="bg-gradient-to-r from-blue-600 to-blue-700 h-full transition-all duration-300 ease-out rounded-full"
+                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
 
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                        <p className="font-body text-xs text-blue-800 text-center">
+                      <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">
+                        <p className=" text-xs text-[#14130F] text-center">
                           {files.length > 1
                             ? t("pdfToWordPreview.convertingText_plural").replace("{{count}}", files.length)
                             : t("pdfToWordPreview.convertingText_singular").replace("{{count}}", files.length)}
@@ -411,6 +413,7 @@ export default function PreviewPdfToWord() {
       </div>
       {DailyLimitGate}
       {PremiumGateModal}
+          </div>
     </Layout>
   )
 }

@@ -192,21 +192,22 @@ export default function PreviewJpgToPdf() {
         noIndex={true}
       />
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Leaderboard ad — full-width strip above content */}
-        <div className="bg-slate-50 px-4 pt-3 pb-1">
+        <div className="bg-[#F7F5F0] px-4 pt-3 pb-1">
           <div className="max-w-6xl mx-auto">
             <HeaderAd />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 via-white to-blue-50 min-h-screen py-4 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-white to-[#F7F5F0] min-h-screen py-4 px-4">
           <div className="max-w-6xl mx-auto">
 
             {/* Compact header row */}
             <div className="flex items-center justify-between mb-3">
               <button
                 onClick={() => router.push("/jpg-to-pdf")}
-                className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#14130F] hover:text-[#14130F] text-sm font-semibold transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 {t('jpgToPdf.preview.backToUpload')}
@@ -227,11 +228,11 @@ export default function PreviewJpgToPdf() {
                   {/* Card header */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 bg-blue-600 rounded-md flex items-center justify-center flex-shrink-0">
+                      <div className="w-7 h-7 bg-[#14130F] rounded-md flex items-center justify-center flex-shrink-0">
                         <FileText className="w-4 h-4 text-white" />
                       </div>
                       <div>
-                        <h2 className="font-display font-bold text-slate-900 text-sm leading-tight">
+                        <h2 className=" font-bold text-[#14130F] text-sm leading-tight">
                           {t('jpgToPdf.preview.yourImages')}
                         </h2>
                         <p className="text-xs text-slate-500">
@@ -242,7 +243,7 @@ export default function PreviewJpgToPdf() {
                     <div className="flex items-center gap-2 text-xs">
                       <button
                         onClick={() => setSelectedFiles(filesData.map((f) => f.id))}
-                        className="text-blue-600 hover:text-blue-700 font-semibold transition-colors"
+                        className="text-[#14130F] hover:text-[#14130F] font-semibold transition-colors"
                       >
                         {t('jpgToPdf.preview.selectAll')}
                       </button>
@@ -262,10 +263,10 @@ export default function PreviewJpgToPdf() {
                       <div
                         key={file.id}
                         className={`relative group border-2 rounded-lg overflow-hidden transition-all cursor-pointer ${
-                          selectedFiles.includes(file.id)
-                            ? "border-blue-500 ring-1 ring-blue-200"
-                            : "border-slate-200 hover:border-blue-300"
-                        }`}
+ selectedFiles.includes(file.id)
+ ? "border-[#14130F] ring-1 ring-[#14130F]/15"
+ : "border-slate-200 hover:border-[#14130F]/15"
+ }`}
                         onClick={() => toggleFileSelection(file.id)}
                       >
                         <div className="aspect-square bg-slate-100 relative">
@@ -281,10 +282,10 @@ export default function PreviewJpgToPdf() {
 
                           {/* Checkbox overlay */}
                           <div className={`absolute top-1 left-1 w-5 h-5 rounded flex items-center justify-center border-2 transition-colors ${
-                            selectedFiles.includes(file.id)
-                              ? "bg-blue-600 border-blue-600"
-                              : "bg-white/90 border-slate-300"
-                          }`}>
+ selectedFiles.includes(file.id)
+ ? "bg-[#14130F] border-[#14130F]"
+ : "bg-white/90 border-slate-300"
+ }`}>
                             {selectedFiles.includes(file.id) && (
                               <CheckCircle className="w-4 h-4 text-white" fill="currentColor" />
                             )}
@@ -293,14 +294,14 @@ export default function PreviewJpgToPdf() {
                           {/* Remove button */}
                           <button
                             onClick={(e) => { e.stopPropagation(); removeFile(file.id) }}
-                            className="absolute top-1 right-1 w-6 h-6 bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute top-1 right-1 w-6 h-6 bg-[#D6293E] hover:bg-[#D6293E] text-white rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                             title={t('jpgToPdf.preview.removeImage')}
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
 
                           {/* Page number badge */}
-                          <span className="absolute bottom-1 left-1 bg-slate-900/70 text-white text-[10px] px-1.5 py-0.5 rounded leading-none">
+                          <span className="absolute bottom-1 left-1 bg-[#14130F]/70 text-white text-[10px] px-1.5 py-0.5 rounded leading-none">
                             #{index + 1}
                           </span>
 
@@ -332,17 +333,17 @@ export default function PreviewJpgToPdf() {
                 <div className="bg-white rounded-xl border border-slate-200 p-4">
                   {converting ? (
                     <div className="flex flex-col items-center py-4 gap-3">
-                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                        <div className="w-7 h-7 border-[3px] border-blue-600 border-t-transparent rounded-full animate-spin" />
+                      <div className="w-12 h-12 bg-[#F7F5F0] rounded-full flex items-center justify-center">
+                        <div className="w-7 h-7 border-[3px] border-[#14130F] border-t-transparent rounded-full animate-spin" />
                       </div>
                       <div className="text-center">
-                        <p className="font-semibold text-slate-900 text-sm">{t('jpgToPdf.preview.converting')}</p>
+                        <p className="font-semibold text-[#14130F] text-sm">{t('jpgToPdf.preview.converting')}</p>
                         <p className="text-xs text-slate-500 mt-0.5">{stage}</p>
                       </div>
                       <div className="w-full max-w-xs">
                         <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-blue-600 to-blue-500 transition-all duration-300"
+                            className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] transition-all duration-300"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
@@ -354,13 +355,13 @@ export default function PreviewJpgToPdf() {
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                       {/* Compact feature chips */}
                       <div className="flex flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1.5 bg-[#F7F5F0] text-[#14130F] text-xs font-medium px-2.5 py-1 rounded-full">
                           <Shield className="w-3.5 h-3.5" /> {t('jpgToPdf.features.secure.title')}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1.5 bg-[#D5F1DE] text-[#0F8F4F] text-xs font-medium px-2.5 py-1 rounded-full">
                           <Zap className="w-3.5 h-3.5" /> {t('jpgToPdf.features.fast.title')}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1.5 bg-[#F7F5F0] text-[#14130F] text-xs font-medium px-2.5 py-1 rounded-full">
                           <Sparkles className="w-3.5 h-3.5" /> {t('jpgToPdf.features.quality.title')}
                         </span>
                       </div>
@@ -370,13 +371,13 @@ export default function PreviewJpgToPdf() {
                         <button
                           onClick={handleConvert}
                           disabled={selectedFiles.length === 0}
-                          className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:from-blue-700 hover:to-blue-800 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-2 bg-gradient-to-r from-[#14130F] to-[#14130F] text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Play className="w-4 h-4" />
                           {t('jpgToPdf.preview.convertButton')} {selectedFiles.length} → PDF
                         </button>
                         {selectedFiles.length === 0 && (
-                          <p className="text-xs text-red-500">{t('jpgToPdf.preview.selectAtLeastOne')}</p>
+                          <p className="text-xs text-[#14130F]">{t('jpgToPdf.preview.selectAtLeastOne')}</p>
                         )}
                       </div>
                     </div>
@@ -405,7 +406,8 @@ export default function PreviewJpgToPdf() {
           </div>
         </div>
       {DailyLimitGate}
-      </Layout>
+            </div>
+    </Layout>
     </>
   )
 }

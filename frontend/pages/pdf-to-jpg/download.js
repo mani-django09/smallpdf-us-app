@@ -163,8 +163,9 @@ export default function DownloadJPG() {
   if (!result) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t('pdfToJpg.downloadPageTitle') || "Download JPG Images | SmallPDF.us"} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -173,16 +174,17 @@ export default function DownloadJPG() {
             <p className="text-slate-600 font-medium text-sm">{t('pdfToJpg.loadingImages')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title="Download JPG Images" description="Your converted JPG images are ready">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion page, no static indexable content */}
       <SEOHead title={t('pdfToJpg.downloadPageTitle') || "Download JPG Images | SmallPDF.us"} noIndex={true} />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
@@ -197,14 +199,14 @@ export default function DownloadJPG() {
 
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-3xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -218,13 +220,13 @@ export default function DownloadJPG() {
         <div className="relative max-w-5xl mx-auto px-4 py-6">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8 text-slate-900 animate-checkmark" />
+              <CheckCircle2 className="w-8 h-8 text-[#14130F] animate-checkmark" />
             </div>
             <div>
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">
                 {t('pdfToJpg.conversionComplete')}
               </h1>
-              <p className="font-body text-sm text-slate-600">
+              <p className=" text-sm text-slate-600">
                 {result.pageCount === 1 
                   ? t('pdfToJpg.singleImageReady')
                   : `${result.pageCount} ${t('pdfToJpg.multipleImagesReady')}`
@@ -236,18 +238,18 @@ export default function DownloadJPG() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-8 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-8 px-4">
         <div className="max-w-3xl mx-auto">
           
           {/* Error Message */}
           {error && (
-            <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-red-800">{error}</p>
+                <p className="font-medium text-[#D6293E]">{error}</p>
                 <button 
                   onClick={() => setError("")}
-                  className="text-sm text-red-600 hover:text-red-800 mt-1"
+                  className="text-sm text-[#D6293E] hover:text-[#D6293E] mt-1"
                 >
                   {t('pdfToJpg.dismiss')}
                 </button>
@@ -258,9 +260,9 @@ export default function DownloadJPG() {
           {/* Download Card */}
           <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden mb-6">
             {/* File Info */}
-            <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-5">
+            <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] p-5">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                <div className="w-14 h-14 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg">
                   {result.isZip ? (
                     <FileImage className="w-7 h-7 text-white" />
                   ) : (
@@ -268,7 +270,7 @@ export default function DownloadJPG() {
                   )}
                 </div>
                 <div className="flex-1">
-                  <p className="font-display text-base font-semibold text-white truncate">
+                  <p className=" text-base font-semibold text-white truncate">
                     {result.isZip 
                       ? result.convertedName 
                       : `${result.originalName?.replace(/\.pdf$/i, '')}.jpg`
@@ -285,9 +287,9 @@ export default function DownloadJPG() {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 bg-emerald-500/20 px-3 py-1.5 rounded-full">
-                  <span className="w-2 h-2 bg-emerald-400 rounded-full"></span>
-                  <span className="text-sm font-medium text-emerald-300">{t('pdfToJpg.ready')}</span>
+                <div className="flex items-center gap-2 bg-[#0F8F4F]/20 px-3 py-1.5 rounded-full">
+                  <span className="w-2 h-2 bg-[#0F8F4F] rounded-full"></span>
+                  <span className="text-sm font-medium text-[#0F8F4F]">{t('pdfToJpg.ready')}</span>
                 </div>
               </div>
             </div>
@@ -296,14 +298,14 @@ export default function DownloadJPG() {
             <div className="p-6">
               {/* Info Banner for Single Image */}
               {!result.isZip && (
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5">
+                <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-xl p-4 mb-5">
                   <div className="flex items-start gap-3">
-                    <ImageIcon className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <ImageIcon className="w-5 h-5 text-[#14130F] mt-0.5" />
                     <div>
-                      <p className="font-display text-sm font-semibold text-blue-900">
+                      <p className=" text-sm font-semibold text-[#14130F]">
                         {t('pdfToJpg.singlePagePdf')}
                       </p>
-                      <p className="font-body text-xs text-blue-700 mt-1">
+                      <p className=" text-xs text-[#14130F] mt-1">
                         {t('pdfToJpg.singlePageDesc')}
                       </p>
                     </div>
@@ -313,14 +315,14 @@ export default function DownloadJPG() {
 
               {/* Info Banner for ZIP */}
               {result.isZip && (
-                <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-5">
+                <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-xl p-4 mb-5">
                   <div className="flex items-start gap-3">
-                    <FileImage className="w-5 h-5 text-indigo-600 mt-0.5" />
+                    <FileImage className="w-5 h-5 text-[#14130F] mt-0.5" />
                     <div>
-                      <p className="font-display text-sm font-semibold text-indigo-900">
+                      <p className=" text-sm font-semibold text-[#14130F]">
                         {result.pageCount} {t('pdfToJpg.imagesInZip')}
                       </p>
-                      <p className="font-body text-xs text-indigo-700 mt-1">
+                      <p className=" text-xs text-[#14130F] mt-1">
                         {t('pdfToJpg.multiPageDesc')}
                       </p>
                     </div>
@@ -332,13 +334,13 @@ export default function DownloadJPG() {
               <button
                 onClick={handleDownload}
                 disabled={downloading}
-                className={`w-full py-4 px-6 rounded-xl font-display font-semibold text-base flex items-center justify-center gap-3 transition-all ${
-                  downloaded
-                    ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
-                    : downloading
-                    ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                    : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-500/25"
-                }`}
+                className={`w-full py-4 px-6 rounded-xl font-semibold text-base flex items-center justify-center gap-3 transition-all ${
+ downloaded
+ ? "bg-[#D5F1DE] text-[#0F8F4F] border-2 border-[#0F8F4F]/30"
+ : downloading
+ ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+ : "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg "
+ }`}
               >
                 {downloading ? (
                   <>
@@ -367,7 +369,7 @@ export default function DownloadJPG() {
               {downloaded && (
                 <button
                   onClick={() => { setDownloaded(false); handleDownload(); }}
-                  className="w-full mt-3 py-3 px-6 rounded-xl font-display font-medium text-sm flex items-center justify-center gap-2 border-2 border-slate-200 text-slate-700 hover:bg-slate-50 transition-all"
+                  className="w-full mt-3 py-3 px-6 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border-2 border-slate-200 text-slate-700 hover:bg-slate-50 transition-all"
                 >
                   <Download className="w-4 h-4" />
                   <span>{t('pdfToJpg.downloadAgain')}</span>
@@ -377,12 +379,12 @@ export default function DownloadJPG() {
               {/* Security Note */}
               <div className="mt-5 flex items-center justify-center gap-4 text-xs text-slate-500">
                 <div className="flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-emerald-600" />
+                  <Shield className="w-4 h-4 text-[#0F8F4F]" />
                   <span>{t('pdfToJpg.secureDownload')}</span>
                 </div>
                 <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
                 <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-blue-600" />
+                  <Clock className="w-4 h-4 text-[#14130F]" />
                   <span>{t('pdfToJpg.autoDelete')}</span>
                 </div>
               </div>
@@ -407,7 +409,7 @@ export default function DownloadJPG() {
             <button
               onClick={handleDelete}
               title={t("fileActions.delete")}
-              className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+              className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -418,7 +420,7 @@ export default function DownloadJPG() {
           <div className="text-center mt-4">
             <button
               onClick={handleConvertAnother}
-              className="inline-flex items-center gap-2 text-slate-600 hover:text-blue-600 font-medium text-sm transition-colors"
+              className="inline-flex items-center gap-2 text-slate-600 hover:text-[#14130F] font-medium text-sm transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{t('pdfToJpg.convertAnother')}</span>
@@ -431,7 +433,7 @@ export default function DownloadJPG() {
 
           {/* Tips Section */}
           <div className="mt-8 bg-white rounded-xl p-5 border border-slate-200">
-            <h3 className="font-display text-sm font-semibold text-slate-900 mb-3">
+            <h3 className=" text-sm font-semibold text-[#14130F] mb-3">
               {t('pdfToJpg.whatCanYouDo')}
             </h3>
             <div className="grid grid-cols-2 gap-3">
@@ -442,7 +444,7 @@ export default function DownloadJPG() {
                 { icon: Download, text: t('pdfToJpg.archiveForLater') },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-2 text-xs text-slate-600">
-                  <item.icon className="w-4 h-4 text-blue-600" />
+                  <item.icon className="w-4 h-4 text-[#14130F]" />
                   <span>{item.text}</span>
                 </div>
               ))}
@@ -458,6 +460,7 @@ export default function DownloadJPG() {
 
         </div>
       </div>
+          </div>
     </Layout>
   )
 }

@@ -219,21 +219,23 @@ export default function DownloadJpgToPdf() {
   if (!convertResult && !jobId) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("jpgToPdf.download.layoutTitle")}
           description="Download your converted PDF file."
           noIndex={true}
         />
-        <div className="min-h-screen flex items-center justify-center bg-orange-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-orange-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-orange-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t("jpgToPdf.download.loading")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -241,6 +243,7 @@ export default function DownloadJpgToPdf() {
 
   return (
     <Layout title={t("jpgToPdf.download.layoutTitle")} description={t("jpgToPdf.download.layoutDesc")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("jpgToPdf.download.layoutTitle")}
         description="Download your converted PDF file."
@@ -261,14 +264,14 @@ export default function DownloadJpgToPdf() {
       `}</style>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -284,7 +287,7 @@ export default function DownloadJpgToPdf() {
             <div className="flex items-center gap-4">
               <div className={`relative flex-shrink-0 ${mounted ? "animate-fade-up" : ""}`}>
                 <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-7 h-7 text-[#14130F]" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M5 13l4 4L19 7"
                       stroke="currentColor"
@@ -297,21 +300,21 @@ export default function DownloadJpgToPdf() {
                 </div>
               </div>
               <div className={`${mounted ? "animate-fade-up-delay-1" : "opacity-0"}`}>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F] tracking-tight">
                   {t("jpgToPdf.download.headerTitle")}
                 </h1>
-                <p className="font-body text-slate-600 text-sm">
+                <p className=" text-slate-600 text-sm">
                   {fileCount > 1 ? t("jpgToPdf.download.headerSubtitle_plural").replace("{{count}}", fileCount) : t("jpgToPdf.download.headerSubtitle_singular").replace("{{count}}", fileCount)}
                 </p>
               </div>
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Timer className="w-3.5 h-3.5" />
                 <span>{formatTime(countdown)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("jpgToPdf.download.secure")}</span>
               </div>
@@ -321,25 +324,25 @@ export default function DownloadJpgToPdf() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-orange-50 py-8 sm:py-12 px-4">
+      <div className="bg-[#F7F5F0] py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Main Download Section */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="bg-white rounded-2xl border border-orange-200 shadow-lg overflow-hidden">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 shadow-lg overflow-hidden">
                 {/* File Header */}
-                <div className="bg-slate-800 px-6 py-5">
+                <div className="bg-[#14130F] px-6 py-5">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-orange-600 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                       <FileText className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="font-display text-lg sm:text-xl font-semibold text-white truncate">
+                      <h2 className=" text-lg sm:text-xl font-semibold text-white truncate">
                         {ti("defaultFilename")}
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
-                        <span className="inline-flex items-center gap-1.5 bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          <span className="w-1.5 h-1.5 bg-orange-400 rounded-full"></span>
+                        <span className="inline-flex items-center gap-1.5 bg-white/10 text-white/75 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                          <span className="w-1.5 h-1.5 bg-[#14130F] rounded-full"></span>
                           {t("jpgToPdf.download.ready")}
                         </span>
                         <span className="text-slate-400 text-sm">
@@ -355,7 +358,7 @@ export default function DownloadJpgToPdf() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-orange-600 text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:bg-orange-700 overflow-hidden"
+                    className="group relative w-full bg-[#14130F] text-white py-4 sm:py-5 px-6 rounded-full font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 hover: hover:bg-[#2B5BFF] overflow-hidden"
                   >
                     <div className="absolute inset-0 btn-shimmer"></div>
                     {downloading ? (
@@ -379,25 +382,25 @@ export default function DownloadJpgToPdf() {
 
                   {/* Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-orange-50 rounded-xl border border-orange-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{fileCount}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("jpgToPdf.download.images")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{fileCount}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("jpgToPdf.download.images")}</div>
                     </div>
-                    <div className="text-center p-4 bg-orange-50 rounded-xl border border-orange-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-orange-600">100%</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("jpgToPdf.download.quality")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">100%</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("jpgToPdf.download.quality")}</div>
                     </div>
-                    <div className="text-center p-4 bg-orange-50 rounded-xl border border-orange-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">PDF</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("jpgToPdf.download.format")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">PDF</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("jpgToPdf.download.format")}</div>
                     </div>
                   </div>
 
                   {/* Secondary Actions */}
-                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-orange-100">
+                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-[#14130F]/15">
                     <button
                       onClick={handleConvertAnother}
-                      className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-orange-100 hover:bg-orange-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <RefreshCw className="w-4 h-4" />
                       <span>{t("jpgToPdf.download.convertMore")}</span>
@@ -405,7 +408,7 @@ export default function DownloadJpgToPdf() {
                     <button
                       onClick={handleShare}
                       title="Share"
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-orange-100 hover:bg-orange-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -413,23 +416,23 @@ export default function DownloadJpgToPdf() {
                       onClick={handlePrint}
                       disabled={printing}
                       title={t("fileActions.print")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-orange-100 hover:bg-orange-200 transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
                     >
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
                       title="Copy link"
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-orange-100 hover:bg-orange-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-orange-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="jpg-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-jpg-pdf/${convertResult?.jobId}`} fileName={"images.pdf"} />
@@ -443,27 +446,27 @@ export default function DownloadJpgToPdf() {
               {/* Features Grid */}
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: Sparkles, title: t("jpgToPdf.download.feat1Title"), desc: t("jpgToPdf.download.feat1Desc"), color: "bg-orange-600" },
+                  { icon: Sparkles, title: t("jpgToPdf.download.feat1Title"), desc: t("jpgToPdf.download.feat1Desc"), color: "bg-[#14130F]" },
                   { icon: Zap, title: t("jpgToPdf.download.feat2Title"), desc: t("jpgToPdf.download.feat2Desc"), color: "bg-amber-500" },
                   { icon: Shield, title: t("jpgToPdf.download.feat3Title"), desc: t("jpgToPdf.download.feat3Desc"), color: "bg-slate-600" },
-                  { icon: FileText, title: t("jpgToPdf.download.feat4Title"), desc: t("jpgToPdf.download.feat4Desc"), color: "bg-slate-800" },
+                  { icon: FileText, title: t("jpgToPdf.download.feat4Title"), desc: t("jpgToPdf.download.feat4Desc"), color: "bg-[#14130F]" },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white p-5 rounded-xl border border-orange-200">
+                  <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">
                     <div
                       className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
+                    <p className=" text-sm text-slate-600">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* More Tools */}
-              <div className="bg-white rounded-2xl border border-orange-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-orange-100 bg-orange-50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t("jpgToPdf.download.moreToolsTitle")}</h3>
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#14130F]/15 bg-[#F7F5F0]">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t("jpgToPdf.download.moreToolsTitle")}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -472,24 +475,24 @@ export default function DownloadJpgToPdf() {
                         name: t("jpgToPdf.download.tool1Name"),
                         desc: t("jpgToPdf.download.tool1Desc"),
                         href: "/pdf-to-jpg",
-                        color: "bg-slate-800",
+                        color: "bg-[#14130F]",
                       },
-                      { name: t("jpgToPdf.download.tool2Name"), desc: t("jpgToPdf.download.tool2Desc"), href: "/compress-pdf", color: "bg-orange-600" },
+                      { name: t("jpgToPdf.download.tool2Name"), desc: t("jpgToPdf.download.tool2Desc"), href: "/compress-pdf", color: "bg-[#14130F]" },
                       { name: t("jpgToPdf.download.tool3Name"), desc: t("jpgToPdf.download.tool3Desc"), href: "/merge-pdf", color: "bg-amber-600" },
                     ].map((tool) => (
                       <a
                         key={tool.name}
                         href={tool.href}
-                        className="group p-4 rounded-xl border border-orange-200 hover:border-orange-300 hover:shadow-lg transition-all duration-300 bg-white"
+                        className="group p-4 rounded-xl border border-[#14130F]/15 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300 bg-white"
                       >
                         <div
                           className={`w-10 h-10 ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-orange-600 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t("jpgToPdf.download.tryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -508,12 +511,12 @@ export default function DownloadJpgToPdf() {
             <div className="lg:col-span-4 space-y-6">
 
               {/* Sidebar Ad */}
-              <div className="hidden lg:block bg-white rounded-2xl border border-orange-200 p-3">
+              <div className="hidden lg:block bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
               </div>
 
               {/* Sidebar Ad 2 */}
-              <div className="hidden lg:block bg-white rounded-2xl border border-orange-200 p-3">
+              <div className="hidden lg:block bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={1} />
               </div>
 
@@ -523,7 +526,8 @@ export default function DownloadJpgToPdf() {
       </div>
 
       {/* Related Tools — shown after download to encourage next action */}
-      <RelatedTools current="jpg-to-pdf" />
+      <RelatedTools look="home" current="jpg-to-pdf" />
+          </div>
     </Layout>
   )
 }

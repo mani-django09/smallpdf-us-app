@@ -210,8 +210,9 @@ export default function UnlockPdf() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* Header Ad */}
-      <div className="bg-white px-4 pt-5">
+      <div className="px-4 pt-5">
         <div className="max-w-4xl mx-auto">
           <HeaderAd />
         </div>
@@ -225,7 +226,7 @@ export default function UnlockPdf() {
         structuredData={structuredData}
       />
         {/* Compact Hero + Upload Section */}
-        <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 py-8 px-4 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-amber-50 via-[#F7F5F0] to-[#F7F5F0] py-8 px-4 relative overflow-hidden">
           <div className="absolute inset-0 opacity-5">
             <div
               className="absolute inset-0"
@@ -239,7 +240,7 @@ export default function UnlockPdf() {
           <div className="max-w-4xl mx-auto relative z-10">
             {/* Compact Header */}
             <div className="text-center mb-6">
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3 leading-tight">
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3 leading-tight">
                 {t("unlockPdf.heroTitle")}
               </h1>
 
@@ -249,7 +250,7 @@ export default function UnlockPdf() {
 
               <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-600">
                 <div className="flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-green-600" />
+                  <Shield className="w-4 h-4 text-[#0F8F4F]" />
                   <span>{t("unlockPdf.heroBadgeSecure")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -257,7 +258,7 @@ export default function UnlockPdf() {
                   <span>{t("unlockPdf.heroBadgeInstant")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                  <CheckCircle2 className="w-4 h-4 text-[#14130F]" />
                   <span>{t("unlockPdf.heroBadgeFree")}</span>
                 </div>
               </div>
@@ -267,10 +268,10 @@ export default function UnlockPdf() {
             <div className="bg-white rounded-xl shadow-xl p-6 border-2 border-slate-100">
               <div
                 className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-all ${
-                  dragActive
-                    ? "border-amber-500 bg-amber-50"
-                    : "border-slate-300 bg-slate-50 hover:border-amber-400 hover:bg-amber-50/30"
-                } ${isProcessing ? "opacity-60 pointer-events-none" : ""}`}
+ dragActive
+ ? "border-amber-500 bg-amber-50"
+ : "border-slate-300 bg-[#F7F5F0] hover:border-amber-400 hover:bg-amber-50/30"
+ } ${isProcessing ? "opacity-60 pointer-events-none" : ""}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
@@ -289,21 +290,21 @@ export default function UnlockPdf() {
 
                 {isProcessing ? (
                   <div className="space-y-3">
-                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg animate-pulse">
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg animate-pulse">
                       <Unlock className="w-8 h-8 text-white animate-bounce" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900 mb-1">{t("unlockPdf.uploadLoadingTitle")}</h3>
+                      <h3 className="text-lg font-bold text-[#14130F] mb-1">{t("unlockPdf.uploadLoadingTitle")}</h3>
                       <p className="text-sm text-slate-600">{t("unlockPdf.uploadLoadingSubtext")}</p>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center mb-4 shadow-lg">
                       <Unlock className="w-8 h-8 text-white" />
                     </div>
 
-                    <h2 className="text-xl font-bold text-slate-900 mb-2">
+                    <h2 className="text-xl font-bold text-[#14130F] mb-2">
                       {t("unlockPdf.uploadDragTitle")}
                     </h2>
 
@@ -313,7 +314,7 @@ export default function UnlockPdf() {
 
                     <button
                       onClick={handleButtonClick}
-                      className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-6 py-3 rounded-lg font-bold hover:from-amber-700 hover:to-orange-700 transition-all shadow-lg hover:shadow-xl"
+                      className="inline-flex items-center gap-2 bg-gradient-to-r from-[#14130F] to-[#14130F] text-white px-6 py-3 rounded-full font-bold hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg hover:shadow-xl"
                     >
                       <Upload className="w-5 h-5" />
                       <span>{t("unlockPdf.uploadButton")}</span>
@@ -324,22 +325,22 @@ export default function UnlockPdf() {
               </div>
 
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-800 font-medium">{error}</p>
+                <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-lg p-3 flex items-start gap-2">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-[#D6293E] font-medium">{error}</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <ToolGuide tool="unlock-pdf" />
+        <ToolGuide look="home" tool="unlock-pdf" />
 
         {/* Features Grid */}
         <div className="bg-white py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              <h2 className="text-2xl font-bold text-[#14130F] mb-2">
                 {t("unlockPdf.featuresTitle")}
               </h2>
               <p className="text-slate-600">
@@ -353,12 +354,12 @@ export default function UnlockPdf() {
                   key={index}
                   className="bg-white rounded-lg p-5 border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all"
                 >
-                  <div className="w-11 h-11 bg-amber-600 rounded-lg flex items-center justify-center mb-3 shadow">
+                  <div className="w-11 h-11 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow">
                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className="font-bold text-slate-900 mb-2">{feature.title}</h3>
+                  <h3 className="font-bold text-[#14130F] mb-2">{feature.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
                 </div>
               ))}
@@ -370,7 +371,7 @@ export default function UnlockPdf() {
         <div className="bg-gradient-to-b from-amber-50 to-white py-12 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              <h2 className="text-2xl font-bold text-[#14130F] mb-2">
                 {t("unlockPdf.stepsTitle")}
               </h2>
               <p className="text-slate-600">
@@ -385,7 +386,7 @@ export default function UnlockPdf() {
                     <div className={`w-12 h-12 ${step.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}>
                       <span className="text-2xl font-bold text-white">{step.step}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
+                    <h3 className="text-lg font-bold text-[#14130F] mb-2">{step.title}</h3>
                     <p className="text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                   </div>
                   {i < 2 && (
@@ -406,11 +407,11 @@ export default function UnlockPdf() {
         </div>
 
         {/* Deep-dive — unique, tool-specific content (not shared boilerplate) */}
-        <div className="bg-slate-50 py-12 px-4 border-t border-slate-100">
+        <div className="bg-[#F7F5F0] py-12 px-4 border-t border-slate-100">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("unlockPdf.diveTitle")}</h2>
-              <p className="font-body text-slate-600">{t("unlockPdf.diveSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("unlockPdf.diveTitle")}</h2>
+              <p className=" text-slate-600">{t("unlockPdf.diveSubtitle")}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -422,8 +423,8 @@ export default function UnlockPdf() {
                 [t("unlockPdf.dive6Title"), t("unlockPdf.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -434,7 +435,7 @@ export default function UnlockPdf() {
         <div className="bg-white py-12 px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              <h2 className="text-2xl font-bold text-[#14130F] mb-2">
                 {t("unlockPdf.faqTitle")}
               </h2>
               <p className="text-slate-600">
@@ -452,17 +453,17 @@ export default function UnlockPdf() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
                   >
-                    <span className="font-semibold text-slate-900 pr-4">{faq.question}</span>
+                    <span className="font-semibold text-[#14130F] pr-4">{faq.question}</span>
                     <ChevronDown
                       className={`w-5 h-5 text-amber-600 flex-shrink-0 transition-transform duration-300 ${
-                        openFaq === index ? "transform rotate-180" : ""
-                      }`}
+ openFaq === index ? "transform rotate-180" : ""
+ }`}
                     />
                   </button>
                   <div
                     className={`transition-all duration-300 ease-in-out ${
-                      openFaq === index ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
-                    }`}
+ openFaq === index ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
+ }`}
                   >
                     <div className="px-5 pb-4 pt-2">
                       <p className="text-slate-600 leading-relaxed">{faq.answer}</p>
@@ -475,7 +476,7 @@ export default function UnlockPdf() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 py-12 px-4 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-amber-600 via-[#14130F] to-[#14130F] py-12 px-4 relative overflow-hidden">
           <div className="absolute inset-0 opacity-10">
             <div
               className="absolute inset-0"
@@ -490,7 +491,7 @@ export default function UnlockPdf() {
             <h2 className="text-3xl font-bold text-white mb-3">
               {t("unlockPdf.ctaTitle")}
             </h2>
-            <p className="text-lg text-orange-100 mb-6 max-w-2xl mx-auto">
+            <p className="text-lg text-white/75 mb-6 max-w-2xl mx-auto">
               {t("unlockPdf.ctaSubtitle")}
             </p>
             <button
@@ -502,10 +503,11 @@ export default function UnlockPdf() {
             </button>
           </div>
         </div>
-      <RelatedTools current="unlock-pdf" />
+      <RelatedTools look="home" current="unlock-pdf" />
       {PremiumGateModal}
       {BatchGateModal}
-      </Layout>
+            </div>
+    </Layout>
     )
 }
 

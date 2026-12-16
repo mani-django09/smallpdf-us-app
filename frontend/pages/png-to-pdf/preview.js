@@ -211,8 +211,9 @@ export default function PreviewPngToPdf() {
   if (filesData.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t('pngToPdf.previewPageTitle') || "Preview & Convert - Images to PDF | SmallPDF.us"} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -221,22 +222,23 @@ export default function PreviewPngToPdf() {
             <p className="text-slate-600 font-medium text-sm">{t('pngToPdf.previewLoading')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title="Preview & Convert - Images to PDF" description="Review your images and create PDF">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload page, no static content for search engines */}
       <SEOHead title={t('pngToPdf.previewPageTitle') || "Preview & Convert - Images to PDF | SmallPDF.us"} noIndex={true} />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
       {/* Back Header */}
-      <div className="bg-slate-800 text-white">
+      <div className="bg-[#14130F] text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <button
             onClick={() => router.push("/png-to-pdf")}
@@ -249,7 +251,7 @@ export default function PreviewPngToPdf() {
       </div>
 
       {/* Hero */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -263,13 +265,13 @@ export default function PreviewPngToPdf() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center shadow-lg">
-                <FileText className="w-6 h-6 text-slate-900" />
+                <FileText className="w-6 h-6 text-[#14130F]" />
               </div>
               <div>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">
                   {t('pngToPdf.previewTitle') || `Ready to Create PDF from ${filesData.length} Image${filesData.length > 1 ? "s" : ""}`}
                 </h1>
-                <p className="font-body text-slate-600 text-sm mt-0.5">{t('pngToPdf.previewSubtitle')}</p>
+                <p className=" text-slate-600 text-sm mt-0.5">{t('pngToPdf.previewSubtitle')}</p>
               </div>
             </div>
           </div>
@@ -277,30 +279,30 @@ export default function PreviewPngToPdf() {
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="bg-[#F7F5F0] px-4 sm:px-6 lg:px-8 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
-      <div className="bg-slate-50 min-h-screen">
+      <div className="bg-[#F7F5F0] min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-12 gap-6">
             {/* Main */}
             <div className="lg:col-span-8 space-y-6">
               {/* File Summary */}
               <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div className="px-6 py-4 border-b border-slate-100 bg-[#F7F5F0] flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="font-display font-semibold text-slate-900 text-sm">
+                    <div className="w-2 h-2 bg-[#0F8F4F] rounded-full"></div>
+                    <span className=" font-semibold text-[#14130F] text-sm">
                       {filesData.length} {t('pngToPdf.previewImagesSelected')}
                     </span>
-                    <span className="text-slate-500 text-xs font-body">
+                    <span className="text-slate-500 text-xs ">
                       Total: {(totalSize / (1024 * 1024)).toFixed(2)} MB
                     </span>
                   </div>
-                  <span className="text-xs text-slate-400 font-body">{t('pngToPdf.previewDragReorder')}</span>
+                  <span className="text-xs text-slate-400 ">{t('pngToPdf.previewDragReorder')}</span>
                 </div>
 
                 <div className="p-4">
@@ -329,14 +331,14 @@ export default function PreviewPngToPdf() {
                                   }}
                                 />
                               </div>
-                              <div className="absolute top-1 left-1 w-5 h-5 bg-slate-800 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                              <div className="absolute top-1 left-1 w-5 h-5 bg-[#14130F] rounded-full flex items-center justify-center text-white text-xs font-bold">
                                 {index + 1}
                               </div>
                               <button
                                 onClick={() => removeFile(f.id)}
                                 className="absolute top-1 right-1 p-1 bg-white rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                               >
-                                <Trash2 className="w-3 h-3 text-red-500" />
+                                <Trash2 className="w-3 h-3 text-[#D6293E]" />
                               </button>
                               <ThumbEditControls
                                 rotation={getTransform(f.id).rotation}
@@ -351,11 +353,11 @@ export default function PreviewPngToPdf() {
                       </div>
 
                       {/* Settings */}
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-5">
-                        <h4 className="font-display text-sm font-semibold text-slate-900 mb-3">{t('pngToPdf.previewSettingsTitle')}</h4>
+                      <div className="p-4 bg-[#F7F5F0] rounded-xl border border-slate-100 mb-5">
+                        <h4 className=" text-sm font-semibold text-[#14130F] mb-3">{t('pngToPdf.previewSettingsTitle')}</h4>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="font-body text-xs text-slate-600 mb-1.5 block">{t('pngToPdf.previewPageSize')}</label>
+                            <label className=" text-xs text-slate-600 mb-1.5 block">{t('pngToPdf.previewPageSize')}</label>
                             <select
                               value={settings.pageSize}
                               onChange={(e) => setSettings((s) => ({ ...s, pageSize: e.target.value }))}
@@ -368,7 +370,7 @@ export default function PreviewPngToPdf() {
                             </select>
                           </div>
                           <div>
-                            <label className="font-body text-xs text-slate-600 mb-1.5 block">{t('pngToPdf.previewOrientation')}</label>
+                            <label className=" text-xs text-slate-600 mb-1.5 block">{t('pngToPdf.previewOrientation')}</label>
                             <select
                               value={settings.orientation}
                               onChange={(e) => setSettings((s) => ({ ...s, orientation: e.target.value }))}
@@ -384,13 +386,13 @@ export default function PreviewPngToPdf() {
 
                       {/* Inline conversion error — replaces alert() */}
                       {convertError && (
-                        <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-                          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                        <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                          <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                           <div className="flex-1">
-                            <p className="font-body text-sm text-red-700">{convertError}</p>
+                            <p className=" text-sm text-[#D6293E]">{convertError}</p>
                             <button
                               onClick={() => setConvertError("")}
-                              className="text-xs text-red-600 hover:text-red-800 mt-1 underline"
+                              className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                             >
                               {t('pngToPdf.dismiss') || "Dismiss"}
                             </button>
@@ -401,7 +403,7 @@ export default function PreviewPngToPdf() {
                       {/* Convert Button */}
                       <button
                         onClick={handleConvert}
-                        className="w-full bg-slate-800 text-white py-3.5 px-6 rounded-xl font-display font-semibold text-sm hover:bg-slate-900 hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                        className="w-full bg-[#14130F] text-white py-3.5 px-6 rounded-full font-semibold text-sm hover:bg-[#14130F] hover: transition-all flex items-center justify-center gap-2"
                       >
                         <Play className="w-4 h-4" />
                         <span>
@@ -411,17 +413,17 @@ export default function PreviewPngToPdf() {
 
                       {/* Stats */}
                       <div className="grid grid-cols-3 gap-3 mt-5">
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">{filesData.length}</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToPdf.previewPages')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">{filesData.length}</div>
+                          <div className=" text-xs text-slate-500">{t('pngToPdf.previewPages')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-700">&lt;5s</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToPdf.previewEstTime')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-slate-700">&lt;5s</div>
+                          <div className=" text-xs text-slate-500">{t('pngToPdf.previewEstTime')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">100%</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToPdf.previewQuality')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">100%</div>
+                          <div className=" text-xs text-slate-500">{t('pngToPdf.previewQuality')}</div>
                         </div>
                       </div>
                     </>
@@ -432,8 +434,8 @@ export default function PreviewPngToPdf() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-slate-700 border-r-slate-700 rounded-full animate-spin"></div>
                         </div>
-                        <p className="font-display text-base font-bold text-slate-900 mb-0.5">{stage}</p>
-                        <p className="font-body text-sm text-slate-600">{progress}% {t('pngToPdf.previewProgressComplete')}</p>
+                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
+                        <p className=" text-sm text-slate-600">{progress}% {t('pngToPdf.previewProgressComplete')}</p>
                       </div>
 
                       <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
@@ -444,7 +446,7 @@ export default function PreviewPngToPdf() {
                       </div>
 
                       <div className="bg-slate-100 border border-slate-200 rounded-lg p-3">
-                        <p className="font-body text-xs text-slate-700 text-center">
+                        <p className=" text-xs text-slate-700 text-center">
                           {t('pngToPdf.previewCreatingFrom') || `Creating PDF from ${filesData.length} image${filesData.length > 1 ? "s" : ""}...`}
                         </p>
                       </div>
@@ -475,6 +477,7 @@ export default function PreviewPngToPdf() {
         </div>
       </div>
       {DailyLimitGate}
+          </div>
     </Layout>
   )
 }

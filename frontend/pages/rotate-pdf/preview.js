@@ -109,37 +109,40 @@ export default function RotatePreview() {
   if (!meta) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("rotatePdf.preview.pageTitle")} description="Rotate your PDF." noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="w-10 h-10 border-3 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t("rotatePdf.preview.pageTitle")} description={t("rotatePdf.heroSubtitle")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("rotatePdf.preview.pageTitle")} description="Rotate your PDF and download." noIndex={true} />
 
       {/* Header */}
-      <div className="bg-slate-50 border-b border-slate-200">
+      <div className="bg-[#F7F5F0] border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-5">
-          <button onClick={() => router.push("/rotate-pdf")} className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 text-xs font-medium">
+          <button onClick={() => router.push("/rotate-pdf")} className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] text-xs font-medium">
             <ArrowLeft className="w-3.5 h-3.5" /><span>{t("rotatePdf.preview.changeFile")}</span>
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center"><RotateCw className="w-5 h-5 text-slate-900" /></div>
+            <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center"><RotateCw className="w-5 h-5 text-[#14130F]" /></div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">{t("rotatePdf.preview.heading")}</h1>
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">{t("rotatePdf.preview.heading")}</h1>
               <p className="text-xs text-slate-600">{t("rotatePdf.preview.subheading")}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-slate-50 px-4 pt-5"><div className="max-w-5xl mx-auto"><HeaderAd /></div></div>
+      <div className="bg-[#F7F5F0] px-4 pt-5"><div className="max-w-5xl mx-auto"><HeaderAd /></div></div>
 
-      <div className="bg-slate-50 min-h-screen py-6 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-10 gap-5">
           {/* Main */}
           <div className="lg:col-span-6">
@@ -161,26 +164,26 @@ export default function RotatePreview() {
                   </div>
                   {/* Controls */}
                   <div>
-                    <h3 className="font-bold text-slate-900 mb-1">{t("rotatePdf.chooseRotation")}</h3>
+                    <h3 className="font-bold text-[#14130F] mb-1">{t("rotatePdf.chooseRotation")}</h3>
                     <p className="text-sm text-slate-500 mb-4">{t("rotatePdf.appliesAllPages", { deg: rotation })}</p>
                     <div className="flex items-center gap-3 mb-5">
                       <button onClick={rotateLeft} className="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-lg font-semibold"><RotateCcw className="w-5 h-5" /> {t("rotatePdf.left")}</button>
                       <button onClick={flip} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-lg font-semibold">180°</button>
                       <button onClick={rotateRight} className="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-lg font-semibold"><RotateCw className="w-5 h-5" /> {t("rotatePdf.right")}</button>
                     </div>
-                    <button onClick={handleRotate} className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3.5 rounded-xl font-bold hover:from-indigo-700 hover:to-blue-700 transition-all shadow-lg flex items-center justify-center gap-2">
+                    <button onClick={handleRotate} className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 rounded-xl font-bold hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg flex items-center justify-center gap-2">
                       <Play className="w-4 h-4" /> {t("rotatePdf.rotateButton")}
                     </button>
-                    {error && <p className="mt-3 text-sm text-red-700 font-medium">{error}</p>}
+                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium">{error}</p>}
                   </div>
                 </div>
               ) : (
                 <div className="py-8 text-center">
                   <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />
-                  <p className="font-bold text-slate-900 mb-1">{stage}</p>
+                  <p className="font-bold text-[#14130F] mb-1">{stage}</p>
                   <p className="text-sm text-slate-600 mb-4">{progress}{t("rotatePdf.preview.percentComplete")}</p>
                   <div className="max-w-xs mx-auto bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div className="bg-gradient-to-r from-indigo-600 to-blue-600 h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+                    <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
                   </div>
                 </div>
               )}
@@ -202,6 +205,7 @@ export default function RotatePreview() {
         </div>
       </div>
       {DailyLimitGate}
+          </div>
     </Layout>
   )
 }

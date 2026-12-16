@@ -216,16 +216,18 @@ export default function DownloadWebpToPng() {
       <>
         <SEOHead title={t("webpToPng.downloadTitle")} noIndex={true} />
         <Layout>
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-emerald-50">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-[#D5F1DE]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-teal-200 rounded-full" />
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full" />
               <div className="absolute inset-0 border-3 border-t-teal-600 rounded-full animate-spin" />
             </div>
             <p className="text-slate-600 font-medium text-sm">{t("webpToPng.downloadLoadingFiles")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
       </>
     )
   }
@@ -237,8 +239,8 @@ export default function DownloadWebpToPng() {
     <>
       <SEOHead title={t("webpToPng.downloadTitle")} description={t("webpToPng.downloadDescription")} noIndex={true} />
       <Layout title={t("webpToPng.downloadTitle")} description={t("webpToPng.downloadDescription")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body    { font-family: 'DM Sans', sans-serif; }
       `}</style>
@@ -252,7 +254,7 @@ export default function DownloadWebpToPng() {
       </div>
 
       {/* ── Page content ──────────────────────────────────────────────────── */}
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50 pt-8 pb-16">
+      <div className="min-h-screen bg-gradient-to-br from-[#F7F5F0] via-white to-[#D5F1DE] pt-8 pb-16">
         <div className="max-w-6xl mx-auto px-4">
           <div className="grid lg:grid-cols-12 gap-8">
 
@@ -260,17 +262,17 @@ export default function DownloadWebpToPng() {
             <div className="lg:col-span-8 space-y-6">
 
               {/* Download card */}
-              <div className="bg-white rounded-2xl border border-teal-200/60 overflow-hidden shadow-sm">
-                <div className="px-6 py-5 bg-slate-50 border-b border-slate-200">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden shadow-sm">
+                <div className="px-6 py-5 bg-[#F7F5F0] border-b border-slate-200">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                      <CheckCircle className="w-5 h-5 text-slate-900" />
+                      <CheckCircle className="w-5 h-5 text-[#14130F]" />
                     </div>
                     <div>
-                      <h1 className="font-display text-lg font-bold text-slate-900">
+                      <h1 className=" text-lg font-extrabold tracking-tight text-[#14130F]">
                         {t("webpToPng.downloadTitle")}
                       </h1>
-                      <p className="font-body text-sm text-slate-600">
+                      <p className=" text-sm text-slate-600">
                         {t("webpToPng.downloadDescription")}
                       </p>
                     </div>
@@ -282,7 +284,7 @@ export default function DownloadWebpToPng() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-4 px-6 rounded-xl font-display font-bold text-base hover:from-teal-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                    className="group relative w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-4 px-6 rounded-full font-bold text-base hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
                   >
                     {downloadComplete ? (
                       <>
@@ -309,17 +311,17 @@ export default function DownloadWebpToPng() {
 
                   {/* Stats row */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-teal-50 rounded-xl border border-teal-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{fileCount}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("webpToPng.downloadImages")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{fileCount}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("webpToPng.downloadImages")}</div>
                     </div>
-                    <div className="text-center p-4 bg-teal-50 rounded-xl border border-teal-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-teal-600">100%</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("webpToPng.downloadQuality")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">100%</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("webpToPng.downloadQuality")}</div>
                     </div>
-                    <div className="text-center p-4 bg-teal-50 rounded-xl border border-teal-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">PNG</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("webpToPng.downloadFormat")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">PNG</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("webpToPng.downloadFormat")}</div>
                     </div>
                   </div>
 
@@ -350,7 +352,7 @@ export default function DownloadWebpToPng() {
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -359,7 +361,7 @@ export default function DownloadWebpToPng() {
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                       aria-label="Copy link"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-teal-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="webp-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${convertResult?.jobId}`} fileName={"image.png"} />
@@ -373,44 +375,44 @@ export default function DownloadWebpToPng() {
               {/* Features grid */}
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: Sparkles, title: t("webpToPng.downloadFeature1Title"), desc: t("webpToPng.downloadFeature1Desc"), color: "from-teal-500 to-emerald-600" },
-                  { icon: Zap,      title: t("webpToPng.downloadFeature2Title"), desc: t("webpToPng.downloadFeature2Desc"), color: "from-amber-500 to-orange-600" },
+                  { icon: Sparkles, title: t("webpToPng.downloadFeature1Title"), desc: t("webpToPng.downloadFeature1Desc"), color: "from-[#14130F] to-[#0F8F4F]" },
+                  { icon: Zap,      title: t("webpToPng.downloadFeature2Title"), desc: t("webpToPng.downloadFeature2Desc"), color: "from-amber-500 to-[#14130F]" },
                   { icon: Shield,   title: t("webpToPng.downloadFeature3Title"), desc: t("webpToPng.downloadFeature3Desc"), color: "from-slate-600 to-slate-700" },
-                  { icon: FileImage,title: t("webpToPng.downloadFeature4Title"), desc: t("webpToPng.downloadFeature4Desc"), color: "from-emerald-600 to-teal-700" },
+                  { icon: FileImage,title: t("webpToPng.downloadFeature4Title"), desc: t("webpToPng.downloadFeature4Desc"), color: "from-[#14130F] to-[#14130F]" },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white p-5 rounded-xl border border-teal-200/60">
+                  <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">
                     <div className={`w-10 h-10 bg-gradient-to-br ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}>
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
+                    <p className=" text-sm text-slate-600">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* More tools */}
-              <div className="bg-white rounded-2xl border border-teal-200/60 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-teal-50/50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t("webpToPng.downloadMoreToolsTitle")}</h3>
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 bg-[#F7F5F0]/50">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t("webpToPng.downloadMoreToolsTitle")}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {[
-                      { name: t("webpToPng.downloadTool1Name"), desc: t("webpToPng.downloadTool1Desc"), href: router.href("/png-to-pdf"),  color: "from-teal-500 to-teal-600" },
-                      { name: t("webpToPng.downloadTool2Name"), desc: t("webpToPng.downloadTool2Desc"), href: router.href("/jpg-to-pdf"),  color: "from-emerald-500 to-emerald-600" },
-                      { name: t("webpToPng.downloadTool3Name"), desc: t("webpToPng.downloadTool3Desc"), href: router.href("/merge-pdf"),   color: "from-cyan-500 to-cyan-600" },
+                      { name: t("webpToPng.downloadTool1Name"), desc: t("webpToPng.downloadTool1Desc"), href: router.href("/png-to-pdf"),  color: "from-[#14130F] to-[#14130F]" },
+                      { name: t("webpToPng.downloadTool2Name"), desc: t("webpToPng.downloadTool2Desc"), href: router.href("/jpg-to-pdf"),  color: "from-[#14130F] to-[#14130F]" },
+                      { name: t("webpToPng.downloadTool3Name"), desc: t("webpToPng.downloadTool3Desc"), href: router.href("/merge-pdf"),   color: "from-[#14130F] to-[#14130F]" },
                     ].map((tool) => (
                       <a
                         key={tool.href}
                         href={tool.href}
-                        className="group p-4 rounded-xl border border-teal-200/80 hover:border-teal-300 hover:shadow-lg transition-all duration-300 bg-white"
+                        className="group p-4 rounded-xl border border-[#14130F]/15 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300 bg-white"
                       >
                         <div className={`w-10 h-10 bg-gradient-to-br ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}>
                           <FileImage className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-teal-600 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t("webpToPng.downloadToolTryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -429,12 +431,12 @@ export default function DownloadWebpToPng() {
             <div className="lg:col-span-4 space-y-6">
 
               {/* Sidebar Ad */}
-              <div className="bg-white rounded-2xl border border-teal-200/60 p-3">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
               </div>
 
               {/* Sidebar Ad 2 */}
-              <div className="bg-white rounded-2xl border border-teal-200/60 p-3">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={1} />
               </div>
 
@@ -444,6 +446,7 @@ export default function DownloadWebpToPng() {
           </div>
         </div>
       </div>
+          </div>
     </Layout>
     </>
   )

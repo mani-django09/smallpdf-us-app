@@ -132,14 +132,16 @@ export default function OcrPdfPreview() {
   if (!file) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("ocrPdf.preview.pageTitle")} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-violet-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="relative w-12 h-12">
-            <div className="absolute inset-0 border-4 border-violet-100 rounded-full" />
+            <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full" />
             <div className="absolute inset-0 border-4 border-t-violet-600 rounded-full animate-spin" />
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -147,24 +149,25 @@ export default function OcrPdfPreview() {
     <>
       <SEOHead title={t("ocrPdf.preview.pageTitle")} noIndex={true} />
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header */}
-        <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+        <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
           <div className="absolute inset-0 opacity-10"
             style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)", backgroundSize: "24px 24px" }}
           />
           <div className="relative max-w-4xl mx-auto px-4 py-5">
             <button
               onClick={() => router.push("/ocr-pdf")}
-              className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 text-xs font-medium transition-colors"
+              className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] text-xs font-medium transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> {t("ocrPdf.preview.changeFile")}
             </button>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center">
-                <ScanText className="w-5 h-5 text-slate-900" />
+                <ScanText className="w-5 h-5 text-[#14130F]" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900">{t("ocrPdf.preview.headerTitle")}</h1>
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">{t("ocrPdf.preview.headerTitle")}</h1>
                 <p className="text-xs text-slate-600">{t("ocrPdf.preview.headerSubtitle")}</p>
               </div>
             </div>
@@ -173,14 +176,14 @@ export default function OcrPdfPreview() {
 
         {/* Ad */}
         {/* Ad */}
-        <div className="bg-slate-50 px-4 pt-5">
+        <div className="bg-[#F7F5F0] px-4 pt-5">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
         </div>
 
         {/* Content */}
-        <div className="bg-slate-50 min-h-screen py-6 px-4">
+        <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
           <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-5">
 
             {/* Main card */}
@@ -188,18 +191,18 @@ export default function OcrPdfPreview() {
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
 
                 {/* File info header */}
-                <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
+                <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+                    <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center shadow-md">
                       <FileText className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white truncate">{file.name}</p>
                       <p className="text-xs text-slate-400">{formatSize(file.size)} · PDF</p>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-emerald-500/20 px-2.5 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-                      <span className="text-xs font-medium text-emerald-300">{t("ocrPdf.preview.fileReady")}</span>
+                    <div className="flex items-center gap-1.5 bg-[#0F8F4F]/20 px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full" />
+                      <span className="text-xs font-medium text-[#0F8F4F]">{t("ocrPdf.preview.fileReady")}</span>
                     </div>
                   </div>
                 </div>
@@ -220,36 +223,36 @@ export default function OcrPdfPreview() {
                         </div>
                       )}
                       {isPro && (
-                        <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-5">
+                        <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-xl p-4 mb-5">
                           <div className="flex items-center gap-2">
-                            <Crown className="w-4 h-4 text-violet-600" />
-                            <span className="text-sm font-semibold text-violet-900">{t("ocrPdf.preview.proPlanDesc")}</span>
+                            <Crown className="w-4 h-4 text-[#14130F]" />
+                            <span className="text-sm font-semibold text-[#14130F]">{t("ocrPdf.preview.proPlanDesc")}</span>
                           </div>
                         </div>
                       )}
 
-                      <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-5">
+                      <div className="bg-[#F7F5F0] rounded-xl p-4 border border-slate-200 mb-5">
                         <p className="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">{t("ocrPdf.preview.whatYoullReceive")}</p>
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 text-sm text-slate-700">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-[#0F8F4F] flex-shrink-0" />
                             {t("ocrPdf.preview.receiveSearchablePdf")}
                           </div>
                           {isPro && (
                             <>
                               <div className="flex items-center gap-2 text-sm text-slate-700">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-[#0F8F4F] flex-shrink-0" />
                                 {t("ocrPdf.preview.receiveDocx")}
                               </div>
                               <div className="flex items-center gap-2 text-sm text-slate-700">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-[#0F8F4F] flex-shrink-0" />
                                 {t("ocrPdf.preview.receiveTxt")}
                               </div>
                             </>
                           )}
                           {!isPro && (
                             <div className="flex items-center gap-2 text-sm text-slate-400">
-                              <Crown className="w-4 h-4 text-violet-400 flex-shrink-0" />
+                              <Crown className="w-4 h-4 text-[#14130F] flex-shrink-0" />
                               {t("ocrPdf.preview.receiveProOnly")}
                             </div>
                           )}
@@ -258,16 +261,16 @@ export default function OcrPdfPreview() {
 
                       <button
                         onClick={handleRunOcr}
-                        className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-violet-300/50"
+                        className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] hover:from-[#2B5BFF] hover:to-[#2B5BFF] text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg "
                       >
                         <Play className="w-4 h-4" />
                         {t("ocrPdf.preview.runOcrButton")}
                       </button>
 
                       <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
-                        <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-emerald-500" /> {t("ocrPdf.preview.securePrivate")}</span>
+                        <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-[#0F8F4F]" /> {t("ocrPdf.preview.securePrivate")}</span>
                         <span className="w-1 h-1 bg-slate-300 rounded-full" />
-                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-blue-500" /> {t("ocrPdf.preview.autoDeleted")}</span>
+                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-[#14130F]" /> {t("ocrPdf.preview.autoDeleted")}</span>
                       </div>
                     </>
                   )}
@@ -276,16 +279,16 @@ export default function OcrPdfPreview() {
                     <div className="py-4">
                       <div className="text-center mb-6">
                         <div className="relative w-14 h-14 mx-auto mb-4">
-                          <div className="absolute inset-0 border-4 border-violet-100 rounded-full" />
+                          <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full" />
                           <div className="absolute inset-0 border-4 border-t-violet-600 border-r-violet-600 rounded-full animate-spin" />
-                          <ScanText className="absolute inset-0 m-auto w-6 h-6 text-violet-600" />
+                          <ScanText className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                         </div>
-                        <p className="font-bold text-slate-900 mb-1">{stage}</p>
+                        <p className="font-bold text-[#14130F] mb-1">{stage}</p>
                         <p className="text-sm text-slate-500">{progress}% {t("ocrPdf.preview.pleaseWait")}</p>
                       </div>
                       <div className="bg-slate-100 rounded-full h-2.5 overflow-hidden mb-3">
                         <div
-                          className="bg-gradient-to-r from-violet-600 to-purple-600 h-full rounded-full transition-all duration-700 ease-out"
+                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-700 ease-out"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
@@ -294,22 +297,22 @@ export default function OcrPdfPreview() {
 
                   {status === "error" && (
                     <div className="text-center py-4">
-                      <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <AlertCircle className="w-8 h-8 text-red-500" />
+                      <div className="w-14 h-14 bg-[#FFDCDC] rounded-full flex items-center justify-center mx-auto mb-4">
+                        <AlertCircle className="w-8 h-8 text-[#D6293E]" />
                       </div>
-                      <h2 className="font-bold text-slate-900 mb-2">{t("ocrPdf.preview.ocrFailed")}</h2>
+                      <h2 className="font-bold text-[#14130F] mb-2">{t("ocrPdf.preview.ocrFailed")}</h2>
                       <p className="text-sm text-slate-600 mb-5">{errMsg}</p>
                       <div className="space-y-3">
                         <button
                           onClick={() => { setStatus("ready"); setProgress(0) }}
-                          className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl transition-colors"
+                          className="w-full bg-[#14130F] hover:bg-[#2B5BFF] text-white font-bold py-3 rounded-xl transition-colors"
                         >
                           {t("ocrPdf.preview.tryAgain")}
                         </button>
                         {!isPro && errMsg.toLowerCase().includes("limit") && (
                           <a
                             href="/pricing"
-                            className="flex items-center justify-center gap-2 w-full border-2 border-violet-200 text-violet-700 font-semibold py-3 rounded-xl hover:bg-violet-50 transition-colors text-sm"
+                            className="flex items-center justify-center gap-2 w-full border-2 border-[#14130F]/15 text-[#14130F] font-semibold py-3 rounded-xl hover:bg-[#F7F5F0] transition-colors text-sm"
                           >
                             <Crown className="w-4 h-4" /> {t("ocrPdf.preview.upgradeToPro")}
                           </a>
@@ -341,7 +344,8 @@ export default function OcrPdfPreview() {
           </div>
         </div>
       {DailyLimitGate}
-      </Layout>
+            </div>
+    </Layout>
     </>
   )
 }

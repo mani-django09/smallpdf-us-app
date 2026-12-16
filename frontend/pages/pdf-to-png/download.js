@@ -206,17 +206,19 @@ export default function DownloadPDFtoPNG() {
   if (!downloadData && !jobId) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t('pdfToPng.downloadPageTitle') || "Download PNG Images | SmallPDF.us"} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-blue-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-blue-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t('pdfToPng.downloadLoadingImages')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -224,13 +226,13 @@ export default function DownloadPDFtoPNG() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion download page, no static indexable content */}
       <SEOHead
         title={t('pdfToPng.downloadPageTitle') || "Download PNG Images | SmallPDF.us"}
         noIndex={true}
       />
         <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
           .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
           .font-body { font-family: 'DM Sans', sans-serif; }
@@ -252,7 +254,7 @@ export default function DownloadPDFtoPNG() {
           .animate-fade-up-delay-1 { animation: fade-up 0.5s ease-out 0.1s forwards; opacity: 0; }
           .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
           .btn-shimmer {
-            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 50%, #2563eb 100%);
+            background: #14130F;
             background-size: 200% 100%;
             animation: shimmer 2s infinite;
           }
@@ -264,14 +266,14 @@ export default function DownloadPDFtoPNG() {
 
 
         {/* Header Ad */}
-        <div className="bg-slate-50 px-4 pt-6">
+        <div className="bg-[#F7F5F0] px-4 pt-6">
           <div className="max-w-5xl mx-auto">
             <HeaderAd />
           </div>
         </div>
 
         {/* Header */}
-        <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+        <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
           <div className="absolute inset-0 opacity-10">
             <div
               className="absolute inset-0"
@@ -287,16 +289,16 @@ export default function DownloadPDFtoPNG() {
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
                   {showSuccess ? (
-                    <CheckCircle className="w-7 h-7 text-slate-900" />
+                    <CheckCircle className="w-7 h-7 text-[#14130F]" />
                   ) : (
-                    <ImageIcon className="w-7 h-7 text-slate-900" />
+                    <ImageIcon className="w-7 h-7 text-[#14130F]" />
                   )}
                 </div>
                 <div>
-                  <h1 className="font-display text-2xl font-bold text-slate-900 mb-1">
+                  <h1 className=" text-2xl font-extrabold tracking-tight text-[#14130F] mb-1">
                     {showSuccess ? t('pdfToPng.downloadSuccess') : t('pdfToPng.downloadYourImages')}
                   </h1>
-                  <p className="font-body text-sm text-slate-600">
+                  <p className=" text-sm text-slate-600">
                     {`${pageCount} ${pageCount === 1 ? t('pdfToPng.downloadImagesReadyCountSingular') : t('pdfToPng.downloadImagesReadyCount')}`}
                   </p>
                 </div>
@@ -306,7 +308,7 @@ export default function DownloadPDFtoPNG() {
                 <Timer className="w-4 h-4 text-slate-600" />
                 <div className="text-right">
                   <div className="text-xs text-slate-600 font-medium">{t('pdfToPng.downloadFilesExpire')}</div>
-                  <div className="text-sm text-slate-900 font-bold font-mono">{formatTime(countdown)}</div>
+                  <div className="text-sm text-[#14130F] font-bold font-mono">{formatTime(countdown)}</div>
                 </div>
               </div>
             </div>
@@ -314,24 +316,24 @@ export default function DownloadPDFtoPNG() {
         </div>
 
         {/* Main Content */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen py-10 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] min-h-screen py-10 px-4">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Main Download Card */}
             <div className="lg:col-span-8 space-y-6">
               {/* Download Card */}
-              <div className="glass-card rounded-2xl border border-blue-200/60 overflow-hidden shadow-xl">
+              <div className="glass-card rounded-2xl border border-[#14130F]/15 overflow-hidden shadow-xl">
                 <div className="p-8">
                   {showSuccess && (
                     <div className="mb-8 text-center animate-fade-up">
-                      <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                      <div className="w-20 h-20 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                         <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
                           <path className="animate-checkmark" d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
-                      <h2 className="font-display text-2xl font-bold text-slate-900 mb-2">
+                      <h2 className=" text-2xl font-bold text-[#14130F] mb-2">
                         {t('pdfToPng.downloadSuccessTitle')}
                       </h2>
-                      <p className="font-body text-slate-600">
+                      <p className=" text-slate-600">
                         {`${t('pdfToPng.downloadSuccessDesc')} ${pageCount} ${pageCount === 1 ? t('pdfToPng.downloadSuccessDescSuffixSingular') : t('pdfToPng.downloadSuccessDescSuffix')}`}
                       </p>
                     </div>
@@ -340,13 +342,13 @@ export default function DownloadPDFtoPNG() {
                   <div className="space-y-4">
                     {/* Download Error */}
                     {downloadError && (
-                      <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                      <div className="bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                        <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <p className="font-body text-sm text-red-700">{downloadError}</p>
+                          <p className=" text-sm text-[#D6293E]">{downloadError}</p>
                           <button
                             onClick={() => setDownloadError("")}
-                            className="text-xs text-red-600 hover:text-red-800 mt-1 underline"
+                            className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                           >
                             {t('pdfToPng.dismiss') || "Dismiss"}
                           </button>
@@ -356,13 +358,13 @@ export default function DownloadPDFtoPNG() {
                     <button
                       onClick={handleDownload}
                       disabled={downloading || downloadComplete}
-                      className={`w-full py-4 px-6 rounded-xl font-display font-bold text-base text-white transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 ${
-                        downloadComplete
-                          ? "bg-emerald-600 hover:bg-emerald-700"
-                          : downloading
-                          ? "bg-slate-400 cursor-not-allowed"
-                          : "btn-shimmer hover:scale-[1.02]"
-                      }`}
+                      className={`w-full py-4 px-6 rounded-full font-bold text-base text-white transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 ${
+ downloadComplete
+ ? "bg-[#14130F] hover:bg-[#2B5BFF]"
+ : downloading
+ ? "bg-slate-400 cursor-not-allowed"
+ : "btn-shimmer hover:scale-[1.02]"
+ }`}
                     >
                       {downloading ? (
                         <>
@@ -388,7 +390,7 @@ export default function DownloadPDFtoPNG() {
                       )}
                     </button>
 
-                    <p className="text-center text-xs text-slate-500 font-body">
+                    <p className="text-center text-xs text-slate-500 ">
                       {pageCount > 1
                         ? t('pdfToPng.downloadZipNote')
                         : t('pdfToPng.downloadSingleNote')
@@ -421,7 +423,7 @@ export default function DownloadPDFtoPNG() {
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -429,7 +431,7 @@ export default function DownloadPDFtoPNG() {
                       onClick={handleCopyLink}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="pdf-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${downloadData?.jobId}${pagesQuery}`} fileName={"page.png"} />
@@ -442,43 +444,43 @@ export default function DownloadPDFtoPNG() {
 
               {/* Features Grid */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="glass-card p-5 rounded-xl border border-blue-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                <div className="glass-card p-5 rounded-xl border border-[#14130F]/15">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                     <ImageIcon className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t('pdfToPng.downloadCrystalClear')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('pdfToPng.downloadCrystalClearDesc')}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t('pdfToPng.downloadCrystalClear')}</h3>
+                  <p className=" text-sm text-slate-600">{t('pdfToPng.downloadCrystalClearDesc')}</p>
                 </div>
 
-                <div className="glass-card p-5 rounded-xl border border-blue-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                <div className="glass-card p-5 rounded-xl border border-[#14130F]/15">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                     <Zap className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t('pdfToPng.downloadInstantReady')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('pdfToPng.downloadInstantReadyDesc')}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t('pdfToPng.downloadInstantReady')}</h3>
+                  <p className=" text-sm text-slate-600">{t('pdfToPng.downloadInstantReadyDesc')}</p>
                 </div>
 
-                <div className="glass-card p-5 rounded-xl border border-blue-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                <div className="glass-card p-5 rounded-xl border border-[#14130F]/15">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                     <Shield className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t('pdfToPng.downloadSecurePrivate')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('pdfToPng.downloadSecureDesc')}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t('pdfToPng.downloadSecurePrivate')}</h3>
+                  <p className=" text-sm text-slate-600">{t('pdfToPng.downloadSecureDesc')}</p>
                 </div>
 
-                <div className="glass-card p-5 rounded-xl border border-blue-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                <div className="glass-card p-5 rounded-xl border border-[#14130F]/15">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                     <Sparkles className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t('pdfToPng.downloadTransparency')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('pdfToPng.downloadTransparencyDesc')}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t('pdfToPng.downloadTransparency')}</h3>
+                  <p className=" text-sm text-slate-600">{t('pdfToPng.downloadTransparencyDesc')}</p>
                 </div>
               </div>
 
               {/* More Tools */}
-              <div className="glass-card rounded-2xl border border-blue-200/60 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-blue-50/50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t('pdfToPng.downloadMoreTools')}</h3>
+              <div className="glass-card rounded-2xl border border-[#14130F]/15 overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 bg-[#F7F5F0]/50">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t('pdfToPng.downloadMoreTools')}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -487,35 +489,35 @@ export default function DownloadPDFtoPNG() {
                         name: t('pdfToPng.downloadPngToPdf'),
                         desc: t('pdfToPng.downloadPngToPdfDesc'),
                         href: "/png-to-pdf",
-                        color: "from-blue-500 to-indigo-600",
+                        color: "from-[#14130F] to-[#14130F]",
                       },
                       {
                         name: t('pdfToPng.downloadMergePdf'),
                         desc: t('pdfToPng.downloadMergePdfDesc'),
                         href: "/merge-pdf",
-                        color: "from-indigo-500 to-purple-600",
+                        color: "from-[#14130F] to-[#14130F]",
                       },
                       {
                         name: t('pdfToPng.downloadCompressPdf'),
                         desc: t('pdfToPng.downloadCompressPdfDesc'),
                         href: "/compress-pdf",
-                        color: "from-cyan-500 to-blue-600",
+                        color: "from-[#14130F] to-[#14130F]",
                       },
                     ].map((tool) => (
                       // router.href() translates EN path → correct localized URL
                       <a
                         key={tool.name}
                         href={router.href(tool.href)}
-                        className="group p-4 rounded-xl border border-blue-200/80 hover:border-blue-300 hover:shadow-lg transition-all duration-300 bg-white"
+                        className="group p-4 rounded-xl border border-[#14130F]/15 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300 bg-white"
                       >
                         <div
                           className={`w-10 h-10 bg-gradient-to-br ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-blue-600 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('pdfToPng.downloadTryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -534,19 +536,20 @@ export default function DownloadPDFtoPNG() {
             <div className="lg:col-span-4 space-y-6">
 
               {/* Sidebar Ad */}
-              <div className="glass-card rounded-2xl border border-blue-200/60 p-3">
+              <div className="glass-card rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
               </div>
 
               {/* Sidebar Ad 2 */}
-              <div className="glass-card rounded-2xl border border-blue-200/60 p-3">
+              <div className="glass-card rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={1} />
               </div>
 
             </div>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
   )
 }
 

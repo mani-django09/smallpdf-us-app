@@ -159,8 +159,9 @@ export default function PreviewPngToWebp() {
   if (filesData.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t('pngToWebp.previewTitle')} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -169,21 +170,22 @@ export default function PreviewPngToWebp() {
             <p className="text-slate-600 font-medium text-sm">{t('pngToWebp.loading')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t('pngToWebp.previewTitle')} description={t('pngToWebp.previewDescription')}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t('pngToWebp.previewTitle')} noIndex={true} />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
       {/* Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -197,7 +199,7 @@ export default function PreviewPngToWebp() {
         <div className="relative max-w-5xl mx-auto px-4 py-5">
           <button
             onClick={() => router.push("/png-to-webp")}
-            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors text-xs font-medium group"
+            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>{t('pngToWebp.changeFiles')}</span>
@@ -205,41 +207,41 @@ export default function PreviewPngToWebp() {
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center">
-              <FileImage className="w-5 h-5 text-slate-900" />
+              <FileImage className="w-5 h-5 text-[#14130F]" />
             </div>
             <div>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className=" text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">
                 {t('pngToWebp.readyToConvert')} {filesData.length} {t(filesData.length > 1 ? 'pngToWebp.imagesText' : 'pngToWebp.imageText')}
               </h1>
-              <p className="font-body text-xs text-slate-600">{t('pngToWebp.reviewAndConvert')}</p>
+              <p className=" text-xs text-slate-600">{t('pngToWebp.reviewAndConvert')}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-5">
+      <div className="bg-[#F7F5F0] px-4 pt-5">
         <div className="max-w-4xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-6 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Main Card */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {/* Header */}
-                <div className="bg-slate-800 p-4">
+                <div className="bg-[#14130F] p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 bg-emerald-600 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
+                      <div className="w-11 h-11 bg-[#14130F] rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
                         <FileImage className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="font-display text-sm font-semibold text-white">
+                        <p className=" text-sm font-semibold text-white">
                           {selectedCount} of {filesData.length} {t('pngToWebp.selected')}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
@@ -247,9 +249,9 @@ export default function PreviewPngToWebp() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-emerald-500/20 px-2.5 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                      <span className="text-xs font-medium text-emerald-300">{t('pngToWebp.ready')}</span>
+                    <div className="flex items-center gap-1.5 bg-[#0F8F4F]/20 px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
+                      <span className="text-xs font-medium text-[#0F8F4F]">{t('pngToWebp.ready')}</span>
                     </div>
                   </div>
                 </div>
@@ -261,14 +263,14 @@ export default function PreviewPngToWebp() {
                       {/* Image Grid */}
                       <div className="mb-5">
                         <div className="flex items-center justify-between mb-3">
-                          <h3 className="font-display text-sm font-semibold text-slate-900">{t('pngToWebp.yourPngImages')}</h3>
+                          <h3 className=" text-sm font-semibold text-[#14130F]">{t('pngToWebp.yourPngImages')}</h3>
                           <button
                             onClick={() =>
                               setSelectedFiles(
                                 selectedFiles.length === filesData.length ? [] : filesData.map((f) => f.id),
                               )
                             }
-                            className="text-xs text-emerald-600 hover:text-emerald-700 font-medium"
+                            className="text-xs text-[#0F8F4F] hover:text-[#0F8F4F] font-medium"
                           >
                             {selectedFiles.length === filesData.length ? t('pngToWebp.deselectAll') : t('pngToWebp.selectAll')}
                           </button>
@@ -279,10 +281,10 @@ export default function PreviewPngToWebp() {
                               key={f.id}
                               onClick={() => toggleFileSelection(f.id)}
                               className={`relative group cursor-pointer rounded-lg border-2 transition-all ${
-                                selectedFiles.includes(f.id)
-                                  ? "border-emerald-500 bg-emerald-50"
-                                  : "border-slate-200 bg-slate-50 hover:border-slate-300"
-                              }`}
+ selectedFiles.includes(f.id)
+ ? "border-[#0F8F4F] bg-[#D5F1DE]"
+ : "border-slate-200 bg-[#F7F5F0] hover:border-slate-300"
+ }`}
                             >
                               <div className="p-2">
                                 <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden mb-2 relative">
@@ -293,7 +295,7 @@ export default function PreviewPngToWebp() {
                                     style={{ transform: `rotate(${getTransform(f.id).rotation}deg)`, filter: filterCssById(getTransform(f.id).filterId) }}
                                   />
                                   {selectedFiles.includes(f.id) && (
-                                    <div className="absolute top-1 right-1 w-5 h-5 bg-emerald-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-1 right-1 w-5 h-5 bg-[#14130F] rounded-full flex items-center justify-center">
                                       <CheckCircle className="w-3.5 h-3.5 text-white" />
                                     </div>
                                   )}
@@ -303,7 +305,7 @@ export default function PreviewPngToWebp() {
                                     className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                                   />
                                 </div>
-                                <p className="text-xs font-medium text-slate-900 truncate">{f.name}</p>
+                                <p className="text-xs font-medium text-[#14130F] truncate">{f.name}</p>
                                 <p className="text-xs text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
                               </div>
                               <button
@@ -313,7 +315,7 @@ export default function PreviewPngToWebp() {
                                 }}
                                 className="absolute top-1 left-1 p-1 bg-white rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                               >
-                                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                <Trash2 className="w-3.5 h-3.5 text-[#D6293E]" />
                               </button>
                             </div>
                           ))}
@@ -324,7 +326,7 @@ export default function PreviewPngToWebp() {
                       <button
                         onClick={handleConvert}
                         disabled={selectedCount === 0}
-                        className="w-full bg-emerald-600 text-white py-3.5 px-6 rounded-xl font-display font-semibold text-sm hover:bg-emerald-700 hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-[#14130F] text-white py-3.5 px-6 rounded-full font-semibold text-sm hover:bg-[#2B5BFF] hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Play className="w-4 h-4" />
                         <span>
@@ -334,17 +336,17 @@ export default function PreviewPngToWebp() {
 
                       {/* Stats */}
                       <div className="grid grid-cols-3 gap-3 mt-5">
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">{selectedCount}</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToWebp.selected')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">{selectedCount}</div>
+                          <div className=" text-xs text-slate-500">{t('pngToWebp.selected')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-emerald-600">~35%</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToWebp.smaller')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#0F8F4F]">~35%</div>
+                          <div className=" text-xs text-slate-500">{t('pngToWebp.smaller')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">100%</div>
-                          <div className="font-body text-xs text-slate-500">{t('pngToWebp.quality')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">100%</div>
+                          <div className=" text-xs text-slate-500">{t('pngToWebp.quality')}</div>
                         </div>
                       </div>
                     </>
@@ -355,19 +357,19 @@ export default function PreviewPngToWebp() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-emerald-600 border-r-emerald-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className="font-display text-base font-bold text-slate-900 mb-0.5">{stage}</p>
-                        <p className="font-body text-sm text-slate-600">{progress}% {t('pngToWebp.complete')}</p>
+                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
+                        <p className=" text-sm text-slate-600">{progress}% {t('pngToWebp.complete')}</p>
                       </div>
 
                       <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
                         <div
-                          className="bg-emerald-600 h-full transition-all duration-300 ease-out rounded-full"
+                          className="bg-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
 
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-                        <p className="font-body text-xs text-emerald-800 text-center">
+                      <div className="bg-[#D5F1DE] border border-[#0F8F4F]/30 rounded-lg p-3">
+                        <p className=" text-xs text-[#0F8F4F] text-center">
                           {t('pngToWebp.convertingImages')} {selectedCount} {t(selectedCount !== 1 ? 'pngToWebp.pngImagesTo' : 'pngToWebp.pngImageTo')}
                         </p>
                       </div>
@@ -398,6 +400,7 @@ export default function PreviewPngToWebp() {
         </div>
       </div>
       {DailyLimitGate}
+          </div>
     </Layout>
   )
 }

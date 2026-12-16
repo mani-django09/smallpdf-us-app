@@ -99,6 +99,7 @@ export default function RedactPdf() {
 
   return (
     <Layout title={t("redactPdf.heroTitle")} description={t("redactPdf.heroSubtitle")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("redactPdf.seoTitle")}
         description={t("redactPdf.seoDescription")}
@@ -108,23 +109,23 @@ export default function RedactPdf() {
       />
 
       {/* Header Ad */}
-      <div className="bg-white px-4 pt-5">
+      <div className="px-4 pt-5">
         <div className="max-w-4xl mx-auto"><HeaderAd /></div>
       </div>
 
       {/* Hero + Upload */}
-      <div className="bg-gradient-to-br from-slate-100 via-slate-50 to-red-50 py-10 px-4">
+      <div className="bg-gradient-to-br from-slate-100 via-[#F7F5F0] to-[#F7F5F0] py-10 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">{t("redactPdf.heroTitle")}</h1>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">{t("redactPdf.heroTitle")}</h1>
             <p className="text-base text-slate-600 max-w-2xl mx-auto">{t("redactPdf.heroSubtitle")}</p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl p-6 border-2 border-slate-100">
             <div
               className={`relative border-2 border-dashed rounded-xl p-6 sm:p-10 text-center transition-all ${
-                dragActive ? "border-slate-500 bg-slate-50" : "border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100/60"
-              } ${isProcessing ? "opacity-60 pointer-events-none" : ""}`}
+ dragActive ? "border-slate-500 bg-[#F7F5F0]" : "border-slate-300 bg-[#F7F5F0] hover:border-slate-400 hover:bg-slate-100/60"
+ } ${isProcessing ? "opacity-60 pointer-events-none" : ""}`}
               onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
             >
               <input
@@ -134,36 +135,36 @@ export default function RedactPdf() {
 <PlanLimitsNote tool="redact-pdf" />
               {isProcessing ? (
                 <div className="space-y-3 py-2">
-                  <div className="w-16 h-16 mx-auto bg-gradient-to-br from-slate-700 to-slate-900 rounded-xl flex items-center justify-center shadow-lg animate-pulse">
+                  <div className="w-16 h-16 mx-auto bg-gradient-to-br from-slate-700 to-[#14130F] rounded-xl flex items-center justify-center shadow-lg animate-pulse">
                     <EyeOff className="w-8 h-8 text-white" />
                   </div>
-                  <p className="text-lg font-bold text-slate-900">{t("redactPdf.uploadLoading")}</p>
+                  <p className="text-lg font-bold text-[#14130F]">{t("redactPdf.uploadLoading")}</p>
                 </div>
               ) : (
                 <>
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto bg-gradient-to-br from-slate-700 to-slate-900 rounded-xl flex items-center justify-center mb-3 sm:mb-4 shadow-lg">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto bg-gradient-to-br from-slate-700 to-[#14130F] rounded-xl flex items-center justify-center mb-3 sm:mb-4 shadow-lg">
                     <EyeOff className="w-8 h-8 text-white" />
                   </div>
-                  <h2 className="text-xl font-bold text-slate-900 mb-2">{t("redactPdf.dropTitle")}</h2>
+                  <h2 className="text-xl font-bold text-[#14130F] mb-2">{t("redactPdf.dropTitle")}</h2>
                   <p className="text-sm text-slate-600 mb-4">{t("redactPdf.dropSubtitle")}</p>
                   <button
                     onClick={() => document.getElementById("redact-upload").click()}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-slate-800 to-slate-900 text-white px-6 py-3 rounded-lg font-bold hover:from-slate-900 hover:to-black transition-all shadow-lg"
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-[#14130F] to-[#14130F] text-white px-6 py-3 rounded-lg font-bold hover:from-[#14130F] hover:to-black transition-all shadow-lg"
                   >
                     <Upload className="w-5 h-5" /><span>{t("redactPdf.chooseButton")}</span>
                   </button>
                   <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
-                    <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-green-600" /> {t("redactPdf.secure")}</span>
+                    <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-[#0F8F4F]" /> {t("redactPdf.secure")}</span>
                     <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-slate-600" /> {t("redactPdf.instant")}</span>
-                    <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-blue-600" /> {t("redactPdf.autoDeleted")}</span>
+                    <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-[#14130F]" /> {t("redactPdf.autoDeleted")}</span>
                   </div>
                 </>
               )}
             </div>
             {error && (
-              <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-lg p-3 flex items-start gap-2">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800 font-medium">{error}</p>
+              <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-lg p-3 flex items-start gap-2">
+                <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-[#D6293E] font-medium">{error}</p>
               </div>
             )}
           </div>
@@ -174,16 +175,16 @@ export default function RedactPdf() {
       <div className="bg-white py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t("redactPdf.featuresTitle")}</h2>
+            <h2 className="text-2xl font-bold text-[#14130F] mb-2">{t("redactPdf.featuresTitle")}</h2>
             <p className="text-slate-600 max-w-2xl mx-auto">{t("redactPdf.featuresSubtitle")}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((f, i) => (
-              <div key={i} className="bg-gradient-to-br from-white to-slate-50 rounded-xl p-5 border border-slate-200 hover:shadow-md transition-all">
-                <div className="w-11 h-11 bg-slate-800 rounded-lg flex items-center justify-center mb-3 shadow">
+              <div key={i} className="bg-gradient-to-br from-white to-[#F7F5F0] rounded-xl p-5 border border-slate-200 hover:shadow-md transition-all">
+                <div className="w-11 h-11 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow">
                   <f.Icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="font-bold text-slate-900 mb-2">{f.title}</h3>
+                <h3 className="font-bold text-[#14130F] mb-2">{f.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{f.desc}</p>
               </div>
             ))}
@@ -192,19 +193,19 @@ export default function RedactPdf() {
       </div>
 
       {/* How it works */}
-      <div className="bg-gradient-to-b from-slate-50 to-white py-12 px-4">
+      <div className="bg-gradient-to-b from-[#F7F5F0] to-white py-12 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t("redactPdf.stepsTitle")}</h2>
+            <h2 className="text-2xl font-bold text-[#14130F] mb-2">{t("redactPdf.stepsTitle")}</h2>
             <p className="text-slate-600">{t("redactPdf.stepsSubtitle")}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {steps.map((s) => (
               <div key={s.n} className="bg-white rounded-xl p-5 border-2 border-slate-200">
-                <div className="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                <div className="w-12 h-12 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                   <span className="text-2xl font-bold text-white">{s.n}</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">{s.title}</h3>
+                <h3 className="text-lg font-bold text-[#14130F] mb-1">{s.title}</h3>
                 <p className="text-sm text-slate-600">{s.desc}</p>
               </div>
             ))}
@@ -216,12 +217,12 @@ export default function RedactPdf() {
       <div className="bg-white py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t("redactPdf.useCasesTitle")}</h2>
+            <h2 className="text-2xl font-bold text-[#14130F] mb-2">{t("redactPdf.useCasesTitle")}</h2>
             <p className="text-slate-600 max-w-2xl mx-auto">{t("redactPdf.useCasesSubtitle")}</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-gradient-to-br from-slate-50 to-red-50 rounded-xl p-6 border border-slate-200">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">{t("redactPdf.useCaseWorkTitle")}</h3>
+            <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] rounded-xl p-6 border border-slate-200">
+              <h3 className="text-xl font-bold text-[#14130F] mb-4">{t("redactPdf.useCaseWorkTitle")}</h3>
               <ul className="space-y-3">
                 {work.map((w, i) => (
                   <li key={i} className="flex items-start gap-2 text-slate-700">
@@ -230,8 +231,8 @@ export default function RedactPdf() {
                 ))}
               </ul>
             </div>
-            <div className="bg-gradient-to-br from-red-50 to-slate-50 rounded-xl p-6 border border-slate-200">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">{t("redactPdf.useCasePersonalTitle")}</h3>
+            <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] rounded-xl p-6 border border-slate-200">
+              <h3 className="text-xl font-bold text-[#14130F] mb-4">{t("redactPdf.useCasePersonalTitle")}</h3>
               <ul className="space-y-3">
                 {personal.map((p, i) => (
                   <li key={i} className="flex items-start gap-2 text-slate-700">
@@ -248,8 +249,8 @@ export default function RedactPdf() {
       <div className="bg-white py-12 px-4 border-t border-slate-100">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("redactPdf.diveTitle")}</h2>
-            <p className="font-body text-slate-600">{t("redactPdf.diveSubtitle")}</p>
+            <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("redactPdf.diveTitle")}</h2>
+            <p className=" text-slate-600">{t("redactPdf.diveSubtitle")}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -260,9 +261,9 @@ export default function RedactPdf() {
               [t("redactPdf.dive5Title"), t("redactPdf.dive5Desc")],
               [t("redactPdf.dive6Title"), t("redactPdf.dive6Desc")],
             ].map(([title, desc], i) => (
-              <div key={i} className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+              <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -270,14 +271,14 @@ export default function RedactPdf() {
       </div>
 
       {/* FAQ */}
-      <div className="bg-slate-50 py-12 px-4">
+      <div className="bg-[#F7F5F0] py-12 px-4">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-8">{t("redactPdf.faqTitle")}</h2>
+          <h2 className="text-2xl font-bold text-[#14130F] text-center mb-8">{t("redactPdf.faqTitle")}</h2>
           <div className="space-y-3">
             {faqs.map((faq, i) => (
               <div key={i} className="bg-white border-2 border-slate-200 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50">
-                  <span className="font-semibold text-slate-900 pr-4">{faq.q}</span>
+                  <span className="font-semibold text-[#14130F] pr-4">{faq.q}</span>
                   <ChevronDown className={`w-5 h-5 text-slate-700 flex-shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
                 </button>
                 {openFaq === i && <div className="px-5 pb-4 pt-1"><p className="text-slate-600 leading-relaxed">{faq.a}</p></div>}
@@ -290,30 +291,31 @@ export default function RedactPdf() {
       {/* SEO content */}
       <div className="bg-white py-12 px-4 border-t border-slate-200">
         <div className="max-w-4xl mx-auto prose prose-slate max-w-none">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">{t("redactPdf.seoSectionTitle")}</h2>
+          <h2 className="text-2xl font-bold text-[#14130F] mb-4">{t("redactPdf.seoSectionTitle")}</h2>
           <p className="text-slate-700 mb-4">{t("redactPdf.seoP1")}</p>
           <p className="text-slate-700 mb-4">{t("redactPdf.seoP2")}</p>
-          <h3 className="text-xl font-bold text-slate-900 mb-3 mt-6">{t("redactPdf.seoSubtitle")}</h3>
+          <h3 className="text-xl font-bold text-[#14130F] mb-3 mt-6">{t("redactPdf.seoSubtitle")}</h3>
           <p className="text-slate-700">{t("redactPdf.seoP3")}</p>
         </div>
       </div>
 
       {/* CTA */}
-      <div className="bg-gradient-to-br from-slate-800 to-slate-950 py-12 px-4">
+      <div className="bg-gradient-to-br from-[#14130F] to-[#14130F] py-12 px-4">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl font-bold text-white mb-3">{t("redactPdf.ctaTitle")}</h2>
           <p className="text-lg text-slate-300 mb-6 max-w-2xl mx-auto">{t("redactPdf.ctaSubtitle")}</p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex items-center gap-2 bg-white text-slate-900 px-7 py-3 rounded-lg font-bold hover:bg-slate-100 transition-all shadow-xl"
+            className="inline-flex items-center gap-2 bg-white text-[#14130F] px-7 py-3 rounded-lg font-bold hover:bg-slate-100 transition-all shadow-xl"
           >
             <EyeOff className="w-5 h-5" /><span>{t("redactPdf.ctaButton")}</span>
           </button>
         </div>
       </div>
 
-      <RelatedTools current="redact-pdf" />
+      <RelatedTools look="home" current="redact-pdf" />
       {PremiumGateModal}
+          </div>
     </Layout>
   )
 }

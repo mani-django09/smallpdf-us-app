@@ -77,16 +77,19 @@ export default function RedactDownload() {
   if (!result) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("redactPdf.download.pageTitle")} description="Download your redacted PDF." noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="w-10 h-10 border-3 border-slate-200 border-t-slate-700 rounded-full animate-spin" />
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t("redactPdf.download.pageTitle")} description={t("redactPdf.download.subheading")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("redactPdf.download.pageTitle")} description="Download your redacted PDF." noIndex={true} />
 
 
@@ -96,28 +99,28 @@ export default function RedactDownload() {
         </div>
       </div>
 
-      <div className="bg-slate-50 min-h-screen py-10 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-10 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-6 text-center bg-slate-50 border-b border-slate-200">
+            <div className="p-6 text-center bg-[#F7F5F0] border-b border-slate-200">
               <div className="w-14 h-14 mx-auto bg-white border border-slate-200 rounded-full flex items-center justify-center mb-3">
-                <CheckCircle className="w-8 h-8 text-slate-900" />
+                <CheckCircle className="w-8 h-8 text-[#14130F]" />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">{t("redactPdf.download.heading")}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#14130F]">{t("redactPdf.download.heading")}</h1>
               <p className="text-slate-600 text-sm mt-1">{t("redactPdf.download.subheading")}</p>
             </div>
 
             <div className="p-6 sm:p-8">
               {/* True-redaction reassurance */}
-              <div className="flex items-start gap-2.5 bg-slate-900 rounded-xl p-3 mb-5">
-                <Lock className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 bg-[#14130F] rounded-xl p-3 mb-5">
+                <Lock className="w-5 h-5 text-[#0F8F4F] flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-slate-200 leading-relaxed">{t("redactPdf.download.trueNote")}</p>
               </div>
 
               <button
                 onClick={handleDownload}
                 disabled={downloading}
-                className="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white py-4 px-6 rounded-xl font-semibold text-base hover:from-emerald-500 hover:to-emerald-600 transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-3"
+                className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-4 px-6 rounded-full font-semibold text-base hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-3"
               >
                 {downloading
                   ? (<><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>{t("redactPdf.download.preparingDownload")}</span></>)
@@ -126,7 +129,7 @@ export default function RedactDownload() {
                   : (<><Download className="w-5 h-5" /><span>{t("redactPdf.download.downloadBtn")}</span></>)}
               </button>
 
-              {error && <p className="mt-3 text-sm text-red-700 font-medium text-center">{error}</p>}
+              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
               <PrivacyNotice className="mt-4" />
 
@@ -136,23 +139,23 @@ export default function RedactDownload() {
               <EmailCapture className="mt-3" />
               {/* Stats */}
               <div className="grid grid-cols-3 gap-3 mt-6">
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="text-2xl font-bold text-slate-900">{result.redactedPages || "-"}</div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                  <div className="text-2xl font-bold text-[#14130F]">{result.redactedPages || "-"}</div>
                   <div className="text-xs text-slate-500 mt-1">{t("redactPdf.download.pagesLabel")}</div>
                 </div>
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="text-2xl font-bold text-emerald-600">{result.boxCount || "-"}</div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                  <div className="text-2xl font-bold text-[#0F8F4F]">{result.boxCount || "-"}</div>
                   <div className="text-xs text-slate-500 mt-1">{t("redactPdf.download.areasLabel")}</div>
                 </div>
-                <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="text-2xl font-bold text-slate-900">✓</div>
+                <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                  <div className="text-2xl font-bold text-[#14130F]">✓</div>
                   <div className="text-xs text-slate-500 mt-1">{t("redactPdf.download.secureLabel")}</div>
                 </div>
               </div>
 
               <div className="mt-4 flex items-center gap-3">
                 <button onClick={() => router.push("/redact-pdf")}
-                  className="flex-1 flex items-center justify-center gap-2 text-slate-700 hover:text-slate-900 font-medium py-2">
+                  className="flex-1 flex items-center justify-center gap-2 text-slate-700 hover:text-[#14130F] font-medium py-2">
                   <RefreshCw className="w-4 h-4" /> {t("redactPdf.download.redactAnother")}
                 </button>
                 <button onClick={handlePrint} disabled={printing} title={t("fileActions.print")}
@@ -160,7 +163,7 @@ export default function RedactDownload() {
                   {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                 </button>
                 <button onClick={handleDelete} title={t("fileActions.delete")}
-                  className="py-2 px-4 rounded-xl text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center text-red-600">
+                  className="py-2 px-4 rounded-xl text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center text-[#D6293E]">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -181,7 +184,8 @@ export default function RedactDownload() {
         </div>
       </div>
 
-      <RelatedTools current="redact-pdf" />
+      <RelatedTools look="home" current="redact-pdf" />
+          </div>
     </Layout>
   )
 }

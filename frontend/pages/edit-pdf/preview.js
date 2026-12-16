@@ -109,10 +109,10 @@ function FormatBar({ anchor, wrapWidth, item, isNew, t, barRef, onFormat, onReve
       </button>
 
       <span className="w-px h-5 bg-slate-200 mx-1" />
-      <button className={`${btn} ${item.bold ? "bg-slate-900 text-white hover:bg-slate-800" : ""}`} onClick={() => onFormat({ bold: !item.bold })} aria-pressed={!!item.bold} title={t("editPdf.preview.bold")}>
+      <button className={`${btn} ${item.bold ? "bg-[#14130F] text-white hover:bg-[#14130F]" : ""}`} onClick={() => onFormat({ bold: !item.bold })} aria-pressed={!!item.bold} title={t("editPdf.preview.bold")}>
         <Bold className="w-3.5 h-3.5" />
       </button>
-      <button className={`${btn} ${item.italic ? "bg-slate-900 text-white hover:bg-slate-800" : ""}`} onClick={() => onFormat({ italic: !item.italic })} aria-pressed={!!item.italic} title={t("editPdf.preview.italic")}>
+      <button className={`${btn} ${item.italic ? "bg-[#14130F] text-white hover:bg-[#14130F]" : ""}`} onClick={() => onFormat({ italic: !item.italic })} aria-pressed={!!item.italic} title={t("editPdf.preview.italic")}>
         <Italic className="w-3.5 h-3.5" />
       </button>
 
@@ -123,7 +123,7 @@ function FormatBar({ anchor, wrapWidth, item, isNew, t, barRef, onFormat, onReve
             <button
               key={f}
               onClick={() => onFormat({ family: f })}
-              className={`h-8 px-2 rounded-lg text-xs font-medium transition-colors ${item.family === f ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-slate-600 hover:bg-slate-100"}`}
+              className={`h-8 px-2 rounded-lg text-xs font-medium transition-colors ${item.family === f ? "bg-[#F7F5F0] text-[#14130F] ring-1 ring-[#14130F]/15" : "text-slate-600 hover:bg-slate-100"}`}
               style={{ fontFamily: cssFontStack(FAMILIES[f]) }}
             >
               {t(`editPdf.preview.font${f[0].toUpperCase()}${f.slice(1)}`)}
@@ -138,7 +138,7 @@ function FormatBar({ anchor, wrapWidth, item, isNew, t, barRef, onFormat, onReve
           <button
             key={c}
             onClick={() => onFormat({ color: c })}
-            className={`w-5 h-5 rounded-full border transition-transform hover:scale-110 ${item.color === c ? "ring-2 ring-offset-1 ring-blue-500 border-transparent" : "border-slate-300"}`}
+            className={`w-5 h-5 rounded-full border transition-transform hover:scale-110 ${item.color === c ? "ring-2 ring-offset-1 ring-[#14130F] border-transparent" : "border-slate-300"}`}
             style={{ background: c }}
             aria-label={c}
           />
@@ -157,10 +157,10 @@ function FormatBar({ anchor, wrapWidth, item, isNew, t, barRef, onFormat, onReve
       </div>
 
       <span className="w-px h-5 bg-slate-200 mx-1" />
-      <button className={`${btn} hover:text-red-600`} onClick={onRevert} title={isNew ? t("editPdf.preview.remove") : t("editPdf.preview.revert")}>
+      <button className={`${btn} hover:text-[#D6293E]`} onClick={onRevert} title={isNew ? t("editPdf.preview.remove") : t("editPdf.preview.revert")}>
         {isNew ? <Trash2 className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
       </button>
-      <button className="h-8 px-2.5 ml-0.5 inline-flex items-center gap-1 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700" onClick={onDone}>
+      <button className="h-8 px-2.5 ml-0.5 inline-flex items-center gap-1 rounded-lg bg-[#14130F] text-white text-xs font-semibold hover:bg-[#2B5BFF]" onClick={onDone}>
         <Check className="w-3.5 h-3.5" /> {t("editPdf.preview.done")}
       </button>
     </div>
@@ -216,7 +216,7 @@ function TextLine({ line, edit, k, isActive, addMode, highlight, intro, onActiva
             if (e.key === "Escape") { e.preventDefault(); onEscape() }
           }}
           onBlur={(e) => { if (barRef.current && barRef.current.contains(e.relatedTarget)) return; onCommit() }}
-          className="block w-full h-full bg-white outline-none ring-2 ring-blue-500 rounded-[3px] px-[1px] shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+          className="block w-full h-full bg-white outline-none ring-2 ring-[#14130F] rounded-[3px] px-[1px] shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
           style={textStyle}
         />
       </div>
@@ -232,17 +232,17 @@ function TextLine({ line, edit, k, isActive, addMode, highlight, intro, onActiva
       title={line.str}
       className={`group absolute z-20 cursor-text rounded-[3px] transition-all duration-200 ${addMode ? "pointer-events-none" : ""} ${
         isEdited
-          ? "bg-white ring-1 ring-emerald-400 hover:ring-2 hover:ring-emerald-500"
+          ? "bg-white ring-1 ring-[#0F8F4F] hover:ring-2 hover:ring-[#0F8F4F]"
           : highlight
-            ? `bg-blue-500/[0.07] ring-1 ring-blue-400/40 hover:bg-blue-500/15 hover:ring-blue-500 ${intro ? "animate-pulse" : ""}`
-            : "hover:bg-blue-500/10 hover:ring-1 hover:ring-blue-400"
+            ? `bg-[#14130F]/[0.07] ring-1 ring-[#14130F]/40 hover:bg-white/10 hover:ring-[#14130F] ${intro ? "animate-pulse" : ""}`
+            : "hover:bg-white/10 hover:ring-1 hover:ring-[#14130F]"
       }`}
       style={box}
     >
       {isEdited && (
         <>
           <span className="block w-full h-full overflow-hidden" style={textStyle}>{value}</span>
-          <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+          <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-[#0F8F4F] ring-2 ring-white" />
         </>
       )}
     </div>
@@ -286,7 +286,7 @@ function NewText({ item, k, isActive, placeholder, onActivate, onChange, onCommi
             if (barRef.current && barRef.current.contains(e.relatedTarget)) return
             if (!item.text.trim()) onRemove(); else onCommit()
           }}
-          className="block w-full bg-white/90 outline-none ring-2 ring-blue-500 rounded-[3px] px-1 shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+          className="block w-full bg-white/90 outline-none ring-2 ring-[#14130F] rounded-[3px] px-1 shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
           style={style}
         />
       </div>
@@ -299,11 +299,11 @@ function NewText({ item, k, isActive, placeholder, onActivate, onChange, onCommi
       tabIndex={0}
       onClick={(e) => { e.stopPropagation(); onActivate() }}
       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onActivate() } }}
-      className="absolute z-20 cursor-text rounded-[3px] px-1 ring-1 ring-violet-400 hover:ring-2 hover:ring-violet-500 bg-white/60"
+      className="absolute z-20 cursor-text rounded-[3px] px-1 ring-1 ring-[#14130F] hover:ring-2 hover:ring-[#14130F] bg-white/60"
       style={box}
     >
       <span style={style}>{item.text}</span>
-      <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-violet-500 ring-2 ring-white" />
+      <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-[#14130F] ring-2 ring-white" />
     </div>
   )
 }
@@ -361,7 +361,7 @@ function PageEditor({
           <FileText className="w-3.5 h-3.5" />
           {t("editPdf.preview.pageOf", { current: page.pageNumber, total: page.total })}
           {pageEdits > 0 && (
-            <span className="ml-1 rounded-full bg-emerald-100 text-emerald-700 px-1.5 py-0.5 text-[10px] font-bold">{pageEdits}</span>
+            <span className="ml-1 rounded-full bg-[#D5F1DE] text-[#0F8F4F] px-1.5 py-0.5 text-[10px] font-bold">{pageEdits}</span>
           )}
         </span>
         {page.lines.length === 0 && (
@@ -372,8 +372,8 @@ function PageEditor({
         ref={wrapRef}
         onClick={handleSurfaceClick}
         className={`relative w-full rounded-lg bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08),0_12px_32px_-12px_rgba(15,23,42,0.25)] ring-1 ring-slate-900/5 transition-shadow ${
-          addMode ? "cursor-crosshair ring-2 ring-blue-400/60" : ""
-        }`}
+ addMode ? "cursor-crosshair ring-2 ring-[#14130F]/60" : ""
+ }`}
       >
         <img src={page.dataUrl} alt={`Page ${page.pageNumber}`} className="block w-full select-none rounded-lg" draggable={false} />
 
@@ -458,8 +458,8 @@ function ToolbarButton({ onClick, disabled, active, title, children, className =
       aria-label={title}
       aria-pressed={active}
       className={`h-9 min-w-[36px] px-2 inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
-        active ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-      } ${className}`}
+ active ? "bg-[#14130F] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-[#14130F]"
+ } ${className}`}
     >
       {children}
     </button>
@@ -819,11 +819,13 @@ export default function EditPreview() {
   if (!meta) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("editPdf.preview.pageTitle")} description="Edit your PDF." noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-slate-100">
           <div className="w-10 h-10 border-[3px] border-slate-200 border-t-blue-600 rounded-full animate-spin" />
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -845,6 +847,7 @@ export default function EditPreview() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("editPdf.preview.pageTitle")} description={t("editPdf.preview.subheading")} noIndex={true} />
       {DailyLimitGate}
 
@@ -854,18 +857,18 @@ export default function EditPreview() {
           <div className="max-w-[1500px] mx-auto px-3 lg:px-4 h-14 flex items-center gap-2">
             <button
               onClick={() => router.push("/edit-pdf")}
-              className="h-9 w-9 grid place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 shrink-0"
+              className="h-9 w-9 grid place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#14130F] shrink-0"
               title={t("editPdf.preview.changeFile")}
               aria-label={t("editPdf.preview.changeFile")}
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="hidden sm:flex items-center gap-2.5 min-w-0 mr-1">
-              <span className="w-9 h-9 shrink-0 grid place-items-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm">
+              <span className="w-9 h-9 shrink-0 grid place-items-center rounded-lg bg-gradient-to-br from-[#14130F] to-[#14130F] text-white shadow-sm">
                 <PenLine className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900 truncate max-w-[220px]" title={meta.name}>{meta.name}</p>
+                <p className="text-sm font-semibold text-[#14130F] truncate max-w-[220px]" title={meta.name}>{meta.name}</p>
                 <p className="text-[11px] text-slate-500">
                   {pages.length ? t("editPdf.preview.pagesCount", { n: pages.length }) : "…"}{sizeLabel && ` · ${sizeLabel}`}
                 </p>
@@ -878,13 +881,13 @@ export default function EditPreview() {
             <div className="flex items-center rounded-xl bg-slate-100 p-1">
               <button
                 onClick={() => setAddMode(false)}
-                className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-all ${!addMode ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+                className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-all ${!addMode ? "bg-white text-[#14130F] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
               >
                 <Type className="w-4 h-4" /><span className="hidden md:inline">{t("editPdf.preview.modeEdit")}</span>
               </button>
               <button
                 onClick={() => { setAddMode(true); setActiveId(null) }}
-                className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-all ${addMode ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+                className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-all ${addMode ? "bg-white text-[#14130F] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
               >
                 <Plus className="w-4 h-4" /><span className="hidden md:inline">{t("editPdf.preview.addTextButton")}</span>
               </button>
@@ -897,7 +900,7 @@ export default function EditPreview() {
             <button
               onClick={goRedact}
               title={RT[1]}
-              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all"
+              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-[#14130F] bg-[#F7F5F0] hover:bg-[#F7F5F0] border border-[#14130F]/15 transition-all"
               data-testid="edit-to-redact"
             >
               <EyeOff className="w-4 h-4" /><span className="hidden lg:inline">{RT[0]}</span>
@@ -925,20 +928,20 @@ export default function EditPreview() {
             <button
               onClick={handleSubmit}
               disabled={changedCount === 0 || processing}
-              className="hidden lg:inline-flex h-10 items-center gap-2 pl-4 pr-3 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/30 hover:brightness-110 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-all"
+              className="hidden lg:inline-flex h-10 items-center gap-2 pl-4 pr-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#14130F] to-[#14130F] shadow-md hover:shadow-lg hover:brightness-110 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-all"
             >
               <Download className="w-4 h-4" />
               {t("editPdf.preview.saveButton")}
-              <span className={`min-w-[24px] h-6 px-1.5 grid place-items-center rounded-full text-xs font-bold ${changedCount ? "bg-white text-blue-700" : "bg-white/25"}`}>{changedCount}</span>
+              <span className={`min-w-[24px] h-6 px-1.5 grid place-items-center rounded-full text-xs font-bold ${changedCount ? "bg-white text-[#14130F]" : "bg-white/25"}`}>{changedCount}</span>
             </button>
           </div>
 
           {addMode && (
-            <div className="border-t border-blue-100 bg-blue-50/90">
-              <div className="max-w-[1500px] mx-auto px-4 py-2 flex items-center gap-2 text-sm text-blue-800">
+            <div className="border-t border-[#14130F]/15 bg-[#F7F5F0]/90">
+              <div className="max-w-[1500px] mx-auto px-4 py-2 flex items-center gap-2 text-sm text-[#14130F]">
                 <MousePointerClick className="w-4 h-4 shrink-0" />
                 <span className="flex-1">{t("editPdf.preview.addTextHint")}</span>
-                <button onClick={() => setAddMode(false)} className="text-xs font-semibold px-2 py-1 rounded-md hover:bg-blue-100">
+                <button onClick={() => setAddMode(false)} className="text-xs font-semibold px-2 py-1 rounded-md hover:bg-[#F7F5F0]">
                   {t("editPdf.preview.panelCancel")} · Esc
                 </button>
               </div>
@@ -953,7 +956,7 @@ export default function EditPreview() {
 
         {error && (
           <div className="max-w-[1500px] mx-auto px-3 lg:px-4 mt-4">
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#D6293E]/30 bg-[#FFDCDC] px-4 py-3 text-sm text-[#D6293E]">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
               <span className="flex-1">{error}</span>
               <button onClick={() => setError("")} aria-label={t("editPdf.preview.dismiss")}><X className="w-4 h-4" /></button>
@@ -972,13 +975,13 @@ export default function EditPreview() {
                 <button
                   key={p.pageNumber}
                   onClick={() => jumpTo(p.pageNumber)}
-                  className={`group relative block w-full rounded-md overflow-hidden bg-white transition-all ${currentPage === p.pageNumber ? "ring-2 ring-blue-500 shadow-md" : "ring-1 ring-slate-200 hover:ring-slate-400"}`}
+                  className={`group relative block w-full rounded-md overflow-hidden bg-white transition-all ${currentPage === p.pageNumber ? "ring-2 ring-[#14130F] shadow-md" : "ring-1 ring-slate-200 hover:ring-slate-400"}`}
                   aria-label={t("editPdf.preview.pageOf", { current: p.pageNumber, total: pages.length })}
                 >
                   <img src={p.dataUrl} alt="" className="block w-full" draggable={false} />
-                  <span className="absolute bottom-1 left-1 rounded bg-slate-900/70 px-1.5 text-[10px] font-semibold text-white">{p.pageNumber}</span>
+                  <span className="absolute bottom-1 left-1 rounded bg-[#14130F]/70 px-1.5 text-[10px] font-semibold text-white">{p.pageNumber}</span>
                   {editsPerPage[p.pageNumber] > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[20px] h-5 px-1 grid place-items-center rounded-full bg-emerald-500 text-[10px] font-bold text-white shadow">{editsPerPage[p.pageNumber]}</span>
+                    <span className="absolute top-1 right-1 min-w-[20px] h-5 px-1 grid place-items-center rounded-full bg-[#0F8F4F] text-[10px] font-bold text-white shadow">{editsPerPage[p.pageNumber]}</span>
                   )}
                 </button>
               ))}
@@ -1044,11 +1047,11 @@ export default function EditPreview() {
           <aside className="lg:sticky lg:top-[144px] space-y-4 lg:max-h-[calc(100vh-160px)] lg:overflow-y-auto">
             <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                <h2 className="text-sm font-bold text-slate-900">{t("editPdf.preview.changesTitle")}</h2>
+                <h2 className="text-sm font-bold text-[#14130F]">{t("editPdf.preview.changesTitle")}</h2>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700 tabular-nums">{changedCount}</span>
+                  <span className="rounded-full bg-[#F7F5F0] px-2 py-0.5 text-xs font-bold text-[#14130F] tabular-nums">{changedCount}</span>
                   {changedCount > 0 && (
-                    <button onClick={resetAll} className="text-xs font-medium text-slate-500 hover:text-red-600 inline-flex items-center gap-1">
+                    <button onClick={resetAll} className="text-xs font-medium text-slate-500 hover:text-[#14130F] inline-flex items-center gap-1">
                       <RotateCcw className="w-3 h-3" /> {t("editPdf.preview.clearAll")}
                     </button>
                   )}
@@ -1065,7 +1068,7 @@ export default function EditPreview() {
                 <ul className="px-2 pb-2 max-h-[340px] overflow-y-auto">
                   {changes.map((c) => (
                     <li key={c.id} className="group flex items-start gap-2 rounded-xl px-2 py-2 hover:bg-slate-50">
-                      <span className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${c.kind === "edit" ? "bg-emerald-100 text-emerald-700" : "bg-violet-100 text-violet-700"}`}>
+                      <span className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${c.kind === "edit" ? "bg-[#D5F1DE] text-[#0F8F4F]" : "bg-[#F7F5F0] text-[#14130F]"}`}>
                         P{c.page}
                       </span>
                       <button
@@ -1076,7 +1079,7 @@ export default function EditPreview() {
                           <span className="block text-xs text-slate-400 line-through truncate">{c.from}</span>
                         )}
                         <span className="block text-sm text-slate-800 truncate">
-                          {c.kind === "add" && <Plus className="inline w-3 h-3 mr-0.5 -mt-0.5 text-violet-600" />}
+                          {c.kind === "add" && <Plus className="inline w-3 h-3 mr-0.5 -mt-0.5 text-[#14130F]" />}
                           {c.to}
                         </span>
                         <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
@@ -1085,7 +1088,7 @@ export default function EditPreview() {
                       </button>
                       <button
                         onClick={() => (c.kind === "edit" ? revertLine(c.id) : removeNew(c.id))}
-                        className="opacity-60 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50"
+                        className="opacity-60 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC]"
                         title={c.kind === "edit" ? t("editPdf.preview.revert") : t("editPdf.preview.remove")}
                       >
                         {c.kind === "edit" ? <RotateCcw className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
@@ -1109,13 +1112,13 @@ export default function EditPreview() {
         <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-slate-900 tabular-nums">{changedCount} <span className="font-medium text-slate-500">{t("editPdf.download.editsLabel")}</span></p>
+              <p className="text-sm font-bold text-[#14130F] tabular-nums">{changedCount} <span className="font-medium text-slate-500">{t("editPdf.download.editsLabel")}</span></p>
               <p className="text-[11px] text-slate-500 truncate">{meta.name}</p>
             </div>
             <button
               onClick={handleSubmit}
               disabled={changedCount === 0 || processing}
-              className="h-11 px-5 inline-flex items-center gap-2 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/25 disabled:opacity-40 disabled:shadow-none"
+              className="h-11 px-5 inline-flex items-center gap-2 rounded-xl font-semibold text-white bg-gradient-to-r from-[#14130F] to-[#14130F] shadow-md disabled:opacity-40 disabled:shadow-none"
             >
               <Download className="w-4 h-4" /> {t("editPdf.preview.saveButton")}
             </button>
@@ -1124,7 +1127,7 @@ export default function EditPreview() {
 
         {/* ── Saving overlay ── */}
         {processing && (
-          <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/40 backdrop-blur-sm px-4">
+          <div className="fixed inset-0 z-[60] grid place-items-center bg-[#14130F]/40 backdrop-blur-sm px-4">
             <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
               <div className="relative mx-auto mb-4 w-24 h-24">
                 <svg viewBox="0 0 80 80" className="w-24 h-24 -rotate-90">
@@ -1137,15 +1140,16 @@ export default function EditPreview() {
                     </linearGradient>
                   </defs>
                 </svg>
-                <span className="absolute inset-0 grid place-items-center text-lg font-bold text-slate-900 tabular-nums">{progress}%</span>
+                <span className="absolute inset-0 grid place-items-center text-lg font-bold text-[#14130F] tabular-nums">{progress}%</span>
               </div>
-              <p className="text-base font-bold text-slate-900">{t("editPdf.preview.savingTitle")}</p>
+              <p className="text-base font-bold text-[#14130F]">{t("editPdf.preview.savingTitle")}</p>
               <p className="mt-1 text-sm text-slate-500">{stage}</p>
               <p className="mt-3 text-xs text-slate-400 truncate">{meta.name} · {changedCount} {t("editPdf.download.editsLabel")}</p>
             </div>
           </div>
         )}
       </div>
+          </div>
     </Layout>
   )
 }

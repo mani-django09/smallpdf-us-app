@@ -298,12 +298,13 @@ export default function PreviewMergePDF() {
   if (filesData.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t('mergePdf.preview.pageTitle')}
           description="Review and merge your PDF files into one document."
           noIndex={true}
         />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -312,7 +313,8 @@ export default function PreviewMergePDF() {
             <p className="text-slate-600 font-medium text-sm">{ti('loading')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -321,19 +323,19 @@ export default function PreviewMergePDF() {
       title={t('mergePdf.preview.pageTitle')}
       description={t('mergePdf.preview.pageDescription')}
     >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t('mergePdf.preview.pageTitle')}
         description="Review and merge your PDF files into one document."
         noIndex={true}
       />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
       {/* Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -347,7 +349,7 @@ export default function PreviewMergePDF() {
         <div className="relative max-w-5xl mx-auto px-4 py-5">
           <button
             onClick={() => router.push("/merge-pdf")}
-            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors text-xs font-medium group"
+            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>{t('mergePdf.preview.changeFiles')}</span>
@@ -355,27 +357,27 @@ export default function PreviewMergePDF() {
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center">
-              <Layers className="w-5 h-5 text-slate-900" />
+              <Layers className="w-5 h-5 text-[#14130F]" />
             </div>
             <div>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className=" text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">
                 {t('mergePdf.preview.reviewOrder').replace('{n}', filesData.length)}
               </h1>
-              <p className="font-body text-xs text-slate-600">{t('mergePdf.preview.reviewOrder').replace('{n}', filesData.length)}</p>
+              <p className=" text-xs text-slate-600">{t('mergePdf.preview.reviewOrder').replace('{n}', filesData.length)}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-5">
+      <div className="bg-[#F7F5F0] px-4 pt-5">
         <div className="max-w-7xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-6 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-10 gap-5">
 
@@ -383,14 +385,14 @@ export default function PreviewMergePDF() {
             <div className="lg:col-span-6 lg:col-start-1">
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
+                <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
+                      <div className="w-11 h-11 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
                         <Layers className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="font-display text-sm font-semibold text-white">
+                        <p className=" text-sm font-semibold text-white">
                           {ti('filesSelected', { n: filesData.length })}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
@@ -398,9 +400,9 @@ export default function PreviewMergePDF() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-emerald-500/20 px-2.5 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                      <span className="text-xs font-medium text-emerald-300">{t('mergePdf.preview.ready')}</span>
+                    <div className="flex items-center gap-1.5 bg-[#0F8F4F]/20 px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
+                      <span className="text-xs font-medium text-[#0F8F4F]">{t('mergePdf.preview.ready')}</span>
                     </div>
                   </div>
                 </div>
@@ -411,15 +413,15 @@ export default function PreviewMergePDF() {
                     <>
                       {/* Error Display */}
                       {error && (
-                        <div className="mb-4 bg-red-50 border-2 border-red-200 rounded-xl p-4">
-                          <p className="text-sm text-red-700 font-medium">{error}</p>
+                        <div className="mb-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4">
+                          <p className="text-sm text-[#D6293E] font-medium">{error}</p>
                         </div>
                       )}
 
                       {/* File List */}
                       <div className="mb-5">
                         <div className="flex items-center justify-between mb-3">
-                          <h3 className="font-display text-sm font-semibold text-slate-900">{t('mergePdf.preview.documentOrder')}</h3>
+                          <h3 className=" text-sm font-semibold text-[#14130F]">{t('mergePdf.preview.documentOrder')}</h3>
                           <span className="text-xs text-slate-500">{t('mergePdf.preview.dragToReorder')}</span>
                         </div>
                         <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -430,13 +432,13 @@ export default function PreviewMergePDF() {
                               onDragStart={(e) => handleDragStart(e, index)}
                               onDragOver={(e) => handleDragOver(e, index)}
                               onDragEnd={handleDragEnd}
-                              className={`flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 cursor-move hover:bg-slate-100 transition-colors ${
-                                draggedIndex === index ? "opacity-50 scale-95" : ""
-                              }`}
+                              className={`flex items-center gap-3 bg-[#F7F5F0] border border-slate-200 rounded-lg p-3 cursor-move hover:bg-slate-100 transition-colors ${
+ draggedIndex === index ? "opacity-50 scale-95" : ""
+ }`}
                             >
                               <div className="flex items-center gap-2">
                                 <GripVertical className="w-4 h-4 text-slate-400" />
-                                <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                <div className="w-6 h-6 bg-[#14130F] rounded-full flex items-center justify-center text-white text-xs font-bold">
                                   {index + 1}
                                 </div>
                               </div>
@@ -447,12 +449,12 @@ export default function PreviewMergePDF() {
                                   className="w-9 h-11 object-cover rounded border border-slate-300 bg-white flex-shrink-0 shadow-sm"
                                 />
                               ) : (
-                                <div className="w-9 h-11 bg-gradient-to-br from-indigo-500 to-purple-600 rounded flex items-center justify-center flex-shrink-0">
+                                <div className="w-9 h-11 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded flex items-center justify-center flex-shrink-0">
                                   <FileText className="w-4 h-4 text-white" />
                                 </div>
                               )}
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-slate-900 truncate">{f.name}</p>
+                                <p className="text-sm font-medium text-[#14130F] truncate">{f.name}</p>
                                 <p className="text-xs text-slate-500">
                                   {(f.size / 1024 / 1024).toFixed(2)} MB
                                   {thumbs[f.id]?.pageCount > 0 && ` · ${thumbs[f.id].pageCount} page${thumbs[f.id].pageCount > 1 ? "s" : ""}`}
@@ -460,9 +462,9 @@ export default function PreviewMergePDF() {
                               </div>
                               <button
                                 onClick={() => removeFile(f.id)}
-                                className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
+                                className="p-1.5 hover:bg-[#FFDCDC] rounded-lg transition-colors"
                               >
-                                <Trash2 className="w-4 h-4 text-red-500" />
+                                <Trash2 className="w-4 h-4 text-[#D6293E]" />
                               </button>
                             </div>
                           ))}
@@ -473,7 +475,7 @@ export default function PreviewMergePDF() {
                       <button
                         onClick={handleMerge}
                         disabled={filesData.length < 2}
-                        className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3.5 px-6 rounded-xl font-display font-semibold text-sm hover:from-indigo-700 hover:to-purple-700 hover:shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                        className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 px-6 rounded-xl font-semibold text-sm hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                       >
                         <Play className="w-4 h-4" />
                         <span>{t('mergePdf.preview.mergeButton').replace('{n}', filesData.length)}</span>
@@ -481,17 +483,17 @@ export default function PreviewMergePDF() {
 
                       {/* Stats */}
                       <div className="grid grid-cols-3 gap-3 mt-5">
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">{filesData.length}</div>
-                          <div className="font-body text-xs text-slate-500">{t('mergePdf.preview.filesLabel')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">{filesData.length}</div>
+                          <div className=" text-xs text-slate-500">{t('mergePdf.preview.filesLabel')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-emerald-600">&lt;5s</div>
-                          <div className="font-body text-xs text-slate-500">{t('mergePdf.preview.estTime')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#0F8F4F]">&lt;5s</div>
+                          <div className=" text-xs text-slate-500">{t('mergePdf.preview.estTime')}</div>
                         </div>
-                        <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                          <div className="font-display text-lg font-bold text-slate-900">100%</div>
-                          <div className="font-body text-xs text-slate-500">{t('mergePdf.preview.qualityLabel')}</div>
+                        <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                          <div className=" text-lg font-bold text-[#14130F]">100%</div>
+                          <div className=" text-xs text-slate-500">{t('mergePdf.preview.qualityLabel')}</div>
                         </div>
                       </div>
                     </>
@@ -502,19 +504,19 @@ export default function PreviewMergePDF() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-indigo-600 border-r-indigo-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className="font-display text-base font-bold text-slate-900 mb-0.5">{stage}</p>
-                        <p className="font-body text-sm text-slate-600">{progress}{t('mergePdf.preview.percentComplete')}</p>
+                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
+                        <p className=" text-sm text-slate-600">{progress}{t('mergePdf.preview.percentComplete')}</p>
                       </div>
 
                       <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
                         <div
-                          className="bg-gradient-to-r from-indigo-600 to-purple-600 h-full transition-all duration-300 ease-out rounded-full"
+                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
 
-                      <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-                        <p className="font-body text-xs text-indigo-800 text-center">
+                      <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">
+                        <p className=" text-xs text-[#14130F] text-center">
                           {t('mergePdf.preview.combining').replace('{n}', filesData.length)}
                         </p>
                       </div>
@@ -542,6 +544,7 @@ export default function PreviewMergePDF() {
         </div>
       </div>
       {DailyLimitGate}
+          </div>
     </Layout>
   )
 }

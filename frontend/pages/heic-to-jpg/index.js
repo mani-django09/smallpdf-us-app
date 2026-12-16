@@ -148,8 +148,9 @@ export default function HeicToJpg() {
       />
 
       <Layout title="HEIC to JPG - Convert iPhone Photos Online" description="Convert HEIC images to JPG format instantly.">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
+        <div className="px-4 pt-5">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
@@ -167,32 +168,32 @@ export default function HeicToJpg() {
         `}</style>
 
         {/* Hero */}
-        <div className="bg-gradient-to-br from-white via-orange-50 to-amber-50 border-b border-orange-200">
+        <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-amber-50 border-b border-[#14130F]/15">
           <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-              {t("heicToJpg.heroTitle")} <span className="text-orange-600">{t("heicToJpg.heroOnlineFree")}</span>
+            <h1 className=" text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
+              {t("heicToJpg.heroTitle")} <span className="text-[#2B5BFF]">{t("heicToJpg.heroOnlineFree")}</span>
             </h1>
-            <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">{t("heicToJpg.heroSubtitle")}</p>
+            <p className=" text-base text-slate-600 max-w-2xl mx-auto mb-2">{t("heicToJpg.heroSubtitle")}</p>
           </div>
         </div>
 
         {/* Upload Section */}
-        <div className="bg-gradient-to-br from-orange-50 via-amber-50 to-orange-50 py-8 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-amber-50 to-[#F7F5F0] py-8 px-4">
 
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl border border-orange-200 p-6">
+            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
               {isProcessing ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
-                    <div className="absolute inset-0 border-4 border-orange-200 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-orange-600 border-r-orange-600 rounded-full animate-spin"></div>
-                    <FileImage className="absolute inset-0 m-auto w-6 h-6 text-orange-600" />
+                    <FileImage className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t("heicToJpg.previewStageUpload")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("heicToJpg.previewLoading")}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("heicToJpg.previewStageUpload")}</h3>
+                  <p className=" text-sm text-slate-600">{t("heicToJpg.previewLoading")}</p>
                   <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-orange-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-orange-600 h-full rounded-full animate-loading-bar"></div>
+                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
+                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
                     </div>
                   </div>
                 </div>
@@ -201,33 +202,33 @@ export default function HeicToJpg() {
                   <div
                     onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
                     className={`relative rounded-xl transition-all duration-300 ${
-                      dragActive ? "border-4 border-orange-500 bg-orange-50 scale-102 shadow-lg" : "border-3 border-dashed border-orange-300 hover:border-orange-400 hover:bg-orange-50 hover:shadow-md"
-                    }`}
+ dragActive ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg" : "border-3 border-dashed border-[#14130F]/15 hover:border-[#14130F] hover:bg-[#F7F5F0] hover:shadow-md"
+ }`}
                     style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input type="file" id="file-upload" className="hidden" accept=".heic,.heif,image/heic,image/heif" multiple onChange={handleFileChange} />
 <PlanLimitsNote tool="heic-to-jpg" />
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
-                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-orange-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                           <FileImage className="w-8 h-8 text-white animate-bounce-slow" />
                         </div>
                       </div>
-                      <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h3 className=" text-xl font-bold text-[#14130F] mb-2">
                         {dragActive ? t("heicToJpg.uploadDropActive") : t("heicToJpg.uploadDropIdle")}
                       </h3>
-                      <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">{t("heicToJpg.uploadSubtitle")}</p>
+                      <p className=" text-sm text-slate-500 mb-3 sm:mb-4">{t("heicToJpg.uploadSubtitle")}</p>
                       <button
                         type="button"
                         onClick={() => document.getElementById("file-upload").click()}
-                        className="inline-flex items-center gap-2 bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-orange-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                        className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                       >
                         <Upload className="w-5 h-5" />
                         <span>{t("heicToJpg.uploadButton")}</span>
                       </button>
                       <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                         <div className="flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-orange-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#14130F]" />
                           <span>{t("heicToJpg.uploadBadgeFormats")}</span>
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -246,23 +247,23 @@ export default function HeicToJpg() {
                 </>
               )}
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+                <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <ToolGuide tool="heic-to-jpg" />
+        <ToolGuide look="home" tool="heic-to-jpg" />
 
         {/* Features */}
         <div className="bg-white py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("heicToJpg.featuresTitle")}</h2>
-              <p className="font-body text-slate-600 max-w-3xl mx-auto">{t("heicToJpg.featuresSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("heicToJpg.featuresTitle")}</h2>
+              <p className=" text-slate-600 max-w-3xl mx-auto">{t("heicToJpg.featuresSubtitle")}</p>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {[
@@ -270,14 +271,14 @@ export default function HeicToJpg() {
                 { icon: "M13 10V3L4 14h7v7l9-11h-7z", title: t("heicToJpg.feature2Title"), desc: t("heicToJpg.feature2Desc") },
                 { icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z", title: t("heicToJpg.feature3Title"), desc: t("heicToJpg.feature3Desc") },
               ].map((f, i) => (
-                <div key={i} className="bg-gradient-to-br from-white to-orange-50 p-6 rounded-2xl border border-orange-200 hover:shadow-lg transition-all duration-300">
-                  <div className="w-12 h-12 bg-orange-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                <div key={i} className="bg-gradient-to-br from-white to-[#F7F5F0] p-6 rounded-2xl border border-[#14130F]/15 hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 bg-[#14130F] rounded-xl flex items-center justify-center mb-4 shadow-lg">
                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={f.icon} />
                     </svg>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{f.title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{f.title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{f.desc}</p>
                 </div>
               ))}
             </div>
@@ -285,22 +286,22 @@ export default function HeicToJpg() {
         </div>
 
         {/* How It Works */}
-        <div className="bg-gradient-to-br from-orange-50 to-amber-50 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-amber-50 py-12 px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("heicToJpg.stepsTitle")}</h2>
-              <p className="font-body text-slate-600">{t("heicToJpg.stepsSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("heicToJpg.stepsTitle")}</h2>
+              <p className=" text-slate-600">{t("heicToJpg.stepsSubtitle")}</p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
               {[
-                { step: "1", title: t("heicToJpg.step1Title"), desc: t("heicToJpg.step1Desc"), color: "bg-orange-600" },
+                { step: "1", title: t("heicToJpg.step1Title"), desc: t("heicToJpg.step1Desc"), color: "bg-[#14130F]" },
                 { step: "2", title: t("heicToJpg.step2Title"), desc: t("heicToJpg.step2Desc"), color: "bg-amber-600" },
-                { step: "3", title: t("heicToJpg.step3Title"), desc: t("heicToJpg.step3Desc"), color: "bg-orange-700" },
+                { step: "3", title: t("heicToJpg.step3Title"), desc: t("heicToJpg.step3Desc"), color: "bg-[#14130F]" },
               ].map((item) => (
                 <div key={item.step} className="text-center">
                   <div className={`w-14 h-14 ${item.color} text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg`}>{item.step}</div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{item.title}</h3>
-                  <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{item.title}</h3>
+                  <p className=" text-sm text-slate-600">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -308,11 +309,11 @@ export default function HeicToJpg() {
         </div>
 
         {/* Deep-dive — unique, tool-specific content (not shared boilerplate) */}
-        <div className="bg-orange-50/50 py-12 px-4 border-t border-orange-100">
+        <div className="bg-[#F7F5F0]/50 py-12 px-4 border-t border-[#14130F]/15">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("heicToJpg.diveTitle")}</h2>
-              <p className="font-body text-slate-600">{t("heicToJpg.diveSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("heicToJpg.diveTitle")}</h2>
+              <p className=" text-slate-600">{t("heicToJpg.diveSubtitle")}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -323,9 +324,9 @@ export default function HeicToJpg() {
                 [t("heicToJpg.dive5Title"), t("heicToJpg.dive5Desc")],
                 [t("heicToJpg.dive6Title"), t("heicToJpg.dive6Desc")],
               ].map(([title, desc], i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 border border-orange-100 shadow-sm">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <div key={i} className="bg-white rounded-2xl p-6 border border-[#14130F]/15 shadow-sm">
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -336,18 +337,18 @@ export default function HeicToJpg() {
         <div className="bg-white py-12 px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("heicToJpg.faqTitle")}</h2>
-              <p className="font-body text-slate-600">{t("heicToJpg.faqSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("heicToJpg.faqTitle")}</h2>
+              <p className=" text-slate-600">{t("heicToJpg.faqSubtitle")}</p>
             </div>
             <div className="space-y-3">
               {faqs.map((faq, i) => (
-                <div key={i} className="border border-orange-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
-                  <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-6 py-4 text-left flex items-center justify-between bg-white hover:bg-orange-50 transition-colors">
-                    <span className="font-display font-semibold text-slate-900 pr-4">{faq.question}</span>
-                    <ChevronDown className={`w-5 h-5 text-orange-600 flex-shrink-0 transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
+                <div key={i} className="border border-[#14130F]/15 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+                  <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-6 py-4 text-left flex items-center justify-between bg-white hover:bg-[#F7F5F0] transition-colors">
+                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
+                    <ChevronDown className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
                   </button>
                   {openFaq === i && (
-                    <div className="px-6 pb-4"><p className="font-body text-slate-600 leading-relaxed">{faq.answer}</p></div>
+                    <div className="px-6 pb-4"><p className=" text-slate-600 leading-relaxed">{faq.answer}</p></div>
                   )}
                 </div>
               ))}
@@ -356,34 +357,35 @@ export default function HeicToJpg() {
         </div>
 
         {/* SEO Content */}
-        <div className="bg-orange-50 py-12 px-4 border-t border-orange-200">
+        <div className="bg-[#F7F5F0] py-12 px-4 border-t border-[#14130F]/15">
           <div className="max-w-4xl mx-auto">
             <div className="prose prose-slate max-w-none">
-              <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">{t("heicToJpg.seo1Title")}</h2>
-              <p className="font-body text-slate-700 mb-4">{t("heicToJpg.seo1P1")}</p>
-              <p className="font-body text-slate-700 mb-4">{t("heicToJpg.seo1P2")}</p>
-              <h3 className="font-display text-xl font-bold text-slate-900 mb-3 mt-6">{t("heicToJpg.seo2Title")}</h3>
-              <p className="font-body text-slate-700">{t("heicToJpg.seo2P")}</p>
+              <h2 className=" text-2xl font-bold text-[#14130F] mb-4">{t("heicToJpg.seo1Title")}</h2>
+              <p className=" text-slate-700 mb-4">{t("heicToJpg.seo1P1")}</p>
+              <p className=" text-slate-700 mb-4">{t("heicToJpg.seo1P2")}</p>
+              <h3 className=" text-xl font-bold text-[#14130F] mb-3 mt-6">{t("heicToJpg.seo2Title")}</h3>
+              <p className=" text-slate-700">{t("heicToJpg.seo2P")}</p>
             </div>
           </div>
         </div>
 
         {/* CTA */}
-        <div className="bg-gradient-to-br from-orange-600 to-amber-600 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#14130F] to-amber-600 py-12 px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">{t("heicToJpg.ctaTitle")}</h2>
-            <p className="font-body text-lg text-orange-100 mb-8 max-w-2xl mx-auto">{t("heicToJpg.ctaSubtitle")}</p>
+            <h2 className=" text-3xl md:text-4xl font-bold text-white mb-4">{t("heicToJpg.ctaTitle")}</h2>
+            <p className=" text-lg text-white/75 mb-8 max-w-2xl mx-auto">{t("heicToJpg.ctaSubtitle")}</p>
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-2 bg-white text-orange-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-orange-50 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
+              className="inline-flex items-center gap-2 bg-white text-[#14130F] px-8 py-4 rounded-xl font-bold text-lg hover:bg-[#F7F5F0] transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
             >
               <FileImage className="w-5 h-5" />
               <span>{t("heicToJpg.ctaButton")}</span>
             </button>
           </div>
         </div>
-        <RelatedTools current="heic-to-jpg" />
-      </Layout>
+        <RelatedTools look="home" current="heic-to-jpg" />
+            </div>
+    </Layout>
       {PremiumGateModal}
       {BatchGateModal}
     </>

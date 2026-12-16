@@ -107,31 +107,32 @@ export default function OcrPdfProcess() {
     <>
       <SEOHead title={t("ocrPdf.process.pageTitle")} noIndex={true} />
       <Layout>
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 py-12 px-4">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
+        <div className="min-h-screen bg-gradient-to-br from-[#F7F5F0] via-white to-[#F7F5F0] py-12 px-4">
           <div className="max-w-xl mx-auto">
 
             <button
               onClick={() => router.push("/ocr-pdf")}
-              className="flex items-center gap-2 text-violet-600 hover:text-violet-800 font-semibold text-sm mb-8 transition-colors"
+              className="flex items-center gap-2 text-[#14130F] hover:text-[#14130F] font-semibold text-sm mb-8 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> {t("ocrPdf.process.backLink")}
             </button>
 
-            <div className="bg-white rounded-2xl shadow-xl border border-violet-100 p-8">
+            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-8">
 
               {/* Processing */}
               {status === "processing" && (
                 <div className="text-center">
                   <div className="relative w-20 h-20 mx-auto mb-6">
-                    <div className="absolute inset-0 border-4 border-violet-100 rounded-full" />
+                    <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full" />
                     <div className="absolute inset-0 border-4 border-t-violet-600 border-r-violet-600 rounded-full animate-spin" />
-                    <ScanText className="absolute inset-0 m-auto w-8 h-8 text-violet-600" />
+                    <ScanText className="absolute inset-0 m-auto w-8 h-8 text-[#14130F]" />
                   </div>
-                  <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">{t("ocrPdf.process.processingTitle")}</h1>
+                  <h1 className=" text-2xl font-extrabold tracking-tight text-[#14130F] mb-2">{t("ocrPdf.process.processingTitle")}</h1>
                   <p className="text-slate-500 text-sm mb-7">{stage}</p>
                   <div className="bg-slate-100 rounded-full h-3 overflow-hidden mb-3">
                     <div
-                      className="bg-gradient-to-r from-violet-600 to-purple-600 h-full rounded-full transition-all duration-700 ease-out"
+                      className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-700 ease-out"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -148,10 +149,10 @@ export default function OcrPdfProcess() {
               {/* Done */}
               {status === "done" && result && (
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                    <CheckCircle2 className="w-9 h-9 text-green-600" />
+                  <div className="w-16 h-16 bg-[#D5F1DE] rounded-full flex items-center justify-center mx-auto mb-5">
+                    <CheckCircle2 className="w-9 h-9 text-[#0F8F4F]" />
                   </div>
-                  <h1 className="font-display text-2xl font-bold text-slate-900 mb-1">{t("ocrPdf.process.doneTitle")}</h1>
+                  <h1 className=" text-2xl font-extrabold tracking-tight text-[#14130F] mb-1">{t("ocrPdf.process.doneTitle")}</h1>
                   {result.pageCount && (
                     <p className="text-slate-500 text-sm mb-6">
                       {result.pageCount} {t("ocrPdf.process.pagesProcessed")}
@@ -164,7 +165,7 @@ export default function OcrPdfProcess() {
                       <a
                         href={result.pdfUrl}
                         download
-                        className="flex items-center justify-center gap-2 w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg hover:shadow-violet-300/50"
+                        className="flex items-center justify-center gap-2 w-full bg-[#14130F] hover:bg-[#2B5BFF] text-white font-bold py-3.5 rounded-xl transition-all shadow-lg "
                       >
                         <Download className="w-5 h-5" />
                         {t("ocrPdf.process.downloadPdf")}
@@ -174,7 +175,7 @@ export default function OcrPdfProcess() {
                       <a
                         href={result.docxUrl}
                         download
-                        className="flex items-center justify-center gap-2 w-full border-2 border-violet-200 text-violet-700 font-bold py-3 rounded-xl hover:bg-violet-50 transition-colors"
+                        className="flex items-center justify-center gap-2 w-full border-2 border-[#14130F]/15 text-[#14130F] font-bold py-3 rounded-xl hover:bg-[#F7F5F0] transition-colors"
                       >
                         <FileText className="w-4 h-4" />
                         {t("ocrPdf.process.downloadDocx")}
@@ -193,13 +194,13 @@ export default function OcrPdfProcess() {
                   </div>
 
                   {!isPro && (
-                    <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 text-left">
+                    <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-xl p-4 text-left">
                       <div className="flex items-center gap-2 mb-2">
-                        <Crown className="w-4 h-4 text-violet-600" />
-                        <span className="font-display font-bold text-sm text-violet-900">{t("ocrPdf.process.upsellTitle")}</span>
+                        <Crown className="w-4 h-4 text-[#14130F]" />
+                        <span className=" font-bold text-sm text-[#14130F]">{t("ocrPdf.process.upsellTitle")}</span>
                       </div>
                       <p className="text-xs text-slate-600 mb-3">{t("ocrPdf.process.upsellDesc")}</p>
-                      <Link href="/pricing" className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700 hover:text-violet-900">
+                      <Link href="/pricing" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14130F] hover:text-[#14130F]">
                         {t("ocrPdf.process.upgradePro")} <ArrowRight className="w-3 h-3" />
                       </Link>
                     </div>
@@ -217,22 +218,22 @@ export default function OcrPdfProcess() {
               {/* Error */}
               {status === "error" && (
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                    <AlertCircle className="w-9 h-9 text-red-500" />
+                  <div className="w-16 h-16 bg-[#FFDCDC] rounded-full flex items-center justify-center mx-auto mb-5">
+                    <AlertCircle className="w-9 h-9 text-[#D6293E]" />
                   </div>
-                  <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">{t("ocrPdf.process.errorTitle")}</h1>
+                  <h1 className=" text-2xl font-extrabold tracking-tight text-[#14130F] mb-2">{t("ocrPdf.process.errorTitle")}</h1>
                   <p className="text-sm text-slate-600 mb-6">{errMsg}</p>
                   <div className="space-y-3">
                     <button
                       onClick={() => router.push("/ocr-pdf")}
-                      className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl transition-colors"
+                      className="w-full bg-[#14130F] hover:bg-[#2B5BFF] text-white font-bold py-3 rounded-xl transition-colors"
                     >
                       {t("ocrPdf.process.ocrAnother")}
                     </button>
                     {!isPro && errMsg.toLowerCase().includes("limit") && (
                       <Link
                         href="/pricing"
-                        className="flex items-center justify-center gap-2 w-full border-2 border-violet-200 text-violet-700 font-semibold py-3 rounded-xl hover:bg-violet-50 transition-colors text-sm"
+                        className="flex items-center justify-center gap-2 w-full border-2 border-[#14130F]/15 text-[#14130F] font-semibold py-3 rounded-xl hover:bg-[#F7F5F0] transition-colors text-sm"
                       >
                         <Zap className="w-4 h-4" /> {t("ocrPdf.process.upgradePro")}
                       </Link>
@@ -245,7 +246,8 @@ export default function OcrPdfProcess() {
           </div>
         </div>
       {DailyLimitGate}
-      </Layout>
+            </div>
+    </Layout>
     </>
   )
 }

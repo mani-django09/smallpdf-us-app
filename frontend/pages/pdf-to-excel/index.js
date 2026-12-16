@@ -1698,8 +1698,9 @@ export default function PdfToExcel() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* Header Ad */}
-      <div className="bg-white px-4 pt-5">
+      <div className="px-4 pt-5">
         <div className="max-w-4xl mx-auto">
           <HeaderAd />
         </div>
@@ -1744,12 +1745,12 @@ export default function PdfToExcel() {
       `}</style>
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 border-b border-blue-200">
+      <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-[#F7F5F0] border-b border-[#14130F]/15">
         <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-            {t.heroTitle} <span className="text-blue-600">{t.heroTitleHighlight}</span>
+          <h1 className=" text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
+            {t.heroTitle} <span className="text-[#2B5BFF]">{t.heroTitleHighlight}</span>
           </h1>
-          <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">
+          <p className=" text-base text-slate-600 max-w-2xl mx-auto mb-2">
             {t.heroSubtitle.replace("SmallPDF.us", "")}
             <strong>SmallPDF.us</strong>
           </p>
@@ -1757,22 +1758,22 @@ export default function PdfToExcel() {
       </div>
 
       {/* Upload Section */}
-      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-50 py-8 px-4">
-        <div className="absolute top-0 left-0 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-        <div className="absolute -bottom-8 right-20 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+      <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-8 px-4">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div className="absolute -bottom-8 right-20 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
         <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl border border-blue-200 p-6">
+          <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
             {files.length > 0 ? (
               <>
                 {/* File Info */}
-                <div className="flex items-center justify-between mb-6 pb-6 border-b border-blue-200">
+                <div className="flex items-center justify-between mb-6 pb-6 border-b border-[#14130F]/15">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
-                      <FileText className="w-7 h-7 text-blue-600" />
+                    <div className="w-14 h-14 bg-[#F7F5F0] rounded-xl flex items-center justify-center">
+                      <FileText className="w-7 h-7 text-[#14130F]" />
                     </div>
                     <div>
-                      <p className="font-display text-lg font-semibold text-slate-900">
+                      <p className=" text-lg font-semibold text-[#14130F]">
                         {t.filesSelected
                           .replace("{count}", files.length)
                           .replace("{plural}", files.length > 1 ? "s" : "")}
@@ -1784,10 +1785,10 @@ export default function PdfToExcel() {
                   </div>
                   <button
                     onClick={() => setFiles([])}
-                    className="p-2.5 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2.5 hover:bg-[#FFDCDC] rounded-lg transition-colors"
                     title={t.removeAllFiles}
                   >
-                    <Trash2 className="w-5 h-5 text-red-500" />
+                    <Trash2 className="w-5 h-5 text-[#D6293E]" />
                   </button>
                 </div>
 
@@ -1796,15 +1797,15 @@ export default function PdfToExcel() {
                   {files.map((file) => (
                     <div
                       key={file.id}
-                      className="flex items-center justify-between p-3 bg-slate-50 rounded-xl group"
+                      className="flex items-center justify-between p-3 bg-[#F7F5F0] rounded-xl group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center flex-shrink-0">
                           <FileText className="w-5 h-5 text-white" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-body text-sm font-medium text-slate-800 truncate">{file.name}</p>
-                          <p className="font-body text-xs text-slate-500">{formatFileSize(file.size)}</p>
+                          <p className=" text-sm font-medium text-slate-800 truncate">{file.name}</p>
+                          <p className=" text-xs text-slate-500">{formatFileSize(file.size)}</p>
                         </div>
                       </div>
                       <button
@@ -1812,7 +1813,7 @@ export default function PdfToExcel() {
                           e.stopPropagation()
                           removeFile(file.id)
                         }}
-                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-all p-1"
+                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#D6293E] transition-all p-1"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1825,7 +1826,7 @@ export default function PdfToExcel() {
                 {/* Convert Button */}
                 <button
                   onClick={handleConvert}
-                  className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105"
+                  className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105"
                 >
                   <FileSpreadsheet className="w-5 h-5" />
                   <span>{t.convertButton}</span>
@@ -1838,10 +1839,10 @@ export default function PdfToExcel() {
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   className={`relative rounded-xl transition-all duration-300 ${
-                    isDragging
-                      ? "border-4 border-blue-500 bg-blue-50 scale-102 shadow-lg"
-                      : "border-3 border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50 hover:shadow-md"
-                  }`}
+ isDragging
+ ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg"
+ : "border-3 border-dashed border-[#14130F]/15 hover:border-[#14130F] hover:bg-[#F7F5F0] hover:shadow-md"
+ }`}
                   style={{ borderWidth: isDragging ? "4px" : "3px" }}
                 >
                   <input
@@ -1856,20 +1857,20 @@ export default function PdfToExcel() {
 
                   <div className="p-6 sm:p-10 text-center">
                     <div className="mb-3">
-                      <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                      <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                         <FileSpreadsheet className="w-8 h-8 text-white animate-bounce-slow" />
                       </div>
                     </div>
 
-                    <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">
                       {isDragging ? t.uploadDragActive : t.uploadDragText}
                     </h3>
-                    <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">{t.uploadSubtext}</p>
+                    <p className=" text-sm text-slate-500 mb-3 sm:mb-4">{t.uploadSubtext}</p>
 
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                      className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                     >
                       <Upload className="w-5 h-5" />
                       <span>{t.uploadButton}</span>
@@ -1877,7 +1878,7 @@ export default function PdfToExcel() {
 
                     <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                       <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
+                        <CheckCircle className="w-3.5 h-3.5 text-[#14130F]" />
                         <span>{t.pdfFormatLabel}</span>
                       </div>
                       <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -1887,7 +1888,7 @@ export default function PdfToExcel() {
                       </div>
                       <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
                       <div className="flex items-center gap-1">
-                        <Zap className="w-3.5 h-3.5 text-indigo-600" />
+                        <Zap className="w-3.5 h-3.5 text-[#14130F]" />
                         <span>{t.instantLabel}</span>
                       </div>
                     </div>
@@ -1897,14 +1898,14 @@ export default function PdfToExcel() {
             )}
 
             {error && (
-              <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+              <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
               </div>
             )}
 
             {files.length === 0 && (
-              <p className="text-center font-body text-sm text-slate-600 mt-5">
+              <p className="text-center text-sm text-slate-600 mt-5">
                 {t.uploadLimit
                   .replace("{maxSize}", "5MB")
                   .replace("{maxFiles}", "1")}
@@ -1918,10 +1919,10 @@ export default function PdfToExcel() {
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t.howItWorksTitle}
             </h2>
-            <p className="font-body text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className=" text-lg text-slate-600 max-w-2xl mx-auto">
               {t.howItWorksSubtitle}
             </p>
           </div>
@@ -1933,27 +1934,27 @@ export default function PdfToExcel() {
                 icon: Upload,
                 title: t.step1Title,
                 description: t.step1Desc,
-                color: "from-blue-500 to-indigo-600",
+                color: "from-[#14130F] to-[#14130F]",
               },
               {
                 step: "02",
                 icon: Grid3X3,
                 title: t.step2Title,
                 description: t.step2Desc,
-                color: "from-indigo-500 to-purple-600",
+                color: "from-[#14130F] to-[#14130F]",
               },
               {
                 step: "03",
                 icon: FileSpreadsheet,
                 title: t.step3Title,
                 description: t.step3Desc,
-                color: "from-green-500 to-emerald-600",
+                color: "from-[#14130F] to-[#14130F]",
               },
             ].map((item, i) => (
               <div key={i} className="relative group">
-                <div className="bg-slate-50 rounded-2xl p-8 h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                <div className="bg-[#F7F5F0] rounded-2xl p-8 h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
                   <div className="absolute -top-4 left-8">
-                    <span className="font-display text-6xl font-bold text-slate-100 group-hover:text-blue-100 transition-colors">
+                    <span className=" text-6xl font-bold text-[#14130F]/15 group-hover:text-[#14130F] transition-colors">
                       {item.step}
                     </span>
                   </div>
@@ -1962,8 +1963,8 @@ export default function PdfToExcel() {
                   >
                     <item.icon className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-3">{item.title}</h3>
-                  <p className="font-body text-slate-600">{item.description}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-3">{item.title}</h3>
+                  <p className=" text-slate-600">{item.description}</p>
                 </div>
                 {i < 2 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
@@ -1977,25 +1978,25 @@ export default function PdfToExcel() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 sm:py-20 bg-slate-50">
+      <section className="py-16 sm:py-20 bg-[#F7F5F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t.featuresTitle}
             </h2>
-            <p className="font-body text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className=" text-lg text-slate-600 max-w-2xl mx-auto">
               {t.featuresSubtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { icon: Grid3X3,    title: t.feature1Title, description: t.feature1Desc, color: "bg-blue-600" },
-              { icon: BarChart3,  title: t.feature2Title, description: t.feature2Desc, color: "bg-indigo-600" },
-              { icon: FileCheck,  title: t.feature3Title, description: t.feature3Desc, color: "bg-purple-600" },
+              { icon: Grid3X3,    title: t.feature1Title, description: t.feature1Desc, color: "bg-[#14130F]" },
+              { icon: BarChart3,  title: t.feature2Title, description: t.feature2Desc, color: "bg-[#14130F]" },
+              { icon: FileCheck,  title: t.feature3Title, description: t.feature3Desc, color: "bg-[#14130F]" },
               { icon: Zap,        title: t.feature4Title, description: t.feature4Desc, color: "bg-amber-500" },
-              { icon: Shield,     title: t.feature5Title, description: t.feature5Desc, color: "bg-green-600" },
-              { icon: Table,      title: t.feature6Title, description: t.feature6Desc, color: "bg-rose-600" },
+              { icon: Shield,     title: t.feature5Title, description: t.feature5Desc, color: "bg-[#14130F]" },
+              { icon: Table,      title: t.feature6Title, description: t.feature6Desc, color: "bg-[#14130F]" },
             ].map((feature, i) => (
               <div
                 key={i}
@@ -2004,8 +2005,8 @@ export default function PdfToExcel() {
                 <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-lg`}>
                   <feature.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
-                <p className="font-body text-slate-600 text-sm">{feature.description}</p>
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
+                <p className=" text-slate-600 text-sm">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -2017,10 +2018,10 @@ export default function PdfToExcel() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-6">
+              <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-6">
                 {t.convertAnyTitle}
               </h2>
-              <p className="font-body text-lg text-slate-600 mb-8">{t.convertAnySubtitle}</p>
+              <p className=" text-lg text-slate-600 mb-8">{t.convertAnySubtitle}</p>
 
               <div className="space-y-4">
                 {[
@@ -2032,39 +2033,39 @@ export default function PdfToExcel() {
                   t.convertAnyList6,
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span className="font-body text-slate-700">{item}</span>
+                    <CheckCircle className="w-6 h-6 text-[#0F8F4F] flex-shrink-0 mt-0.5" />
+                    <span className=" text-slate-700">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl p-8">
+            <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] rounded-3xl p-8">
               <div className="text-center mb-6">
-                <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t.outputFormatsTitle}</h3>
-                <p className="font-body text-slate-600 text-sm">{t.outputFormatsSubtitle}</p>
+                <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t.outputFormatsTitle}</h3>
+                <p className=" text-slate-600 text-sm">{t.outputFormatsSubtitle}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white p-6 rounded-2xl shadow-sm text-center">
-                  <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 bg-[#14130F] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <FileText className="w-8 h-8 text-white" />
                   </div>
-                  <span className="font-display font-bold text-slate-900">PDF</span>
-                  <p className="font-body text-xs text-slate-500 mt-1">{t.inputFormatLabel}</p>
+                  <span className=" font-bold text-[#14130F]">PDF</span>
+                  <p className=" text-xs text-slate-500 mt-1">{t.inputFormatLabel}</p>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl shadow-sm text-center">
-                  <div className="w-16 h-16 bg-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 bg-[#14130F] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <FileSpreadsheet className="w-8 h-8 text-white" />
                   </div>
-                  <span className="font-display font-bold text-slate-900">XLSX</span>
-                  <p className="font-body text-xs text-slate-500 mt-1">{t.outputFormatLabel}</p>
+                  <span className=" font-bold text-[#14130F]">XLSX</span>
+                  <p className=" text-xs text-slate-500 mt-1">{t.outputFormatLabel}</p>
                 </div>
               </div>
 
               <div className="mt-6 text-center">
-                <p className="font-body text-sm text-slate-600">{t.compatNote}</p>
+                <p className=" text-sm text-slate-600">{t.compatNote}</p>
               </div>
             </div>
           </div>
@@ -2075,10 +2076,10 @@ export default function PdfToExcel() {
       <section className="py-16 sm:py-20 bg-white border-t border-slate-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-3">
               {t.diveTitle}
             </h2>
-            <p className="font-body text-lg text-slate-600">{t.diveSubtitle}</p>
+            <p className=" text-lg text-slate-600">{t.diveSubtitle}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -2089,9 +2090,9 @@ export default function PdfToExcel() {
               [t.dive5Title, t.dive5Desc],
               [t.dive6Title, t.dive6Desc],
             ].map(([title, desc], i) => (
-              <div key={i} className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+              <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-100">
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -2099,13 +2100,13 @@ export default function PdfToExcel() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-16 sm:py-20 bg-slate-50">
+      <section className="py-16 sm:py-20 bg-[#F7F5F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t.faqTitle}
             </h2>
-            <p className="font-body text-lg text-slate-600">{t.faqSubtitle}</p>
+            <p className=" text-lg text-slate-600">{t.faqSubtitle}</p>
           </div>
 
           <div className="space-y-4">
@@ -2115,16 +2116,16 @@ export default function PdfToExcel() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
                 >
-                  <span className="font-display font-semibold text-slate-900 pr-4">{faq.q}</span>
+                  <span className=" font-semibold text-[#14130F] pr-4">{faq.q}</span>
                   {openFaq === i ? (
-                    <ChevronUp className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                    <ChevronUp className="w-5 h-5 text-[#14130F] flex-shrink-0" />
                   ) : (
                     <ChevronDown className="w-5 h-5 text-slate-400 flex-shrink-0" />
                   )}
                 </button>
                 {openFaq === i && (
                   <div className="px-6 pb-6">
-                    <p className="font-body text-slate-600">{faq.a}</p>
+                    <p className=" text-slate-600">{faq.a}</p>
                   </div>
                 )}
               </div>
@@ -2134,24 +2135,24 @@ export default function PdfToExcel() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800">
+      <section className="py-16 sm:py-20 bg-gradient-to-br from-[#14130F] via-[#14130F] to-[#14130F]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
+          <h2 className=" text-3xl sm:text-4xl font-bold text-white mb-4">
             {t.ctaTitle}
           </h2>
-          <p className="font-body text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className=" text-lg text-white/75 mb-8 max-w-2xl mx-auto">
             {t.ctaSubtitle}
           </p>
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-3 bg-white text-blue-600 px-8 py-4 rounded-xl font-display font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
+            className="inline-flex items-center gap-3 bg-white text-[#14130F] px-8 py-4 rounded-xl font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
           >
             <Upload className="w-6 h-6" />
             <span>{t.ctaButton}</span>
           </button>
 
-          <p className="font-body text-sm text-blue-200 mt-6">{t.ctaNote}</p>
+          <p className=" text-sm text-white/75 mt-6">{t.ctaNote}</p>
         </div>
       </section>
 
@@ -2159,40 +2160,41 @@ export default function PdfToExcel() {
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl font-bold text-slate-900 mb-4">{t.relatedToolsTitle}</h2>
-            <p className="font-body text-slate-600">{t.relatedToolsSubtitle}</p>
+            <h2 className=" text-3xl font-bold text-[#14130F] mb-4">{t.relatedToolsTitle}</h2>
+            <p className=" text-slate-600">{t.relatedToolsSubtitle}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { name: t.tool1, href: "/excel-to-pdf",   icon: FileSpreadsheet, color: "bg-green-600" },
-              { name: t.tool2, href: "/pdf-to-word",    icon: FileText,        color: "bg-blue-600" },
-              { name: t.tool3, href: "/word-to-pdf",    icon: FileText,        color: "bg-indigo-600" },
-              { name: t.tool4, href: "/merge-pdf",      icon: FileCheck,       color: "bg-purple-600" },
+              { name: t.tool1, href: "/excel-to-pdf",   icon: FileSpreadsheet, color: "bg-[#14130F]" },
+              { name: t.tool2, href: "/pdf-to-word",    icon: FileText,        color: "bg-[#14130F]" },
+              { name: t.tool3, href: "/word-to-pdf",    icon: FileText,        color: "bg-[#14130F]" },
+              { name: t.tool4, href: "/merge-pdf",      icon: FileCheck,       color: "bg-[#14130F]" },
               { name: t.tool5, href: "/compress-pdf",   icon: Zap,             color: "bg-amber-500" },
-              { name: t.tool6, href: "/split-pdf",      icon: Grid3X3,         color: "bg-rose-600" },
+              { name: t.tool6, href: "/split-pdf",      icon: Grid3X3,         color: "bg-[#14130F]" },
             ].map((tool) => (
               // router.href() translates EN paths to the correct localized URL
               // e.g. /merge-pdf → /de/pdf-zusammenfuegen for German users
               <a
                 key={tool.name}
                 href={router.href(tool.href)}
-                className="group p-4 bg-slate-50 rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 text-center"
+                className="group p-4 bg-[#F7F5F0] rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 text-center"
               >
                 <div
                   className={`w-12 h-12 ${tool.color} rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md group-hover:scale-110 transition-transform`}
                 >
                   <tool.icon className="w-6 h-6 text-white" />
                 </div>
-                <span className="font-display text-sm font-semibold text-slate-900">{tool.name}</span>
+                <span className=" text-sm font-semibold text-[#14130F]">{tool.name}</span>
               </a>
             ))}
           </div>
         </div>
       </section>
-      <RelatedTools current="pdf-to-excel" />
+      <RelatedTools look="home" current="pdf-to-excel" />
       {PremiumGateModal}
       {BatchGateModal}
+          </div>
     </Layout>
   )
 }

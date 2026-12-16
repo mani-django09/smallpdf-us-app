@@ -144,22 +144,25 @@ export default function PreviewPdfToPpt() {
   if (filesData.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t('pdfToPpt.previewTitle') || "Preview & Convert - PDF to PPT | SmallPDF.us"} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-red-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-red-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-red-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t('pdfToPpt.loadingFiles')}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t('pdfToPpt.previewTitle')}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload page, no static content for search engines */}
       <SEOHead title={t('pdfToPpt.previewTitle') || "Preview & Convert - PDF to PPT | SmallPDF.us"} noIndex={true} />
       <style jsx global>{`
@@ -169,20 +172,20 @@ export default function PreviewPdfToPpt() {
       `}</style>
 
       {/* Header */}
-      <div className="py-6 bg-slate-50 border-b border-slate-200">
+      <div className="py-6 bg-[#F7F5F0] border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.push("/pdf-to-ppt")}
-                className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
+                className="flex items-center gap-2 text-slate-600 hover:text-[#14130F] transition-colors"
               >
                 <ArrowLeft className="w-5 h-5" />
-                <span className="font-body text-sm hidden sm:inline">{t('pdfToPpt.backButton')}</span>
+                <span className=" text-sm hidden sm:inline">{t('pdfToPpt.backButton')}</span>
               </button>
               <div>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">{t('pdfToPpt.previewHeader')}</h1>
-                <p className="font-body text-sm text-slate-600">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">{t('pdfToPpt.previewHeader')}</h1>
+                <p className=" text-sm text-slate-600">
                   {selectedCount} of {filesData.length} PDF{filesData.length > 1 ? "s" : ""} {t('pdfToPpt.selectedLabel')}
                 </p>
               </div>
@@ -191,7 +194,7 @@ export default function PreviewPdfToPpt() {
             <div className="flex items-center gap-2">
               <div className="hidden sm:flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full">
                 <Shield className="w-4 h-4 text-slate-600" />
-                <span className="font-body text-xs text-slate-900">{t('pdfToPpt.badgeSecure')}</span>
+                <span className=" text-xs text-[#14130F]">{t('pdfToPpt.badgeSecure')}</span>
               </div>
             </div>
           </div>
@@ -199,14 +202,14 @@ export default function PreviewPdfToPpt() {
       </div>
 
       {/* Header Ad */}
-      <div className="bg-red-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-red-50 min-h-screen py-8 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-8 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Files List */}
@@ -214,15 +217,15 @@ export default function PreviewPdfToPpt() {
               <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                   <div>
-                    <h2 className="font-display text-lg font-semibold text-slate-900">{t('pdfToPpt.pdfFilesHeading')}</h2>
-                    <p className="font-body text-sm text-slate-500">
+                    <h2 className=" text-lg font-semibold text-[#14130F]">{t('pdfToPpt.pdfFilesHeading')}</h2>
+                    <p className=" text-sm text-slate-500">
                       {t('pdfToPpt.totalSizeLabel')}: {formatFileSize(totalSize)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setSelectedFiles(filesData.map((f) => f.id))}
-                      className="text-xs font-medium text-red-600 hover:text-red-700 transition-colors"
+                      className="text-xs font-medium text-[#14130F] hover:text-[#14130F] transition-colors"
                     >
                       {t('pdfToPpt.selectAll')}
                     </button>
@@ -241,36 +244,36 @@ export default function PreviewPdfToPpt() {
                     <div
                       key={file.id}
                       className={`p-4 flex items-center gap-4 transition-colors ${
-                        selectedFiles.includes(file.id) ? "bg-red-50/50" : "hover:bg-slate-50"
-                      }`}
+ selectedFiles.includes(file.id) ? "bg-[#F7F5F0]/50" : "hover:bg-slate-50"
+ }`}
                     >
                       <label className="flex items-center cursor-pointer">
                         <input
                           type="checkbox"
                           checked={selectedFiles.includes(file.id)}
                           onChange={() => toggleFileSelection(file.id)}
-                          className="w-5 h-5 rounded border-slate-300 text-red-600 focus:ring-red-500 cursor-pointer"
+                          className="w-5 h-5 rounded border-slate-300 text-[#14130F] focus:ring-[#14130F] cursor-pointer"
                         />
                       </label>
 
                       <div className="relative flex-shrink-0">
-                        <div className="w-14 h-14 bg-red-600 rounded-xl flex items-center justify-center shadow-md">
+                        <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center shadow-md">
                           <FileText className="w-7 h-7 text-white" />
                         </div>
-                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-orange-600 rounded-md flex items-center justify-center">
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#14130F] rounded-md flex items-center justify-center">
                           <Presentation className="w-3 h-3 text-white" />
                         </div>
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="font-body font-medium text-slate-900 truncate">{file.name}</p>
+                        <p className=" font-medium text-[#14130F] truncate">{file.name}</p>
                         <div className="flex items-center gap-3 mt-1">
-                          <span className="font-body text-sm text-slate-500">{formatFileSize(file.size)}</span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-600 text-white">
+                          <span className=" text-sm text-slate-500">{formatFileSize(file.size)}</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#14130F] text-white">
                             PDF
                           </span>
                           <span className="text-slate-300">→</span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-600 text-white">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#14130F] text-white">
                             PPTX
                           </span>
                         </div>
@@ -278,7 +281,7 @@ export default function PreviewPdfToPpt() {
 
                       <button
                         onClick={() => removeFile(file.id)}
-                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                        className="p-2 text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC] rounded-lg transition-all"
                         title="Remove file"
                       >
                         <Trash2 className="w-5 h-5" />
@@ -288,16 +291,16 @@ export default function PreviewPdfToPpt() {
                 </div>
 
                 {/* Convert Button */}
-                <div className="p-6 bg-slate-50 border-t border-slate-100">
+                <div className="p-6 bg-[#F7F5F0] border-t border-slate-100">
                   {/* Inline conversion error — replaces alert() */}
                   {convertError && (
-                    <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-                      <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                    <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                       <div className="flex-1">
-                        <p className="font-body text-sm text-red-700">{convertError}</p>
+                        <p className=" text-sm text-[#D6293E]">{convertError}</p>
                         <button
                           onClick={() => setConvertError("")}
-                          className="text-xs text-red-600 hover:text-red-800 mt-1 underline"
+                          className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                         >
                           {t('pdfToPpt.dismiss') || "Dismiss"}
                         </button>
@@ -307,16 +310,16 @@ export default function PreviewPdfToPpt() {
                   {converting ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="font-body text-sm font-medium text-slate-700">{stage}</span>
-                        <span className="font-display font-semibold text-red-600">{progress}%</span>
+                        <span className=" text-sm font-medium text-slate-700">{stage}</span>
+                        <span className=" font-semibold text-[#14130F]">{progress}%</span>
                       </div>
                       <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-red-500 to-orange-500 rounded-full transition-all duration-500 ease-out"
+                          className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] rounded-full transition-all duration-500 ease-out"
                           style={{ width: `${progress}%` }}
                         ></div>
                       </div>
-                      <p className="font-body text-xs text-slate-500 text-center">
+                      <p className=" text-xs text-slate-500 text-center">
                         {t('pdfToPpt.convertingWait')}
                       </p>
                       <div className="flex justify-center">
@@ -327,11 +330,11 @@ export default function PreviewPdfToPpt() {
                     <button
                       onClick={handleConvert}
                       disabled={selectedCount === 0}
-                      className={`w-full py-4 rounded-xl font-display font-semibold text-lg flex items-center justify-center gap-3 transition-all duration-300 ${
-                        selectedCount > 0
-                          ? "bg-gradient-to-r from-red-500 to-orange-500 text-white shadow-lg hover:shadow-xl hover:from-red-600 hover:to-orange-600"
-                          : "bg-slate-200 text-slate-400 cursor-not-allowed"
-                      }`}
+                      className={`w-full py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-3 transition-all duration-300 ${
+ selectedCount > 0
+ ? "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white shadow-lg hover:shadow-xl hover:from-[#2B5BFF] hover:to-[#2B5BFF]"
+ : "bg-slate-200 text-slate-400 cursor-not-allowed"
+ }`}
                     >
                       <Play className="w-5 h-5" />
                       <span>
@@ -361,6 +364,7 @@ export default function PreviewPdfToPpt() {
       </div>
       {DailyLimitGate}
       {PremiumGateModal}
+          </div>
     </Layout>
   )
 }

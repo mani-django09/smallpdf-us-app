@@ -253,8 +253,9 @@ export default function PdfToPpt() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* Header Ad */}
-      <div className="bg-white px-4 pt-5">
+      <div className="px-4 pt-5">
         <div className="max-w-4xl mx-auto">
           <HeaderAd />
         </div>
@@ -301,35 +302,35 @@ export default function PdfToPpt() {
       `}</style>
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-br from-white via-red-50 to-orange-50 border-b border-red-200">
+      <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-[#F7F5F0] border-b border-[#14130F]/15">
         <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-            {t('pdfToPpt.heroTitle')} <span className="text-red-600">{t('pdfToPpt.heroOnlineFree')}</span>
+          <h1 className=" text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
+            {t('pdfToPpt.heroTitle')} <span className="text-[#2B5BFF]">{t('pdfToPpt.heroOnlineFree')}</span>
           </h1>
 
-          <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">
+          <p className=" text-base text-slate-600 max-w-2xl mx-auto mb-2">
             {t('pdfToPpt.heroSubtitle')}
           </p>
         </div>
       </div>
 
       {/* Upload Section */}
-      <div className="bg-gradient-to-br from-red-50 via-orange-50 to-red-50 py-8 px-4">
-        <div className="absolute top-0 left-0 w-64 h-64 bg-red-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-        <div className="absolute -bottom-8 right-20 w-64 h-64 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+      <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-8 px-4">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div className="absolute -bottom-8 right-20 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
         <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl border border-red-200 p-6">
+          <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
             {files.length > 0 ? (
               <>
                 {/* File Info */}
-                <div className="flex items-center justify-between mb-6 pb-6 border-b border-red-200">
+                <div className="flex items-center justify-between mb-6 pb-6 border-b border-[#14130F]/15">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center">
-                      <FileText className="w-7 h-7 text-red-600" />
+                    <div className="w-14 h-14 bg-[#F7F5F0] rounded-xl flex items-center justify-center">
+                      <FileText className="w-7 h-7 text-[#14130F]" />
                     </div>
                     <div>
-                      <p className="font-display text-lg font-semibold text-slate-900">
+                      <p className=" text-lg font-semibold text-[#14130F]">
                         {files.length} {files.length > 1 ? t('pdfToPpt.filesSelected') : t('pdfToPpt.fileSelected')}
                       </p>
                       <p className="text-sm text-slate-500">
@@ -339,10 +340,10 @@ export default function PdfToPpt() {
                   </div>
                   <button
                     onClick={() => setFiles([])}
-                    className="p-2.5 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2.5 hover:bg-[#FFDCDC] rounded-lg transition-colors"
                     title="Remove all files"
                   >
-                    <Trash2 className="w-5 h-5 text-red-500" />
+                    <Trash2 className="w-5 h-5 text-[#D6293E]" />
                   </button>
                 </div>
 
@@ -351,15 +352,15 @@ export default function PdfToPpt() {
                   {files.map((file) => (
                     <div
                       key={file.id}
-                      className="flex items-center justify-between p-3 bg-slate-50 rounded-xl group"
+                      className="flex items-center justify-between p-3 bg-[#F7F5F0] rounded-xl group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center flex-shrink-0">
                           <FileText className="w-5 h-5 text-white" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-body text-sm font-medium text-slate-800 truncate">{file.name}</p>
-                          <p className="font-body text-xs text-slate-500">{formatFileSize(file.size)}</p>
+                          <p className=" text-sm font-medium text-slate-800 truncate">{file.name}</p>
+                          <p className=" text-xs text-slate-500">{formatFileSize(file.size)}</p>
                         </div>
                       </div>
                       <button
@@ -367,7 +368,7 @@ export default function PdfToPpt() {
                           e.stopPropagation()
                           removeFile(file.id)
                         }}
-                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-all p-1"
+                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#D6293E] transition-all p-1"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -380,7 +381,7 @@ export default function PdfToPpt() {
                 {/* Convert Button */}
                 <button
                   onClick={handleConvert}
-                  className="w-full bg-red-600 text-white py-4 rounded-xl font-bold text-base hover:bg-red-700 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105"
+                  className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105"
                 >
                   <Presentation className="w-5 h-5" />
                   <span>{t('pdfToPpt.convertButton')}</span>
@@ -393,10 +394,10 @@ export default function PdfToPpt() {
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   className={`relative rounded-xl transition-all duration-300 ${
-                    isDragging
-                      ? "border-4 border-red-500 bg-red-50 scale-102 shadow-lg"
-                      : "border-3 border-dashed border-red-300 hover:border-red-400 hover:bg-red-50 hover:shadow-md"
-                  }`}
+ isDragging
+ ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg"
+ : "border-3 border-dashed border-[#14130F]/15 hover:border-[#14130F] hover:bg-[#F7F5F0] hover:shadow-md"
+ }`}
                   style={{ borderWidth: isDragging ? "4px" : "3px" }}
                 >
                   <input
@@ -411,22 +412,22 @@ export default function PdfToPpt() {
 
                   <div className="p-6 sm:p-10 text-center">
                     <div className="mb-3">
-                      <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-red-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                      <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                         <Presentation className="w-8 h-8 text-white animate-bounce-slow" />
                       </div>
                     </div>
 
-                    <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">
                       {isDragging ? t('pdfToPpt.dropHere') : t('pdfToPpt.uploadDropTitle')}
                     </h3>
-                    <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">
+                    <p className=" text-sm text-slate-500 mb-3 sm:mb-4">
                       {t('pdfToPpt.uploadDropSubtitle')}
                     </p>
 
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 bg-red-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-red-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                      className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                     >
                       <Upload className="w-5 h-5" />
                       <span>{t('pdfToPpt.chooseButton')}</span>
@@ -434,7 +435,7 @@ export default function PdfToPpt() {
 
                     <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                       <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3.5 h-3.5 text-red-600" />
+                        <CheckCircle className="w-3.5 h-3.5 text-[#14130F]" />
                         <span>{t('pdfToPpt.badgePdfFormat')}</span>
                       </div>
                       <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -444,7 +445,7 @@ export default function PdfToPpt() {
                       </div>
                       <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
                       <div className="flex items-center gap-1">
-                        <Zap className="w-3.5 h-3.5 text-orange-600" />
+                        <Zap className="w-3.5 h-3.5 text-[#14130F]" />
                         <span>{t('pdfToPpt.badgeInstant')}</span>
                       </div>
                     </div>
@@ -454,14 +455,14 @@ export default function PdfToPpt() {
             )}
 
             {error && (
-              <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+              <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
               </div>
             )}
 
             {files.length === 0 && (
-              <p className="text-center font-body text-sm text-slate-600 mt-5">
+              <p className="text-center text-sm text-slate-600 mt-5">
                 {t('pdfToPpt.uploadSupport')}
               </p>
             )}
@@ -473,10 +474,10 @@ export default function PdfToPpt() {
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t('pdfToPpt.stepsTitle')}
             </h2>
-            <p className="font-body text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className=" text-lg text-slate-600 max-w-2xl mx-auto">
               {t('pdfToPpt.stepsSubtitle')}
             </p>
           </div>
@@ -488,27 +489,27 @@ export default function PdfToPpt() {
                 icon: Upload,
                 title: t('pdfToPpt.step1Title'),
                 description: t('pdfToPpt.step1Desc'),
-                color: "from-red-500 to-red-600",
+                color: "from-[#14130F] to-[#14130F]",
               },
               {
                 step: "02",
                 icon: Layers,
                 title: t('pdfToPpt.step2Title'),
                 description: t('pdfToPpt.step2Desc'),
-                color: "from-red-600 to-orange-500",
+                color: "from-[#14130F] to-[#14130F]",
               },
               {
                 step: "03",
                 icon: Edit3,
                 title: t('pdfToPpt.step3Title'),
                 description: t('pdfToPpt.step3Desc'),
-                color: "from-orange-500 to-orange-600",
+                color: "from-[#14130F] to-[#14130F]",
               },
             ].map((item, i) => (
               <div key={i} className="relative group">
-                <div className="bg-slate-50 rounded-2xl p-8 h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                <div className="bg-[#F7F5F0] rounded-2xl p-8 h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
                   <div className="absolute -top-4 left-8">
-                    <span className="font-display text-6xl font-bold text-slate-100 group-hover:text-red-100 transition-colors">
+                    <span className=" text-6xl font-bold text-[#14130F]/15 group-hover:text-[#14130F] transition-colors">
                       {item.step}
                     </span>
                   </div>
@@ -519,8 +520,8 @@ export default function PdfToPpt() {
                     <item.icon className="w-8 h-8 text-white" />
                   </div>
 
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-3">{item.title}</h3>
-                  <p className="font-body text-slate-600">{item.description}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-3">{item.title}</h3>
+                  <p className=" text-slate-600">{item.description}</p>
                 </div>
 
                 {/* Connector Arrow */}
@@ -536,13 +537,13 @@ export default function PdfToPpt() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 sm:py-20 bg-slate-50">
+      <section className="py-16 sm:py-20 bg-[#F7F5F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t('pdfToPpt.featuresTitle')}
             </h2>
-            <p className="font-body text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className=" text-lg text-slate-600 max-w-2xl mx-auto">
               {t('pdfToPpt.featuresSubtitle')}
             </p>
           </div>
@@ -553,19 +554,19 @@ export default function PdfToPpt() {
                 icon: Edit3,
                 title: t('pdfToPpt.feature1Title'),
                 description: t('pdfToPpt.feature1Desc'),
-                color: "bg-red-600",
+                color: "bg-[#14130F]",
               },
               {
                 icon: Layers,
                 title: t('pdfToPpt.feature2Title'),
                 description: t('pdfToPpt.feature2Desc'),
-                color: "bg-orange-600",
+                color: "bg-[#14130F]",
               },
               {
                 icon: Image,
                 title: t('pdfToPpt.feature3Title'),
                 description: t('pdfToPpt.feature3Desc'),
-                color: "bg-pink-600",
+                color: "bg-[#14130F]",
               },
               {
                 icon: Zap,
@@ -577,13 +578,13 @@ export default function PdfToPpt() {
                 icon: Shield,
                 title: t('pdfToPpt.feature5Title'),
                 description: t('pdfToPpt.feature5Desc'),
-                color: "bg-green-600",
+                color: "bg-[#14130F]",
               },
               {
                 icon: Monitor,
                 title: t('pdfToPpt.feature6Title'),
                 description: t('pdfToPpt.feature6Desc'),
-                color: "bg-blue-600",
+                color: "bg-[#14130F]",
               },
             ].map((feature, i) => (
               <div
@@ -593,8 +594,8 @@ export default function PdfToPpt() {
                 <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-lg`}>
                   <feature.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
-                <p className="font-body text-slate-600 text-sm">{feature.description}</p>
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
+                <p className=" text-slate-600 text-sm">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -606,10 +607,10 @@ export default function PdfToPpt() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-6">
+              <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-6">
                 {t('pdfToPpt.whyConvertTitle')}
               </h2>
-              <p className="font-body text-lg text-slate-600 mb-8">
+              <p className=" text-lg text-slate-600 mb-8">
                 {t('pdfToPpt.whyConvertSubtitle')}
               </p>
 
@@ -623,41 +624,41 @@ export default function PdfToPpt() {
                   t('pdfToPpt.whyReason6'),
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
-                    <span className="font-body text-slate-700">{item}</span>
+                    <CheckCircle className="w-6 h-6 text-[#14130F] flex-shrink-0 mt-0.5" />
+                    <span className=" text-slate-700">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-3xl p-8">
+            <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] rounded-3xl p-8">
               <div className="text-center mb-6">
-                <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t('pdfToPpt.conversionFlowTitle')}</h3>
-                <p className="font-body text-slate-600 text-sm">{t('pdfToPpt.conversionFlowSubtitle')}</p>
+                <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t('pdfToPpt.conversionFlowTitle')}</h3>
+                <p className=" text-slate-600 text-sm">{t('pdfToPpt.conversionFlowSubtitle')}</p>
               </div>
 
               <div className="flex items-center justify-center gap-4">
                 <div className="bg-white p-6 rounded-2xl shadow-sm text-center flex-1">
-                  <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 bg-[#14130F] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <FileText className="w-8 h-8 text-white" />
                   </div>
-                  <span className="font-display font-bold text-slate-900">PDF</span>
-                  <p className="font-body text-xs text-slate-500 mt-1">{t('pdfToPpt.inputLabel')}</p>
+                  <span className=" font-bold text-[#14130F]">PDF</span>
+                  <p className=" text-xs text-slate-500 mt-1">{t('pdfToPpt.inputLabel')}</p>
                 </div>
 
-                <ArrowRight className="w-8 h-8 text-red-400 flex-shrink-0" />
+                <ArrowRight className="w-8 h-8 text-[#14130F] flex-shrink-0" />
 
                 <div className="bg-white p-6 rounded-2xl shadow-sm text-center flex-1">
-                  <div className="w-16 h-16 bg-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <div className="w-16 h-16 bg-[#14130F] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <Presentation className="w-8 h-8 text-white" />
                   </div>
-                  <span className="font-display font-bold text-slate-900">PPTX</span>
-                  <p className="font-body text-xs text-slate-500 mt-1">{t('pdfToPpt.outputLabel')}</p>
+                  <span className=" font-bold text-[#14130F]">PPTX</span>
+                  <p className=" text-xs text-slate-500 mt-1">{t('pdfToPpt.outputLabel')}</p>
                 </div>
               </div>
 
               <div className="mt-6 text-center">
-                <p className="font-body text-sm text-slate-600">
+                <p className=" text-sm text-slate-600">
                   {t('pdfToPpt.conversionFlowCompat')}
                 </p>
               </div>
@@ -670,8 +671,8 @@ export default function PdfToPpt() {
       <section className="py-16 sm:py-20 bg-white border-t border-slate-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">{t('pdfToPpt.diveTitle')}</h2>
-            <p className="font-body text-lg text-slate-600">{t('pdfToPpt.diveSubtitle')}</p>
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">{t('pdfToPpt.diveTitle')}</h2>
+            <p className=" text-lg text-slate-600">{t('pdfToPpt.diveSubtitle')}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -682,9 +683,9 @@ export default function PdfToPpt() {
               [t('pdfToPpt.dive5Title'), t('pdfToPpt.dive5Desc')],
               [t('pdfToPpt.dive6Title'), t('pdfToPpt.dive6Desc')],
             ].map(([title, desc], i) => (
-              <div key={i} className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
-                <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+              <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -692,13 +693,13 @@ export default function PdfToPpt() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-16 sm:py-20 bg-slate-50">
+      <section className="py-16 sm:py-20 bg-[#F7F5F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className=" text-3xl sm:text-4xl font-bold text-[#14130F] mb-4">
               {t('pdfToPpt.faqTitle')}
             </h2>
-            <p className="font-body text-lg text-slate-600">{t('pdfToPpt.faqSubtitle')}</p>
+            <p className=" text-lg text-slate-600">{t('pdfToPpt.faqSubtitle')}</p>
           </div>
 
           <div className="space-y-4">
@@ -708,16 +709,16 @@ export default function PdfToPpt() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
                 >
-                  <span className="font-display font-semibold text-slate-900 pr-4">{faq.q}</span>
+                  <span className=" font-semibold text-[#14130F] pr-4">{faq.q}</span>
                   {openFaq === i ? (
-                    <ChevronUp className="w-5 h-5 text-red-600 flex-shrink-0" />
+                    <ChevronUp className="w-5 h-5 text-[#14130F] flex-shrink-0" />
                   ) : (
                     <ChevronDown className="w-5 h-5 text-slate-400 flex-shrink-0" />
                   )}
                 </button>
                 {openFaq === i && (
                   <div className="px-6 pb-6">
-                    <p className="font-body text-slate-600">{faq.a}</p>
+                    <p className=" text-slate-600">{faq.a}</p>
                   </div>
                 )}
               </div>
@@ -727,24 +728,24 @@ export default function PdfToPpt() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 bg-gradient-to-br from-red-500 via-red-600 to-orange-600">
+      <section className="py-16 sm:py-20 bg-gradient-to-br from-[#14130F] via-[#14130F] to-[#14130F]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
+          <h2 className=" text-3xl sm:text-4xl font-bold text-white mb-4">
             {t('pdfToPpt.ctaTitle')}
           </h2>
-          <p className="font-body text-lg text-red-100 mb-8 max-w-2xl mx-auto">
+          <p className=" text-lg text-white/75 mb-8 max-w-2xl mx-auto">
             {t('pdfToPpt.ctaSubtitle')}
           </p>
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-3 bg-white text-red-600 px-8 py-4 rounded-xl font-display font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
+            className="inline-flex items-center gap-3 bg-white text-[#14130F] px-8 py-4 rounded-xl font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
           >
             <Upload className="w-6 h-6" />
             <span>{t('pdfToPpt.ctaButton')}</span>
           </button>
 
-          <p className="font-body text-sm text-red-200 mt-6">
+          <p className=" text-sm text-white/75 mt-6">
             {t('pdfToPpt.ctaNote')}
           </p>
         </div>
@@ -754,40 +755,41 @@ export default function PdfToPpt() {
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl font-bold text-slate-900 mb-4">{t('pdfToPpt.relatedToolsTitle')}</h2>
-            <p className="font-body text-slate-600">{t('pdfToPpt.relatedToolsSubtitle')}</p>
+            <h2 className=" text-3xl font-bold text-[#14130F] mb-4">{t('pdfToPpt.relatedToolsTitle')}</h2>
+            <p className=" text-slate-600">{t('pdfToPpt.relatedToolsSubtitle')}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { name: t('pdfToPpt.relatedTool1'), href: "/ppt-to-pdf", icon: Presentation, color: "bg-orange-600" },
-              { name: t('pdfToPpt.relatedTool2'), href: "/pdf-to-word", icon: FileText, color: "bg-blue-600" },
-              { name: t('pdfToPpt.relatedTool3'), href: "/pdf-to-excel", icon: FileCheck, color: "bg-green-600" },
-              { name: t('pdfToPpt.relatedTool4'), href: "/merge-pdf", icon: Layers, color: "bg-purple-600" },
+              { name: t('pdfToPpt.relatedTool1'), href: "/ppt-to-pdf", icon: Presentation, color: "bg-[#14130F]" },
+              { name: t('pdfToPpt.relatedTool2'), href: "/pdf-to-word", icon: FileText, color: "bg-[#14130F]" },
+              { name: t('pdfToPpt.relatedTool3'), href: "/pdf-to-excel", icon: FileCheck, color: "bg-[#14130F]" },
+              { name: t('pdfToPpt.relatedTool4'), href: "/merge-pdf", icon: Layers, color: "bg-[#14130F]" },
               { name: t('pdfToPpt.relatedTool5'), href: "/compress-pdf", icon: Zap, color: "bg-amber-500" },
-              { name: t('pdfToPpt.relatedTool6'), href: "/pdf-to-jpg", icon: Image, color: "bg-pink-600" },
+              { name: t('pdfToPpt.relatedTool6'), href: "/pdf-to-jpg", icon: Image, color: "bg-[#14130F]" },
             ].map((tool) => (
               // router.href() translates the EN path to the correct localized URL
               // e.g. /ppt-to-pdf → /de/ppt-in-pdf for German users
               <a
                 key={tool.name}
                 href={router.href(tool.href)}
-                className="group p-4 bg-slate-50 rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 text-center"
+                className="group p-4 bg-[#F7F5F0] rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 text-center"
               >
                 <div
                   className={`w-12 h-12 ${tool.color} rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md group-hover:scale-110 transition-transform`}
                 >
                   <tool.icon className="w-6 h-6 text-white" />
                 </div>
-                <span className="font-display text-sm font-semibold text-slate-900">{tool.name}</span>
+                <span className=" text-sm font-semibold text-[#14130F]">{tool.name}</span>
               </a>
             ))}
           </div>
         </div>
       </section>
-      <RelatedTools current="pdf-to-ppt" />
+      <RelatedTools look="home" current="pdf-to-ppt" />
       {PremiumGateModal}
       {BatchGateModal}
+          </div>
     </Layout>
   )
 }

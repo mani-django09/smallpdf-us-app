@@ -338,8 +338,9 @@ export default function SplitPdf() {
         title="Split PDF - Extract Pages Online"
         description="Pull out exactly the pages you need from any PDF document."
       >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
+        <div className="px-4 pt-5">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
@@ -405,24 +406,24 @@ export default function SplitPdf() {
               className="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl animate-fade-in"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-blue-600 px-6 py-4 flex items-center justify-between">
+              <div className="bg-[#14130F] px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
-                    <FileText className="w-5 h-5 text-blue-600" />
+                    <FileText className="w-5 h-5 text-[#14130F]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-white">Page {previewModal.pageIndex}</h3>
-                    <p className="text-sm text-blue-100">{file?.name}</p>
+                    <h3 className=" font-semibold text-white">Page {previewModal.pageIndex}</h3>
+                    <p className="text-sm text-white/75">{file?.name}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setPreviewModal({ open: false, pageIndex: null, image: null })}
-                  className="p-2 hover:bg-blue-700 rounded-lg transition-colors"
+                  className="p-2 hover:bg-[#2B5BFF] rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5 text-white" />
                 </button>
               </div>
-              <div className="p-6 bg-blue-50">
+              <div className="p-6 bg-[#F7F5F0]">
                 <img src={previewModal.image} alt={`Page ${previewModal.pageIndex}`} className="w-full rounded-lg shadow-lg" />
               </div>
             </div>
@@ -430,62 +431,62 @@ export default function SplitPdf() {
         )}
 
         {/* Hero Section */}
-        <div className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 border-b border-blue-200">
+        <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-[#F7F5F0] border-b border-[#14130F]/15">
           <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-              {t("splitPdf.heroTitle")} <span className="text-blue-600">{t("splitPdf.heroOnlineFree")}</span>
+            <h1 className=" text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
+              {t("splitPdf.heroTitle")} <span className="text-[#2B5BFF]">{t("splitPdf.heroOnlineFree")}</span>
             </h1>
 
-            <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">
+            <p className=" text-base text-slate-600 max-w-2xl mx-auto mb-2">
               {t("splitPdf.heroSubtitle")}
             </p>
           </div>
         </div>
 
         {/* Upload Section */}
-        <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-50 py-8 px-4">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-          <div className="absolute -bottom-8 right-20 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-8 px-4">
+          <div className="absolute top-0 left-0 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+          <div className="absolute -bottom-8 right-20 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl border border-blue-200 p-6">
+            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
               {isProcessing ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
-                    <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
-                    <Scissors className="absolute inset-0 m-auto w-6 h-6 text-blue-600" />
+                    <Scissors className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t("splitPdf.loadingExtracting")}</h3>
-                  <p className="font-body text-sm text-slate-600">
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("splitPdf.loadingExtracting")}</h3>
+                  <p className=" text-sm text-slate-600">
                     {t("splitPdf.loadingPreparingPages").replace("{count}", selectedPages.length).replace("{plural}", "")}
                   </p>
                   <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-blue-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-blue-600 h-full rounded-full animate-loading-bar"></div>
+                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
+                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
                     </div>
                   </div>
                 </div>
               ) : loadingPages ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
-                    <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
-                    <FileText className="absolute inset-0 m-auto w-6 h-6 text-blue-600" />
+                    <FileText className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t("splitPdf.loadingReadingPdf")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("splitPdf.loadingPages")}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("splitPdf.loadingReadingPdf")}</h3>
+                  <p className=" text-sm text-slate-600">{t("splitPdf.loadingPages")}</p>
                 </div>
               ) : file && pages.length > 0 ? (
                 <>
                   {/* File Info */}
-                  <div className="flex items-center justify-between mb-6 pb-6 border-b border-blue-200">
+                  <div className="flex items-center justify-between mb-6 pb-6 border-b border-[#14130F]/15">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <FileText className="w-7 h-7 text-blue-600" />
+                      <div className="w-14 h-14 bg-[#F7F5F0] rounded-xl flex items-center justify-center">
+                        <FileText className="w-7 h-7 text-[#14130F]" />
                       </div>
                       <div>
-                        <p className="font-display text-lg font-semibold text-slate-900">{file.name}</p>
+                        <p className=" text-lg font-semibold text-[#14130F]">{file.name}</p>
                         <p className="text-sm text-slate-500">
                           {file.pageCount} {t("splitPdf.fileInfoPages")} • {(file.size / 1024 / 1024).toFixed(2)} {t("splitPdf.fileInfoMb")}
                         </p>
@@ -493,16 +494,16 @@ export default function SplitPdf() {
                     </div>
                     <button
                       onClick={removeFile}
-                      className="p-2.5 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2.5 hover:bg-[#FFDCDC] rounded-lg transition-colors"
                       title="Remove file"
                     >
-                      <Trash2 className="w-5 h-5 text-red-500" />
+                      <Trash2 className="w-5 h-5 text-[#D6293E]" />
                     </button>
                   </div>
 
                   {/* Selection Controls */}
                   <div className="flex flex-wrap items-center gap-4 mb-5">
-                    <span className="font-display text-base font-semibold text-slate-700">
+                    <span className=" text-base font-semibold text-slate-700">
                       {t("splitPdf.pagesSelected")
                         .replace("{selected}", selectedPages.length)
                         .replace("{total}", pages.length)}
@@ -510,7 +511,7 @@ export default function SplitPdf() {
                     <div className="flex gap-2 ml-auto">
                       <button
                         onClick={selectAllPages}
-                        className="px-4 py-2 text-sm font-medium bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+                        className="px-4 py-2 text-sm font-medium bg-[#F7F5F0] text-[#14130F] rounded-lg hover:bg-[#F7F5F0] transition-colors"
                       >
                         {t("splitPdf.selectAll")}
                       </button>
@@ -524,16 +525,16 @@ export default function SplitPdf() {
                   </div>
 
                   {/* Page Grid */}
-                  <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 max-h-[400px] overflow-y-auto p-2 mb-6 bg-blue-50 rounded-xl">
+                  <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 max-h-[400px] overflow-y-auto p-2 mb-6 bg-[#F7F5F0] rounded-xl">
                     {pages.map((page) => (
                       <div
                         key={page.pageNumber}
                         onClick={() => togglePageSelection(page.pageNumber)}
                         className={`relative group cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
-                          selectedPages.includes(page.pageNumber)
-                            ? "border-blue-500 shadow-lg ring-2 ring-blue-200"
-                            : "border-blue-200 hover:border-blue-300"
-                        }`}
+ selectedPages.includes(page.pageNumber)
+ ? "border-[#14130F] shadow-lg ring-2 ring-[#14130F]/15"
+ : "border-[#14130F]/15 hover:border-[#14130F]/15"
+ }`}
                       >
                         <div className="aspect-[3/4] bg-white">
                           {page.thumbnail ? (
@@ -543,23 +544,23 @@ export default function SplitPdf() {
                               className="w-full h-full object-cover object-top"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100">
-                              <span className="text-xl font-bold text-blue-300">{page.pageNumber}</span>
+                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0]">
+                              <span className="text-xl font-bold text-white/75">{page.pageNumber}</span>
                             </div>
                           )}
 
                           <div
                             className={`absolute inset-0 transition-all ${
-                              selectedPages.includes(page.pageNumber) ? "bg-blue-600/20" : "bg-black/0 group-hover:bg-black/5"
-                            }`}
+ selectedPages.includes(page.pageNumber) ? "bg-white/10" : "bg-black/0 group-hover:bg-black/5"
+ }`}
                           />
 
                           <div
                             className={`absolute top-1 left-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
-                              selectedPages.includes(page.pageNumber)
-                                ? "bg-blue-600 border-blue-600"
-                                : "bg-white/90 border-blue-300"
-                            }`}
+ selectedPages.includes(page.pageNumber)
+ ? "bg-[#14130F] border-[#14130F]"
+ : "bg-white/90 border-[#14130F]/15"
+ }`}
                           >
                             {selectedPages.includes(page.pageNumber) && <CheckCircle2 className="w-3 h-3 text-white" />}
                           </div>
@@ -580,8 +581,8 @@ export default function SplitPdf() {
 
                         <div
                           className={`text-center py-1 text-xs font-medium ${
-                            selectedPages.includes(page.pageNumber) ? "bg-blue-100 text-blue-700" : "bg-blue-50 text-slate-600"
-                          }`}
+ selectedPages.includes(page.pageNumber) ? "bg-[#F7F5F0] text-[#14130F]" : "bg-[#F7F5F0] text-slate-600"
+ }`}
                         >
                           {page.pageNumber}
                         </div>
@@ -593,7 +594,7 @@ export default function SplitPdf() {
                   <button
                     onClick={handleContinue}
                     disabled={selectedPages.length === 0}
-                    className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
+                    className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
                   >
                     <Scissors className="w-5 h-5" />
                     <span>
@@ -611,10 +612,10 @@ export default function SplitPdf() {
                     onDragOver={handleDrag}
                     onDrop={handleDrop}
                     className={`relative rounded-xl transition-all duration-300 ${
-                      dragActive
-                        ? "border-4 border-blue-500 bg-blue-50 scale-102 shadow-lg"
-                        : "border-3 border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50 hover:shadow-md"
-                    }`}
+ dragActive
+ ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg"
+ : "border-3 border-dashed border-[#14130F]/15 hover:border-[#14130F] hover:bg-[#F7F5F0] hover:shadow-md"
+ }`}
                     style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input
@@ -629,22 +630,22 @@ export default function SplitPdf() {
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
-                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                           <Scissors className="w-8 h-8 text-white animate-bounce-slow" />
                         </div>
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h3 className=" text-xl font-bold text-[#14130F] mb-2">
                         {dragActive ? t("splitPdf.uploadDropActive") : t("splitPdf.uploadDropIdle")}
                       </h3>
-                      <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">
+                      <p className=" text-sm text-slate-500 mb-3 sm:mb-4">
                         {t("splitPdf.uploadSubtitle")}
                       </p>
 
                       <button
                         type="button"
                         onClick={handleButtonClick}
-                        className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                        className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                       >
                         <Upload className="w-5 h-5" />
                         <span>{t("splitPdf.uploadButton")}</span>
@@ -652,7 +653,7 @@ export default function SplitPdf() {
 
                       <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                         <div className="flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#14130F]" />
                           <span>{t("splitPdf.uploadBadgePdf")}</span>
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -662,7 +663,7 @@ export default function SplitPdf() {
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
                         <div className="flex items-center gap-1">
-                          <Zap className="w-3.5 h-3.5 text-indigo-600" />
+                          <Zap className="w-3.5 h-3.5 text-[#14130F]" />
                           <span>{t("splitPdf.uploadBadgeInstant")}</span>
                         </div>
                       </div>
@@ -672,9 +673,9 @@ export default function SplitPdf() {
               )}
 
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+                <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
                 </div>
               )}
 
@@ -686,8 +687,8 @@ export default function SplitPdf() {
         <div className="bg-white py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("splitPdf.featuresTitle")}</h2>
-              <p className="font-body text-slate-600 max-w-3xl mx-auto">
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("splitPdf.featuresTitle")}</h2>
+              <p className=" text-slate-600 max-w-3xl mx-auto">
                 {t("splitPdf.featuresSubtitle")}
               </p>
             </div>
@@ -727,9 +728,9 @@ export default function SplitPdf() {
               ].map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-gradient-to-br from-white to-blue-50 p-6 rounded-2xl border border-blue-200 hover:shadow-lg transition-all duration-300"
+                  className="bg-gradient-to-br from-white to-[#F7F5F0] p-6 rounded-2xl border border-[#14130F]/15 hover:shadow-lg transition-all duration-300"
                 >
-                  <div className="w-14 h-14 bg-blue-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                  <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center mb-4 shadow-lg">
                     <svg
                       className="w-7 h-7 text-white"
                       fill="none"
@@ -740,8 +741,8 @@ export default function SplitPdf() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
                 </div>
               ))}
             </div>
@@ -749,11 +750,11 @@ export default function SplitPdf() {
         </div>
 
         {/* How It Works */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] py-12 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("splitPdf.stepsTitle")}</h2>
-              <p className="font-body text-slate-600">{t("splitPdf.stepsSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("splitPdf.stepsTitle")}</h2>
+              <p className=" text-slate-600">{t("splitPdf.stepsSubtitle")}</p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
@@ -762,30 +763,30 @@ export default function SplitPdf() {
                   step: "1",
                   title: t("splitPdf.step1Title"),
                   desc: t("splitPdf.step1Desc"),
-                  color: "bg-blue-600",
+                  color: "bg-[#14130F]",
                 },
                 {
                   step: "2",
                   title: t("splitPdf.step2Title"),
                   desc: t("splitPdf.step2Desc"),
-                  color: "bg-indigo-600",
+                  color: "bg-[#14130F]",
                 },
                 {
                   step: "3",
                   title: t("splitPdf.step3Title"),
                   desc: t("splitPdf.step3Desc"),
-                  color: "bg-blue-700",
+                  color: "bg-[#14130F]",
                 },
               ].map((item) => (
                 <div key={item.step} className="relative">
-                  <div className="bg-white p-6 rounded-2xl border-2 border-blue-200 hover:border-blue-400 transition-all duration-300 h-full">
+                  <div className="bg-white p-6 rounded-2xl border-2 border-[#14130F]/15 hover:border-[#14130F] transition-all duration-300 h-full">
                     <div
-                      className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center text-white font-display text-2xl font-bold mb-4 shadow-lg`}
+                      className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center text-white text-2xl font-bold mb-4 shadow-lg`}
                     >
                       {item.step}
                     </div>
-                    <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{item.title}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -794,11 +795,11 @@ export default function SplitPdf() {
         </div>
 
         {/* Deep-dive — unique, tool-specific content (not shared boilerplate) */}
-        <div className="bg-slate-50 py-12 px-4 border-t border-slate-100">
+        <div className="bg-[#F7F5F0] py-12 px-4 border-t border-slate-100">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("splitPdf.diveTitle")}</h2>
-              <p className="font-body text-slate-600">{t("splitPdf.diveSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("splitPdf.diveTitle")}</h2>
+              <p className=" text-slate-600">{t("splitPdf.diveSubtitle")}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -810,8 +811,8 @@ export default function SplitPdf() {
                 [t("splitPdf.dive6Title"), t("splitPdf.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -822,30 +823,30 @@ export default function SplitPdf() {
         <div className="bg-white py-12 px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("splitPdf.faqTitle")}</h2>
-              <p className="font-body text-slate-600">{t("splitPdf.faqSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("splitPdf.faqTitle")}</h2>
+              <p className=" text-slate-600">{t("splitPdf.faqSubtitle")}</p>
             </div>
 
             <div className="space-y-4">
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-gradient-to-r from-white to-blue-50 border border-blue-200 rounded-xl overflow-hidden"
+                  className="bg-gradient-to-r from-white to-[#F7F5F0] border border-[#14130F]/15 rounded-xl overflow-hidden"
                 >
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-blue-50 transition-colors"
+                    className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <h3 className="font-display text-base font-semibold text-slate-900 pr-4">{faq.question}</h3>
+                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{faq.question}</h3>
                     <ChevronDown
-                      className={`w-5 h-5 text-blue-600 flex-shrink-0 transition-transform duration-300 ${
-                        openFaq === index ? "rotate-180" : ""
-                      }`}
+                      className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
+ openFaq === index ? "rotate-180" : ""
+ }`}
                     />
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className="font-body text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
                     </div>
                   )}
                 </div>
@@ -855,20 +856,20 @@ export default function SplitPdf() {
         </div>
 
         {/* SEO Content */}
-        <div className="bg-blue-50 py-12 px-4 border-t border-blue-200">
+        <div className="bg-[#F7F5F0] py-12 px-4 border-t border-[#14130F]/15">
           <div className="max-w-4xl mx-auto">
             <div className="prose prose-slate max-w-none">
-              <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">{t("splitPdf.seoSection1Title")}</h2>
-              <p className="font-body text-slate-700 mb-4">
+              <h2 className=" text-2xl font-bold text-[#14130F] mb-4">{t("splitPdf.seoSection1Title")}</h2>
+              <p className=" text-slate-700 mb-4">
                 {t("splitPdf.seoSection1Para1")}
               </p>
-              <p className="font-body text-slate-700 mb-4">
+              <p className=" text-slate-700 mb-4">
                 {t("splitPdf.seoSection1Para2")}
               </p>
-              <h3 className="font-display text-xl font-bold text-slate-900 mb-3 mt-6">
+              <h3 className=" text-xl font-bold text-[#14130F] mb-3 mt-6">
                 {t("splitPdf.seoSection2Title")}
               </h3>
-              <p className="font-body text-slate-700">
+              <p className=" text-slate-700">
                 {t("splitPdf.seoSection2Para")}
               </p>
             </div>
@@ -876,23 +877,24 @@ export default function SplitPdf() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-br from-blue-600 to-indigo-600 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#14130F] to-[#14130F] py-12 px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">{t("splitPdf.ctaTitle")}</h2>
-            <p className="font-body text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+            <h2 className=" text-3xl md:text-4xl font-bold text-white mb-4">{t("splitPdf.ctaTitle")}</h2>
+            <p className=" text-lg text-white/75 mb-8 max-w-2xl mx-auto">
               {t("splitPdf.ctaSubtitle")}
             </p>
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-2 bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
+              className="inline-flex items-center gap-2 bg-white text-[#14130F] px-8 py-4 rounded-xl font-bold text-lg hover:bg-[#F7F5F0] transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
             >
               <Scissors className="w-5 h-5" />
               <span>{t("splitPdf.ctaButton")}</span>
             </button>
           </div>
         </div>
-        <RelatedTools current="split-pdf" />
-      </Layout>
+        <RelatedTools look="home" current="split-pdf" />
+            </div>
+    </Layout>
       {PremiumGateModal}
       {BatchGateModal}
     </>

@@ -431,22 +431,25 @@ export default function PreviewPdfToExcel() {
   if (filesData.length === 0) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t.pageTitle} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-blue-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-blue-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-blue-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t.previewLoadingText}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t.pageTitle}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex=true — preview is a transient post-upload page with no static content for search engines */}
       <SEOHead title={t.pageTitle} noIndex={true} />
       <style jsx global>{`
@@ -456,33 +459,33 @@ export default function PreviewPdfToExcel() {
       `}</style>
 
       {/* Header */}
-      <div className="py-6 bg-slate-50 border-b border-slate-200">
+      <div className="py-6 bg-[#F7F5F0] border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.push("/pdf-to-excel")}
-                className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
+                className="flex items-center gap-2 text-slate-600 hover:text-[#14130F] transition-colors"
               >
                 <ArrowLeft className="w-5 h-5" />
-                <span className="font-body text-sm font-medium">{t.previewChangeFile}</span>
+                <span className=" text-sm font-medium">{t.previewChangeFile}</span>
               </button>
             </div>
-            <h1 className="font-display text-xl font-bold text-slate-900">{t.previewHeader}</h1>
+            <h1 className=" text-xl font-extrabold tracking-tight text-[#14130F]">{t.previewHeader}</h1>
             <div className="w-24" />
           </div>
         </div>
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="bg-[#F7F5F0] px-4 sm:px-6 lg:px-8 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-8">
+      <div className="bg-[#F7F5F0] min-h-screen py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -490,17 +493,17 @@ export default function PreviewPdfToExcel() {
             <div className="lg:col-span-2">
               <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
                 {/* Panel Header */}
-                <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div className="px-6 py-4 border-b border-slate-100 bg-[#F7F5F0] flex items-center justify-between">
                   <div>
-                    <h2 className="font-display text-lg font-semibold text-slate-900">
+                    <h2 className=" text-lg font-semibold text-[#14130F]">
                       {t.previewFilesTitle}
                     </h2>
-                    <p className="font-body text-sm text-slate-500">{t.previewFilesSubtitle}</p>
+                    <p className=" text-sm text-slate-500">{t.previewFilesSubtitle}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setSelectedFiles(filesData.map((f) => f.id))}
-                      className="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                      className="text-xs font-medium text-[#14130F] hover:text-[#14130F] transition-colors"
                     >
                       {t.previewSelectAll}
                     </button>
@@ -519,36 +522,36 @@ export default function PreviewPdfToExcel() {
                     <div
                       key={file.id}
                       className={`p-4 flex items-center gap-4 transition-colors ${
-                        selectedFiles.includes(file.id) ? "bg-blue-50/50" : "hover:bg-slate-50"
-                      }`}
+ selectedFiles.includes(file.id) ? "bg-[#F7F5F0]/50" : "hover:bg-slate-50"
+ }`}
                     >
                       <label className="flex items-center cursor-pointer">
                         <input
                           type="checkbox"
                           checked={selectedFiles.includes(file.id)}
                           onChange={() => toggleFileSelection(file.id)}
-                          className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-5 h-5 rounded border-slate-300 text-[#14130F] focus:ring-[#14130F] cursor-pointer"
                         />
                       </label>
 
                       <div className="relative flex-shrink-0">
-                        <div className="w-14 h-14 bg-red-600 rounded-xl flex items-center justify-center shadow-md">
+                        <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center shadow-md">
                           <FileText className="w-7 h-7 text-white" />
                         </div>
-                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-600 rounded-md flex items-center justify-center">
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#14130F] rounded-md flex items-center justify-center">
                           <FileSpreadsheet className="w-3 h-3 text-white" />
                         </div>
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="font-body font-medium text-slate-900 truncate">{file.name}</p>
+                        <p className=" font-medium text-[#14130F] truncate">{file.name}</p>
                         <div className="flex items-center gap-3 mt-1">
-                          <span className="font-body text-sm text-slate-500">{formatFileSize(file.size)}</span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+                          <span className=" text-sm text-slate-500">{formatFileSize(file.size)}</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#F7F5F0] text-[#14130F]">
                             PDF
                           </span>
                           <span className="text-slate-300">→</span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#D5F1DE] text-[#0F8F4F]">
                             XLSX
                           </span>
                         </div>
@@ -556,7 +559,7 @@ export default function PreviewPdfToExcel() {
 
                       <button
                         onClick={() => removeFile(file.id)}
-                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                        className="p-2 text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC] rounded-lg transition-all"
                         title={t.previewRemoveFile}
                       >
                         <Trash2 className="w-5 h-5" />
@@ -566,20 +569,20 @@ export default function PreviewPdfToExcel() {
                 </div>
 
                 {/* Convert Button */}
-                <div className="p-6 bg-slate-50 border-t border-slate-100">
+                <div className="p-6 bg-[#F7F5F0] border-t border-slate-100">
                   {converting ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="font-body text-sm font-medium text-slate-700">{stage}</span>
-                        <span className="font-display font-semibold text-blue-600">{progress}%</span>
+                        <span className=" text-sm font-medium text-slate-700">{stage}</span>
+                        <span className=" font-semibold text-[#14130F]">{progress}%</span>
                       </div>
                       <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500 ease-out"
+                          className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] rounded-full transition-all duration-500 ease-out"
                           style={{ width: `${progress}%` }}
                         ></div>
                       </div>
-                      <p className="font-body text-xs text-slate-500 text-center">{t.previewWaitText}</p>
+                      <p className=" text-xs text-slate-500 text-center">{t.previewWaitText}</p>
                       <div className="flex justify-center">
                         <LoadingPromo />
                       </div>
@@ -587,18 +590,18 @@ export default function PreviewPdfToExcel() {
                   ) : (
                     <>
                     {error && (
-                      <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-800 text-sm rounded-lg p-3">
+                      <div role="alert" className="mb-3 bg-[#FFDCDC] border border-[#D6293E]/30 text-[#D6293E] text-sm rounded-lg p-3">
                         {error}
                       </div>
                     )}
                     <button
                       onClick={handleConvert}
                       disabled={selectedCount === 0}
-                      className={`w-full py-4 rounded-xl font-display font-semibold text-lg flex items-center justify-center gap-3 transition-all duration-300 ${
-                        selectedCount > 0
-                          ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-indigo-700"
-                          : "bg-slate-200 text-slate-400 cursor-not-allowed"
-                      }`}
+                      className={`w-full py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-3 transition-all duration-300 ${
+ selectedCount > 0
+ ? "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white shadow-lg hover:shadow-xl hover:from-[#2B5BFF] hover:to-[#2B5BFF]"
+ : "bg-slate-200 text-slate-400 cursor-not-allowed"
+ }`}
                     >
                       <Play className="w-5 h-5" />
                       <span>
@@ -631,6 +634,7 @@ export default function PreviewPdfToExcel() {
       </div>
       {DailyLimitGate}
       {PremiumGateModal}
+          </div>
     </Layout>
   )
 }

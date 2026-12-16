@@ -222,6 +222,7 @@ export default function PreviewUnlockPdf() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={`${t("unlockPdf.previewTitle")} | SmallPDF.us`} noIndex={true} />
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-8 px-4">
         <div className="max-w-6xl mx-auto">
@@ -245,7 +246,7 @@ export default function PreviewUnlockPdf() {
             <div className="bg-white rounded-xl shadow-lg p-5 border border-slate-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900 mb-1">
+                  <h1 className="text-2xl font-extrabold tracking-tight text-[#14130F] mb-1">
                     {t("unlockPdf.previewTitle")}
                   </h1>
                   <p className="text-slate-600">
@@ -254,7 +255,7 @@ export default function PreviewUnlockPdf() {
                 </div>
 
                 <div className="hidden md:block">
-                  <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+                  <div className="w-14 h-14 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg">
                     <Unlock className="w-7 h-7 text-white" />
                   </div>
                 </div>
@@ -271,15 +272,15 @@ export default function PreviewUnlockPdf() {
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0">
-                    <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-                      <FileText className="w-6 h-6 text-red-600" />
+                    <div className="w-12 h-12 bg-[#F7F5F0] rounded-lg flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-[#14130F]" />
                     </div>
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-slate-900 truncate mb-1">{file.name}</h3>
+                        <h3 className="font-semibold text-[#14130F] truncate mb-1">{file.name}</h3>
                         <div className="flex items-center gap-3 text-sm text-slate-600">
                           <span>{formatFileSize(file.size)}</span>
                           <span className="text-slate-400">•</span>
@@ -292,7 +293,7 @@ export default function PreviewUnlockPdf() {
 
                       <button
                         onClick={() => removeFile(file.id)}
-                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC] rounded-lg transition-colors"
                         title={t("unlockPdf.previewRemoveTitle")}
                       >
                         <Trash2 className="w-5 h-5" />
@@ -310,13 +311,13 @@ export default function PreviewUnlockPdf() {
                           value={passwords[file.id] || ""}
                           onChange={(e) => handlePasswordChange(file.id, e.target.value)}
                           placeholder={t("unlockPdf.previewPasswordPlaceholder")}
-                          className="w-full px-4 py-2.5 pl-10 border-2 border-slate-300 rounded-lg focus:border-amber-500 focus:outline-none text-slate-900"
+                          className="w-full px-4 py-2.5 pl-10 border-2 border-slate-300 rounded-lg focus:border-amber-500 focus:outline-none text-[#14130F]"
                           disabled={unlocking}
                         />
                         <Key className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
                       </div>
                       {errors[file.id] && (
-                        <div className="flex items-center gap-2 text-sm text-red-600">
+                        <div className="flex items-center gap-2 text-sm text-[#D6293E]">
                           <AlertTriangle className="w-4 h-4" />
                           <span>{errors[file.id]}</span>
                         </div>
@@ -335,11 +336,11 @@ export default function PreviewUnlockPdf() {
           {unlocking && (
             <div className="bg-white rounded-xl shadow-lg p-5 border-2 border-amber-200 mb-6">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg animate-pulse">
+                <div className="w-12 h-12 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg animate-pulse">
                   <Unlock className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-slate-900 mb-1">{stage}</h3>
+                  <h3 className="font-bold text-[#14130F] mb-1">{stage}</h3>
                   <div className="flex items-center gap-3 text-sm text-slate-600">
                     <span className="font-semibold">{progress}%</span>
                     <span className="text-slate-400">•</span>
@@ -350,7 +351,7 @@ export default function PreviewUnlockPdf() {
 
               <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full transition-all duration-500 ease-out shadow-lg"
+                  className="bg-gradient-to-r from-amber-500 to-[#14130F] h-full rounded-full transition-all duration-500 ease-out shadow-lg"
                   style={{ width: `${progress}%` }}
                 ></div>
               </div>
@@ -362,7 +363,7 @@ export default function PreviewUnlockPdf() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-6 text-sm text-slate-600">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-green-600" />
+                  <Shield className="w-5 h-5 text-[#0F8F4F]" />
                   <span>{t("unlockPdf.previewSecureLabel")}</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -370,7 +371,7 @@ export default function PreviewUnlockPdf() {
                   <span>{t("unlockPdf.previewFastLabel")}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-600" />
+                  <Clock className="w-5 h-5 text-[#14130F]" />
                   <span>{t("unlockPdf.previewAutoDeleteLabel")}</span>
                 </div>
               </div>
@@ -378,11 +379,11 @@ export default function PreviewUnlockPdf() {
               <button
                 onClick={handleUnlock}
                 disabled={unlocking || filesData.length === 0}
-                className={`inline-flex items-center gap-3 px-7 py-3 rounded-lg font-bold transition-all shadow-xl ${
-                  unlocking || filesData.length === 0
-                    ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                    : "bg-gradient-to-r from-amber-600 to-orange-600 text-white hover:from-amber-700 hover:to-orange-700 hover:shadow-2xl"
-                }`}
+                className={`inline-flex items-center gap-3 px-7 py-3 rounded-full font-bold transition-all shadow-xl ${
+ unlocking || filesData.length === 0
+ ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+ : "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-2xl"
+ }`}
               >
                 <Unlock className="w-5 h-5" />
                 <span>
@@ -411,6 +412,7 @@ export default function PreviewUnlockPdf() {
         </div>
       </div>
       {DailyLimitGate}
+          </div>
     </Layout>
   )
 }

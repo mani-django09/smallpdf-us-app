@@ -184,7 +184,8 @@ export default function DownloadPage() {
       <>
         <SEOHead title={t("wordToPdf.download.layoutTitle")} noIndex={true} />
         <Layout>
-          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
+          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-slate-100">
             <div className="text-center">
               <div className="relative w-12 h-12 mx-auto mb-4">
                 <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -193,7 +194,8 @@ export default function DownloadPage() {
               <p className="text-slate-600 font-medium text-sm">{t("wordToPdf.download.loading")}</p>
             </div>
           </div>
-        </Layout>
+              </div>
+    </Layout>
       </>
     )
   }
@@ -209,8 +211,8 @@ export default function DownloadPage() {
         title={t("wordToPdf.download.layoutTitle")}
         description={t("wordToPdf.download.layoutDesc")}
       >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
         
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
@@ -262,24 +264,24 @@ export default function DownloadPage() {
         }
         
         .success-gradient {
-          background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+          background: #14130F;
         }
         
         .pdf-icon-gradient {
-          background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+          background: #14130F;
         }
       `}</style>
 
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Compact Hero Success Section */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
             backgroundImage: `radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)`,
@@ -293,7 +295,7 @@ export default function DownloadPage() {
             <div className="flex items-center gap-4">
               <div className={`relative flex-shrink-0 ${mounted ? 'animate-fade-up' : ''}`}>
                 <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-7 h-7 text-[#14130F]" viewBox="0 0 24 24" fill="none">
                     <path 
                       d="M5 13l4 4L19 7" 
                       stroke="currentColor" 
@@ -306,10 +308,10 @@ export default function DownloadPage() {
                 </div>
               </div>
               <div className={`${mounted ? 'animate-fade-up-delay-1' : 'opacity-0'}`}>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F] tracking-tight">
                   {t("wordToPdf.download.headerTitle")}
                 </h1>
-                <p className="font-body text-slate-600 text-sm">
+                <p className=" text-slate-600 text-sm">
                   {t("wordToPdf.download.headerSubtitle")}
                 </p>
               </div>
@@ -317,11 +319,11 @@ export default function DownloadPage() {
 
             {/* Right: Status Pills */}
             <div className={`flex items-center gap-2 ${mounted ? 'animate-fade-up-delay-2' : 'opacity-0'}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Timer className="w-3.5 h-3.5" />
                 <span>{formatTime(countdown)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("wordToPdf.download.encrypted")}</span>
               </div>
@@ -331,7 +333,7 @@ export default function DownloadPage() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50/50 py-8 sm:py-12 px-4">
+      <div className="bg-[#F7F5F0]/50 py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             
@@ -340,18 +342,18 @@ export default function DownloadPage() {
               {/* Download Card */}
               <div className="glass-card rounded-2xl border border-slate-200/60 shadow-xl shadow-slate-200/50 overflow-hidden">
                 {/* File Preview Header */}
-                <div className="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-5">
+                <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] px-6 py-5">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 pdf-icon-gradient rounded-xl flex items-center justify-center shadow-lg shadow-red-500/20 flex-shrink-0">
+                    <div className="w-14 h-14 pdf-icon-gradient rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                       <FileText className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="font-display text-lg sm:text-xl font-semibold text-white truncate">
+                      <h2 className=" text-lg sm:text-xl font-semibold text-white truncate">
                         converted-document.pdf
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
-                        <span className="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+                        <span className="inline-flex items-center gap-1.5 bg-[#0F8F4F]/20 text-[#0F8F4F] px-2.5 py-0.5 rounded-full text-xs font-medium">
+                          <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
                           {t("wordToPdf.download.ready")}
                         </span>
                         <span className="text-slate-400 text-sm">PDF • 2.4 MB</span>
@@ -366,7 +368,7 @@ export default function DownloadPage() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/30 hover:from-emerald-500 hover:to-emerald-600 overflow-hidden"
+                    className="group relative w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-4 sm:py-5 px-6 rounded-full font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:from-[#2B5BFF] hover:to-[#2B5BFF] overflow-hidden"
                   >
                     <div className="absolute inset-0 btn-shimmer"></div>
                     {downloading ? (
@@ -390,17 +392,17 @@ export default function DownloadPage() {
 
                   {/* Conversion Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">2.3s</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("wordToPdf.download.processing")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">2.3s</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("wordToPdf.download.processing")}</div>
                     </div>
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-emerald-600">100%</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("wordToPdf.download.quality")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#0F8F4F]">100%</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("wordToPdf.download.quality")}</div>
                     </div>
-                    <div className="text-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">A+</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t("wordToPdf.download.formatting")}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">A+</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t("wordToPdf.download.formatting")}</div>
                     </div>
                   </div>
 
@@ -430,7 +432,7 @@ export default function DownloadPage() {
                     <button
                       onClick={handleDelete}
                       title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -438,7 +440,7 @@ export default function DownloadPage() {
                       onClick={handleCopyLink}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   <ContinueWith current="word-to-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"converted.pdf"} />
@@ -452,49 +454,49 @@ export default function DownloadPage() {
               {/* Features Grid */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="glass-card p-5 rounded-xl border border-slate-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center mb-3 shadow-lg shadow-violet-500/20">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg ">
                     <FileCheck className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t("wordToPdf.download.feat1Title")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("wordToPdf.download.feat1Desc")}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t("wordToPdf.download.feat1Title")}</h3>
+                  <p className=" text-sm text-slate-600">{t("wordToPdf.download.feat1Desc")}</p>
                 </div>
                 
                 <div className="glass-card p-5 rounded-xl border border-slate-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center mb-3 shadow-lg shadow-amber-500/20">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg ">
                     <Zap className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t("wordToPdf.download.feat2Title")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("wordToPdf.download.feat2Desc")}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t("wordToPdf.download.feat2Title")}</h3>
+                  <p className=" text-sm text-slate-600">{t("wordToPdf.download.feat2Desc")}</p>
                 </div>
                 
                 <div className="glass-card p-5 rounded-xl border border-slate-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center mb-3 shadow-lg shadow-emerald-500/20">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg ">
                     <Shield className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t("wordToPdf.download.feat3Title")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("wordToPdf.download.feat3Desc")}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t("wordToPdf.download.feat3Title")}</h3>
+                  <p className=" text-sm text-slate-600">{t("wordToPdf.download.feat3Desc")}</p>
                 </div>
                 
                 <div className="glass-card p-5 rounded-xl border border-slate-200/60">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mb-3 shadow-lg shadow-blue-500/20">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg ">
                     <Sparkles className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-display font-semibold text-slate-900 mb-1">{t("wordToPdf.download.feat4Title")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("wordToPdf.download.feat4Desc")}</p>
+                  <h3 className=" font-semibold text-[#14130F] mb-1">{t("wordToPdf.download.feat4Title")}</h3>
+                  <p className=" text-sm text-slate-600">{t("wordToPdf.download.feat4Desc")}</p>
                 </div>
               </div>
 
               {/* More Tools Section */}
               <div className="glass-card rounded-2xl border border-slate-200/60 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t("wordToPdf.download.moreToolsTitle")}</h3>
+                <div className="px-6 py-4 border-b border-slate-100 bg-[#F7F5F0]/50">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t("wordToPdf.download.moreToolsTitle")}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {[
-                      { name: t('wordToPdf.download.tool1Name'), desc: t('wordToPdf.download.tool1Desc'), href: router.href('/pdf-to-word'), color: 'from-blue-500 to-blue-600' },
-                      { name: t('wordToPdf.download.tool2Name'), desc: t('wordToPdf.download.tool2Desc'), href: router.href('/merge-pdf'), color: 'from-purple-500 to-purple-600' },
-                      { name: t('wordToPdf.download.tool3Name'), desc: t('wordToPdf.download.tool3Desc'), href: router.href('/compress-pdf'), color: 'from-rose-500 to-rose-600' }
+                      { name: t('wordToPdf.download.tool1Name'), desc: t('wordToPdf.download.tool1Desc'), href: router.href('/pdf-to-word'), color: 'from-[#14130F] to-[#14130F]' },
+                      { name: t('wordToPdf.download.tool2Name'), desc: t('wordToPdf.download.tool2Desc'), href: router.href('/merge-pdf'), color: 'from-[#14130F] to-[#14130F]' },
+                      { name: t('wordToPdf.download.tool3Name'), desc: t('wordToPdf.download.tool3Desc'), href: router.href('/compress-pdf'), color: 'from-[#14130F] to-[#14130F]' }
                     ].map((tool) => (
                       <a
                         key={tool.name}
@@ -504,9 +506,9 @@ export default function DownloadPage() {
                         <div className={`w-10 h-10 bg-gradient-to-br ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}>
                           <Layers className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-emerald-600 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#0F8F4F] transition-colors">
                           {t("wordToPdf.download.tryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -540,7 +542,7 @@ export default function DownloadPage() {
       </div>
 
       {/* CTA Section */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-red-600 to-rose-600 py-12 sm:py-16 px-4">
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#14130F] to-[#14130F] py-12 sm:py-16 px-4">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
@@ -550,23 +552,23 @@ export default function DownloadPage() {
         </div>
         
         <div className="relative max-w-3xl mx-auto text-center">
-          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 tracking-tight">
+          <h2 className=" text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 tracking-tight">
             {t("wordToPdf.download.ctaTitle")}
           </h2>
-          <p className="font-body text-base text-red-100 mb-6 max-w-xl mx-auto">
+          <p className=" text-base text-white/75 mb-6 max-w-xl mx-auto">
             {t("wordToPdf.download.ctaSubtitle")}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={handleConvertAnother}
-              className="w-full sm:w-auto bg-white text-red-600 px-6 py-3 rounded-xl font-display font-semibold text-sm hover:bg-red-50 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="w-full sm:w-auto bg-white text-[#14130F] px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#F7F5F0] transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               {t("wordToPdf.download.ctaConvertAnother")}
             </button>
             <a
               href={router.href("/")}
-              className="w-full sm:w-auto bg-white/15 backdrop-blur text-white px-6 py-3 rounded-xl font-display font-semibold text-sm hover:bg-white/25 transition-all border border-white/20 flex items-center justify-center gap-2"
+              className="w-full sm:w-auto bg-white/15 backdrop-blur text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-white/25 transition-all border border-white/20 flex items-center justify-center gap-2"
             >
               {t("wordToPdf.download.ctaExplore")}
               <ArrowRight className="w-4 h-4" />
@@ -574,6 +576,7 @@ export default function DownloadPage() {
           </div>
         </div>
       </div>
+          </div>
     </Layout>
     </>
   )

@@ -221,8 +221,9 @@ const router = useLocalizedRouter()
         title={t("jpgToPdf.index.heroTitle")}
         description={t("jpgToPdf.index.heroSubtitle")}
       >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
+        <div className="px-4 pt-5">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
@@ -239,26 +240,26 @@ const router = useLocalizedRouter()
         `}</style>
 
         {/* Hero Section - SEO Optimized */}
-        <div className="bg-gradient-to-br from-white via-blue-50 to-blue-100 border-b border-blue-200">
+        <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-[#F7F5F0] border-b border-[#14130F]/15">
           <div className="max-w-4xl mx-auto px-4 pt-6 pb-5 text-center">
             {/* H1 with primary keyword */}
-            <h1 className="font-display text-3xl md:text-5xl font-bold text-slate-900 mb-4">
+            <h1 className=" text-3xl md:text-5xl font-extrabold tracking-tight text-[#14130F] mb-4">
               {t("jpgToPdf.index.heroTitle")}
             </h1>
 
             {/* Subtitle with secondary keywords */}
-            <p className="font-body text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-4">
+            <p className=" text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-4">
               {t("jpgToPdf.index.heroSubtitle")}
             </p>
 
             {/* Trust badges */}
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-600 mb-2">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                <CheckCircle2 className="w-4 h-4 text-[#0F8F4F]" />
                 <span className="font-semibold">{t("jpgToPdf.index.badge1")}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-blue-600" />
+                <Shield className="w-4 h-4 text-[#14130F]" />
                 <span className="font-semibold">{t("jpgToPdf.index.badge2")}</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -270,8 +271,8 @@ const router = useLocalizedRouter()
         </div>
 
         {/* Upload Section */}
-        <div className="bg-gradient-to-br from-blue-50 via-slate-100 to-blue-50 py-8 px-4">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-slate-100 to-[#F7F5F0] py-8 px-4">
+          <div className="absolute top-0 left-0 w-64 h-64 bg-[#F7F5F0] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
           <div className="absolute -bottom-8 right-20 w-64 h-64 bg-slate-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
           <div className="max-w-2xl mx-auto">
@@ -281,13 +282,13 @@ const router = useLocalizedRouter()
                   <div className="relative w-16 h-16 mx-auto mb-5">
                     <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
-                    <Image className="absolute inset-0 m-auto w-6 h-6 text-blue-600" />
+                    <Image className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t("jpgToPdf.index.processingTitle")}</h3>
-                  <p className="font-body text-sm text-slate-600">{t("jpgToPdf.index.processingSubtitle")}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("jpgToPdf.index.processingTitle")}</h3>
+                  <p className=" text-sm text-slate-600">{t("jpgToPdf.index.processingSubtitle")}</p>
                   <div className="mt-5 max-w-xs mx-auto">
                     <div className="bg-slate-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-blue-600 h-full rounded-full animate-loading-bar"></div>
+                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
                     </div>
                   </div>
                 </div>
@@ -299,10 +300,10 @@ const router = useLocalizedRouter()
                     onDragOver={handleDrag}
                     onDrop={handleDrop}
                     className={`relative rounded-xl transition-all duration-300 ${
-                      dragActive
-                        ? "border-4 border-blue-500 bg-blue-50 scale-102 shadow-lg"
-                        : "border-3 border-dashed border-slate-300 hover:border-blue-400 hover:bg-slate-50 hover:shadow-md"
-                    }`}
+ dragActive
+ ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg"
+ : "border-3 border-dashed border-slate-300 hover:border-[#14130F] hover:bg-slate-50 hover:shadow-md"
+ }`}
                     style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input
@@ -318,22 +319,22 @@ const router = useLocalizedRouter()
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
-                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                           <Image className="w-8 h-8 text-white animate-bounce-slow" />
                         </div>
                       </div>
 
-                      <h2 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h2 className=" text-xl font-bold text-[#14130F] mb-2">
                         {dragActive ? t("jpgToPdf.index.dropActive") : t("jpgToPdf.index.dropTitle")}
                       </h2>
-                      <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">
+                      <p className=" text-sm text-slate-500 mb-3 sm:mb-4">
                         {t("jpgToPdf.index.dropSubtitle")}
                       </p>
 
                       <button
                         type="button"
                         onClick={handleButtonClick}
-                        className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                        className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                         aria-label="Select JPG or JPEG files for conversion"
                       >
                         <Upload className="w-5 h-5" />
@@ -342,7 +343,7 @@ const router = useLocalizedRouter()
 
                       <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                         <div className="flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#14130F]" />
                           <span>{t("jpgToPdf.index.badge4")}</span>
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -362,9 +363,9 @@ const router = useLocalizedRouter()
               )}
 
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3" role="alert">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+                <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3" role="alert">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
                 </div>
               )}
 
@@ -376,10 +377,10 @@ const router = useLocalizedRouter()
         <div className="bg-white py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">
                 {t("jpgToPdf.index.featuresTitle")}
               </h2>
-              <p className="font-body text-slate-600 max-w-3xl mx-auto">
+              <p className=" text-slate-600 max-w-3xl mx-auto">
                 {t("jpgToPdf.index.featuresSubtitle")}
               </p>
             </div>
@@ -393,14 +394,14 @@ const router = useLocalizedRouter()
                 { icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", title: t("jpgToPdf.index.feature5Title"), desc: t("jpgToPdf.index.feature5Desc") },
                 { icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z", title: t("jpgToPdf.index.feature6Title"), desc: t("jpgToPdf.index.feature6Desc") },
               ].map((feature, i) => (
-                <div key={i} className="bg-gradient-to-br from-white to-slate-50 rounded-xl p-6 border-2 border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300">
-                  <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                <div key={i} className="bg-gradient-to-br from-white to-[#F7F5F0] rounded-xl p-6 border-2 border-slate-200 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 bg-[#14130F] rounded-xl flex items-center justify-center mb-4 shadow-lg">
                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
                 </div>
               ))}
             </div>
@@ -408,36 +409,36 @@ const router = useLocalizedRouter()
         </div>
 
         {/* How It Works Section - SEO rich content */}
-        <div className="bg-gradient-to-br from-slate-50 to-white py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-white py-12 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">
                 {t("jpgToPdf.index.stepsTitle")}
               </h2>
-              <p className="font-body text-slate-600 max-w-2xl mx-auto">
+              <p className=" text-slate-600 max-w-2xl mx-auto">
                 {t("jpgToPdf.index.stepsSubtitle")}
               </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
               {[
-                { step: "1", title: t("jpgToPdf.index.step1Title"), desc: t("jpgToPdf.index.step1Desc"), color: "bg-blue-600" },
-                { step: "2", title: t("jpgToPdf.index.step2Title"), desc: t("jpgToPdf.index.step2Desc"), color: "bg-blue-700" },
-                { step: "3", title: t("jpgToPdf.index.step3Title"), desc: t("jpgToPdf.index.step3Desc"), color: "bg-blue-800" },
+                { step: "1", title: t("jpgToPdf.index.step1Title"), desc: t("jpgToPdf.index.step1Desc"), color: "bg-[#14130F]" },
+                { step: "2", title: t("jpgToPdf.index.step2Title"), desc: t("jpgToPdf.index.step2Desc"), color: "bg-[#14130F]" },
+                { step: "3", title: t("jpgToPdf.index.step3Title"), desc: t("jpgToPdf.index.step3Desc"), color: "bg-[#14130F]" },
               ].map((step, i) => (
                 <div key={i} className="relative">
-                  <div className="bg-white rounded-xl p-6 border-2 border-slate-200 hover:border-blue-300 transition-all duration-300 h-full shadow-md hover:shadow-xl">
+                  <div className="bg-white rounded-xl p-6 border-2 border-slate-200 hover:border-[#14130F]/15 transition-all duration-300 h-full shadow-md hover:shadow-xl">
                     <div
                       className={`w-14 h-14 ${step.color} rounded-xl flex items-center justify-center mb-4 shadow-xl`}
                     >
-                      <span className="font-display text-2xl font-bold text-white">{step.step}</span>
+                      <span className=" text-2xl font-bold text-white">{step.step}</span>
                     </div>
-                    <h3 className="font-display text-xl font-bold text-slate-900 mb-3">{step.title}</h3>
-                    <p className="font-body text-sm text-slate-600 leading-relaxed">{step.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-3">{step.title}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                   </div>
                   {i < 2 && (
                     <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2 z-10">
-                      <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-6 h-6 text-[#14130F]" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fillRule="evenodd"
                           d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
@@ -453,11 +454,11 @@ const router = useLocalizedRouter()
         </div>
 
         {/* Deep-dive — unique, tool-specific content (not shared boilerplate) */}
-        <div className="bg-slate-50 py-12 px-4 border-t border-slate-100">
+        <div className="bg-[#F7F5F0] py-12 px-4 border-t border-slate-100">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t("jpgToPdf.index.diveTitle")}</h2>
-              <p className="font-body text-slate-600">{t("jpgToPdf.index.diveSubtitle")}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t("jpgToPdf.index.diveTitle")}</h2>
+              <p className=" text-slate-600">{t("jpgToPdf.index.diveSubtitle")}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -469,8 +470,8 @@ const router = useLocalizedRouter()
                 [t("jpgToPdf.index.dive6Title"), t("jpgToPdf.index.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -481,10 +482,10 @@ const router = useLocalizedRouter()
         <div className="bg-white py-12 px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">
                 {t("jpgToPdf.index.faqTitle")}
               </h2>
-              <p className="font-body text-slate-600">
+              <p className=" text-slate-600">
                 {t("jpgToPdf.index.faqSubtitle")}
               </p>
             </div>
@@ -493,27 +494,27 @@ const router = useLocalizedRouter()
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white border-2 border-slate-200 rounded-xl overflow-hidden hover:border-blue-300 transition-colors"
+                  className="bg-white border-2 border-slate-200 rounded-xl overflow-hidden hover:border-[#14130F]/15 transition-colors"
                 >
                   <button
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
                     aria-expanded={openFaq === index}
                   >
-                    <span className="font-display font-semibold text-slate-900 pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
                     <ChevronDown
-                      className={`w-5 h-5 text-blue-600 flex-shrink-0 transition-transform duration-300 ${
-                        openFaq === index ? "transform rotate-180" : ""
-                      }`}
+                      className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
+ openFaq === index ? "transform rotate-180" : ""
+ }`}
                     />
                   </button>
                   <div
                     className={`transition-all duration-300 ease-in-out ${
-                      openFaq === index ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
-                    }`}
+ openFaq === index ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
+ }`}
                   >
                     <div className="px-6 pb-4 pt-2">
-                      <p className="font-body text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-slate-600 leading-relaxed">{faq.answer}</p>
                     </div>
                   </div>
                 </div>
@@ -523,13 +524,13 @@ const router = useLocalizedRouter()
         </div>
 
         {/* Additional SEO Content Section */}
-        <div className="bg-gradient-to-br from-slate-50 to-white py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-white py-12 px-4">
           <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl p-8 border-2 border-slate-200 shadow-lg">
-              <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">
+              <h2 className=" text-2xl font-bold text-[#14130F] mb-4">
                 {t("jpgToPdf.index.aboutTitle")}
               </h2>
-              <div className="space-y-4 font-body text-slate-700 leading-relaxed">
+              <div className="space-y-4 text-slate-700 leading-relaxed">
                 <p>
                   {t("jpgToPdf.index.aboutP1")}
                 </p>
@@ -551,7 +552,7 @@ const router = useLocalizedRouter()
         </div>
 
         {/* CTA Section */}
-        <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 py-12 px-4">
+        <div className="relative bg-gradient-to-br from-[#14130F] via-[#14130F] to-[#14130F] py-12 px-4">
           <div className="absolute inset-0 opacity-10">
             <div
               className="absolute inset-0"
@@ -563,15 +564,15 @@ const router = useLocalizedRouter()
           </div>
 
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
+            <h2 className=" text-3xl md:text-4xl font-bold text-white mb-4">
               {t("jpgToPdf.index.ctaTitle")}
             </h2>
-            <p className="font-body text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+            <p className=" text-lg text-white/75 mb-8 max-w-2xl mx-auto">
               {t("jpgToPdf.index.ctaSubtitle")}
             </p>
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-2 bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
+              className="inline-flex items-center gap-2 bg-white text-[#14130F] px-8 py-4 rounded-xl font-bold text-lg hover:bg-[#F7F5F0] transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
               aria-label="Scroll to top to start converting JPG to PDF"
             >
               <Upload className="w-6 h-6" />
@@ -579,8 +580,9 @@ const router = useLocalizedRouter()
             </button>
           </div>
         </div>
-        <RelatedTools current="jpg-to-pdf" />
-      </Layout>
+        <RelatedTools look="home" current="jpg-to-pdf" />
+            </div>
+    </Layout>
 
       {/* Freemium gate modal - renders only when file size limit is exceeded */}
       {PremiumGateModal}

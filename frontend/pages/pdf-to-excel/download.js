@@ -602,17 +602,19 @@ export default function DownloadPdfToExcel() {
   if (!convertResult && !jobId) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t.downloadTitle} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-blue-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-blue-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-blue-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t.downloadLoadingText}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -621,6 +623,7 @@ export default function DownloadPdfToExcel() {
 
   return (
     <Layout title={t.downloadTitle} description={t.downloadDescription}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex=true — download is a transient post-conversion page, not for indexing */}
       <SEOHead title={t.downloadTitle} description={t.downloadDescription} noIndex={true} />
       <style jsx global>{`
@@ -639,14 +642,14 @@ export default function DownloadPdfToExcel() {
 
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="bg-[#F7F5F0] px-4 sm:px-6 lg:px-8 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -662,7 +665,7 @@ export default function DownloadPdfToExcel() {
             <div className="flex items-center gap-4">
               <div className={`relative flex-shrink-0 ${mounted ? "animate-fade-up" : ""}`}>
                 <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                  <svg className="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-7 h-7 text-[#14130F]" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M5 13l4 4L19 7"
                       stroke="currentColor"
@@ -675,10 +678,10 @@ export default function DownloadPdfToExcel() {
                 </div>
               </div>
               <div className={`${mounted ? "animate-fade-up-delay-1" : "opacity-0"}`}>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F] tracking-tight">
                   {t.downloadSuccessTitle}
                 </h1>
-                <p className="font-body text-slate-600 text-sm">
+                <p className=" text-slate-600 text-sm">
                   {t.downloadSuccessSubtitle
                     .replace("{count}", fileCount)
                     .replace("{plural}", fileCount > 1 ? "s" : "")}
@@ -687,11 +690,11 @@ export default function DownloadPdfToExcel() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Timer className="w-3.5 h-3.5" />
                 <span>{formatTime(countdown)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-900">
+              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t.secureLabel}</span>
               </div>
@@ -701,28 +704,28 @@ export default function DownloadPdfToExcel() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-blue-50 py-8 sm:py-12 px-4">
+      <div className="bg-[#F7F5F0] py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
 
             {/* Main Download Section */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="bg-white rounded-2xl border border-blue-200 shadow-lg overflow-hidden">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 shadow-lg overflow-hidden">
                 {/* File Header */}
-                <div className="bg-slate-800 px-6 py-5">
+                <div className="bg-[#14130F] px-6 py-5">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                       <FileSpreadsheet className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h2 className="font-display text-lg sm:text-xl font-semibold text-white truncate">
+                      <h2 className=" text-lg sm:text-xl font-semibold text-white truncate">
                         {files.length === 1
                           ? files[0]?.filename
                           : `${fileCount} Excel Spreadsheets`}
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
-                        <span className="inline-flex items-center gap-1.5 bg-green-500/20 text-green-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          <span className="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
+                        <span className="inline-flex items-center gap-1.5 bg-[#0F8F4F]/20 text-[#0F8F4F] px-2.5 py-0.5 rounded-full text-xs font-medium">
+                          <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
                           {t.readyToDownload}
                         </span>
                         {files.length === 1 && files[0]?.fileSize && (
@@ -737,27 +740,27 @@ export default function DownloadPdfToExcel() {
 
                 {/* Converted Files List */}
                 {files.length > 0 && (
-                  <div className="px-6 py-4 border-b border-blue-100 bg-blue-50/50">
-                    <h3 className="font-display text-sm font-semibold text-slate-900 mb-3">
+                  <div className="px-6 py-4 border-b border-[#14130F]/15 bg-[#F7F5F0]/50">
+                    <h3 className=" text-sm font-semibold text-[#14130F] mb-3">
                       {t.convertedFilesTitle}
                     </h3>
                     <div className="space-y-2">
                       {files.map((file, index) => (
                         <div
                           key={index}
-                          className="flex items-center gap-3 p-2 bg-white rounded-lg border border-blue-100"
+                          className="flex items-center gap-3 p-2 bg-white rounded-lg border border-[#14130F]/15"
                         >
-                          <div className="w-8 h-8 bg-green-600 rounded flex items-center justify-center flex-shrink-0">
+                          <div className="w-8 h-8 bg-[#14130F] rounded flex items-center justify-center flex-shrink-0">
                             <FileSpreadsheet className="w-4 h-4 text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-slate-900 truncate">{file.filename}</p>
+                            <p className="text-sm font-medium text-[#14130F] truncate">{file.filename}</p>
                             <p className="text-xs text-slate-500">
                               {file.originalName && `${t.fromLabel}${file.originalName}`}
                               {file.fileSize && ` • ${(file.fileSize / 1024).toFixed(1)} KB`}
                             </p>
                           </div>
-                          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          <CheckCircle className="w-5 h-5 text-[#0F8F4F] flex-shrink-0" />
                         </div>
                       ))}
                     </div>
@@ -774,7 +777,7 @@ export default function DownloadPdfToExcel() {
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="group relative w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-indigo-700 overflow-hidden"
+                    className="group relative w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-4 sm:py-5 px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:from-[#2B5BFF] hover:to-[#2B5BFF] overflow-hidden"
                   >
                     <div className="absolute inset-0 btn-shimmer"></div>
                     {downloading ? (
@@ -800,34 +803,34 @@ export default function DownloadPdfToExcel() {
 
                   {/* Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-6">
-                    <div className="text-center p-4 bg-blue-50 rounded-xl border border-blue-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{fileCount}</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{fileCount}</div>
+                      <div className=" text-xs text-slate-500 mt-1">
                         {t.filesLabel.replace("{plural}", fileCount > 1 ? "s" : "")}
                       </div>
                     </div>
-                    <div className="text-center p-4 bg-blue-50 rounded-xl border border-blue-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-green-600">XLSX</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t.formatLabel}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#0F8F4F]">XLSX</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t.formatLabel}</div>
                     </div>
-                    <div className="text-center p-4 bg-blue-50 rounded-xl border border-blue-100">
-                      <div className="font-display text-2xl sm:text-3xl font-bold text-blue-600">100%</div>
-                      <div className="font-body text-xs text-slate-500 mt-1">{t.freeLabel}</div>
+                    <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">100%</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t.freeLabel}</div>
                     </div>
                   </div>
 
                   {/* Secondary Actions */}
-                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-blue-100">
+                  <div className="flex items-center gap-3 mt-6 pt-6 border-t border-[#14130F]/15">
                     <button
                       onClick={handleConvertAnother}
-                      className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-blue-100 hover:bg-blue-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <RefreshCw className="w-4 h-4" />
                       <span>{t.convertMore}</span>
                     </button>
                     <button
                       onClick={handleShare}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-blue-100 hover:bg-blue-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -835,22 +838,22 @@ export default function DownloadPdfToExcel() {
                       onClick={handlePrint}
                       disabled={printing}
                       title={t.printLabel}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-blue-100 hover:bg-blue-200 transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
                     >
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={handleDelete}
                       title={t.deleteLabel}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-blue-100 hover:bg-blue-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
@@ -863,48 +866,48 @@ export default function DownloadPdfToExcel() {
               {/* Features Grid */}
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: Table,       title: t.downloadFeature1Title, desc: t.downloadFeature1Desc, color: "bg-green-600" },
-                  { icon: Sparkles,    title: t.downloadFeature2Title, desc: t.downloadFeature2Desc, color: "bg-blue-600" },
+                  { icon: Table,       title: t.downloadFeature1Title, desc: t.downloadFeature1Desc, color: "bg-[#14130F]" },
+                  { icon: Sparkles,    title: t.downloadFeature2Title, desc: t.downloadFeature2Desc, color: "bg-[#14130F]" },
                   { icon: Shield,      title: t.downloadFeature3Title, desc: t.downloadFeature3Desc, color: "bg-slate-600" },
                   { icon: Zap,         title: t.downloadFeature4Title, desc: t.downloadFeature4Desc, color: "bg-amber-500" },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white p-5 rounded-xl border border-blue-200">
+                  <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">
                     <div
                       className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
+                    <p className=" text-sm text-slate-600">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* More Tools */}
-              <div className="bg-white rounded-2xl border border-blue-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-blue-100 bg-blue-50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t.moreToolsTitle}</h3>
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#14130F]/15 bg-[#F7F5F0]">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t.moreToolsTitle}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {[
-                      { name: t.moreTool1Name, desc: t.moreTool1Desc, href: "/excel-to-pdf",  color: "bg-green-600" },
-                      { name: t.moreTool2Name, desc: t.moreTool2Desc, href: "/pdf-to-word",   color: "bg-blue-600" },
-                      { name: t.moreTool3Name, desc: t.moreTool3Desc, href: "/merge-pdf",     color: "bg-slate-800" },
+                      { name: t.moreTool1Name, desc: t.moreTool1Desc, href: "/excel-to-pdf",  color: "bg-[#14130F]" },
+                      { name: t.moreTool2Name, desc: t.moreTool2Desc, href: "/pdf-to-word",   color: "bg-[#14130F]" },
+                      { name: t.moreTool3Name, desc: t.moreTool3Desc, href: "/merge-pdf",     color: "bg-[#14130F]" },
                     ].map((tool) => (
                       <a
                         key={tool.name}
                         href={tool.href}
-                        className="group p-4 rounded-xl border border-blue-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300 bg-white"
+                        className="group p-4 rounded-xl border border-[#14130F]/15 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300 bg-white"
                       >
                         <div
                           className={`w-10 h-10 ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-blue-600 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t.tryNow}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -923,12 +926,12 @@ export default function DownloadPdfToExcel() {
             <div className="lg:col-span-4 space-y-6">
 
               {/* Sidebar Ad */}
-              <div className="bg-white rounded-2xl border border-blue-200 p-3">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
               </div>
 
               {/* Sidebar Ad 2 */}
-              <div className="bg-white rounded-2xl border border-blue-200 p-3">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={1} />
               </div>
 
@@ -936,6 +939,7 @@ export default function DownloadPdfToExcel() {
           </div>
         </div>
       </div>
+          </div>
     </Layout>
   )
 }

@@ -126,14 +126,16 @@ export default function OcrPdfDownload() {
   if (!result) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("ocrPdf.download.pageTitle")} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-violet-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="relative w-12 h-12">
-            <div className="absolute inset-0 border-4 border-violet-100 rounded-full" />
+            <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full" />
             <div className="absolute inset-0 border-4 border-t-violet-600 rounded-full animate-spin" />
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -141,8 +143,9 @@ export default function OcrPdfDownload() {
     <>
       <SEOHead title={t("ocrPdf.download.pageTitle")} noIndex={true} />
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Success header */}
-        <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+        <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
           <div
             className="absolute inset-0 opacity-10"
             style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)", backgroundSize: "24px 24px" }}
@@ -150,10 +153,10 @@ export default function OcrPdfDownload() {
           <div className="relative max-w-4xl mx-auto px-4 py-6">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8 text-slate-900" />
+                <CheckCircle2 className="w-8 h-8 text-[#14130F]" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t("ocrPdf.download.successTitle")}</h1>
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">{t("ocrPdf.download.successTitle")}</h1>
                 <p className="text-sm text-slate-600">
                   {t("ocrPdf.download.pagesProcessed", { count: result.pageCount, plural: result.pageCount === 1 ? "" : "s" })}
                   {result.wordCount ? ` · ${t("ocrPdf.download.wordsExtracted", { count: result.wordCount.toLocaleString() })}` : ""}
@@ -165,22 +168,22 @@ export default function OcrPdfDownload() {
 
 
         {/* Ad */}
-        <div className="bg-slate-50 px-4 pt-6">
+        <div className="bg-[#F7F5F0] px-4 pt-6">
           <div className="max-w-3xl mx-auto">
             <HeaderAd />
           </div>
         </div>
 
         {/* Content */}
-        <div className="bg-slate-50 min-h-screen py-8 px-4">
+        <div className="bg-[#F7F5F0] min-h-screen py-8 px-4">
           <div className="max-w-3xl mx-auto">
 
             {error && (
-              <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-red-800 text-sm">{error}</p>
-                  <button onClick={() => setError("")} className="text-xs text-red-600 hover:text-red-800 mt-1 underline">Dismiss</button>
+                  <p className="font-medium text-[#D6293E] text-sm">{error}</p>
+                  <button onClick={() => setError("")} className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline">Dismiss</button>
                 </div>
               </div>
             )}
@@ -200,11 +203,11 @@ export default function OcrPdfDownload() {
             )}
 
             {result.alreadySearchable && (
-              <div className="mb-6 bg-sky-50 border border-sky-200 rounded-xl p-4 flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
+              <div className="mb-6 bg-[#F7F5F0] border border-[#14130F]/15 rounded-xl p-4 flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-[#14130F] flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-sky-900 text-sm">{t("ocrPdf.download.alreadySearchableTitle")}</p>
-                  <p className="text-xs text-sky-800 mt-1">{t("ocrPdf.download.alreadySearchableDesc")}</p>
+                  <p className="font-semibold text-[#14130F] text-sm">{t("ocrPdf.download.alreadySearchableTitle")}</p>
+                  <p className="text-xs text-[#14130F] mt-1">{t("ocrPdf.download.alreadySearchableDesc")}</p>
                 </div>
               </div>
             )}
@@ -221,9 +224,9 @@ export default function OcrPdfDownload() {
 
             {/* Download card */}
             <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden mb-6">
-              <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-5">
+              <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] p-5">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <div className="w-14 h-14 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg">
                     <FileText className="w-7 h-7 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -238,9 +241,9 @@ export default function OcrPdfDownload() {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 bg-emerald-500/20 px-3 py-1.5 rounded-full">
-                    <span className="w-2 h-2 bg-emerald-400 rounded-full" />
-                    <span className="text-sm font-medium text-emerald-300">{t("ocrPdf.download.fileReady")}</span>
+                  <div className="flex items-center gap-2 bg-[#0F8F4F]/20 px-3 py-1.5 rounded-full">
+                    <span className="w-2 h-2 bg-[#0F8F4F] rounded-full" />
+                    <span className="text-sm font-medium text-[#0F8F4F]">{t("ocrPdf.download.fileReady")}</span>
                   </div>
                 </div>
               </div>
@@ -251,12 +254,12 @@ export default function OcrPdfDownload() {
                     onClick={() => doDownload(result.pdfUrl, `${baseName}-ocr.pdf`, "pdf")}
                     disabled={!!downloading}
                     className={`w-full py-4 px-6 rounded-xl font-bold text-base flex items-center justify-center gap-3 transition-all ${
-                      downloaded.pdf
-                        ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
-                        : downloading === "pdf"
-                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                        : "bg-gradient-to-r from-violet-600 to-purple-600 text-white hover:from-violet-700 hover:to-purple-700 hover:shadow-lg hover:shadow-violet-500/25"
-                    }`}
+ downloaded.pdf
+ ? "bg-[#D5F1DE] text-[#0F8F4F] border-2 border-[#0F8F4F]/30"
+ : downloading === "pdf"
+ ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+ : "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg "
+ }`}
                   >
                     {downloading === "pdf" ? (
                       <><RefreshCw className="w-5 h-5 animate-spin" /> {t("ocrPdf.download.downloading")}</>
@@ -273,12 +276,12 @@ export default function OcrPdfDownload() {
                     onClick={() => doDownload(result.docxUrl, `${baseName}-ocr.docx`, "docx")}
                     disabled={!!downloading}
                     className={`w-full py-3 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all border-2 ${
-                      downloaded.docx
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                        : downloading === "docx"
-                        ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                        : "border-violet-200 text-violet-700 hover:bg-violet-50"
-                    }`}
+ downloaded.docx
+ ? "bg-[#D5F1DE] text-[#0F8F4F] border-[#0F8F4F]/30"
+ : downloading === "docx"
+ ? "bg-[#F7F5F0] text-slate-400 border-slate-200 cursor-not-allowed"
+ : "border-[#14130F]/15 text-[#14130F] hover:bg-[#F7F5F0]"
+ }`}
                   >
                     {downloading === "docx" ? (
                       <><RefreshCw className="w-4 h-4 animate-spin" /> {t("ocrPdf.download.downloading")}</>
@@ -295,12 +298,12 @@ export default function OcrPdfDownload() {
                     onClick={() => doDownload(result.txtUrl, `${baseName}-ocr.txt`, "txt")}
                     disabled={!!downloading}
                     className={`w-full py-3 px-6 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all border-2 ${
-                      downloaded.txt
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                        : downloading === "txt"
-                        ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
+ downloaded.txt
+ ? "bg-[#D5F1DE] text-[#0F8F4F] border-[#0F8F4F]/30"
+ : downloading === "txt"
+ ? "bg-[#F7F5F0] text-slate-400 border-slate-200 cursor-not-allowed"
+ : "border-slate-200 text-slate-600 hover:bg-slate-50"
+ }`}
                   >
                     {downloading === "txt" ? (
                       <><RefreshCw className="w-4 h-4 animate-spin" /> {t("ocrPdf.download.downloading")}</>
@@ -313,9 +316,9 @@ export default function OcrPdfDownload() {
                 )}
 
                 <div className="pt-2 flex items-center justify-center gap-4 text-xs text-slate-500">
-                  <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-emerald-600" /> {t("ocrPdf.download.secureDownload")}</span>
+                  <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-[#0F8F4F]" /> {t("ocrPdf.download.secureDownload")}</span>
                   <span className="w-1 h-1 bg-slate-300 rounded-full" />
-                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-blue-600" /> {t("ocrPdf.download.autoDeleted")}</span>
+                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#14130F]" /> {t("ocrPdf.download.autoDeleted")}</span>
                 </div>
 
                 {/* Print + Delete actions */}
@@ -332,7 +335,7 @@ export default function OcrPdfDownload() {
                   <button
                     onClick={handleDelete}
                     title={t("fileActions.delete")}
-                    className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center gap-2 text-red-600"
+                    className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -351,13 +354,13 @@ export default function OcrPdfDownload() {
 
             <EmailCapture className="mt-3" />
             {!isPro && (
-              <div className="bg-white border border-violet-200 rounded-2xl p-5 mb-6">
+              <div className="bg-white border border-[#14130F]/15 rounded-2xl p-5 mb-6">
                 <div className="flex items-center gap-2 mb-2">
-                  <Crown className="w-5 h-5 text-violet-600" />
-                  <span className="font-bold text-violet-900">{t("ocrPdf.download.proUpsellTitle")}</span>
+                  <Crown className="w-5 h-5 text-[#14130F]" />
+                  <span className="font-bold text-[#14130F]">{t("ocrPdf.download.proUpsellTitle")}</span>
                 </div>
                 <p className="text-sm text-slate-600 mb-3">{t("ocrPdf.download.proUpsellDesc")}</p>
-                <Link href="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-violet-700 hover:text-violet-900 transition-colors">
+                <Link href="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14130F] hover:text-[#14130F] transition-colors">
                   {t("ocrPdf.download.proUpsellLink")} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -366,7 +369,7 @@ export default function OcrPdfDownload() {
             <div className="text-center">
               <button
                 onClick={handleOcrAnother}
-                className="inline-flex items-center gap-2 text-slate-600 hover:text-violet-600 font-medium text-sm transition-colors"
+                className="inline-flex items-center gap-2 text-slate-600 hover:text-[#14130F] font-medium text-sm transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 {t("ocrPdf.download.ocrAnother")}
@@ -385,7 +388,8 @@ export default function OcrPdfDownload() {
             </div>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     </>
   )
 }

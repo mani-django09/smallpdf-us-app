@@ -174,6 +174,7 @@ export default function DownloadUnlockPdf() {
   if (!result) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={`${t("unlockPdf.downloadSuccessTitle")} | SmallPDF.us`} noIndex={true} />
         <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-12 px-4 flex items-center justify-center">
           <div className="text-center">
@@ -181,7 +182,8 @@ export default function DownloadUnlockPdf() {
             <p className="text-slate-600">{t("unlockPdf.downloadLoadingText")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -190,6 +192,7 @@ export default function DownloadUnlockPdf() {
 
   return (
     <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={`${t("unlockPdf.downloadSuccessTitle")} | SmallPDF.us`} description="Download your password-unlocked PDF." noIndex={true} />
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-8 px-4">
         <div className="max-w-4xl mx-auto">
@@ -201,11 +204,11 @@ export default function DownloadUnlockPdf() {
 
           {/* Success Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full mb-4 shadow-xl animate-bounce">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-full mb-4 shadow-xl animate-bounce">
               <CheckCircle2 className="w-10 h-10 text-white" />
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
               {t("unlockPdf.downloadSuccessTitle")}
             </h1>
 
@@ -219,7 +222,7 @@ export default function DownloadUnlockPdf() {
           {/* Main Download Card */}
           <div className="bg-white rounded-2xl shadow-2xl border-2 border-slate-200 overflow-hidden mb-6">
             {/* Header */}
-            <div className="bg-gradient-to-r from-amber-600 to-orange-600 px-6 py-4">
+            <div className="bg-gradient-to-r from-amber-600 to-[#14130F] px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -251,14 +254,14 @@ export default function DownloadUnlockPdf() {
                   {result.files.map((file, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all"
+                      className="flex items-center justify-between p-4 bg-[#F7F5F0] rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all"
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <FileText className="w-5 h-5 text-red-600" />
+                        <div className="w-10 h-10 bg-[#F7F5F0] rounded-lg flex items-center justify-center flex-shrink-0">
+                          <FileText className="w-5 h-5 text-[#14130F]" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-slate-900 truncate">
+                          <h3 className="font-semibold text-[#14130F] truncate">
                             {file.unlockedName || file.originalName}
                           </h3>
                           <div className="flex items-center gap-2 text-sm text-slate-600">
@@ -266,7 +269,7 @@ export default function DownloadUnlockPdf() {
                             {file.originalSize && (
                               <>
                                 <span className="text-slate-400">•</span>
-                                <div className="flex items-center gap-1 text-green-600">
+                                <div className="flex items-center gap-1 text-[#0F8F4F]">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>{t("unlockPdf.downloadUnlockedBadge")}</span>
                                 </div>
@@ -280,7 +283,7 @@ export default function DownloadUnlockPdf() {
                         <button
                           onClick={() => handleDownload(file)}
                           disabled={downloading}
-                          className="ml-4 inline-flex items-center gap-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-amber-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="ml-4 inline-flex items-center gap-2 bg-gradient-to-r from-[#14130F] to-[#14130F] text-white px-4 py-2 rounded-full font-semibold hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Download className="w-4 h-4" />
                           <span className="hidden sm:inline">{t("unlockPdf.downloadIndividualBtn")}</span>
@@ -302,11 +305,11 @@ export default function DownloadUnlockPdf() {
               <button
                 onClick={handleDownloadAll}
                 disabled={downloading}
-                className={`w-full flex items-center justify-center gap-3 py-4 rounded-xl font-bold text-lg transition-all shadow-xl ${
-                  downloading
-                    ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                    : "bg-gradient-to-r from-amber-600 to-orange-600 text-white hover:from-amber-700 hover:to-orange-700 hover:shadow-2xl"
-                }`}
+                className={`w-full flex items-center justify-center gap-3 py-4 rounded-full font-bold text-lg transition-all shadow-xl ${
+ downloading
+ ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+ : "bg-gradient-to-r from-[#14130F] to-[#14130F] text-white hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-2xl"
+ }`}
               >
                 {downloading ? (
                   <>
@@ -342,11 +345,11 @@ export default function DownloadUnlockPdf() {
           <div className="grid md:grid-cols-3 gap-4 mb-8">
             <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-md hover:shadow-lg transition-all">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <div className="w-10 h-10 bg-[#D5F1DE] rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-[#0F8F4F]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 mb-1">{t("unlockPdf.downloadFeature1Title")}</h3>
+                  <h3 className="font-bold text-[#14130F] mb-1">{t("unlockPdf.downloadFeature1Title")}</h3>
                   <p className="text-sm text-slate-600">{t("unlockPdf.downloadFeature1Desc")}</p>
                 </div>
               </div>
@@ -354,11 +357,11 @@ export default function DownloadUnlockPdf() {
 
             <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-md hover:shadow-lg transition-all">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FileText className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-[#F7F5F0] rounded-lg flex items-center justify-center flex-shrink-0">
+                  <FileText className="w-5 h-5 text-[#14130F]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 mb-1">{t("unlockPdf.downloadFeature2Title")}</h3>
+                  <h3 className="font-bold text-[#14130F] mb-1">{t("unlockPdf.downloadFeature2Title")}</h3>
                   <p className="text-sm text-slate-600">{t("unlockPdf.downloadFeature2Desc")}</p>
                 </div>
               </div>
@@ -370,7 +373,7 @@ export default function DownloadUnlockPdf() {
                   <Shield className="w-5 h-5 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 mb-1">{t("unlockPdf.downloadFeature3Title")}</h3>
+                  <h3 className="font-bold text-[#14130F] mb-1">{t("unlockPdf.downloadFeature3Title")}</h3>
                   <p className="text-sm text-slate-600">{t("unlockPdf.downloadFeature3Desc")}</p>
                 </div>
               </div>
@@ -400,7 +403,7 @@ export default function DownloadUnlockPdf() {
             <button
               onClick={handleDelete}
               title={t("fileActions.delete")}
-              className="flex-1 flex items-center justify-center gap-2 bg-red-100 text-red-600 border-2 border-red-200 px-6 py-3 rounded-xl font-bold hover:bg-red-200 transition-all shadow-md hover:shadow-lg"
+              className="flex-1 flex items-center justify-center gap-2 bg-[#FFDCDC] text-[#D6293E] border-2 border-[#D6293E]/30 px-6 py-3 rounded-xl font-bold hover:bg-[#FFDCDC] transition-all shadow-md hover:shadow-lg"
             >
               <Trash2 className="w-5 h-5" />
               <span>Delete</span>
@@ -421,29 +424,29 @@ export default function DownloadUnlockPdf() {
           </div>
 
           {/* Related Tools */}
-          <div className="mt-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border-2 border-blue-200">
-            <h3 className="text-xl font-bold text-slate-900 mb-4">{t("unlockPdf.downloadRelatedTitle")}</h3>
+          <div className="mt-8 bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] rounded-2xl p-6 border-2 border-[#14130F]/15">
+            <h3 className="text-xl font-bold text-[#14130F] mb-4">{t("unlockPdf.downloadRelatedTitle")}</h3>
 
             <div className="grid md:grid-cols-2 gap-3">
               {[
-                { nameKey: "relatedTool1Name", descKey: "relatedTool1Desc", href: "/merge-pdf",    iconBg: "bg-blue-100",   iconColor: "text-blue-600",   hoverBorder: "hover:border-blue-300",   hoverIcon: "group-hover:bg-blue-200"   },
-                { nameKey: "relatedTool2Name", descKey: "relatedTool2Desc", href: "/compress-pdf", iconBg: "bg-purple-100", iconColor: "text-purple-600", hoverBorder: "hover:border-blue-300",   hoverIcon: "group-hover:bg-purple-200" },
-                { nameKey: "relatedTool3Name", descKey: "relatedTool3Desc", href: "/split-pdf",    iconBg: "bg-green-100",  iconColor: "text-green-600",  hoverBorder: "hover:border-blue-300",   hoverIcon: "group-hover:bg-green-200"  },
-                { nameKey: "relatedTool4Name", descKey: "relatedTool4Desc", href: "/pdf-to-word",  iconBg: "bg-orange-100", iconColor: "text-orange-600", hoverBorder: "hover:border-blue-300",   hoverIcon: "group-hover:bg-orange-200" },
+                { nameKey: "relatedTool1Name", descKey: "relatedTool1Desc", href: "/merge-pdf",    iconBg: "bg-[#F7F5F0]",   iconColor: "text-[#14130F]",   hoverBorder: "hover:border-[#14130F]/15",   hoverIcon: "group-hover:bg-[#F7F5F0]"   },
+                { nameKey: "relatedTool2Name", descKey: "relatedTool2Desc", href: "/compress-pdf", iconBg: "bg-[#F7F5F0]", iconColor: "text-[#14130F]", hoverBorder: "hover:border-[#14130F]/15",   hoverIcon: "group-hover:bg-[#F7F5F0]" },
+                { nameKey: "relatedTool3Name", descKey: "relatedTool3Desc", href: "/split-pdf",    iconBg: "bg-[#D5F1DE]",  iconColor: "text-[#0F8F4F]",  hoverBorder: "hover:border-[#14130F]/15",   hoverIcon: "group-hover:bg-[#D5F1DE]"  },
+                { nameKey: "relatedTool4Name", descKey: "relatedTool4Desc", href: "/pdf-to-word",  iconBg: "bg-[#F7F5F0]", iconColor: "text-[#14130F]", hoverBorder: "hover:border-[#14130F]/15",   hoverIcon: "group-hover:bg-[#F7F5F0]" },
               ].map((tool) => (
                 <button
                   key={tool.nameKey}
                   onClick={() => router.push(tool.href)}
-                  className={`flex items-center gap-3 p-4 bg-white rounded-xl hover:bg-blue-50 transition-all border border-slate-200 ${tool.hoverBorder} text-left group`}
+                  className={`flex items-center gap-3 p-4 bg-white rounded-xl hover:bg-[#F7F5F0] transition-all border border-slate-200 ${tool.hoverBorder} text-left group`}
                 >
                   <div className={`w-10 h-10 ${tool.iconBg} rounded-lg flex items-center justify-center flex-shrink-0 ${tool.hoverIcon} transition-colors`}>
                     <FileText className={`w-5 h-5 ${tool.iconColor}`} />
                   </div>
                   <div className="flex-1">
-                    <div className="font-semibold text-slate-900 mb-0.5">{t(`unlockPdf.${tool.nameKey}`)}</div>
+                    <div className="font-semibold text-[#14130F] mb-0.5">{t(`unlockPdf.${tool.nameKey}`)}</div>
                     <div className="text-sm text-slate-600">{t(`unlockPdf.${tool.descKey}`)}</div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#14130F] transition-colors" />
                 </button>
               ))}
             </div>
@@ -461,6 +464,7 @@ export default function DownloadUnlockPdf() {
           </div>
         </div>
       </div>
+          </div>
     </Layout>
   )
 }

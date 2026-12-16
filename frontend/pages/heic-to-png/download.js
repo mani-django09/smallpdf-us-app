@@ -134,25 +134,27 @@ export default function DownloadHeicToPng() {
   if (!convertResult && !jobId) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead title={t("heicToPng.downloadTitle")} noIndex={true} />
-        <div className="min-h-screen flex items-center justify-center bg-teal-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
-              <div className="absolute inset-0 border-3 border-teal-200 rounded-full"></div>
+              <div className="absolute inset-0 border-3 border-[#14130F]/15 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-teal-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-slate-600 font-medium text-sm">{t("heicToPng.downloadLoadingFiles")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
   return (
     <Layout title={t("heicToPng.downloadTitle")} description={t("heicToPng.downloadDescription")}>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead title={t("heicToPng.downloadTitle")} noIndex={true} />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
         @keyframes checkmark-draw { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
@@ -163,14 +165,14 @@ export default function DownloadHeicToPng() {
 
 
       {/* Header Ad */}
-      <div className="bg-teal-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Success Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{ backgroundImage: `radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)`, backgroundSize: "24px 24px" }}></div>
         </div>
@@ -184,34 +186,34 @@ export default function DownloadHeicToPng() {
                 </svg>
               </div>
               <div>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">{t("heicToPng.downloadTitle")}</h1>
-                <p className="font-body text-slate-600 text-sm mt-0.5">{fileCount} {t("heicToPng.downloadImages")} · PNG</p>
+                <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">{t("heicToPng.downloadTitle")}</h1>
+                <p className=" text-slate-600 text-sm mt-0.5">{fileCount} {t("heicToPng.downloadImages")} · PNG</p>
               </div>
             </div>
             <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
               <Timer className="w-4 h-4 text-slate-600" />
-              <span className="font-display text-sm font-semibold text-slate-900">{formatTime(countdown)}</span>
+              <span className=" text-sm font-semibold text-[#14130F]">{formatTime(countdown)}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-teal-50 min-h-screen">
+      <div className="bg-[#F7F5F0] min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-12 gap-6">
             {/* Main */}
             <div className="lg:col-span-8 space-y-6">
               {/* Download Card */}
-              <div className="bg-white rounded-2xl border border-teal-200 overflow-hidden animate-fade-up">
-                <div className="px-6 py-4 border-b border-teal-100 bg-gradient-to-r from-teal-700 to-cyan-700">
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden animate-fade-up">
+                <div className="px-6 py-4 border-b border-[#14130F]/15 bg-gradient-to-r from-[#14130F] to-[#14130F]">
                   <div className="flex items-center gap-3">
-                    <FileImage className="w-5 h-5 text-teal-200" />
+                    <FileImage className="w-5 h-5 text-white/75" />
                     <div>
-                      <p className="font-display font-semibold text-white text-sm">
+                      <p className=" font-semibold text-white text-sm">
                         {fileCount > 1 ? `${fileCount} PNG images` : "converted-image.png"}
                       </p>
-                      <span className="inline-flex items-center gap-1 text-xs text-cyan-200 font-medium mt-0.5">
-                        <span className="w-1.5 h-1.5 bg-cyan-300 rounded-full"></span>
+                      <span className="inline-flex items-center gap-1 text-xs text-white/75 font-medium mt-0.5">
+                        <span className="w-1.5 h-1.5 bg-[#ECE8DD] rounded-full"></span>
                         {t("heicToPng.downloadSummaryComplete")}
                       </span>
                     </div>
@@ -220,21 +222,21 @@ export default function DownloadHeicToPng() {
 
                 <div className="p-6">
                   {downloadError && (
-                    <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-                      <span className="text-red-600 font-bold flex-shrink-0">⚠</span>
-                      <p className="font-body text-sm text-red-700 flex-1">{downloadError}</p>
+                    <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                      <span className="text-[#D6293E] font-bold flex-shrink-0">⚠</span>
+                      <p className=" text-sm text-[#D6293E] flex-1">{downloadError}</p>
                     </div>
                   )}
 
                   <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="relative w-full py-4 px-6 rounded-xl font-display font-bold text-base transition-all duration-200 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg hover:shadow-xl disabled:opacity-70 flex items-center justify-center gap-3"
+                    className="relative w-full py-4 px-6 rounded-xl font-bold text-base transition-all duration-200 bg-gradient-to-r from-[#14130F] to-[#14130F] hover:from-[#2B5BFF] hover:to-[#2B5BFF] text-white shadow-lg hover:shadow-xl disabled:opacity-70 flex items-center justify-center gap-3"
                   >
                     {downloading ? (
                       <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>{t("heicToPng.downloadDownloading")}</span></>
                     ) : downloadComplete ? (
-                      <><CheckCircle className="w-5 h-5 text-green-300" /><span>{t("heicToPng.downloadDownloaded")}</span></>
+                      <><CheckCircle className="w-5 h-5 text-[#0F8F4F]" /><span>{t("heicToPng.downloadDownloaded")}</span></>
                     ) : (
                       <><Download className="w-5 h-5" /><span>{fileCount > 1 ? t("heicToPng.downloadBtnPlural").replace("{count}", fileCount) : t("heicToPng.downloadBtnSingular")}</span></>
                     )}
@@ -247,24 +249,24 @@ export default function DownloadHeicToPng() {
                       { val: "100%", label: t("heicToPng.downloadQuality"), teal: true },
                       { val: "PNG", label: t("heicToPng.downloadFormat") },
                     ].map((s, i) => (
-                      <div key={i} className="text-center p-4 bg-teal-50 rounded-xl border border-teal-100">
-                        <div className={`font-display text-2xl sm:text-3xl font-bold ${s.teal ? "text-teal-600" : "text-slate-900"}`}>{s.val}</div>
-                        <div className="font-body text-xs text-slate-500 mt-1">{s.label}</div>
+                      <div key={i} className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-[#14130F]/15">
+                        <div className={` text-2xl sm:text-3xl font-bold ${s.teal ? "text-[#14130F]" : "text-[#14130F]"}`}>{s.val}</div>
+                        <div className=" text-xs text-slate-500 mt-1">{s.label}</div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-6 pt-6 border-t border-teal-100 flex items-center gap-3">
-                    <button onClick={handleConvertAnother} className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-teal-100 hover:bg-teal-200 transition-colors flex items-center justify-center gap-2 text-teal-800">
+                  <div className="mt-6 pt-6 border-t border-[#14130F]/15 flex items-center gap-3">
+                    <button onClick={handleConvertAnother} className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-[#14130F]">
                       <RefreshCw className="w-4 h-4" />
                       <span>{t("heicToPng.downloadConvertMore")}</span>
                     </button>
                     {fileCount === 1 && <button onClick={handlePrint} disabled={printing} title={t("fileActions.print")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-teal-100 hover:bg-teal-200 transition-colors flex items-center justify-center text-teal-800 disabled:opacity-60">
-                      {printing ? <div className="w-4 h-4 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center text-[#14130F] disabled:opacity-60">
+                      {printing ? <div className="w-4 h-4 border-2 border-[#14130F] border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>}
                     <button onClick={handleDelete} title={t("fileActions.delete")}
-                      className="py-3 px-4 rounded-xl font-medium text-sm bg-red-100 hover:bg-red-200 transition-colors flex items-center justify-center text-red-600">
+                      className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center text-[#D6293E]">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -285,20 +287,20 @@ export default function DownloadHeicToPng() {
                   { icon: Shield, title: t("heicToPng.downloadFeature3Title"), desc: t("heicToPng.downloadFeature3Desc") },
                   { icon: FileImage, title: t("heicToPng.downloadFeature4Title"), desc: t("heicToPng.downloadFeature4Desc") },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white p-5 rounded-xl border border-teal-200">
-                    <div className="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center mb-3 shadow-lg">
+                  <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">
+                    <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-slate-900 mb-1">{item.title}</h3>
-                    <p className="font-body text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
+                    <p className=" text-sm text-slate-600">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* More Tools */}
-              <div className="bg-white rounded-2xl border border-teal-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-teal-100 bg-teal-50">
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{t("heicToPng.downloadMoreToolsTitle")}</h3>
+              <div className="bg-white rounded-2xl border border-[#14130F]/15 overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#14130F]/15 bg-[#F7F5F0]">
+                  <h3 className=" text-lg font-semibold text-[#14130F]">{t("heicToPng.downloadMoreToolsTitle")}</h3>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -307,13 +309,13 @@ export default function DownloadHeicToPng() {
                       { name: t("heicToPng.downloadTool2Name"), desc: t("heicToPng.downloadTool2Desc"), href: "/compress-image" },
                       { name: t("heicToPng.downloadTool3Name"), desc: t("heicToPng.downloadTool3Desc"), href: "/png-to-pdf" },
                     ].map((tool) => (
-                      <a key={tool.name} href={router.href(tool.href)} className="group p-4 rounded-xl border border-teal-200 hover:border-teal-300 hover:shadow-lg transition-all duration-300 bg-white">
-                        <div className="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300">
+                      <a key={tool.name} href={router.href(tool.href)} className="group p-4 rounded-xl border border-[#14130F]/15 hover:border-[#14130F]/15 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300">
                           <FileImage className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className="font-display font-semibold text-slate-900 mb-0.5">{tool.name}</h4>
-                        <p className="font-body text-sm text-slate-500 mb-2">{tool.desc}</p>
-                        <span className="inline-flex items-center text-sm font-medium text-teal-600 group-hover:text-teal-700 transition-colors">
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <span className="inline-flex items-center text-sm font-medium text-[#14130F] group-hover:text-[#14130F] transition-colors">
                           {t("heicToPng.downloadToolTryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -331,7 +333,7 @@ export default function DownloadHeicToPng() {
             {/* Sidebar */}
             <div className="lg:col-span-4 space-y-6">
 
-              <div className="hidden lg:block bg-white rounded-2xl border border-teal-200 p-3">
+              <div className="hidden lg:block bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={0} />
               </div>
 
@@ -340,7 +342,8 @@ export default function DownloadHeicToPng() {
         </div>
       </div>
 
-      <RelatedTools current="heic-to-png" />
+      <RelatedTools look="home" current="heic-to-png" />
+          </div>
     </Layout>
   )
 }

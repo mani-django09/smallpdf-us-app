@@ -157,12 +157,13 @@ export default function PreviewExcelToPDF() {
   if (!fileData) {
     return (
       <Layout>
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("excelToPdf.previewTitle")}
           description="Review and convert your Excel file to PDF."
           noIndex={true}
         />
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
@@ -171,7 +172,8 @@ export default function PreviewExcelToPDF() {
             <p className="text-slate-600 font-medium text-sm">{t("excelToPdf.loading")}</p>
           </div>
         </div>
-      </Layout>
+            </div>
+    </Layout>
     )
   }
 
@@ -180,19 +182,19 @@ export default function PreviewExcelToPDF() {
       title={t("excelToPdf.previewTitle")}
       description={t("excelToPdf.previewDescription")}
     >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("excelToPdf.previewTitle")}
         description="Review and convert your Excel file to PDF."
         noIndex={true}
       />
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
 
       {/* Compact Header */}
-      <div className="relative overflow-hidden bg-slate-50 border-b border-slate-200">
+      <div className="relative overflow-hidden bg-[#F7F5F0] border-b border-slate-200">
         <div className="absolute inset-0 opacity-10">
           <div
             className="absolute inset-0"
@@ -206,7 +208,7 @@ export default function PreviewExcelToPDF() {
         <div className="relative max-w-5xl mx-auto px-4 py-5">
           <button
             onClick={() => router.push("/excel-to-pdf")}
-            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors text-xs font-medium group"
+            className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>{t("excelToPdf.changeFile")}</span>
@@ -214,44 +216,44 @@ export default function PreviewExcelToPDF() {
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center">
-              <FileSpreadsheet className="w-5 h-5 text-slate-900" />
+              <FileSpreadsheet className="w-5 h-5 text-[#14130F]" />
             </div>
             <div>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className=" text-lg sm:text-xl font-extrabold tracking-tight text-[#14130F]">
                 {t("excelToPdf.readyToConvert")}
               </h1>
-              <p className="font-body text-xs text-slate-600">{t("excelToPdf.configureStart")}</p>
+              <p className=" text-xs text-slate-600">{t("excelToPdf.configureStart")}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Header Ad */}
-      <div className="bg-slate-50 px-4 pt-6">
+      <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-5xl mx-auto">
           <HeaderAd />
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="bg-slate-50 min-h-screen py-6 px-4">
+      <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_280px] gap-5">
           {/* Main Card */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             {/* File Info Bar */}
-            <div className="bg-gradient-to-r from-slate-800 to-slate-900 px-5 py-3.5 flex items-center gap-3">
-              <div className="w-9 h-9 bg-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
+            <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] px-5 py-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 bg-[#14130F] rounded-lg flex items-center justify-center flex-shrink-0">
                 <FileSpreadsheet className="w-[18px] h-[18px] text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-display text-sm font-semibold text-white truncate">{fileData.name}</p>
-                <p className="font-body text-xs text-slate-400">
+                <p className=" text-sm font-semibold text-white truncate">{fileData.name}</p>
+                <p className=" text-xs text-slate-400">
                   {(fileData.size / 1024).toFixed(1)} KB
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 bg-emerald-500/20 px-2.5 py-1 rounded-full">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                <span className="text-xs font-medium text-emerald-300">{t("excelToPdf.ready")}</span>
+              <div className="flex items-center gap-1.5 bg-[#0F8F4F]/20 px-2.5 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
+                <span className="text-xs font-medium text-[#0F8F4F]">{t("excelToPdf.ready")}</span>
               </div>
             </div>
 
@@ -260,17 +262,17 @@ export default function PreviewExcelToPDF() {
               {!converting ? (
                 <>
                   {/* Output Settings */}
-                  <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-4 border border-slate-200 mb-5">
+                  <div className="bg-gradient-to-br from-[#F7F5F0] to-slate-100 rounded-xl p-4 border border-slate-200 mb-5">
                     <div className="flex items-center gap-2 mb-3">
                       <Settings className="w-4 h-4 text-slate-600" />
-                      <h3 className="font-display text-sm font-semibold text-slate-900">
+                      <h3 className=" text-sm font-semibold text-[#14130F]">
                         {t("excelToPdf.outputSettings")}
                       </h3>
                     </div>
 
                     {/* Orientation */}
                     <div className="mb-4">
-                      <p className="font-body text-xs text-slate-500 mb-2">{t("excelToPdf.orientationLabel")}</p>
+                      <p className=" text-xs text-slate-500 mb-2">{t("excelToPdf.orientationLabel")}</p>
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           {
@@ -290,18 +292,18 @@ export default function PreviewExcelToPDF() {
                             key={option.id}
                             onClick={() => setOrientation(option.id)}
                             className={`p-3 rounded-lg border-2 transition-all text-left flex items-center gap-2.5 ${
-                              orientation === option.id
-                                ? "border-emerald-500 bg-emerald-50"
-                                : "border-slate-200 hover:border-slate-300"
-                            }`}
+ orientation === option.id
+ ? "border-[#14130F] bg-[#F7F5F0]"
+ : "border-slate-200 hover:border-slate-300"
+ }`}
                           >
                             <option.icon
                               className={`w-4 h-4 flex-shrink-0 ${
-                                orientation === option.id ? "text-emerald-600" : "text-slate-400"
-                              }`}
+ orientation === option.id ? "text-[#14130F]" : "text-slate-400"
+ }`}
                             />
                             <div>
-                              <div className="font-display text-xs font-semibold text-slate-900">
+                              <div className=" text-xs font-semibold text-[#14130F]">
                                 {option.label}
                               </div>
                               <div className="text-xs text-slate-500">{option.desc}</div>
@@ -314,10 +316,10 @@ export default function PreviewExcelToPDF() {
                     {/* Fit to Page Toggle */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-display text-xs font-semibold text-slate-900">
+                        <p className=" text-xs font-semibold text-[#14130F]">
                           {t("excelToPdf.fitToPage")}
                         </p>
-                        <p className="font-body text-xs text-slate-500">{t("excelToPdf.fitToPageDesc")}</p>
+                        <p className=" text-xs text-slate-500">{t("excelToPdf.fitToPageDesc")}</p>
                       </div>
                       {/* translate-x-4.5 doesn't exist in Tailwind 3.3, so the knob never moved */}
                       <button
@@ -327,31 +329,31 @@ export default function PreviewExcelToPDF() {
                         aria-label={t("excelToPdf.fitToPage")}
                         onClick={() => setFitToPage(!fitToPage)}
                         className={`relative inline-flex h-5 w-9 min-h-0 flex-shrink-0 items-center rounded-full transition-colors ${
-                          fitToPage ? "bg-emerald-600" : "bg-slate-300"
-                        }`}
+ fitToPage ? "bg-[#14130F]" : "bg-slate-300"
+ }`}
                       >
                         <span
                           className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                            fitToPage ? "translate-x-[18px]" : "translate-x-0.5"
-                          }`}
+ fitToPage ? "translate-x-[18px]" : "translate-x-0.5"
+ }`}
                         />
                       </button>
                     </div>
                   </div>
 
                   {/* Status Card */}
-                  <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-5 text-center border border-emerald-200 mb-5">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-white rounded-xl shadow-sm mb-3 border border-emerald-200">
-                      <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                  <div className="bg-[#F7F5F0] rounded-xl p-5 text-center border border-[#14130F]/10 mb-5">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-white rounded-xl shadow-sm mb-3 border border-[#14130F]/10">
+                      <CheckCircle2 className="w-6 h-6 text-[#0F8F4F]" />
                     </div>
-                    <h3 className="font-display text-base font-bold text-slate-900 mb-1">
+                    <h3 className=" text-base font-bold text-[#14130F] mb-1">
                       {t("excelToPdf.analyzedSuccess")}
                     </h3>
-                    <p className="font-body text-sm text-slate-600">{t("excelToPdf.sheetsReady")}</p>
+                    <p className=" text-sm text-slate-600">{t("excelToPdf.sheetsReady")}</p>
                   </div>
 
                   {error && (
-                    <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-800 text-sm rounded-lg p-3">
+                    <div role="alert" className="mb-3 bg-[#FFDCDC] border border-[#D6293E]/30 text-[#D6293E] text-sm rounded-lg p-3">
                       {error}
                     </div>
                   )}
@@ -359,7 +361,7 @@ export default function PreviewExcelToPDF() {
                   {/* Convert Button */}
                   <button
                     onClick={handleConvert}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white py-3.5 px-6 rounded-xl font-display font-semibold text-sm hover:from-emerald-700 hover:to-green-700 hover:shadow-lg hover:shadow-emerald-500/25 transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 px-6 rounded-full font-semibold text-sm hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg transition-all flex items-center justify-center gap-2"
                   >
                     <Play className="w-4 h-4" />
                     <span>{t("excelToPdf.convertButton")}</span>
@@ -367,19 +369,19 @@ export default function PreviewExcelToPDF() {
 
                   {/* Quick Stats */}
                   <div className="grid grid-cols-3 gap-3 mt-5">
-                    <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                      <div className="font-display text-lg font-bold text-slate-900">
+                    <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                      <div className=" text-lg font-bold text-[#14130F]">
                         {(fileData.size / 1024).toFixed(0)}
                       </div>
-                      <div className="font-body text-xs text-slate-500">{t("excelToPdf.kbSize")}</div>
+                      <div className=" text-xs text-slate-500">{t("excelToPdf.kbSize")}</div>
                     </div>
-                    <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                      <div className="font-display text-lg font-bold text-emerald-600">&lt;5s</div>
-                      <div className="font-body text-xs text-slate-500">{t("excelToPdf.estTime")}</div>
+                    <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                      <div className=" text-lg font-bold text-[#14130F]">&lt;5s</div>
+                      <div className=" text-xs text-slate-500">{t("excelToPdf.estTime")}</div>
                     </div>
-                    <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
-                      <div className="font-display text-lg font-bold text-emerald-600">PDF</div>
-                      <div className="font-body text-xs text-slate-500">{t("excelToPdf.sheetsCount")}</div>
+                    <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
+                      <div className=" text-lg font-bold text-[#14130F]">PDF</div>
+                      <div className=" text-xs text-slate-500">{t("excelToPdf.sheetsCount")}</div>
                     </div>
                   </div>
                 </>
@@ -390,21 +392,21 @@ export default function PreviewExcelToPDF() {
                       <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                       <div className="absolute inset-0 border-4 border-t-emerald-600 border-r-emerald-600 rounded-full animate-spin"></div>
                     </div>
-                    <p className="font-display text-base font-bold text-slate-900 mb-0.5">{stage}</p>
-                    <p className="font-body text-sm text-slate-600">
+                    <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
+                    <p className=" text-sm text-slate-600">
                       {progress}% {t("excelToPdf.stages.progressSuffix")}
                     </p>
                   </div>
 
                   <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
                     <div
-                      className="bg-gradient-to-r from-emerald-600 to-green-600 h-full transition-all duration-300 ease-out rounded-full"
+                      className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
 
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-                    <p className="font-body text-xs text-emerald-800 text-center">
+                  <div className="bg-[#D5F1DE] border border-[#0F8F4F]/30 rounded-lg p-3">
+                    <p className=" text-xs text-[#0F8F4F] text-center">
                       {t("excelToPdf.convertingFile")}
                     </p>
                   </div>
@@ -434,6 +436,7 @@ export default function PreviewExcelToPDF() {
       </div>
       {DailyLimitGate}
       {PremiumGateModal}
+          </div>
     </Layout>
   )
 }

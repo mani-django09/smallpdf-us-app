@@ -226,8 +226,9 @@ const router = useLocalizedRouter()
         title="PDF to PNG - Convert PDF to Images Online"
         description="Convert PDF pages to high-quality PNG images instantly."
       >
+      <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
-        <div className="bg-white px-4 pt-5">
+        <div className="px-4 pt-5">
           <div className="max-w-4xl mx-auto">
             <HeaderAd />
           </div>
@@ -271,37 +272,37 @@ const router = useLocalizedRouter()
         `}</style>
 
         {/* Hero Section */}
-        <div className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 border-b border-blue-200">
+        <div className="bg-gradient-to-br from-white via-[#F7F5F0] to-[#F7F5F0] border-b border-[#14130F]/15">
           <div className="max-w-4xl mx-auto px-4 pt-4 pb-4 text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-              {t('pdfToPng.heroTitle')} <span className="text-blue-600">{t('pdfToPng.heroOnlineFree')}</span>
+            <h1 className=" text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">
+              {t('pdfToPng.heroTitle')} <span className="text-[#2B5BFF]">{t('pdfToPng.heroOnlineFree')}</span>
             </h1>
 
-            <p className="font-body text-base text-slate-600 max-w-2xl mx-auto mb-2">
+            <p className=" text-base text-slate-600 max-w-2xl mx-auto mb-2">
               {t('pdfToPng.heroSubtitle')}
             </p>
           </div>
         </div>
 
         {/* Upload Section */}
-        <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-50 py-8 px-4">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-8 px-4">
+          <div className="absolute top-0 left-0 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl border border-blue-200 p-6">
+            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
               {isProcessing ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
-                    <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
-                    <ImageIcon className="absolute inset-0 m-auto w-6 h-6 text-blue-600" />
+                    <ImageIcon className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mb-2">{t('pdfToPng.loadingTitle')}</h3>
-                  <p className="font-body text-sm text-slate-600">{t('pdfToPng.loadingSubtitle')}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t('pdfToPng.loadingTitle')}</h3>
+                  <p className=" text-sm text-slate-600">{t('pdfToPng.loadingSubtitle')}</p>
                   <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-blue-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-blue-600 h-full rounded-full animate-loading-bar"></div>
+                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
+                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
                     </div>
                   </div>
                 </div>
@@ -313,10 +314,10 @@ const router = useLocalizedRouter()
                     onDragOver={handleDrag}
                     onDrop={handleDrop}
                     className={`relative rounded-xl transition-all duration-300 ${
-                      dragActive
-                        ? "border-4 border-blue-500 bg-blue-50 scale-102 shadow-lg"
-                        : "border-3 border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50 hover:shadow-md"
-                    }`}
+ dragActive
+ ? "border-4 border-[#14130F] bg-[#F7F5F0] scale-102 shadow-lg"
+ : "border-3 border-dashed border-[#14130F]/15 hover:border-[#14130F] hover:bg-[#F7F5F0] hover:shadow-md"
+ }`}
                     style={{ borderWidth: dragActive ? "4px" : "3px" }}
                   >
                     <input
@@ -331,22 +332,22 @@ const router = useLocalizedRouter()
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
-                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                           <ImageIcon className="w-8 h-8 text-white animate-bounce-slow" />
                         </div>
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h3 className=" text-xl font-bold text-[#14130F] mb-2">
                         {dragActive ? t('pdfToPng.dragActive') : t('pdfToPng.selectPdf')}
                       </h3>
-                      <p className="font-body text-sm text-slate-500 mb-3 sm:mb-4">
+                      <p className=" text-sm text-slate-500 mb-3 sm:mb-4">
                         {t('pdfToPng.dragSubtitle')}
                       </p>
 
                       <button
                         type="button"
                         onClick={handleButtonClick}
-                        className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base hover:bg-blue-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                        className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                       >
                         <Upload className="w-5 h-5" />
                         <span>{t('pdfToPng.chooseButton')}</span>
@@ -354,12 +355,12 @@ const router = useLocalizedRouter()
 
                       <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
                         <div className="flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0F8F4F]" />
                           <span>{t('pdfToPng.badgePdfOnly')}</span>
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
                         <div className="flex items-center gap-1">
-                          <Shield className="w-3.5 h-3.5 text-blue-600" />
+                          <Shield className="w-3.5 h-3.5 text-[#14130F]" />
                           <span>{t('pdfToPng.badgeSecure')}</span>
                         </div>
                         <div className="w-1 h-1 bg-slate-400 rounded-full"></div>
@@ -374,9 +375,9 @@ const router = useLocalizedRouter()
               )}
 
               {error && (
-                <div className="mt-4 bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="font-body text-sm text-red-700 font-medium">{error}</p>
+                <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
+                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
                 </div>
               )}
 
@@ -388,10 +389,10 @@ const router = useLocalizedRouter()
         <div className="bg-white py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">
                 {t('pdfToPng.featuresTitle')}
               </h2>
-              <p className="font-body text-slate-600 max-w-3xl mx-auto">
+              <p className=" text-slate-600 max-w-3xl mx-auto">
                 {t('pdfToPng.featuresSubtitle')}
               </p>
             </div>
@@ -402,38 +403,38 @@ const router = useLocalizedRouter()
                   icon: Sparkles,
                   title: t('pdfToPng.feature1Title'),
                   description: t('pdfToPng.feature1Desc'),
-                  color: "from-blue-500 to-indigo-600",
+                  color: "from-[#14130F] to-[#14130F]",
                 },
                 {
                   icon: ImageIcon,
                   title: t('pdfToPng.feature2Title'),
                   description: t('pdfToPng.feature2Desc'),
-                  color: "from-cyan-500 to-blue-600",
+                  color: "from-[#14130F] to-[#14130F]",
                 },
                 {
                   icon: Shield,
                   title: t('pdfToPng.feature3Title'),
                   description: t('pdfToPng.feature3Desc'),
-                  color: "from-emerald-500 to-teal-600",
+                  color: "from-[#14130F] to-[#14130F]",
                 },
                 {
                   icon: Monitor,
                   title: t('pdfToPng.feature4Title'),
                   description: t('pdfToPng.feature4Desc'),
-                  color: "from-violet-500 to-purple-600",
+                  color: "from-[#14130F] to-[#14130F]",
                 },
               ].map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-gradient-to-br from-white to-blue-50 border border-blue-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300"
+                  className="bg-gradient-to-br from-white to-[#F7F5F0] border border-[#14130F]/15 rounded-2xl p-6 hover:shadow-lg transition-all duration-300"
                 >
                   <div
                     className={`w-12 h-12 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-lg`}
                   >
                     <feature.icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{feature.description}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -441,11 +442,11 @@ const router = useLocalizedRouter()
         </div>
 
         {/* How It Works */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] py-12 px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('pdfToPng.stepsTitle')}</h2>
-              <p className="font-body text-slate-600">{t('pdfToPng.stepsSubtitle')}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t('pdfToPng.stepsTitle')}</h2>
+              <p className=" text-slate-600">{t('pdfToPng.stepsSubtitle')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -454,19 +455,19 @@ const router = useLocalizedRouter()
                   step: "1",
                   title: t('pdfToPng.step1Title'),
                   description: t('pdfToPng.step1Desc'),
-                  color: "bg-blue-600",
+                  color: "bg-[#14130F]",
                 },
                 {
                   step: "2",
                   title: t('pdfToPng.step2Title'),
                   description: t('pdfToPng.step2Desc'),
-                  color: "bg-indigo-600",
+                  color: "bg-[#14130F]",
                 },
                 {
                   step: "3",
                   title: t('pdfToPng.step3Title'),
                   description: t('pdfToPng.step3Desc'),
-                  color: "bg-blue-700",
+                  color: "bg-[#14130F]",
                 },
               ].map((item, index) => (
                 <div key={index} className="text-center">
@@ -475,8 +476,8 @@ const router = useLocalizedRouter()
                   >
                     {item.step}
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{item.title}</h3>
-                  <p className="font-body text-sm text-slate-600">{item.description}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{item.title}</h3>
+                  <p className=" text-sm text-slate-600">{item.description}</p>
                 </div>
               ))}
             </div>
@@ -486,14 +487,14 @@ const router = useLocalizedRouter()
         {/* SEO Content Section */}
         <div className="bg-white py-12 px-4">
           <div className="max-w-4xl mx-auto">
-            <h2 className="font-display text-2xl font-bold text-slate-900 mb-6">
+            <h2 className=" text-2xl font-bold text-[#14130F] mb-6">
               {t('pdfToPng.seoTitle')}
             </h2>
-            <div className="prose prose-slate max-w-none space-y-4 font-body text-slate-700">
+            <div className="prose prose-slate max-w-none space-y-4 text-slate-700">
               <p>{t('pdfToPng.seoPara1')}</p>
               <p>{t('pdfToPng.seoPara2')}</p>
               <p>{t('pdfToPng.seoPara3')}</p>
-              <h3 className="font-display text-xl font-bold text-slate-900 mt-6 mb-3">{t('pdfToPng.seoSubtitle')}</h3>
+              <h3 className=" text-xl font-bold text-[#14130F] mt-6 mb-3">{t('pdfToPng.seoSubtitle')}</h3>
               <p>{t('pdfToPng.seoPara4')}</p>
             </div>
           </div>
@@ -503,8 +504,8 @@ const router = useLocalizedRouter()
         <div className="bg-white py-12 px-4 border-t border-slate-100">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('pdfToPng.diveTitle')}</h2>
-              <p className="font-body text-slate-600">{t('pdfToPng.diveSubtitle')}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t('pdfToPng.diveTitle')}</h2>
+              <p className=" text-slate-600">{t('pdfToPng.diveSubtitle')}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -515,9 +516,9 @@ const router = useLocalizedRouter()
                 [t('pdfToPng.dive5Title'), t('pdfToPng.dive5Desc')],
                 [t('pdfToPng.dive6Title'), t('pdfToPng.dive6Desc')],
               ].map(([title, desc], i) => (
-                <div key={i} className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="font-body text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -525,33 +526,33 @@ const router = useLocalizedRouter()
         </div>
 
         {/* FAQ Section */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+        <div className="bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] py-12 px-4">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl font-bold text-slate-900 mb-3">{t('pdfToPng.faqTitle')}</h2>
-              <p className="font-body text-slate-600">{t('pdfToPng.faqSubtitle')}</p>
+              <h2 className=" text-3xl font-bold text-[#14130F] mb-3">{t('pdfToPng.faqTitle')}</h2>
+              <p className=" text-slate-600">{t('pdfToPng.faqSubtitle')}</p>
             </div>
 
             <div className="space-y-3">
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white border border-blue-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-white border border-[#14130F]/15 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-blue-50 transition-colors"
+                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <span className="font-display font-semibold text-slate-900 pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
                     <ChevronDown
-                      className={`w-5 h-5 text-blue-600 flex-shrink-0 transition-transform duration-300 ${
-                        openFaq === index ? "rotate-180" : ""
-                      }`}
+                      className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
+ openFaq === index ? "rotate-180" : ""
+ }`}
                     />
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className="font-body text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-slate-600 leading-relaxed">{faq.answer}</p>
                     </div>
                   )}
                 </div>
@@ -563,7 +564,7 @@ const router = useLocalizedRouter()
         {/* Related Tools */}
         <div className="bg-white py-12 px-4 border-t border-slate-200">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="font-display text-2xl font-bold text-slate-900 mb-6">{t('pdfToPng.relatedTitle')}</h2>
+            <h2 className=" text-2xl font-bold text-[#14130F] mb-6">{t('pdfToPng.relatedTitle')}</h2>
             <div className="flex flex-wrap justify-center gap-3">
               {[
                 { name: t('pdfToPng.relatedPngToPdf'), href: "/png-to-pdf" },
@@ -575,7 +576,7 @@ const router = useLocalizedRouter()
                 <a
                   key={tool.name}
                   href={tool.href}
-                  className="px-5 py-2.5 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-100 hover:text-blue-800 transition-colors font-medium text-sm"
+                  className="px-5 py-2.5 bg-[#F7F5F0] text-[#14130F] rounded-full hover:bg-[#F7F5F0] hover:text-[#14130F] transition-colors font-medium text-sm"
                 >
                   {tool.name}
                 </a>
@@ -587,9 +588,10 @@ const router = useLocalizedRouter()
         {/* Rating badge removed: it advertised "4.7 out of 5 by over 19,000
             users" with no review system behind it. Same reason the fake
             aggregateRating was stripped from the schema in SEOHead. */}
-        <RelatedTools current="pdf-to-png" />
+        <RelatedTools look="home" current="pdf-to-png" />
       {DailyLimitGate}
-      </Layout>
+            </div>
+    </Layout>
       {PremiumGateModal}
       {BatchGateModal}
     </>
