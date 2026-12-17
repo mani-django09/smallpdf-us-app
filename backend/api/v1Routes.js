@@ -18,6 +18,7 @@ const sharp = require('sharp')
 const { apiKeyAuth } = require('../middleware/apiKeyAuth')
 const { virusScan } = require('../middleware/virusScan')
 const { buildSpec } = require('./openapiSpec')
+const { compressPdfToTarget, compressImageToTarget, compressImageQuality, parseTargetKb } = require('./targetCompress')
 
 const TMP_DIR = path.join(__dirname, '..', 'uploads', 'api')
 if (!fs.existsSync(TMP_DIR)) fs.mkdirSync(TMP_DIR, { recursive: true })
@@ -142,26 +143,129 @@ router.post('/protect', apiKeyAuth, upload.single('file'), virusScan, async (req
 })
 
 // ── POST /v1/compress ───────────────────────────────────────────────────────
+// Optional target_kb (5-500000): shrink images until the PDF fits under that
+// size. Without it the compression stays lossless (qpdf only).
+// Response headers: X-Original-Size, X-Compressed-Size, and with target_kb also
+// X-Target-KB, X-Target-Reached (true/false), X-Min-Size-KB (when unreachable).
+// Cloudflare cuts requests at 100 s, so the search stops at ~80 s.
 router.post('/compress', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const out = p ? p.replace(/\.pdf$/i, '') + '-min.pdf' : null
+  let work = null
+  const started = Date.now()
   try {
     if (!isPdf(req.file)) { cleanup([p]); return res.status(400).json({ error: 'Provide a PDF in the "file" field.', code: 'BAD_INPUT' }) }
+    const targetKb = parseTargetKb(req)
+    if (Number.isNaN(targetKb)) { cleanup([p]); return res.status(400).json({ error: 'target_kb must be a number between 5 and 500000.', code: 'BAD_INPUT' }) }
     try {
       await execFileP('qpdf', ['--compress-streams=y', '--object-streams=generate', '--recompress-flate', '--compression-level=9', '--linearize', p, out])
     } catch (e) {
-      if (!fs.existsSync(out) || fs.statSync(out).size === 0) throw e
+      if (!fs.existsSync(out) || fs.statSync(out).size === 0) {
+        if (/password|encrypt/i.test(String(e.stderr || e.message))) {
+          cleanup([p, out])
+          return res.status(422).json({ error: 'The PDF is password-protected.', code: 'ENCRYPTED_PDF' })
+        }
+        throw e
+      }
     }
     // Never return a bigger file than the input.
     const inSize = fs.statSync(p).size
-    const best = (fs.existsSync(out) && fs.statSync(out).size > 0 && fs.statSync(out).size < inSize) ? out : p
+    let best = (fs.existsSync(out) && fs.statSync(out).size > 0 && fs.statSync(out).size < inSize) ? out : p
+    let bestSize = fs.statSync(best).size
+
+    if (targetKb) {
+      const targetBytes = targetKb * 1024
+      res.set('X-Target-KB', String(targetKb))
+      let reached = bestSize <= targetBytes
+      let minSize = null
+      if (!reached) {
+        // Ghostscript flattens fillable form fields, so forms stay lossless.
+        let hasForm = false
+        try {
+          const probe = await PDFDocument.load(fs.readFileSync(best), { ignoreEncryption: true, updateMetadata: false })
+          hasForm = probe.getForm().getFields().length > 0
+        } catch (_) { /* unreadable for pdf-lib: let Ghostscript try */ }
+        if (hasForm) {
+          minSize = bestSize
+        } else {
+          work = makeWork()
+          const r = await compressPdfToTarget({ path: best, size: bestSize }, work, targetBytes, started + 80000)
+          if (r.size < bestSize || (r.reached && r.size <= targetBytes)) { best = r.path; bestSize = r.size }
+          reached = bestSize <= targetBytes
+          minSize = reached ? null : (r.minSize || bestSize)
+        }
+      }
+      res.set('X-Target-Reached', String(reached))
+      if (minSize) res.set('X-Min-Size-KB', String(Math.ceil(minSize / 1024)))
+    }
+
     const buf = fs.readFileSync(best)
     cleanup([p, out])
+    if (work) rmrf(work)
+    res.set('X-Original-Size', String(inSize))
+    res.set('X-Compressed-Size', String(buf.length))
+    res.set('Access-Control-Expose-Headers', 'X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Min-Size-KB')
     await req.meterUsage()
     sendPdf(res, buf, 'compressed.pdf')
   } catch (err) {
     cleanup([p, out])
+    if (work) rmrf(work)
     console.error('[v1/compress]', err.message)
+    res.status(500).json({ error: 'Compression failed.', code: 'PROCESSING_ERROR' })
+  }
+})
+
+// ── POST /v1/compress-image ─────────────────────────────────────────────────
+// JPG / PNG / WebP in, same format out. target_kb (5-500000) → the sharpest
+// image under that size (quality first, then pixel size). Without it: quality
+// (10-95, default 75), and never a bigger file than the input.
+const IMAGE_FMT = { 'image/jpeg': 'jpeg', 'image/jpg': 'jpeg', 'image/pjpeg': 'jpeg', 'image/png': 'png', 'image/webp': 'webp' }
+const IMAGE_EXT = { jpeg: 'jpg', png: 'png', webp: 'webp' }
+const IMAGE_MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+
+router.post('/compress-image', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+  const p = req.file?.path
+  const started = Date.now()
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Provide an image in the "file" field.', code: 'BAD_INPUT' })
+    const input = fs.readFileSync(p)
+    cleanup([p])
+    // Trust the bytes, not the upload's Content-Type.
+    let meta
+    try { meta = await sharp(input).metadata() } catch (_) { meta = null }
+    const fmt = meta && { jpeg: 'jpeg', png: 'png', webp: 'webp' }[meta.format]
+    if (!fmt) return res.status(400).json({ error: 'Supported images: JPG, PNG, WebP.', code: 'BAD_INPUT' })
+
+    const targetKb = parseTargetKb(req)
+    if (Number.isNaN(targetKb)) return res.status(400).json({ error: 'target_kb must be a number between 5 and 500000.', code: 'BAD_INPUT' })
+
+    let out
+    if (targetKb) {
+      const targetBytes = targetKb * 1024
+      if (input.length <= targetBytes) {
+        out = { buffer: input, reached: true, width: meta.width, height: meta.height }
+      } else {
+        out = await compressImageToTarget(input, fmt, targetBytes, started + 80000)
+      }
+      res.set('X-Target-KB', String(targetKb))
+      res.set('X-Target-Reached', String(out.reached))
+    } else {
+      const q = Math.round(Number(req.body?.quality ?? req.query?.quality ?? 75))
+      if (!Number.isFinite(q) || q < 10 || q > 95) return res.status(400).json({ error: 'quality must be between 10 and 95.', code: 'BAD_INPUT' })
+      out = await compressImageQuality(input, fmt, q)
+      if (out.buffer.length >= input.length) out = { buffer: input, width: meta.width, height: meta.height }
+    }
+
+    res.set('X-Original-Size', String(input.length))
+    res.set('X-Compressed-Size', String(out.buffer.length))
+    if (out.width) res.set('X-Image-Width', String(out.width))
+    if (out.height) res.set('X-Image-Height', String(out.height))
+    res.set('Access-Control-Expose-Headers', 'X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Image-Width, X-Image-Height')
+    await req.meterUsage()
+    sendBinary(res, out.buffer, IMAGE_MIME[fmt], `compressed.${IMAGE_EXT[fmt]}`)
+  } catch (err) {
+    cleanup([p])
+    console.error('[v1/compress-image]', err.message)
     res.status(500).json({ error: 'Compression failed.', code: 'PROCESSING_ERROR' })
   }
 })

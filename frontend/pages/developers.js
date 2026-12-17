@@ -15,15 +15,19 @@ const BASE = "https://smallpdf.us/api/v1"
 const POSTMAN_URL = "https://www.postman.com/smallpdf-us/smallpdf-us-pdf-api/overview"
 
 // ── Code sample generators ──────────────────────────────────────────────────
+// A param with `ex` is shown in the samples with that value; ex: null hides it.
+const exampleOf = (p) => p.ex ?? (p.n === "password" ? "secret123" : p.n === "angle" ? "90" : p.n === "quality" ? "high" : p.n === "pages" ? "1-3" : "value")
+const inSample = (p) => (p.ex !== undefined ? p.ex !== null : (p.req || ["angle", "quality", "pages"].includes(p.n)))
+const inputExt = (ep) => ep.inExt || (ep.id === "word-to-pdf" ? "docx" : ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf")
 function genCurl(ep) {
   const lines = [`curl -X POST ${BASE}${ep.path} \\`, `  -H "X-API-Key: YOUR_API_KEY" \\`]
   const fileLines = []
   for (const p of ep.params) {
     if (p.t.startsWith("file")) {
       if (ep.multi) { fileLines.push(`  -F "${p.n}=@image1.${ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"}" \\`, `  -F "${p.n}=@image2.${ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"}" \\`) }
-      else fileLines.push(`  -F "${p.n}=@input.${ep.id === "word-to-pdf" ? "docx" : "pdf"}" \\`)
-    } else if (p.req || p.n === "angle" || p.n === "quality" || p.n === "pages") {
-      const ex = p.n === "password" ? "secret123" : p.n === "angle" ? "90" : p.n === "quality" ? "high" : p.n === "pages" ? "1-3" : "value"
+      else fileLines.push(`  -F "${p.n}=@input.${inputExt(ep)}" \\`)
+    } else if (inSample(p)) {
+      const ex = exampleOf(p)
       fileLines.push(`  -F "${p.n}=${ex}" \\`)
     }
   }
@@ -31,14 +35,14 @@ function genCurl(ep) {
 }
 
 function genNode(ep) {
-  const fileExt = ep.id === "word-to-pdf" ? "docx" : ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"
+  const fileExt = inputExt(ep)
   const appends = []
   for (const p of ep.params) {
     if (p.t.startsWith("file")) {
       if (ep.multi) { appends.push(`form.append('${p.n}', fs.createReadStream('a.${fileExt}'))`, `form.append('${p.n}', fs.createReadStream('b.${fileExt}'))`) }
       else appends.push(`form.append('${p.n}', fs.createReadStream('input.${fileExt}'))`)
-    } else if (p.req || ["angle", "quality", "pages"].includes(p.n)) {
-      const ex = p.n === "password" ? "secret123" : p.n === "angle" ? "90" : p.n === "quality" ? "high" : p.n === "pages" ? "1-3" : "value"
+    } else if (inSample(p)) {
+      const ex = exampleOf(p)
       appends.push(`form.append('${p.n}', '${ex}')`)
     }
   }
@@ -61,12 +65,12 @@ function genNode(ep) {
 }
 
 function genPython(ep) {
-  const fileExt = ep.id === "word-to-pdf" ? "docx" : ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"
+  const fileExt = inputExt(ep)
   let filesLine, dataLine = ""
   const data = []
   for (const p of ep.params) {
-    if (!p.t.startsWith("file") && (p.req || ["angle", "quality", "pages"].includes(p.n))) {
-      const ex = p.n === "password" ? "secret123" : p.n === "angle" ? "90" : p.n === "quality" ? "high" : p.n === "pages" ? "1-3" : "value"
+    if (!p.t.startsWith("file") && inSample(p)) {
+      const ex = exampleOf(p)
       data.push(`'${p.n}': '${ex}'`)
     }
   }
@@ -205,8 +209,20 @@ export default function Developers() {
     },
     {
       id: "compress", name: "Compress PDF", path: "/compress", cat: "optimize", out: "compressed.pdf",
-      desc: "Reduce a PDF's file size with lossless stream compression.",
-      params: [{ n: "file", t: "file", req: true, d: "The PDF to compress." }],
+      desc: "Reduce a PDF's file size. Lossless by default; add `target_kb` to get a PDF under that size (e.g. 100 KB for upload forms). Headers X-Target-Reached and X-Min-Size-KB tell you if it fit.",
+      params: [
+        { n: "file", t: "file", req: true, d: "The PDF to compress." },
+        { n: "target_kb", t: "int", req: false, ex: "100", d: "Optional. Maximum output size in KB (5 to 500000)." },
+      ],
+    },
+    {
+      id: "compress-image", name: "Compress Image", path: "/compress-image", cat: "optimize", out: "photo-50kb.jpg", inExt: "jpg",
+      desc: "Compress a JPG, PNG or WebP image, same format out. With `target_kb` you get the sharpest image under that size: quality first, then pixel size. Built for photo and signature uploads with a KB limit.",
+      params: [
+        { n: "file", t: "file", req: true, d: "The image (JPG, PNG or WebP)." },
+        { n: "target_kb", t: "int", req: false, ex: "50", d: "Optional. Maximum output size in KB (5 to 500000)." },
+        { n: "quality", t: "int", req: false, ex: null, d: "Used when target_kb is not set: 10 to 95, default 75." },
+      ],
     },
     {
       id: "protect", name: "Protect PDF", path: "/protect", cat: "secure", out: "protected.pdf",
@@ -400,7 +416,7 @@ export default function Developers() {
                               ))}
                             </div>
                             <p className="text-xs text-slate-500 mt-4">
-                              <strong>{d.params.returns}:</strong> {ep.zip ? "ZIP archive of images" : ep.out.endsWith(".docx") ? "Word .docx file" : "PDF file"} ·{" "}
+                              <strong>{d.params.returns}:</strong> {ep.zip ? "ZIP archive of images" : ep.out.endsWith(".docx") ? "Word .docx file" : ep.out.endsWith(".jpg") ? "Image file (same format as the input)" : "PDF file"} ·{" "}
                               <code className="bg-slate-100 px-1 rounded">{ep.out}</code>
                             </p>
                           </div>

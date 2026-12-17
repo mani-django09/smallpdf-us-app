@@ -32,7 +32,11 @@ function detectRegion() {
 }
 
 export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limit = 5, resetHr = "00:00 UTC", toolName = "" }) {
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
+  // /id/ visitors almost never buy (cards only, $5 is a lot there) but do watch
+  // an ad: for them the free "watch an ad" option comes first and big, the
+  // Starter offer moves below it.
+  const adFirst = locale === "id"
   const { user } = useAuth()
   const [region, setRegion] = useState("default")
   useEffect(() => { setRegion(detectRegion()) }, [])
@@ -97,6 +101,37 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
     ? resume
     : `/auth/signup?plan=starter&interval=monthly&redirect=${encodeURIComponent(resume)}`
 
+  // Free alternative to buying: a rewarded ad unlocks one more conversion.
+  // primary = the big orange button (adFirst), otherwise the grey outline one.
+  const rewardBlock = (
+    <>
+            {reward !== "granted" && reward !== "out" && (
+              <button
+                onClick={watchAd}
+                disabled={reward === "loading"}
+                className={adFirst
+                  ? "flex items-center justify-center gap-2 w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:opacity-60 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-orange-200 text-sm"
+                  : "flex items-center justify-center gap-2 w-full border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50 disabled:opacity-60 text-gray-800 font-semibold py-2.5 rounded-xl transition-colors text-sm"}
+              >
+                {reward === "loading"
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <PlayCircle className={adFirst ? "w-4 h-4 text-white" : "w-4 h-4 text-orange-500"} />}
+                {reward === "loading" ? t("limits.daily.reward.loading") : t("limits.daily.reward.cta")}
+              </button>
+            )}
+            {reward === "nofill" && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.nofill")}</p>
+            )}
+            {reward === "out" && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
+            )}
+            {reward === "granted" && bonusLeft === 0 && (
+              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
+            )}
+
+    </>
+  )
+
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       {/* Backdrop */}
@@ -152,6 +187,8 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
             {t("limits.daily.body", { limit })}
           </p>
 
+          {adFirst && reward !== "granted" && <div className="space-y-2.5 mb-5">{rewardBlock}</div>}
+
           {/* Starter offer: price in the visitor's region + what it removes */}
           <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-4 mb-5 border border-orange-100">
             <div className="flex items-baseline justify-between gap-2 mb-1">
@@ -183,35 +220,16 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
             <Link
               href={checkoutHref}
               onClick={() => { track("limit_cta", { plan: "starter", interval: "monthly", u: user ? 1 : 0, src: "limit" }); onClose() }}
-              className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-orange-200 text-sm"
+              className={adFirst
+                ? "flex items-center justify-center gap-2 w-full border-2 border-orange-300 hover:bg-orange-50 text-orange-700 font-bold py-2.5 rounded-xl transition-colors text-sm"
+                : "flex items-center justify-center gap-2 w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-orange-200 text-sm"}
             >
               <Zap className="w-4 h-4" />
               {t("limits.daily.cta", { price: price.main })}
               <ArrowRight className="w-4 h-4" />
             </Link>
 
-            {/* Free alternative to buying: a rewarded ad unlocks one more conversion */}
-            {reward !== "granted" && reward !== "out" && (
-              <button
-                onClick={watchAd}
-                disabled={reward === "loading"}
-                className="flex items-center justify-center gap-2 w-full border-2 border-gray-200 hover:border-orange-300 hover:bg-orange-50 disabled:opacity-60 text-gray-800 font-semibold py-2.5 rounded-xl transition-colors text-sm"
-              >
-                {reward === "loading"
-                  ? <Loader2 className="w-4 h-4 animate-spin" />
-                  : <PlayCircle className="w-4 h-4 text-orange-500" />}
-                {reward === "loading" ? t("limits.daily.reward.loading") : t("limits.daily.reward.cta")}
-              </button>
-            )}
-            {reward === "nofill" && (
-              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.nofill")}</p>
-            )}
-            {reward === "out" && (
-              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
-            )}
-            {reward === "granted" && bonusLeft === 0 && (
-              <p className="text-xs text-center text-gray-500">{t("limits.daily.reward.out")}</p>
-            )}
+            {!adFirst && rewardBlock}
 
             <Link
               href="/pricing?src=limit"
