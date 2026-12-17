@@ -144,12 +144,15 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
   )
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    // Mobile: extra bottom padding keeps the popup above Google's bottom anchor ad, and
+    // max-h + overflow-y-auto lets it scroll on short screens (360x640 minus the browser bar)
+    // instead of being cut off top and bottom with the close button out of reach.
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4 pt-4 pb-20 sm:p-4" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm max-h-full overflow-x-hidden overflow-y-auto overscroll-contain">
         {/* Top gradient bar */}
         <div className="h-1.5 bg-gradient-to-r from-orange-400 via-red-500 to-pink-500" />
 
