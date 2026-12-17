@@ -31,15 +31,26 @@ function detectRegion() {
   return "default"
 }
 
+// Asia + Africa (browser timezone Asia/*, Africa/*, Indian/* = Maldives, Mauritius,
+// Seychelles, Comoros...): visitors there rarely buy but do watch ads, so the
+// free "watch an ad" option comes first, like on /id/.
+function isAdFirstZone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+    return /^(Asia|Africa|Indian)\//.test(tz)
+  } catch { return false }
+}
+
 export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limit = 5, resetHr = "00:00 UTC", toolName = "" }) {
   const { t, locale } = useTranslations()
-  // /id/ visitors almost never buy (cards only, $5 is a lot there) but do watch
-  // an ad: for them the free "watch an ad" option comes first and big, the
-  // Starter offer moves below it.
-  const adFirst = locale === "id"
+  // /id/ visitors and anyone in Asia/Africa (by timezone) almost never buy but
+  // do watch an ad: for them the free "watch an ad" option comes first and big,
+  // the Starter offer moves below it.
+  const [adZone, setAdZone] = useState(false)
+  const adFirst = locale === "id" || adZone
   const { user } = useAuth()
   const [region, setRegion] = useState("default")
-  useEffect(() => { setRegion(detectRegion()) }, [])
+  useEffect(() => { setRegion(detectRegion()); setAdZone(isAdFirstZone()) }, [])
   // Rewarded ad: idle | loading | granted | nofill | out (no bonus left today)
   const [reward, setReward] = useState("idle")
   const [bonusLeft, setBonusLeft] = useState(null)
