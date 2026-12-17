@@ -283,5 +283,35 @@
       "banner": "Seus arquivos são enviados por HTTPS e excluídos dos nossos servidores em até 1 hora. Eles nunca são vendidos nem usados para anúncios.",
       "inline": "Excluídos em até 1 hora"
     }
+  },
+  "phoneUpload": {
+    "button": "Enviar do celular",
+    "title": "Envie fotos do seu celular",
+    "subtitle": "Escaneie o código QR com a câmera do celular. As fotos escolhidas aparecerão aqui.",
+    "step1": "Abra a câmera do celular e escaneie este código.",
+    "step2": "Toque no link e escolha ou tire suas fotos.",
+    "step3": "Elas aparecem aqui automaticamente. Mantenha esta janela aberta.",
+    "waiting": "Aguardando seu celular...",
+    "orOpen": "Ou abra:",
+    "receiving": "Fotos recebidas",
+    "expired": "Este código expirou.",
+    "error": "Não foi possível criar o código. Tente novamente.",
+    "newCode": "Novo código",
+    "close": "Fechar",
+    "skipped": "{count} arquivo(s) ignorado(s): esta ferramenta aceita JPG, PNG e WEBP.",
+    "privacy": "As fotos vão apenas para o computador que mostrou o código e são excluídas em 15 minutos.",
+    "phoneTitle": "Envie fotos para o computador",
+    "phoneSubtitle": "Escolha fotos da galeria ou tire uma nova. Elas aparecerão na tela do computador.",
+    "choose": "Escolher fotos",
+    "takePhoto": "Tirar foto",
+    "uploading": "Enviando...",
+    "sentTitle": "{count} foto(s) enviada(s)",
+    "sentHint": "Olhe a tela do seu computador. Você já pode fechar esta página.",
+    "expiredTitle": "Este link expirou",
+    "expiredPhone": "Volte ao computador e clique em \"Enviar do celular\" de novo para um novo código QR.",
+    "errTooBig": "Cada foto pode ter até {mb} MB.",
+    "errTooMany": "Você pode enviar até {max} fotos por vez.",
+    "errBadType": "Só é possível enviar fotos (JPG, PNG, WEBP, HEIC).",
+    "errFailed": "Falha no envio. Verifique sua internet e tente novamente."
   }
 }

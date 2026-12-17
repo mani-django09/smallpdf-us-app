@@ -287,5 +287,35 @@
       "banner": "Deine Dateien werden per HTTPS übertragen und innerhalb von 1 Stunde von unseren Servern gelöscht. Sie werden nie verkauft oder für Werbung genutzt.",
       "inline": "Innerhalb von 1 Stunde gelöscht"
     }
+  },
+  "phoneUpload": {
+    "button": "Vom Handy hochladen",
+    "title": "Fotos vom Handy senden",
+    "subtitle": "Scannen Sie den QR-Code mit der Handykamera. Die ausgewählten Fotos erscheinen hier.",
+    "step1": "Öffnen Sie die Kamera am Handy und scannen Sie diesen Code.",
+    "step2": "Tippen Sie auf den Link und wählen oder machen Sie Ihre Fotos.",
+    "step3": "Sie erscheinen hier automatisch. Lassen Sie dieses Fenster offen.",
+    "waiting": "Warte auf Ihr Handy...",
+    "orOpen": "Oder öffnen:",
+    "receiving": "Fotos empfangen",
+    "expired": "Dieser Code ist abgelaufen.",
+    "error": "Code konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "newCode": "Neuer Code",
+    "close": "Schließen",
+    "skipped": "{count} Datei(en) übersprungen: dieses Tool akzeptiert JPG, PNG und WEBP.",
+    "privacy": "Fotos gehen nur an den Computer, der den Code angezeigt hat, und werden nach 15 Minuten gelöscht.",
+    "phoneTitle": "Fotos an den Computer senden",
+    "phoneSubtitle": "Wählen Sie Fotos aus der Galerie oder machen Sie ein neues. Sie erscheinen auf dem Computerbildschirm.",
+    "choose": "Fotos auswählen",
+    "takePhoto": "Foto aufnehmen",
+    "uploading": "Wird gesendet...",
+    "sentTitle": "{count} Foto(s) gesendet",
+    "sentHint": "Schauen Sie auf Ihren Computerbildschirm. Sie können diese Seite schließen.",
+    "expiredTitle": "Dieser Link ist abgelaufen",
+    "expiredPhone": "Gehen Sie zurück zum Computer und klicken Sie erneut auf \"Vom Handy hochladen\" für einen neuen QR-Code.",
+    "errTooBig": "Jedes Foto darf bis zu {mb} MB groß sein.",
+    "errTooMany": "Sie können bis zu {max} Fotos auf einmal senden.",
+    "errBadType": "Nur Fotos (JPG, PNG, WEBP, HEIC) können gesendet werden.",
+    "errFailed": "Senden fehlgeschlagen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
   }
 }

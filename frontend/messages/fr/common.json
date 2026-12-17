@@ -283,5 +283,35 @@
       "banner": "Vos fichiers sont envoyés via HTTPS et supprimés de nos serveurs en moins d'1 heure. Ils ne sont jamais vendus ni utilisés pour la publicité.",
       "inline": "Supprimés en moins d'1 heure"
     }
+  },
+  "phoneUpload": {
+    "button": "Importer depuis le téléphone",
+    "title": "Envoyez des photos depuis votre téléphone",
+    "subtitle": "Scannez le code QR avec l'appareil photo du téléphone. Les photos choisies apparaîtront ici.",
+    "step1": "Ouvrez l'appareil photo du téléphone et scannez ce code.",
+    "step2": "Touchez le lien, puis choisissez ou prenez vos photos.",
+    "step3": "Elles apparaissent ici automatiquement. Gardez cette fenêtre ouverte.",
+    "waiting": "En attente de votre téléphone...",
+    "orOpen": "Ou ouvrez :",
+    "receiving": "Photos reçues",
+    "expired": "Ce code a expiré.",
+    "error": "Impossible de créer le code. Veuillez réessayer.",
+    "newCode": "Nouveau code",
+    "close": "Fermer",
+    "skipped": "{count} fichier(s) ignoré(s) : cet outil accepte JPG, PNG et WEBP.",
+    "privacy": "Les photos vont uniquement vers l'ordinateur qui a affiché le code et sont supprimées sous 15 minutes.",
+    "phoneTitle": "Envoyez des photos à votre ordinateur",
+    "phoneSubtitle": "Choisissez des photos dans la galerie ou prenez-en une. Elles apparaîtront sur l'écran de l'ordinateur.",
+    "choose": "Choisir des photos",
+    "takePhoto": "Prendre une photo",
+    "uploading": "Envoi...",
+    "sentTitle": "{count} photo(s) envoyée(s)",
+    "sentHint": "Regardez l'écran de votre ordinateur. Vous pouvez fermer cette page.",
+    "expiredTitle": "Ce lien a expiré",
+    "expiredPhone": "Retournez sur l'ordinateur et cliquez à nouveau sur \"Importer depuis le téléphone\" pour un nouveau code QR.",
+    "errTooBig": "Chaque photo peut faire jusqu'à {mb} Mo.",
+    "errTooMany": "Vous pouvez envoyer jusqu'à {max} photos à la fois.",
+    "errBadType": "Seules les photos (JPG, PNG, WEBP, HEIC) peuvent être envoyées.",
+    "errFailed": "Échec de l'envoi. Vérifiez votre connexion et réessayez."
   }
 }

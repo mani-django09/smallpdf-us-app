@@ -283,5 +283,35 @@
       "banner": "I tuoi file vengono inviati tramite HTTPS ed eliminati dai nostri server entro 1 ora. Non vengono mai venduti né usati per la pubblicità.",
       "inline": "Eliminati entro 1 ora"
     }
+  },
+  "phoneUpload": {
+    "button": "Carica dal telefono",
+    "title": "Invia foto dal telefono",
+    "subtitle": "Scansiona il codice QR con la fotocamera del telefono. Le foto scelte appariranno qui.",
+    "step1": "Apri la fotocamera del telefono e scansiona questo codice.",
+    "step2": "Tocca il link, poi scegli o scatta le foto.",
+    "step3": "Appaiono qui automaticamente. Tieni aperta questa finestra.",
+    "waiting": "In attesa del telefono...",
+    "orOpen": "Oppure apri:",
+    "receiving": "Foto ricevute",
+    "expired": "Questo codice è scaduto.",
+    "error": "Impossibile creare il codice. Riprova.",
+    "newCode": "Nuovo codice",
+    "close": "Chiudi",
+    "skipped": "{count} file ignorato/i: questo strumento accetta JPG, PNG e WEBP.",
+    "privacy": "Le foto vanno solo al computer che ha mostrato il codice e vengono eliminate entro 15 minuti.",
+    "phoneTitle": "Invia foto al computer",
+    "phoneSubtitle": "Scegli foto dalla galleria o scattane una nuova. Appariranno sullo schermo del computer.",
+    "choose": "Scegli foto",
+    "takePhoto": "Scatta una foto",
+    "uploading": "Invio...",
+    "sentTitle": "{count} foto inviata/e",
+    "sentHint": "Guarda lo schermo del computer. Puoi chiudere questa pagina.",
+    "expiredTitle": "Questo link è scaduto",
+    "expiredPhone": "Torna al computer e fai di nuovo clic su \"Carica dal telefono\" per un nuovo codice QR.",
+    "errTooBig": "Ogni foto può pesare fino a {mb} MB.",
+    "errTooMany": "Puoi inviare fino a {max} foto alla volta.",
+    "errBadType": "Si possono inviare solo foto (JPG, PNG, WEBP, HEIC).",
+    "errFailed": "Invio non riuscito. Controlla la connessione e riprova."
   }
 }

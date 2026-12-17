@@ -154,7 +154,7 @@ if (typeof globalThis.Path2D === 'undefined') {
     : ['https://smallpdf.us', 'https://www.smallpdf.us'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Client-Id']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Client-Id', 'X-Handoff-Secret']
 }))
   // ⚠️ Razorpay webhook MUST be before express.json() — needs raw body
   app.use('/api/payments/webhook', express.raw({ type: 'application/json' }), webhookHandler)
@@ -194,6 +194,11 @@ if (typeof globalThis.Path2D === 'undefined') {
   app.use('/api/lemonsqueezy', lsRouter)
   app.use('/api/dodo', dodoRouter)
   app.use('/api/my-files', myFilesRouter)
+
+  // "Upload from phone" QR handoff. Mounted before the global /api/ limiter:
+  // the PC long-polls for up to 15 min, which must not eat the 300/15 min quota.
+  // It has its own per-route limiters inside.
+  app.use('/api/handoff', require('./phoneHandoff').createHandoffRouter({ rateLimit, SQLiteRateStore, keyGenerator: authKey }))
 
   // SnapPDF Android app: exchange an active Play subscription (RevenueCat) for a Pro JWT.
   const appProLimiter = rateLimit({

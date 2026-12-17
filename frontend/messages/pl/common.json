@@ -283,5 +283,35 @@
       "banner": "Twoje pliki są wysyłane przez HTTPS i usuwane z naszych serwerów w ciągu godziny. Nigdy ich nie sprzedajemy ani nie używamy do reklam.",
       "inline": "Usuwane w ciągu godziny"
     }
+  },
+  "phoneUpload": {
+    "button": "Prześlij z telefonu",
+    "title": "Wyślij zdjęcia z telefonu",
+    "subtitle": "Zeskanuj kod QR aparatem telefonu. Wybrane zdjęcia pojawią się tutaj.",
+    "step1": "Otwórz aparat w telefonie i zeskanuj ten kod.",
+    "step2": "Stuknij link, a potem wybierz lub zrób zdjęcia.",
+    "step3": "Pojawią się tutaj automatycznie. Nie zamykaj tego okna.",
+    "waiting": "Czekam na telefon...",
+    "orOpen": "Lub otwórz:",
+    "receiving": "Zdjęcia odebrane",
+    "expired": "Ten kod wygasł.",
+    "error": "Nie udało się utworzyć kodu. Spróbuj ponownie.",
+    "newCode": "Nowy kod",
+    "close": "Zamknij",
+    "skipped": "Pominięto plików: {count}. To narzędzie przyjmuje JPG, PNG i WEBP.",
+    "privacy": "Zdjęcia trafiają tylko do komputera, który pokazał kod, i są usuwane w ciągu 15 minut.",
+    "phoneTitle": "Wyślij zdjęcia na komputer",
+    "phoneSubtitle": "Wybierz zdjęcia z galerii lub zrób nowe. Pojawią się na ekranie komputera.",
+    "choose": "Wybierz zdjęcia",
+    "takePhoto": "Zrób zdjęcie",
+    "uploading": "Wysyłanie...",
+    "sentTitle": "Wysłano zdjęć: {count}",
+    "sentHint": "Spójrz na ekran komputera. Możesz zamknąć tę stronę.",
+    "expiredTitle": "Ten link wygasł",
+    "expiredPhone": "Wróć do komputera i ponownie kliknij \"Prześlij z telefonu\", aby dostać nowy kod QR.",
+    "errTooBig": "Każde zdjęcie może mieć do {mb} MB.",
+    "errTooMany": "Jednorazowo możesz wysłać do {max} zdjęć.",
+    "errBadType": "Można wysyłać tylko zdjęcia (JPG, PNG, WEBP, HEIC).",
+    "errFailed": "Wysyłanie nie powiodło się. Sprawdź internet i spróbuj ponownie."
   }
 }

@@ -283,5 +283,35 @@
       "banner": "Your files are sent over HTTPS and deleted from our servers within 1 hour. They are never sold or used for ads.",
       "inline": "Deleted within 1 hour"
     }
+  },
+  "phoneUpload": {
+    "button": "Upload from phone",
+    "title": "Send photos from your phone",
+    "subtitle": "Scan the QR code with your phone camera. The photos you pick will appear here.",
+    "step1": "Open the camera on your phone and scan this code.",
+    "step2": "Tap the link, then choose or take your photos.",
+    "step3": "They appear here automatically. Keep this window open.",
+    "waiting": "Waiting for your phone...",
+    "orOpen": "Or open:",
+    "receiving": "Photos received",
+    "expired": "This code has expired.",
+    "error": "Could not create a code. Please try again.",
+    "newCode": "New code",
+    "close": "Close",
+    "skipped": "{count} file(s) skipped: this tool accepts JPG, PNG and WEBP.",
+    "privacy": "Photos go only to the computer that showed the code and are deleted within 15 minutes.",
+    "phoneTitle": "Send photos to your computer",
+    "phoneSubtitle": "Pick photos from your gallery or take a new one. They will appear on the computer screen.",
+    "choose": "Choose photos",
+    "takePhoto": "Take a photo",
+    "uploading": "Sending...",
+    "sentTitle": "{count} photo(s) sent",
+    "sentHint": "Look at your computer screen. You can close this page.",
+    "expiredTitle": "This link has expired",
+    "expiredPhone": "Go back to the computer and click \"Upload from phone\" again for a new QR code.",
+    "errTooBig": "Each photo can be up to {mb} MB.",
+    "errTooMany": "You can send up to {max} photos at a time.",
+    "errBadType": "Only photos (JPG, PNG, WEBP, HEIC) can be sent.",
+    "errFailed": "Sending failed. Check your internet and try again."
   }
 }

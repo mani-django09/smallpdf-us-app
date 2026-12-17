@@ -283,5 +283,35 @@
       "banner": "Dosyalarınız HTTPS üzerinden gönderilir ve 1 saat içinde sunucularımızdan silinir. Asla satılmaz ya da reklam için kullanılmaz.",
       "inline": "1 saat içinde silinir"
     }
+  },
+  "phoneUpload": {
+    "button": "Telefondan yükle",
+    "title": "Telefonunuzdan fotoğraf gönderin",
+    "subtitle": "QR kodunu telefon kamerasıyla tarayın. Seçtiğiniz fotoğraflar burada görünecek.",
+    "step1": "Telefonunuzda kamerayı açın ve bu kodu tarayın.",
+    "step2": "Bağlantıya dokunun, sonra fotoğraf seçin veya çekin.",
+    "step3": "Fotoğraflar burada otomatik görünür. Bu pencereyi açık tutun.",
+    "waiting": "Telefonunuz bekleniyor...",
+    "orOpen": "Veya açın:",
+    "receiving": "Fotoğraflar alındı",
+    "expired": "Bu kodun süresi doldu.",
+    "error": "Kod oluşturulamadı. Lütfen tekrar deneyin.",
+    "newCode": "Yeni kod",
+    "close": "Kapat",
+    "skipped": "{count} dosya atlandı: bu araç JPG, PNG ve WEBP kabul eder.",
+    "privacy": "Fotoğraflar yalnızca kodu gösteren bilgisayara gider ve 15 dakika içinde silinir.",
+    "phoneTitle": "Bilgisayara fotoğraf gönderin",
+    "phoneSubtitle": "Galeriden fotoğraf seçin veya yeni bir tane çekin. Bilgisayar ekranında görünecek.",
+    "choose": "Fotoğraf seç",
+    "takePhoto": "Fotoğraf çek",
+    "uploading": "Gönderiliyor...",
+    "sentTitle": "{count} fotoğraf gönderildi",
+    "sentHint": "Bilgisayar ekranınıza bakın. Bu sayfayı kapatabilirsiniz.",
+    "expiredTitle": "Bu bağlantının süresi doldu",
+    "expiredPhone": "Yeni bir QR kodu için bilgisayara dönüp tekrar \"Telefondan yükle\" düğmesine tıklayın.",
+    "errTooBig": "Her fotoğraf en fazla {mb} MB olabilir.",
+    "errTooMany": "Tek seferde en fazla {max} fotoğraf gönderebilirsiniz.",
+    "errBadType": "Yalnızca fotoğraflar (JPG, PNG, WEBP, HEIC) gönderilebilir.",
+    "errFailed": "Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
   }
 }

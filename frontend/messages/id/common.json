@@ -283,5 +283,35 @@
       "banner": "File Anda dikirim lewat HTTPS dan dihapus dari server kami dalam 1 jam. File tidak pernah dijual atau dipakai untuk iklan.",
       "inline": "Dihapus dalam 1 jam"
     }
+  },
+  "phoneUpload": {
+    "button": "Unggah dari HP",
+    "title": "Kirim foto dari HP Anda",
+    "subtitle": "Pindai kode QR dengan kamera HP. Foto yang Anda pilih akan muncul di sini.",
+    "step1": "Buka kamera HP dan arahkan ke kode ini.",
+    "step2": "Ketuk tautannya, lalu pilih atau ambil foto.",
+    "step3": "Foto muncul di sini secara otomatis. Jangan tutup jendela ini.",
+    "waiting": "Menunggu HP Anda...",
+    "orOpen": "Atau buka:",
+    "receiving": "Foto diterima",
+    "expired": "Kode ini sudah kedaluwarsa.",
+    "error": "Gagal membuat kode. Silakan coba lagi.",
+    "newCode": "Kode baru",
+    "close": "Tutup",
+    "skipped": "{count} file dilewati: alat ini menerima JPG, PNG dan WEBP.",
+    "privacy": "Foto hanya dikirim ke komputer yang menampilkan kode ini dan dihapus dalam 15 menit.",
+    "phoneTitle": "Kirim foto ke komputer",
+    "phoneSubtitle": "Pilih foto dari galeri atau ambil foto baru. Foto akan muncul di layar komputer.",
+    "choose": "Pilih foto",
+    "takePhoto": "Ambil foto",
+    "uploading": "Mengirim...",
+    "sentTitle": "{count} foto terkirim",
+    "sentHint": "Lihat layar komputer Anda. Halaman ini boleh ditutup.",
+    "expiredTitle": "Tautan ini sudah kedaluwarsa",
+    "expiredPhone": "Kembali ke komputer dan klik \"Unggah dari HP\" lagi untuk kode QR baru.",
+    "errTooBig": "Ukuran tiap foto maksimal {mb} MB.",
+    "errTooMany": "Maksimal {max} foto sekali kirim.",
+    "errBadType": "Hanya foto (JPG, PNG, WEBP, HEIC) yang bisa dikirim.",
+    "errFailed": "Gagal mengirim. Periksa internet Anda lalu coba lagi."
   }
 }

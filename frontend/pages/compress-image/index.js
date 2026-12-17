@@ -11,6 +11,9 @@ import { useBatchGuard } from "../../hooks/useBatchGuard"
 import HeaderAd from "../../components/HeaderAd"
 import { Upload, AlertCircle, ChevronDown, Trash2, Minimize2 } from "lucide-react"
 import PlanLimitsNote from "../../components/PlanLimitsNote"
+import PhoneUploadButton from "../../components/PhoneUploadButton"
+
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"]
 
 export default function CompressImage() {
   const router = useLocalizedRouter()
@@ -273,6 +276,7 @@ export default function CompressImage() {
                   <Upload className="w-4 h-4" />
                   {t("compressImage.chooseFilesButton")}
                 </button>
+                <PhoneUploadButton className="mt-3 sm:mt-0 sm:ml-3" accept={ACCEPTED_TYPES} onFiles={processFiles} />
                 <input
                   id="file-upload"
                   type="file"
@@ -301,12 +305,15 @@ export default function CompressImage() {
                 <h2 className=" text-lg font-bold text-[#14130F]">
                   {t("compressImage.selectedTitle").replace("{count}", files.length)}
                 </h2>
+                <div className="flex items-center gap-3">
+                <PhoneUploadButton className="!px-3 !py-2 !text-xs" accept={ACCEPTED_TYPES} onFiles={processFiles} />
                 <button
                   onClick={handleButtonClick}
                   className="text-[#14130F] hover:text-[#14130F] font-medium text-sm flex items-center gap-1"
                 >
                   + {t("compressImage.addMoreButton")}
                 </button>
+                </div>
                 <input
                   id="file-upload"
                   type="file"

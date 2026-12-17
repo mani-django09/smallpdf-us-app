@@ -283,5 +283,35 @@
       "banner": "Tus archivos se envían por HTTPS y se eliminan de nuestros servidores en menos de 1 hora. Nunca se venden ni se usan para publicidad.",
       "inline": "Eliminados en menos de 1 hora"
     }
+  },
+  "phoneUpload": {
+    "button": "Subir desde el móvil",
+    "title": "Envía fotos desde tu móvil",
+    "subtitle": "Escanea el código QR con la cámara del móvil. Las fotos que elijas aparecerán aquí.",
+    "step1": "Abre la cámara del móvil y escanea este código.",
+    "step2": "Toca el enlace y elige o haz tus fotos.",
+    "step3": "Aparecerán aquí automáticamente. No cierres esta ventana.",
+    "waiting": "Esperando a tu móvil...",
+    "orOpen": "O abre:",
+    "receiving": "Fotos recibidas",
+    "expired": "Este código ha caducado.",
+    "error": "No se pudo crear el código. Inténtalo de nuevo.",
+    "newCode": "Nuevo código",
+    "close": "Cerrar",
+    "skipped": "{count} archivo(s) omitido(s): esta herramienta acepta JPG, PNG y WEBP.",
+    "privacy": "Las fotos solo van al ordenador que mostró el código y se eliminan en 15 minutos.",
+    "phoneTitle": "Envía fotos a tu ordenador",
+    "phoneSubtitle": "Elige fotos de la galería o haz una nueva. Aparecerán en la pantalla del ordenador.",
+    "choose": "Elegir fotos",
+    "takePhoto": "Hacer una foto",
+    "uploading": "Enviando...",
+    "sentTitle": "{count} foto(s) enviada(s)",
+    "sentHint": "Mira la pantalla de tu ordenador. Ya puedes cerrar esta página.",
+    "expiredTitle": "Este enlace ha caducado",
+    "expiredPhone": "Vuelve al ordenador y pulsa \"Subir desde el móvil\" otra vez para un nuevo código QR.",
+    "errTooBig": "Cada foto puede tener hasta {mb} MB.",
+    "errTooMany": "Puedes enviar hasta {max} fotos a la vez.",
+    "errBadType": "Solo se pueden enviar fotos (JPG, PNG, WEBP, HEIC).",
+    "errFailed": "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo."
   }
 }

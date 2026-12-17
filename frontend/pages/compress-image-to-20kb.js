@@ -4,6 +4,7 @@ import Layout from "../components/Layout"
 import RelatedTools from "../components/RelatedTools"
 import SEOHead from "../components/SEOHead"
 import HeaderAd from "../components/HeaderAd"
+import PhoneUploadButton from "../components/PhoneUploadButton"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../lib/i18nLoader'
 import { useFileSizeGuard } from "../hooks/useFileSizeGuard"
@@ -206,6 +207,7 @@ export default function CompressImageTo20KB() {
                   <Upload className="w-4 h-4" />
                   {t("compressImage20kb.chooseButton")}
                 </button>
+                <PhoneUploadButton className="mt-3 sm:mt-0 sm:ml-3" accept={["image/jpeg", "image/png", "image/webp"]} onFiles={processFiles} />
                 <input
                   id="file-upload"
                   type="file"
@@ -231,9 +233,12 @@ export default function CompressImageTo20KB() {
                 <h2 className=" text-lg font-bold text-[#14130F]">
                   {t("compressImage20kb.selectedTitle", { count: files.length, plural: files.length > 1 ? "s" : "" })}
                 </h2>
+                <div className="flex items-center gap-3">
+                <PhoneUploadButton className="!px-3 !py-2 !text-xs" accept={["image/jpeg", "image/png", "image/webp"]} onFiles={processFiles} />
                 <button onClick={handleButtonClick} className="text-[#14130F] hover:text-[#14130F] font-medium text-sm flex items-center gap-1">
                   + {t("compressImage20kb.addMoreButton")}
                 </button>
+                </div>
                 <input
                   id="file-upload"
                   type="file"

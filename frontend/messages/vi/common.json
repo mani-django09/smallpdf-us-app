@@ -283,5 +283,35 @@
       "banner": "Tệp của bạn được gửi qua HTTPS và bị xóa khỏi máy chủ của chúng tôi trong vòng 1 giờ. Chúng không bao giờ bị bán hay dùng cho quảng cáo.",
       "inline": "Xóa trong vòng 1 giờ"
     }
+  },
+  "phoneUpload": {
+    "button": "Tải lên từ điện thoại",
+    "title": "Gửi ảnh từ điện thoại",
+    "subtitle": "Quét mã QR bằng camera điện thoại. Ảnh bạn chọn sẽ hiện ở đây.",
+    "step1": "Mở camera trên điện thoại và quét mã này.",
+    "step2": "Chạm vào liên kết, rồi chọn hoặc chụp ảnh.",
+    "step3": "Ảnh sẽ tự động hiện ở đây. Hãy giữ cửa sổ này mở.",
+    "waiting": "Đang chờ điện thoại...",
+    "orOpen": "Hoặc mở:",
+    "receiving": "Đã nhận ảnh",
+    "expired": "Mã này đã hết hạn.",
+    "error": "Không tạo được mã. Vui lòng thử lại.",
+    "newCode": "Mã mới",
+    "close": "Đóng",
+    "skipped": "Bỏ qua {count} tệp: công cụ này nhận JPG, PNG và WEBP.",
+    "privacy": "Ảnh chỉ được gửi tới máy tính đã hiện mã này và bị xóa trong vòng 15 phút.",
+    "phoneTitle": "Gửi ảnh tới máy tính",
+    "phoneSubtitle": "Chọn ảnh từ thư viện hoặc chụp ảnh mới. Ảnh sẽ hiện trên màn hình máy tính.",
+    "choose": "Chọn ảnh",
+    "takePhoto": "Chụp ảnh",
+    "uploading": "Đang gửi...",
+    "sentTitle": "Đã gửi {count} ảnh",
+    "sentHint": "Hãy xem màn hình máy tính. Bạn có thể đóng trang này.",
+    "expiredTitle": "Liên kết này đã hết hạn",
+    "expiredPhone": "Quay lại máy tính và bấm \"Tải lên từ điện thoại\" lần nữa để lấy mã QR mới.",
+    "errTooBig": "Mỗi ảnh tối đa {mb} MB.",
+    "errTooMany": "Bạn có thể gửi tối đa {max} ảnh mỗi lần.",
+    "errBadType": "Chỉ gửi được ảnh (JPG, PNG, WEBP, HEIC).",
+    "errFailed": "Gửi thất bại. Kiểm tra kết nối mạng và thử lại."
   }
 }
