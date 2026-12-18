@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { pageview } from '../lib/analytics'
 import { afterInteraction } from '../lib/afterInteraction'
@@ -10,6 +11,13 @@ import { AuthProvider } from '../context/AuthContext'
 import { TranslationsProvider } from '../lib/i18n'
 import '../styles/globals.css'
 import '../styles/rtl.css'
+
+const GPT_SRC = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js'
+
+// Download pages open with a full page load (lib/fullPageNav.js), so the "wait for the first
+// interaction" delay below would start again there and leave the ad boxes empty for up to 10 s.
+// They are noindex result pages, so ads load right away instead.
+const isDownloadPage = (pathname) => pathname.endsWith('/download')
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter()
@@ -29,12 +37,14 @@ function MyApp({ Component, pageProps }) {
       const s = document.createElement('script')
       s.id = 'gpt-js'
       s.async = true
-      s.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js'
+      s.src = GPT_SRC
       document.head.appendChild(s)
     }
     // 2026-12-09: gpt.js + its impl were ~1.4 s of main-thread work on mobile (Total Blocking Time
     // 830 ms, red in PageSpeed). Load on the first scroll/tap/key, or after 10 s for visitors who never interact.
-    afterInteraction(loadGpt)
+    // Download pages don't wait (see isDownloadPage).
+    if (isDownloadPage(router.pathname)) loadGpt()
+    else afterInteraction(loadGpt)
 
     window.googletag.cmd.push(function () {
       const pubads = window.googletag.pubads()
@@ -131,6 +141,12 @@ function MyApp({ Component, pageProps }) {
 
   return (
     <>
+      {isDownloadPage(router.pathname) && (
+        <Head>
+          <link key="gpt-preload" rel="preload" as="script" href={GPT_SRC} />
+        </Head>
+      )}
+
       {/* Google Analytics is set up in the useEffect above (queued now, gtag.js loaded on first interaction). */}
 
       {/* Theme Provider - Prevents hydration errors */}
