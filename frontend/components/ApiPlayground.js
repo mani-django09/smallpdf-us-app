@@ -70,11 +70,12 @@ function Response({ result }) {
         {result.status ? 'HTTP ' + result.status + ' · ' : ''}{result.ms} ms
       </span>}
     </div>
+    {result?.requestId && <p className="mt-2 break-all text-xs">Request ID · <code>{result.requestId}</code></p>}
     {!result ? <p className="text-gray-500 mt-2">Run a request to see the result here.</p> :
       result.error ? <p role="alert" className="mt-2 break-words text-rose-700">{result.error}</p> :
       result.job ? <div className="mt-2 break-all">Job accepted · {result.job}<a className="block text-emerald-700 underline" href="#jobs">View status and download</a></div> :
       <div className="mt-3 space-y-2">
-        <p>{size(result.input)} → {size(result.bytes)} · 1 conversion</p>
+        <p>{size(result.input)} → {size(result.bytes)} · {result.charge}</p>
         {result.target && <p>{result.target === 'true' ? 'Size target reached' : 'Size target missed'}</p>}
         <a href={result.url} download={result.name} className="inline-flex gap-2 items-center font-semibold text-emerald-700">
           <Download size={16} /> Download {result.name}
@@ -83,20 +84,44 @@ function Response({ result }) {
   </div>
 }
 
-export default function ApiPlayground({ billing, keys, onComplete, retry, clearRetry }) {
+export default function ApiPlayground({ billing, keys, onComplete, retry, clearRetry, demo, initialKey }) {
   const { authFetch } = useAuth()
   const [op, setOp] = useState(operations.find(o => '/' + o.id === retry?.endpoint) || operations[0])
-  const [keyId, setKeyId] = useState(String(retry?.key_id || ''))
+  const [keyId, setKeyId] = useState(String(retry?.key_id || initialKey || ''))
   const failed = retry?.items.filter(item => item.status === 'failed')
   const [batch, setBatch] = useState(Boolean(retry))
   const [groups, setGroups] = useState(failed?.map(item => item.inputs).join(',') || '')
   const [files, setFiles] = useState([])
-  const [values, setValues] = useState({})
+  const [values, setValues] = useState(demo ? { target_kb: '100' } : {})
+  const [sampleLoading, setSampleLoading] = useState(Boolean(demo))
+  const [sampleAttempt, setSampleAttempt] = useState(0)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
   const [background, setBackground] = useState(false)
   const [notify, setNotify] = useState(false)
+  useEffect(() => {
+    if (!demo && !sampleAttempt) return
+    const controller = new AbortController()
+    setSampleLoading(true)
+    setError('')
+    setResult(null)
+    setFiles([])
+    setOp(operations.find(item => item.id === 'compress'))
+    setValues({ target_kb: '100' })
+    setBatch(false)
+    setBackground(false)
+    setNotify(false)
+    fetch('/demos/input.pdf', { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        const blob = await response.blob()
+        if (!controller.signal.aborted) setFiles([new File([blob], 'input.pdf', { type: 'application/pdf' })])
+      })
+      .catch(() => { if (!controller.signal.aborted) setError('Sample could not load. Try again or select your own PDF.') })
+      .finally(() => { if (!controller.signal.aborted) setSampleLoading(false) })
+    return () => controller.abort()
+  }, [demo, sampleAttempt])
   const suffix = background || batch ? '?async=true' + (notify ? '&webhook=true' : '') + (retry ? '&retry_of=' + retry.batch_id : '') : ''
   const endpoint = batch ? 'batches/' + op.id : op.id
   const request = useRef(null)
@@ -144,23 +169,24 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
       const response = await authFetch(getApiUrl() + '/api/keys/playground/' + selected.id + '/' + endpoint + suffix + expected,
         { method: 'POST', body: form, signal: controller.signal })
       const status = response.status
+      const requestId = response.headers.get("X-Request-Id")
       if (!response.ok) {
         const body = await response.json().catch(() => ({}))
-        setResult({ status, ms: ms(), error: [body.code, body.error || response.statusText || 'Request failed'].filter(Boolean).join(' · ') })
+        setResult({ status, requestId: requestId || body.request_id, ms: ms(), error: [body.code, body.error || response.statusText || 'Request failed'].filter(Boolean).join(' · ') })
         return
       }
       if (status === 202) {
         const job = await response.json()
-        setResult({ status, ms: ms(), job: job.batch_id || job.job_id })
+        setResult({ status, requestId, ms: ms(), job: job.batch_id || job.job_id })
         return
       }
       const blob = await response.blob()
       if (!blob.size || !/^(application\/(pdf|zip|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)|image\/(jpeg|png|webp))$/.test(blob.type)) {
-        setResult({ status, ms: ms(), error: 'Unexpected response. No downloadable file received.' })
+        setResult({ status, requestId, ms: ms(), error: 'Unexpected response. No downloadable file received.' })
         return
       }
-      if (!controller.signal.aborted) setResult({ status, ms: ms(), url: URL.createObjectURL(blob),
-        bytes: blob.size, input: bytes, target: response.headers.get('X-Target-Reached'),
+      if (!controller.signal.aborted) setResult({ status, requestId, ms: ms(), url: URL.createObjectURL(blob),
+        bytes: blob.size, input: bytes, charge: rate ? rate + (rate === 1 ? " credit" : " credits") : "1 monthly call", target: response.headers.get('X-Target-Reached'),
         name: outputName(op.id, options, blob.type) })
     } catch {
       setResult({ ms: ms(), error: controller.signal.aborted ? 'Stopped waiting. A completed conversion may still count.' : 'Connection failed. Check your usage before retrying.' })
@@ -175,7 +201,10 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
     <h2 className="font-bold text-lg flex items-center gap-2"><Terminal size={19} /> API playground</h2>
     <div className="grid gap-6 lg:grid-cols-2 mt-4">
       <form className="min-w-0" onSubmit={run} onChange={() => { setResult(null); setError('') }}>
-        <fieldset disabled={busy} className="min-w-0 space-y-4 text-sm font-medium">
+        <fieldset disabled={busy || sampleLoading} className="min-w-0 space-y-4 text-sm font-medium">
+          {!retry && <button type="button" className="text-emerald-700 underline" onClick={() => setSampleAttempt(n => n + 1)}>
+            {sampleLoading ? 'Loading sample…' : 'Use the 100 KB PDF demo'}
+          </button>}
           <label className="block">Endpoint
             <select className={input} disabled={!!retry} value={op.id} onChange={e => {
               setGroups('')
@@ -200,11 +229,11 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
             onChange={e => { setBatch(e.target.checked); setFiles([]); setGroups('') }} />Batch conversion</label>}
           {batch && <p className="text-xs text-gray-600">Up to 100 files · 100 MiB total</p>}
           <label className="block">Input {op.multi || batch ? 'files' : 'file'} · {op.accept}
-            <input key={op.id + batch} type="file" multiple={op.multi || batch} accept={op.accept} required
+            <input key={op.id + batch} type="file" multiple={op.multi || batch} accept={op.accept} required={!files.length}
               className="block w-full mt-2 p-3 rounded-xl border border-dashed border-gray-300 text-xs file:mr-2 file:border-0 file:bg-emerald-50 file:text-emerald-800 file:p-2"
               onChange={e => { pick(e.target.files); e.stopPropagation(); setResult(null) }} />
           </label>
-          {files.length > 0 && <p className="text-xs text-gray-500">{files.length} selected · {size(bytes)}</p>}
+          {files.length > 0 && <p className="text-xs text-gray-500">{files.length === 1 ? files[0].name : files.length + " selected"} · {size(bytes)}</p>}
           {batch && files.length > 0 && <ol className="max-h-28 overflow-auto text-xs text-gray-600">{files.map((file,i) =>
             <li className="truncate" key={i}>{i+1}. {file.name}</li>)}</ol>}
           {batch && op.multi && <label className="block">Group sizes {op.id === 'merge' ? '(required)' : '(optional)'}
@@ -219,7 +248,7 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
           ? rate + ' credit' + (rate > 1 ? 's' : '') + ' per successful output · ' + billing.available + ' available'
           : 'Live conversion · 1 monthly call per successful output'}</p>
         <div className="flex gap-3">
-          <button disabled={!billing || !selected || !files.length || busy} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
+          <button disabled={!billing || !selected || !files.length || busy || sampleLoading} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
             {busy ? <Loader2 className="animate-spin" size={16} /> : <Play size={16} />} {busy ? 'Running…' : 'Run request'}
           </button>
           {busy && <button type="button" onClick={() => request.current?.abort()}>Cancel</button>}

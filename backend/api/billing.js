@@ -41,10 +41,11 @@ router.get('/', route(async (req, res) => {
   const since = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
   const prepaid = await dbAll('SELECT id FROM api_keys JOIN api_credit_keys ON key_id=id WHERE user_id=? AND revoked=0', [id])
   const ledger = await dbAll('SELECT kind,delta,ref,key_id,endpoint,created_at FROM api_credit_ledger WHERE user_id=? ORDER BY id DESC LIMIT 50', [id])
-  const orders = await dbAll('SELECT id,pack,payment_id,created_at,paid_at,amount,credits,refunded,reversed FROM api_credit_orders WHERE user_id=? ORDER BY created_at DESC LIMIT 20', [id])
+  const orders = await dbAll('SELECT id,pack,currency,payment_id,created_at,paid_at,amount,credits,refunded,reversed FROM api_credit_orders WHERE user_id=? ORDER BY created_at DESC LIMIT 20', [id])
   const { spent } = await dbGet("SELECT COALESCE(-sum(delta),0) AS spent FROM api_credit_ledger WHERE user_id=? AND kind='conversion' AND created_at>=?", [id, since])
+  const subscriptions = require('./subscriptions')
   res.json({ ...await wallet(id), spent, prepaid: prepaid.map(k => k.id), rates, packs: await packsForSale(), checkout: await checkoutMode(), ledger, orders,
-    recurring: await require('./subscriptions').account(id) })
+    recurring: await subscriptions.account(id, subscriptions.currencyFor(req)) })
 }))
 
 router.put('/keys/:id', route(async (req, res) => {

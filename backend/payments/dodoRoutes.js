@@ -325,6 +325,10 @@ async function webhookHandler(req, res) {
     const existingSub = subId && await dbGet(
       'SELECT * FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
     )
+    if (meta.purpose === 'developer_api' || (!existingSub && !planInfo &&
+        (type === 'payment.succeeded' || type === 'refund.succeeded' || subId))) {
+      if (await require('../api/dodoSubscriptions').handleEvent(event)) return res.json({ received: true })
+    }
     const planName = planInfo?.plan || existingSub?.plan || meta.plan
     const userId = existingSub?.user_id || Number(meta.user_id) || null
     const custEmail = data.customer?.email
@@ -480,4 +484,5 @@ async function webhookHandler(req, res) {
   }
 }
 
-module.exports = { createCheckout, liveReady, router, webhookHandler, verifySignature, getPlanFromProduct }
+const apiMode = () => ENABLED && WH_SECRET && (localTest || (MODE === 'live' && !API_KEY.startsWith('dodo_test_'))) ? MODE : 'off'
+module.exports = { dodoRequest, apiMode, createCheckout, liveReady, router, webhookHandler, verifySignature, getPlanFromProduct }

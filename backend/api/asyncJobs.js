@@ -183,7 +183,7 @@ async function admit(req, res, submit) {
     if (req.query.webhook === 'true' && !hook) {
       return res.status(400).json({ error: 'Configure your webhook in the dashboard first', code: 'NO_WEBHOOK' })
     }
-    const id = randomUUID()
+    const id = res.get('X-Request-Id') || randomUUID()
     const now = Date.now()
     const user = req.user.id
     const { period } = req.apiQuota

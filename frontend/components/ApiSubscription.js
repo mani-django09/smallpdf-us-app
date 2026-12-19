@@ -51,8 +51,9 @@ export default function ApiSubscription({ recurring, request, refresh, busy, set
     setBusy(true)
     setNote('')
     try {
-      if (action === 'create' || action === 'resume') await loadCheckout()
+      if (recurring.currency !== 'USD' && (action === 'create' || action === 'resume')) await loadCheckout()
       const result = await request('/subscription', { action, id: plan?.id, subscriptionId: sub?.id || null })
+      if (result.checkoutUrl) { window.location.assign(result.checkoutUrl); return }
       if (!result.subscription_id) {
         await refresh()
         setNote(action === 'change' ? 'Plan change scheduled.' : 'Subscription status updated.')

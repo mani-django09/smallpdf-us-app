@@ -26,3 +26,11 @@ Use a separate test database and localhost FRONTEND_URL for simulated payments. 
 ## Legacy subscribers
 
 Reconcile active and cancelled paid-through subscriptions against the provider before renewals stop. Preserve access through the paid period. Arrange a provider-supported migration or invite customers to authorize a new subscription after their current one ends. Do not assume stored cards or recurring mandates transfer automatically.
+
+## Developer API subscriptions
+
+Create six separate recurring USD products for the Developer API in the target Dodo environment. Set billing frequency to one month or one year, with recurring terms, fixed prices, and no trial, discounts or purchasing-power adjustment. Starter costs $4 monthly or $40 yearly, Business $12 or $120, and Enterprise $49 or $490. Enable payment.succeeded, refund.succeeded and the subscription lifecycle events on the existing /api/dodo/webhook endpoint.
+
+Set API_DODO_SUBSCRIPTIONS to the matching DODO_MODE (test or live). Use the existing Dodo credentials and signing secret for that environment. In Admin → Developer API → Subscription plans → International, enter the matching Dodo product ID on each offer and publish it. Publishing validates its currency, price and billing frequency. India offers use their Razorpay plan IDs and the existing API_SUBSCRIPTIONS configuration. Test and live payment history use separate databases.
+
+The API uses the reverse proxy's client IP to select the region. An unknown country sees USD. Existing subscriptions display their original currency when accessed from another region.

@@ -54,17 +54,18 @@ router.get('/payments', route(async (req, res, offset) => {
   const days = Number(req.query.days ?? 30)
   if (![0,7,30,90].includes(days)) return res.status(400).json({ error: 'Invalid period' })
   const since = days ? Date.now() - days * 86400000 : 0
-  const totals = await dbGet(`SELECT COUNT(*) AS paid, COALESCE(SUM(amount),0) AS gross,
+  const currencies = await dbAll(`SELECT currency,COUNT(*) AS paid, COALESCE(SUM(amount),0) AS gross,
     COALESCE(SUM(refunded),0) AS refunds, COALESCE(SUM(amount-refunded),0) AS net
-    FROM api_credit_orders WHERE paid_at>=?`, [since])
+    FROM api_credit_orders WHERE paid_at>=? GROUP BY currency`, [since])
+  const { currency, ...totals } = currencies.find(row => row.currency === 'INR') || { paid: 0, gross: 0, refunds: 0, net: 0 }
   const env = await dbGet('SELECT mode FROM api_checkout_environment WHERE id=1')
   const filter = req.query.filter || 'paid'
   const where = filter === 'pending' ? 'paid_at IS NULL AND o.created_at>=?' :
     filter === 'refunded' ? 'refunded>0 AND paid_at>=?' : 'paid_at>=?'
-  const rows = await dbAll(`SELECT o.id,o.user_id,u.email,o.pack,o.credits,o.amount,o.payment_id,o.paid_at,o.refunded,o.reversed,o.created_at
+  const rows = await dbAll(`SELECT o.id,o.user_id,u.email,o.pack,o.credits,o.currency,o.amount,o.payment_id,o.paid_at,o.refunded,o.reversed,o.created_at
     FROM api_credit_orders o LEFT JOIN users u ON u.id=o.user_id
     WHERE ${where} ORDER BY COALESCE(o.paid_at,o.created_at) DESC,o.id DESC LIMIT ? OFFSET ?`, [since, size + 1, offset])
-  res.json({ ...results(rows), totals, environment: env?.mode || 'off' })
+  res.json({ ...results(rows), totals, currencies, environment: env?.mode || 'off' })
 }))
 
 router.get('/review', route(async (req, res, offset) => {

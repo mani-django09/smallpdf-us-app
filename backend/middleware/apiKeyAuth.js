@@ -60,6 +60,7 @@ async function authenticate(req, res, next, readJob) {
       return res.status(401).json({ error: 'Invalid or revoked API key.', code: 'BAD_API_KEY' })
     }
 
+    if (!readJob) trackRequest(res, record.user_id, record.id, req.route.path, started)
     if (record.blocked) return res.status(403).json({ error: 'API key blocked by administrator.', code: 'KEY_BLOCKED' })
     const user = await dbGet(
       'SELECT id, email, name, plan, plan_expires_at, is_banned FROM users WHERE id = ?',
@@ -73,7 +74,6 @@ async function authenticate(req, res, next, readJob) {
       req.apiKeyId = record.id
       return next()
     }
-    trackRequest(res, user.id, record.id, req.route.path, started)
     if (req.query.webhook === 'true' && req.query.async !== 'true' && !req.route.path.startsWith('/batches/')) {
       return res.status(400).json({ error: 'Webhooks require async=true', code: 'BAD_INPUT' })
     }

@@ -1,5 +1,6 @@
 // pages/developers.js — professional PDF API documentation.
 import { useState } from "react"
+import useDeveloperPlans from '../hooks/useDeveloperPlans'
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
 import Link from "next/link"
@@ -23,10 +24,6 @@ function sample(ep, lang) {
   return example(op, params, [], lang)
 }
 
-const QUOTAS = [
-  ['Free', '50'], ['Starter', '1,000'], ['Pro', '10,000'],
-  ['Agency', '100,000'], ['Enterprise', '500,000'],
-]
 const ERRORS = [
   ['200', 'OK', 'Save the binary response. For size targets, check X-Target-Reached before accepting the result.'],
   ['400', 'BAD_INPUT', 'Check file type, multipart field name, page range and parameter values.'],
@@ -36,7 +33,7 @@ const ERRORS = [
   ['402', 'INSUFFICIENT_CREDITS', 'Top up prepaid credits or switch to monthly calls before resubmitting.'],
   ['409', 'DUPLICATE_REQUEST', 'This prepaid request is pending or has been charged. Check the dashboard.'],
   ['429', 'QUOTA_EXCEEDED', 'Monthly quota exhausted. Wait for the next UTC month or change plans.'],
-  ['500', 'PROCESSING_ERROR', 'Check that the original document opens. If the error persists, contact support with the endpoint and UTC time.'],
+  ['500', 'PROCESSING_ERROR', 'Check that the original document opens. If the error persists, search the X-Request-Id in dashboard analytics.'],
   ['503', 'QUEUE_FULL · QUEUE_TIMEOUT', 'Wait for the Retry-After interval before trying again.'],
 ]
 
@@ -74,6 +71,7 @@ const CAT_ICON = { organize: Layers, convert: FileText, optimize: Gauge, secure:
 export default function Developers() {
   const [lang, setLang] = useState("cURL")
   const [query, setQuery] = useState("")
+  const catalog = useDeveloperPlans()
   const d = useNamespaceMessages('developers')
 
   // Endpoint catalogue — descriptions stay in English (industry standard for API docs)
@@ -271,6 +269,18 @@ export default function Developers() {
           {/* Quick start */}
           <section id="quickstart" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-5">{d.sections.quickstart}</h2>
+            <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
+              <h3 className="font-bold">Compress a PDF to under 100 KB</h3>
+              <p>Compare the sample report with its precomputed result. Both files open without an API key.</p>
+              <div className="flex flex-wrap gap-5 text-emerald-800 underline">
+                <a download href="/demos/input.pdf">Original PDF · 166.9 KB</a>
+                <a download href="/demos/signal-report-100kb.pdf">Compressed PDF · 53.6 KB</a>
+              </div>
+              <CodeBlock label="Run with your server API key and the downloaded original" code={example(
+                operations.find(item => item.id === 'compress'), { target_kb: '100' }, [{ name: 'input.pdf' }], 'cURL'
+              )} />
+              <Link className="inline-block font-semibold text-emerald-800 underline" href="/account/api?demo=100kb#playground">Run your first live call →</Link>
+            </div>
             <div className="grid sm:grid-cols-3 gap-4 mb-6">
               {[
                 { Icon: KeyRound, key: "getKey"       },
@@ -533,10 +543,11 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
                   </tr>
                 </thead>
                 <tbody>
-                  {QUOTAS.map(([plan, calls]) => (
+                  {!catalog && <tr><td colSpan={2} className="p-4">{catalog === false ? "Could not load current limits." : "Loading limits…"}</td></tr>}
+                  {Object.entries(catalog?.monthlyCalls || {}).map(([plan, calls]) => (
                     <tr key={plan} className="border-t border-slate-100">
                       <td className="px-4 py-3 font-semibold text-slate-800">{plan}</td>
-                      <td className="px-4 py-3 text-slate-600">{calls}</td>
+                      <td className="px-4 py-3 text-slate-600">{calls.toLocaleString()}</td>
 
                     </tr>
                   ))}
@@ -545,7 +556,7 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
             </div>
             <p className="text-sm text-slate-500 mt-3 flex flex-wrap items-center gap-1.5">
               <Clock className="w-4 h-4" /> {d.quota.note}{" "}
-              <Link href="/pricing" className="text-emerald-600 font-medium ml-1">{d.quota.pricing} →</Link>
+              <Link href="/api-pricing" className="text-emerald-600 font-medium ml-1">{d.quota.pricing} →</Link>
             </p>
           </section>
 

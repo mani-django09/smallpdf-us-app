@@ -1,19 +1,11 @@
-import { useEffect, useState } from 'react'
+import useDeveloperPlans from '../hooks/useDeveloperPlans'
 import Link from 'next/link'
 import Layout from '../components/Layout'
 import ApiPlans from '../components/ApiPlans'
-import { getApiUrl } from '../lib/getApiUrl'
 import { getPageMessages } from '../lib/i18nLoader'
 
 export default function ApiPricing() {
-  const [data, setData] = useState(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch(getApiUrl() + '/api/developer-plans', { signal: controller.signal })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(setData).catch(() => { if (!controller.signal.aborted) setData(false) })
-    return () => controller.abort()
-  }, [])
+  const data = useDeveloperPlans()
   return <Layout title="Developer API pricing">
     <div className="max-w-6xl mx-auto px-5 py-12 space-y-8">
       <div className="bg-slate-900 rounded-3xl p-7 sm:p-12 text-white">
@@ -24,8 +16,9 @@ export default function ApiPricing() {
       {data ? <ApiPlans data={data} /> : <p>{data === false ? 'Pricing unavailable. Please refresh.' : 'Loading current prices…'}</p>}
       <section className="rounded-2xl bg-emerald-50 text-emerald-950 p-6 space-y-3">
         <h2 className="text-lg font-bold">What does a conversion cost?</h2>
-        <p>Most operations cost 1 credit. PDF to JPG or PNG costs 2, Word to PDF costs 3 and PDF to Word costs 5.
-          Only successful conversions count, including individual batch outputs.</p>
+        <p>Credits per successful output, including individual batch outputs.</p>
+        {data?.rates && <ul className="grid gap-1 sm:grid-cols-2">{Object.entries(data.rates).map(([path, cost]) =>
+          <li key={path}><code>{path}</code> · {cost} {cost === 1 ? 'credit' : 'credits'}</li>)}</ul>}
         <Link className="font-bold underline" href="/account/api/#billing">View one-time packs and billing →</Link>
       </section>
     </div>

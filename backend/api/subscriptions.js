@@ -3,35 +3,40 @@ const { dbGet, dbRun, dbAll } = require('../database')
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib')
 const { gateway, checkoutMode, reconcile, route } = require('./billing')
 
+const international = require('./dodoSubscriptions')
+const { countryOf } = require('../geo')
+const currencyFor = req => countryOf(req.ip) === 'IN' ? 'INR' : 'USD'
+
 const open = "status NOT IN ('cancelled','expired','completed')"
 const active = user => dbGet(`SELECT * FROM api_subscriptions WHERE user_id=? AND ${open}`, [user])
 const offer = id => dbGet('SELECT * FROM api_offers WHERE id=?', [id])
 const conflict = (res, error) => res.status(409).json({ error })
-const terms = row => row && ({ id: row.id, tier: row.tier, period: row.period, amount: row.amount, credits: row.credits })
+const terms = row => row && ({ id: row.id, tier: row.tier, period: row.period, amount: row.amount, currency: row.currency, credits: row.credits })
 
 async function mode() {
   const env = await checkoutMode()
   return process.env.API_SUBSCRIPTIONS === env ? env : 'off'
 }
 
-async function catalog() {
-  const checkout = await mode()
-  const plans = await dbAll('SELECT * FROM api_current_offers ORDER BY credits')
-  return { checkout, plans: plans.map(row => ({ ...terms(row), available: !!row.enabled && checkout !== 'off' })) }
+async function catalog(currency) {
+  const checkout = currency === 'USD' ? await international.mode() : await mode()
+  const plans = await dbAll('SELECT * FROM api_current_offers WHERE currency=? ORDER BY credits', [currency])
+  return { checkout, currency, monthlyCalls: require('./apiKeys').PLAN_QUOTAS, rates: require('./creditRates'), plans: plans.map(row => ({ ...terms(row), available: !!row.enabled && checkout !== 'off' })) }
 }
 
-async function account(user) {
+async function account(user, currency) {
   const row = await active(user)
   const preferences = await dbGet('SELECT threshold,notify,reserve,step,last_release,released FROM api_billing_prefs WHERE user_id=?', [user])
   const subscription = row && {
     id: row.id, status: row.status, ending: !!row.ending, periodEnd: row.period_end,
     plan: terms(await offer(row.offer_id)), next: row.pending_offer ? terms(await offer(row.pending_offer)) : null,
   }
-  return { ...await catalog(), subscription: subscription || null, alertsConfigured: !!(process.env.SMTP_USER && process.env.SMTP_PASS),
+  return { ...await catalog(subscription?.plan.currency || currency), subscription: subscription || null, alertsConfigured: !!(process.env.SMTP_USER && process.env.SMTP_PASS),
     preferences: preferences || { threshold: 100, notify: 0, reserve: 0, step: 0 } }
 }
 
 async function checkPlan(plan) {
+  if (plan.currency === 'USD') return international.checkPlan(plan)
   const remote = await gateway().plans.fetch(plan.provider)
   return remote.id === plan.provider && remote.period === plan.period && remote.interval === 1 &&
     remote.item?.currency === 'INR' && remote.item.amount === plan.amount
@@ -43,16 +48,20 @@ async function publish(req, res) {
   if (!req.adminName || !Number.isSafeInteger(id) || !Number.isSafeInteger(amount) || amount < 100 || amount > 100000000 ||
       !Number.isSafeInteger(credits) || credits < 1 || credits > 10000000 || typeof enabled !== 'boolean' ||
       typeof reason !== 'string' || reason.trim().length < 3 || reason.length > 250 ||
-      typeof provider !== 'string' || ((enabled || provider) && !/^plan_[a-zA-Z0-9]{1,64}$/.test(provider))) {
+      typeof provider !== 'string') {
     return res.status(400).json({ error: 'Check plan ID, amount, credits and reason.' })
   }
   const prev = await offer(id)
   if (!prev) return res.sendStatus(404)
-  if (enabled && (await mode() === 'off' || !await checkPlan({ provider, period: prev.period, amount }))) {
-    return conflict(res, 'Enable subscription checkout and match the Razorpay plan currency, amount and interval.')
+  const usd = prev.currency === 'USD'
+  if ((enabled || provider) && !(usd ? /^pdt_[a-zA-Z0-9]{1,64}$/ : /^plan_[a-zA-Z0-9]{1,64}$/).test(provider)) {
+    return res.status(400).json({ error: 'Invalid provider product or plan ID.' })
   }
-  const inserted = await dbRun(`INSERT INTO api_offers(tier,period,amount,credits,provider,enabled,actor,reason,created_at)
-    SELECT tier,period,?,?,?,?,?,?,? FROM api_current_offers WHERE id=?
+  if (enabled && ((usd ? await international.mode() : await mode()) === 'off' || !await checkPlan({ ...prev, provider, amount }))) {
+    return conflict(res, 'Enable subscription checkout and match the provider plan currency, amount and interval.')
+  }
+  const inserted = await dbRun(`INSERT INTO api_offers(tier,period,currency,amount,credits,provider,enabled,actor,reason,created_at)
+    SELECT tier,period,currency,?,?,?,?,?,?,? FROM api_current_offers WHERE id=?
     AND NOT EXISTS(SELECT 1 FROM api_offers WHERE enabled=1 AND provider=? AND
       (tier<>? OR period<>? OR amount<>? OR credits<>?))`,
   [amount, credits, provider || null, Number(enabled), req.adminName, reason.trim(), Date.now(), id,
@@ -66,6 +75,9 @@ async function manage(req, res) {
   const user = req.user.id
   const current = await active(user)
   if ((current?.id || null) !== subscriptionId) return conflict(res, 'Subscription changed. Refresh before continuing.')
+  const currency = current ? (await offer(current.offer_id)).currency : currencyFor(req)
+  const selected = Number.isSafeInteger(id) && await dbGet('SELECT * FROM api_current_offers WHERE id=? AND enabled=1 AND currency=?', [id, currency])
+  if (currency === 'USD') return international.manage(req, res, current, selected)
   const client = gateway()
   if (action === 'cancel' && current && !current.ending) {
     const atEnd = current.status === 'active'
@@ -82,7 +94,7 @@ async function manage(req, res) {
   if (action === 'resume' && current?.status === 'created' && !current.ending) {
     return res.json({ key: process.env.RAZORPAY_KEY_ID, subscription_id: current.id })
   }
-  const plan = Number.isSafeInteger(id) && await dbGet('SELECT * FROM api_current_offers WHERE id=? AND enabled=1', [id])
+  const plan = selected
   if (!plan || !await checkPlan(plan)) return conflict(res, 'Plan unavailable or changed. Refresh and review pricing.')
   if (action === 'change' && current?.status === 'active' && !current.ending && !current.pending_offer && current.offer_id !== id) {
     const old = await offer(current.offer_id)
@@ -211,7 +223,7 @@ async function invoice(req, res) {
   const draw = (text, x, y, size, strong = false) => page.drawText(String(text).replace(/[^ -~]/g, '?'), {
     x,y,size,font: strong ? bold : normal, color: strong ? rgb(0.01,0.35,0.26) : rgb(0.12,0.19,0.25),
   })
-  const money = amount => 'INR ' + (amount / 100).toFixed(2)
+  const money = amount => order.currency + ' ' + (amount / 100).toFixed(2)
   const env = await dbGet('SELECT mode FROM api_checkout_environment WHERE id=1')
   draw('SmallPDF.us    /    Developer API', 44, 778, 15, true)
   draw((env?.mode === 'test' ? 'TEST  ' : '') + 'Payment invoice', 44, 706, 28, true)
@@ -242,12 +254,12 @@ function register(router) {
 function registerAdmin(router) {
   router.get('/plans', route(async (req, res) => {
     const rows = await dbAll(`SELECT o.*,(SELECT COUNT(*) FROM api_subscriptions s JOIN api_offers v ON s.offer_id=v.id
-      WHERE v.tier=o.tier AND v.period=o.period AND s.status='active') AS subscribers
+      WHERE v.currency=o.currency AND v.tier=o.tier AND v.period=o.period AND s.status='active') AS subscribers
       FROM api_current_offers o ORDER BY o.period,o.credits`)
     const history = await dbAll('SELECT * FROM api_offers WHERE created_at>0 ORDER BY id DESC LIMIT 30')
-    res.set('Cache-Control','private, no-store').json({ rows, history, mode: await mode() })
+    res.set('Cache-Control','private, no-store').json({ rows, history, mode: await mode(), dodoMode: await international.mode() })
   }))
   router.post('/plans', route(publish))
 }
 
-module.exports = { register, registerAdmin, handleEvent, account, catalog, alerts }
+module.exports = { register, registerAdmin, handleEvent, account, catalog, currencyFor, alerts }

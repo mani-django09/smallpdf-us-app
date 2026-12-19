@@ -8,7 +8,7 @@ const actionNames = { credits: 'Adjust credits', price: 'Change price', limit: '
 const btn = 'rounded-lg px-3 py-2 bg-blue-600 text-white text-xs font-semibold disabled:opacity-50'
 const secondary = 'rounded-lg px-3 py-2 bg-slate-100 text-slate-700 text-xs font-semibold disabled:opacity-50'
 const field = 'rounded-lg border border-slate-300 bg-white text-slate-800 px-3 py-2 min-w-0 text-sm'
-const money = paise => fmtMoney(paise / 100, 'INR')
+const money = (minor, currency = 'INR') => fmtMoney(minor / 100, currency)
 const date = ms => formatIST(ms, { seconds: false })
 
 function display(action, value) {
@@ -119,12 +119,12 @@ function Customer({ data, edit }) {
 function Payments({ data }) {
   const { totals, environment } = data
   return <>
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-      <StatCard label="Paid orders" value={fmtNum(totals.paid)} />
-      <StatCard label="Collected" value={money(totals.gross)} />
-      <StatCard label="Refunds" value={money(totals.refunds)} />
-      <StatCard label="After refunds" value={money(totals.net)} />
-    </div>
+    {(data.currencies?.length ? data.currencies : [totals]).map(total => <div key={total.currency || 'INR'} className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <StatCard label={(total.currency || 'INR') + ' paid orders'} value={fmtNum(total.paid)} />
+      <StatCard label="Collected" value={money(total.gross, total.currency)} />
+      <StatCard label="Refunds" value={money(total.refunds, total.currency)} />
+      <StatCard label="After refunds" value={money(total.net, total.currency)} />
+    </div>)}
     <p className="text-xs text-slate-500"><Badge tone={environment === 'live' ? 'green' : 'amber'}>{environment === 'test' ? 'Test payments' : environment === 'live' ? 'Live payments' : 'No checkout history'}</Badge>{' '}
       Totals cover all orders paid in this period and their cumulative refunds. Unconfirmed orders use creation date. Credits adjusted by admins are excluded.</p>
   </>
@@ -148,7 +148,7 @@ function Report({ api, token, onUnauthorized, path, tab, detail, edit, open, pag
       review: 'Last 15 minutes · 300+ requests, 10+ quota or credit denials, or at least 50% client errors over 20+ requests. Review manually before blocking.',
       audit: 'Successful admin changes in IST. Credit adjustments show the balance before and after.',
       packs: 'One-time INR prices for new orders. Existing orders keep their original price.',
-      payments: 'Order amounts in INR. CSV exports use paise and Unix milliseconds.',
+      payments: 'Order amounts in their billing currency. CSV exports use minor units and Unix milliseconds.',
     }[tab]} action={rows.length > 0 && ['payments','audit'].includes(tab) && <button className={secondary + ' shrink-0'} onClick={exportRows}>Page CSV</button>}>
       {!rows.length && <p className="text-slate-500 py-5 text-center">No matching records.</p>}
       {rows.map(r => <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-4 first:pt-0 last:border-0 break-words">
@@ -166,14 +166,14 @@ function Report({ api, token, onUnauthorized, path, tab, detail, edit, open, pag
         </>}
         {tab === 'packs' && <>
           <span className="font-semibold capitalize">{r.id} · {fmtNum(r.credits)} credits</span>
-          <strong>{money(r.amount)}</strong>
+          <strong>{money(r.amount, r.currency)}</strong>
           <button className={secondary} onClick={() => edit({ action: 'price', target: r.id, label: r.id + ' · ' + r.credits + ' credits', expected: r.amount })}>Change price</button>
         </>}
         {tab === 'payments' && <>
           <div className="break-all"><strong>{r.email || '#' + r.user_id}</strong> · {r.pack} · {fmtNum(r.credits)} credits
             <p className="text-xs text-slate-500">{date(r.paid_at || r.created_at)} · {r.id} {r.payment_id}</p></div>
-          <div><strong>{money(r.amount)}</strong> · {r.paid_at ? 'Paid' : 'Unconfirmed'}
-            {r.refunded > 0 && <p className="text-xs text-rose-600">{money(r.refunded)} refunded · {r.reversed} credits reversed</p>}</div>
+          <div><strong>{money(r.amount, r.currency)}</strong> · {r.paid_at ? 'Paid' : 'Unconfirmed'}
+            {r.refunded > 0 && <p className="text-xs text-rose-600">{money(r.refunded, r.currency)} refunded · {r.reversed} credits reversed</p>}</div>
           <button className={secondary} onClick={() => open(r.user_id)}>Customer</button>
         </>}
         {tab === 'audit' && <div className="break-words min-w-0">

@@ -43,3 +43,28 @@ class FakeGateway {
   }
 }
 require.cache[require.resolve('razorpay')] = { loaded: true, exports: FakeGateway }
+
+// The test server loads its own source copy; replace only its outgoing Dodo transport.
+const dodo = require(require('node:path').join(process.cwd(), 'payments/dodoRoutes.js'))
+let checkout, ending = false
+dodo.dodoRequest = async (method, path, body) => {
+  const ok = body => ({ status: 200, body })
+  if (path === '/products/pdt_apiStarter') return ok({ product_id: 'pdt_apiStarter', price: {
+    type: 'recurring_price', currency: 'USD', price: 400, payment_frequency_interval: 'Month', payment_frequency_count: 1,
+  } })
+  if (path === '/checkouts' && method === 'POST') {
+    if (body.billing_currency !== 'USD' || body.product_cart[0].product_id !== 'pdt_apiStarter' ||
+        !body.customer.email || body.metadata.purpose !== 'developer_api' || body.feature_flags.allow_currency_selection) throw Error('Invalid checkout')
+    checkout = body
+    return ok({ session_id: 'cks_api', checkout_url: 'https://checkout.example.invalid/api' })
+  }
+  if (path === '/subscriptions/sub_api') {
+    if (method === 'PATCH') ending = body.cancel_at_next_billing_date
+    return ok({ subscription_id: 'sub_api', product_id: 'pdt_apiStarter', currency: 'USD', quantity: 1,
+      status: 'active', cancel_at_next_billing_date: ending, metadata: checkout.metadata, next_billing_date: '2030-01-01' })
+  }
+  if (path.startsWith('/payments/pay_usd')) return ok({ payment_id: path.split('/').pop(), subscription_id: 'sub_api',
+    status: 'succeeded', currency: 'USD', total_amount: 440, tax: 40,
+    refunds: fs.existsSync('dodo-refund.txt') ? [{ amount: 220, status: 'succeeded' }] : [] })
+  throw Error('Unexpected Dodo test request')
+}

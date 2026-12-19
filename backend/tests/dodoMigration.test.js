@@ -7,6 +7,7 @@ let db
 before(async () => {
   db = await openTestDb()
   await db.exec(`
+  CREATE TABLE api_dodo_sessions(intent TEXT, remote_id TEXT);
   CREATE TABLE users(id INTEGER PRIMARY KEY, plan TEXT, plan_expires_at TEXT, name TEXT, email TEXT);
   CREATE TABLE subscriptions(id INTEGER PRIMARY KEY, user_id INTEGER, gateway TEXT,
     gateway_subscription_id TEXT, plan TEXT, status TEXT, current_period_end TEXT,

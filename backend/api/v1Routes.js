@@ -216,7 +216,7 @@ conversionPost('/compress', apiKeyAuth, upload.single('file'), virusScan, async 
     if (work) rmrf(work)
     res.set('X-Original-Size', String(inSize))
     res.set('X-Compressed-Size', String(buf.length))
-    res.set('Access-Control-Expose-Headers', 'X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Min-Size-KB')
+    res.set('Access-Control-Expose-Headers', 'X-Request-Id, X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Min-Size-KB')
     await req.meterUsage()
     sendPdf(res, buf, 'compressed.pdf')
   } catch (err) {
@@ -272,7 +272,7 @@ conversionPost('/compress-image', apiKeyAuth, upload.single('file'), virusScan, 
     res.set('X-Compressed-Size', String(out.buffer.length))
     if (out.width) res.set('X-Image-Width', String(out.width))
     if (out.height) res.set('X-Image-Height', String(out.height))
-    res.set('Access-Control-Expose-Headers', 'X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Image-Width, X-Image-Height')
+    res.set('Access-Control-Expose-Headers', 'X-Request-Id, X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Image-Width, X-Image-Height')
     await req.meterUsage()
     sendBinary(res, out.buffer, IMAGE_MIME[fmt], `compressed.${IMAGE_EXT[fmt]}`)
   } catch (err) {

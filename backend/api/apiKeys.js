@@ -99,6 +99,22 @@ async function touchKey(id) {
 // ── Management router (JWT-authed dashboard) ────────────────────────────────
 const router = express.Router()
 
+router.get('/requests/:id', requireAuth, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(req.params.id)) {
+    return res.status(400).json({ error: 'Enter a complete request ID.' })
+  }
+  try {
+    const rows = await dbAll(`SELECT request_id, endpoint, status, error_code, finished_at, duration_ms
+      FROM api_requests WHERE user_id=? AND request_id=? AND finished_at>=? ORDER BY finished_at, id`,
+      [req.user.id, req.params.id.toLowerCase(), Date.now() - 90 * 86400000])
+    if (!rows.length) return res.status(404).json({ error: 'No completed request found in your 90-day history.' })
+    res.json({ rows })
+  } catch {
+    res.status(500).json({ error: 'Could not search request history.' })
+  }
+})
+
 router.get('/analytics', requireAuth, async (req, res) => {
   res.set('Cache-Control', 'private, no-store')
   const days = Number(req.query.days ?? 7)
@@ -147,11 +163,11 @@ router.post('/', requireAuth, async (req, res) => {
     const rawKey = 'sk_live_' + crypto.randomBytes(24).toString('hex')
     const prefix = rawKey.slice(0, 16) + '…'
 
-    await dbRun(
+    const created = await dbRun(
       'INSERT INTO api_keys (user_id, name, key_hash, key_prefix) VALUES (?, ?, ?, ?)',
       [req.user.id, name, hashKey(rawKey), prefix]
     )
-    res.json({ success: true, key: rawKey, name, note: 'Store this key now - it will not be shown again.' })
+    res.json({ success: true, key: rawKey, id: created.id, name, note: 'Store this key now - it will not be shown again.' })
   } catch (err) {
     console.error('[apiKeys] create error:', err.message)
     res.status(500).json({ success: false, error: 'Could not create API key' })

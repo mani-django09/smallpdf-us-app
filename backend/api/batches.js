@@ -149,7 +149,7 @@ function create(jobs, submissions) {
       const hook = req.query.webhook === 'true' && await dbGet('SELECT id FROM api_hooks WHERE user_id=?', [req.user.id])
       if (req.query.webhook === 'true' && !hook) return res.status(400).json({ code: 'NO_WEBHOOK', error: 'Configure a webhook first' })
       const now = Date.now()
-      const id = randomUUID()
+      const id = res.get('X-Request-Id') || randomUUID()
       const { period } = req.apiQuota
       const user = req.user.id
       const manifest = sizes.map(inputs => ({ id: randomUUID(), inputs }))

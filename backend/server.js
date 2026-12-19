@@ -101,6 +101,7 @@ async function startServer() {
     : ['https://smallpdf.us', 'https://www.smallpdf.us'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  exposedHeaders: ['X-Request-Id', 'X-Target-Reached'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Client-Id', 'X-Handoff-Secret']
 }))
   // ⚠️ Razorpay webhook MUST be before express.json() — needs raw body
@@ -247,7 +248,7 @@ app.get('/api/tool-progress/:id', rateLimit({
 }), streamProgress)
 app.use("/api/", apiLimiter)
 app.get('/api/developer-plans', billing.route(async (req, res) => {
-  res.set('Cache-Control', 'no-store').json(await subscriptions.catalog())
+  res.set('Cache-Control', 'no-store').json(await subscriptions.catalog(subscriptions.currencyFor(req)))
 }))
 app.use('/api', trackConversion)
 const guestDelete = require('./guestDelete').createGuestDelete(__dirname)

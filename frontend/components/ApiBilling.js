@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { getApiUrl } from '../lib/getApiUrl'
+import { amount as formatAmount } from './ApiPlans'
 import ApiSubscription from './ApiSubscription'
 
 const button = 'rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50'
+
 const rupees = amount => '₹' + (amount / 100).toLocaleString('en-IN')
 const time = value => new Date(value).toLocaleString()
 
@@ -143,8 +145,8 @@ export default function ApiBilling({ keys, revision, data, onData }) {
       <details><summary className="cursor-pointer font-semibold">Payment history · latest 20 orders</summary>
         {!data.orders.length && <p>No orders yet.</p>}
         {data.orders.map(row => <div key={row.id} className="border-b py-2 break-all">
-          {time(row.created_at)} · {rupees(row.amount)} · {row.credits} credits · {row.paid_at ? 'Paid' : 'Unconfirmed'}
-          {row.refunded > 0 && <span> · Refunded {rupees(row.refunded)} · {row.reversed} credits reversed</span>}
+          {time(row.created_at)} · {formatAmount(row.amount, row.currency)} · {row.credits} credits · {row.paid_at ? 'Paid' : 'Unconfirmed'}
+          {row.refunded > 0 && <span> · Refunded {formatAmount(row.refunded, row.currency)} · {row.reversed} credits reversed</span>}
           <div className="text-xs">{row.pack} · {row.id} {row.payment_id}</div>
           {!!row.paid_at && <button className="text-emerald-700 font-semibold" onClick={() => invoice(row.id)}>Download PDF invoice</button>}
         </div>)}

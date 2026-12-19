@@ -16,6 +16,8 @@ backend/converted/
 backend/compressed/
 backend/output/
 *.pdf
+!public/demos/input.pdf
+!public/demos/signal-report-100kb.pdf
 *.zip
 *.dat
 *.exe

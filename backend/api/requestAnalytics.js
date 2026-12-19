@@ -8,6 +8,16 @@ async function initAnalytics() {
     endpoint TEXT NOT NULL, status INTEGER NOT NULL,
     duration_ms INTEGER NOT NULL, finished_at INTEGER NOT NULL
   )`)
+  const columns = await dbAll('PRAGMA table_info(api_requests)')
+  for (const name of ['request_id', 'error_code']) {
+    if (columns.some(column => column.name === name)) continue
+    try {
+      await dbRun('ALTER TABLE api_requests ADD COLUMN ' + name + ' TEXT')
+    } catch (error) {
+      if (!/duplicate column name/i.test(error.message)) throw error
+    }
+  }
+  await dbRun('CREATE INDEX IF NOT EXISTS api_requests_lookup ON api_requests(user_id, request_id)')
   await dbRun('CREATE INDEX IF NOT EXISTS api_requests_account ON api_requests(user_id, finished_at)')
   await dbRun('CREATE INDEX IF NOT EXISTS api_requests_expiry ON api_requests(finished_at)')
   const purge = () => dbRun('DELETE FROM api_requests WHERE finished_at < ?', [Date.now() - 90 * DAY])
@@ -18,13 +28,24 @@ async function initAnalytics() {
 
 // Attach on the HTTP server only. Never store raw URLs, headers, inputs or responses.
 function trackRequest(res, userId, keyId, endpoint, started) {
+  const requestId = require('node:crypto').randomUUID()
+  res.set('X-Request-Id', requestId)
+  let errorCode = null
+  const json = res.json
+  res.json = function (body) {
+    if (this.statusCode >= 400 && body && typeof body === 'object') {
+      errorCode = typeof body.code === 'string' ? body.code : null
+      return json.call(this, { ...body, request_id: requestId })
+    }
+    return json.call(this, body)
+  }
   function save() {
     res.off('finish', save)
     res.off('close', save)
     if (res.locals?.asyncAccepted) return
     const status = res.writableFinished ? res.statusCode : 499
-    dbRun(`INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at)
-      VALUES (?,?,?,?,?,?)`, [userId, keyId, endpoint, status, Math.round(performance.now() - started), Date.now()])
+    dbRun(`INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at,request_id,error_code)
+      VALUES (?,?,?,?,?,?,?,?)`, [userId, keyId, endpoint, status, Math.round(performance.now() - started), Date.now(), requestId, errorCode])
       .catch(err => console.error('[api analytics] write', err.code))
   }
   res.once('finish', save)
@@ -40,7 +61,7 @@ async function report(userId, days) {
   const groups = await dbAll(`SELECT finished_at / ${DAY} AS day, key_id, endpoint,
     COUNT(*) AS total, SUM(status BETWEEN 200 AND 299) AS ok, SUM(duration_ms) AS elapsed
     FROM api_requests ${where} GROUP BY day, key_id, endpoint`, params)
-  const recent = await dbAll(`SELECT id, finished_at, key_id, endpoint, status, duration_ms
+  const recent = await dbAll(`SELECT id, request_id, error_code, finished_at, key_id, endpoint, status, duration_ms
     FROM api_requests ${where} ORDER BY finished_at DESC, id DESC LIMIT 50`, params)
   const daily = Array.from({ length: days }, (_, i) => ({
     date: new Date(start + i * DAY).toISOString().slice(0, 10), total: 0, ok: 0

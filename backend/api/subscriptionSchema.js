@@ -2,12 +2,13 @@
 module.exports = `
   CREATE TABLE IF NOT EXISTS api_offers (
     id INTEGER PRIMARY KEY, tier TEXT NOT NULL, period TEXT NOT NULL, amount INTEGER NOT NULL,
-    credits INTEGER NOT NULL, provider TEXT, enabled INTEGER NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'INR', credits INTEGER NOT NULL, provider TEXT, enabled INTEGER NOT NULL DEFAULT 0,
     actor TEXT NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS api_offer_versions ON api_offers(tier,period,id);
-  CREATE VIEW IF NOT EXISTS api_current_offers AS
-    SELECT * FROM api_offers WHERE id IN (SELECT MAX(id) FROM api_offers GROUP BY tier,period);
+  DROP VIEW IF EXISTS api_current_offers;
+  CREATE VIEW api_current_offers AS
+    SELECT * FROM api_offers WHERE id IN (SELECT MAX(id) FROM api_offers GROUP BY currency,tier,period);
   INSERT OR IGNORE INTO api_offers(id,tier,period,amount,credits,actor,reason,created_at) VALUES
     (1,'starter','monthly',29900,2000,'system','Preview',0),
     (2,'starter','yearly',299000,24000,'system','Preview',0),
@@ -15,6 +16,16 @@ module.exports = `
     (4,'business','yearly',999000,102000,'system','Preview',0),
     (5,'enterprise','monthly',399900,40000,'system','Preview',0),
     (6,'enterprise','yearly',3999000,480000,'system','Preview',0);
+  INSERT OR IGNORE INTO api_offers(id,tier,period,currency,amount,credits,actor,reason,created_at) VALUES
+    (-1,'starter','monthly','USD',400,2000,'system','Preview',0),
+    (-2,'starter','yearly','USD',4000,24000,'system','Preview',0),
+    (-3,'business','monthly','USD',1200,8500,'system','Preview',0),
+    (-4,'business','yearly','USD',12000,102000,'system','Preview',0),
+    (-5,'enterprise','monthly','USD',4900,40000,'system','Preview',0),
+    (-6,'enterprise','yearly','USD',49000,480000,'system','Preview',0);
+  CREATE TABLE IF NOT EXISTS api_dodo_sessions (
+    intent TEXT PRIMARY KEY, remote_id TEXT UNIQUE, session_id TEXT UNIQUE, checkout_url TEXT
+  );
   CREATE TABLE IF NOT EXISTS api_subscriptions (
     id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, offer_id INTEGER NOT NULL,
     pending_offer INTEGER, status TEXT NOT NULL, ending INTEGER NOT NULL DEFAULT 0,

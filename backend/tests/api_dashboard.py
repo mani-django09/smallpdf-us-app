@@ -8,6 +8,7 @@ from browser import FRONT, Conversions, frontend, sync_playwright, expect
 
 def check(page, url):
     usage = dict(plan='free', used=1, quota=50, period='2026-01')
+    request_id = "49a9d016-97a0-4c46-adaf-72ff4c4c1406"
     calls = []
     jobs = []
     batches = []
@@ -21,7 +22,7 @@ def check(page, url):
     def respond(route):
         path = route.request.url
         if path.endswith('/api/developer-plans'):
-            return route.fulfill(json=dict(checkout='test', plans=offers))
+            return route.fulfill(json=dict(checkout='test', plans=offers, monthlyCalls={'free': 50}, rates={'/compress': 1}))
         if path.endswith('/api/keys/billing/subscription'):
             assert route.request.post_data_json['id'] == 2
             return route.fulfill(json=dict(key='rzp_test_fake', subscription_id='sub_demo'))
@@ -68,11 +69,13 @@ def check(page, url):
             assert route.request.headers.get('authorization', '').startswith('Bearer ')
             assert 'x-api-key' not in route.request.headers
             if path.endswith('/compress?expected_cost=0'):
-                assert b'200' in route.request.post_data_buffer
+                assert any(n in route.request.post_data_buffer for n in [b'200', b'100'])
                 return route.fulfill(body=b'%PDF-result', content_type='application/pdf')
             return route.fulfill(status=429, json=dict(error='Monthly quota reached', code='QUOTA_EXCEEDED'))
         if '/api/auth/me' in path:
             return route.fulfill(json=dict(user=dict(id=1, name='Test', plan='free')))
+        if path.endswith('/api/keys/requests/' + request_id):
+            return route.fulfill(json=dict(rows=[dict(endpoint='/compress', status=429, error_code='QUOTA_EXCEEDED', duration_ms=4, finished_at=1)]))
         if '/api/keys/analytics?' in path:
             days = int(path.split('days=')[1])
             calls.append(days)
@@ -125,6 +128,14 @@ def check(page, url):
         expect(page.locator('#playground')).to_contain_text(label)
     assert page.locator('#playground select').first.locator('option').count() == 12
     pdf = dict(name='private.pdf', mimeType='application/pdf', buffer=b'%PDF-test')
+    page.get_by_label('Find a request by ID').fill(request_id)
+    page.get_by_role('button', name='Search', exact=True).click()
+    expect(page.get_by_text('HTTP 429 QUOTA_EXCEEDED', exact=False)).to_be_visible()
+    page.get_by_label('Find a request by ID').fill('')
+    page.get_by_text('Use the 100 KB PDF demo').click()
+    expect(page.get_by_label('Target KB')).to_have_value('100')
+    page.get_by_text('Run request', exact=True).click()
+    expect(page.get_by_text('Download result.pdf')).to_be_visible()
     page.locator('#playground input[type=file]').set_input_files(pdf)
     page.get_by_label('Target KB').fill('200')
     page.get_by_text('Run request', exact=True).click()
@@ -189,6 +200,14 @@ def check(page, url):
     page.get_by_text('yearly', exact=True).click()
     expect(page.get_by_text('₹2,990', exact=True)).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    usd = [dict(p, currency='USD', amount=400 if p['period'] == 'monthly' else 4000) for p in offers]
+    page.route('**/api/developer-plans', lambda route: route.fulfill(json=dict(
+        checkout='test', currency='USD', plans=usd, monthlyCalls={'free': 50}, rates={'/compress': 1})))
+    page.reload(wait_until='domcontentloaded')
+    expect(page.get_by_text('International · USD · Dodo Payments')).to_be_visible()
+    expect(page.get_by_text('$4', exact=True)).to_be_visible()
+    page.get_by_text('yearly', exact=True).click()
+    expect(page.get_by_text('$40', exact=True)).to_be_visible()
     feed = dict(status='degraded', checkedAt=1700000000000, latencyMs=23, uptime=99.95, checks=2000,
                 services=dict(api='operational', database='operational', conversions='idle',
                               queue='degraded', jobs='operational', webhooks='operational'),

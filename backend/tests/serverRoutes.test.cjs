@@ -39,7 +39,7 @@ async function startApi(t, mockCallback = false, billing = false) {
     env: {
       PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: dir, TEMP: dir, TMP: dir,
       NODE_PATH: path.join(root, 'node_modules'), PORT: String(port), BIND_HOST: '127.0.0.1',
-      ...(billing && { RAZORPAY_KEY_ID: 'rzp_test_local', RAZORPAY_KEY_SECRET: secret, RAZORPAY_WEBHOOK_SECRET: secret, API_CREDIT_CHECKOUT: 'test', API_SUBSCRIPTIONS: 'test' }),
+      ...(billing && { RAZORPAY_KEY_ID: 'rzp_test_local', RAZORPAY_KEY_SECRET: secret, RAZORPAY_WEBHOOK_SECRET: secret, API_CREDIT_CHECKOUT: 'test', API_SUBSCRIPTIONS: 'test', DODO_MODE: 'test', FRONTEND_URL: 'http://localhost:3000', DODO_API_KEY: 'dodo_test_fake', DODO_WEBHOOK_SECRET: secret, API_DODO_SUBSCRIPTIONS: 'test' }),
       JWT_SECRET: secret, ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: adminPassword,
     },
   })
@@ -274,7 +274,16 @@ test('developer analytics isolates accounts and separates requests from monthly 
     const result = await post(await mergeForm())
     assert.equal(result.status, 200)
     await result.arrayBuffer()
-    assert.equal((await post()).status, 400)
+    const invalid = await post()
+    assert.equal(invalid.status, 400)
+    const failedId = invalid.headers.get('x-request-id')
+    assert.ok(failedId)
+    assert.equal((await invalid.json()).request_id, failedId)
+    const lookup = url + '/requests/' + failedId
+    const found = await (await fetch(lookup, { headers })).json()
+    assert.equal(found.rows[0].error_code, 'BAD_INPUT')
+    assert.equal(found.rows[0].status, 400)
+    assert.equal((await fetch(lookup, { headers: await account() })).status, 404)
     const data = await (await fetch(analytics + '?days=30', { headers })).json()
     assert.equal(data.total, 2)
     assert.equal(data.ok, 1)
@@ -303,6 +312,20 @@ test('developer analytics isolates accounts and separates requests from monthly 
     assert.equal(updated.usage.used, 2)
     assert.equal(updated.total, 4)
     assert.equal(updated.ok, 2)
+    await db.run('UPDATE api_keys SET quota_override=NULL WHERE id=?', [id])
+    const catalog = await (await fetch(base + '/api/developer-plans')).json()
+    assert.equal(catalog.monthlyCalls.free, updated.usage.quota)
+    assert.equal(catalog.rates['/compress'], 1)
+    const form = new FormData()
+    const sample = fs.readFileSync(path.join(__dirname, '../../frontend/public/demos/input.pdf'))
+    form.append('file', new Blob([sample], { type: 'application/pdf' }), 'input.pdf')
+    form.append('target_kb', '100')
+    const demo = await fetch(url + '/playground/' + id + '/compress?expected_cost=0', { method: 'POST', headers, body: form })
+    assert.equal(demo.status, 200)
+    assert.equal(demo.headers.get('x-target-reached'), 'true')
+    const compressed = await demo.arrayBuffer()
+    assert.ok(compressed.byteLength <= 102400 && sample.length > 102400)
+    assert.equal((await PDFDocument.load(compressed)).getPageCount(), 1)
     assert.equal((await fetch(url + '/' + id, { method: 'DELETE', headers })).status, 200)
     assert.equal((await run(headers)).status, 404)
   } finally { await db.close() }
@@ -549,6 +572,51 @@ test('admin API controls protect credits, keys, price snapshots, payment reports
   } finally { await db.close() }
 })
 
+test('regional API catalogues and Dodo checkout, renewal, refund and cancellation', { timeout: 60000 }, async t => {
+  const { base, dir, secret, adminPassword } = await startApi(t, false, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const json = { 'Content-Type': 'application/json' }
+    const post = (path, headers, body) => fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body) })
+    const catalog = async ip => (await fetch(base + '/api/developer-plans', { headers: { 'x-forwarded-for': ip } })).json()
+    const india = await catalog('49.36.0.1'), world = await catalog('8.8.8.8')
+    assert.equal(india.currency, 'INR')
+    assert.equal(world.currency, 'USD')
+    assert.deepEqual(world.plans.filter(p => p.period === 'monthly').map(p => p.amount), [400, 1200, 4900])
+    assert.deepEqual(world.plans.filter(p => p.period === 'yearly').map(p => p.amount), [4000, 12000, 49000])
+    const login = await post('/api/admin/login', json, { username: 'test-admin', password: adminPassword })
+    const admin = { ...json, Authorization: 'Bearer ' + (await login.json()).token }
+    const published = await post('/api/admin/dash/developer/plans', admin, { id: -1, enabled: true,
+      provider: 'pdt_apiStarter', reason: 'Regional test', credits: 2000, amount: 400 })
+    assert.equal(published.status, 200)
+    const { lastID } = await db.run("INSERT INTO users(name,email,password_hash,plan) VALUES('Developer','dev@example.invalid','unused','free')")
+    const owner = { ...json, Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret) }
+    const url = '/api/keys/billing'
+    const state = async () => (await fetch(base + url, { headers: owner })).json()
+    const plan = (await catalog('8.8.8.8')).plans.find(p => p.available)
+    const create = { action: 'create', subscriptionId: null, id: plan.id }
+    assert.equal((await post(url + '/subscription', { ...owner, 'x-forwarded-for': '49.36.0.1' }, create)).status, 409)
+    assert.equal((await (await post(url + '/subscription', owner, create)).json()).checkoutUrl, 'https://checkout.example.invalid/api')
+    assert.equal((await state()).balance, 0)
+    const deliver = async (type, payment_id) => {
+      const event = { type, data: { subscription_id: 'sub_api', payment_id } }
+      const id = randomUUID(), ts = Math.floor(Date.now() / 1000)
+      const signature = require('node:crypto').createHmac('sha256', secret).update([id, ts, JSON.stringify(event)].join('.')).digest('base64')
+      return post('/api/dodo/webhook', { ...json, 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': 'v1,' + signature }, event)
+    }
+    for (const payment of ['pay_usd1','pay_usd1','pay_usd2']) assert.equal((await deliver('payment.succeeded', payment)).status, 200)
+    assert.equal((await state()).balance, 4000)
+    fs.writeFileSync(path.join(dir, 'dodo-refund.txt'), '1')
+    for (let i = 0; i < 2; i++) assert.equal((await deliver('refund.succeeded', 'pay_usd1')).status, 200)
+    const account = await state()
+    assert.equal(account.balance, 3000)
+    assert.equal(account.orders[0].currency, 'USD')
+    assert.equal((await db.get('SELECT plan FROM users WHERE id=?', [lastID])).plan, 'free')
+    assert.equal((await post(url + '/subscription', owner, { action: 'cancel', subscriptionId: account.recurring.subscription.id })).status, 200)
+    assert.equal((await state()).recurring.subscription.ending, true)
+  } finally { await db.close() }
+})
+
 test('API subscriptions isolate website plans, verify charges, roll over once and protect invoices', { timeout: 60000 }, async t => {
   const { base, dir, adminPassword, secret, output } = await startApi(t, false, true)
   const db = await openTestDb(path.join(dir, 'database.sqlite'))
@@ -566,10 +634,10 @@ test('API subscriptions isolate website plans, verify charges, roll over once an
     const root = '/api/keys/billing'
     const plans = '/api/admin/dash/developer/plans'
     const state = async () => (await fetch(base + root, { headers: owner })).json()
-    const manage = body => post(root + '/subscription', owner, body)
+    const manage = body => post(root + '/subscription', { ...owner, 'x-forwarded-for': '49.36.0.1' }, body)
     const publish = (id, provider, amount, credits) => post(plans, admin,
       { id, provider, amount, credits, enabled: true, reason: 'Test offer' })
-    const catalog = async () => (await (await fetch(base + '/api/developer-plans')).json()).plans
+    const catalog = async () => (await (await fetch(base + '/api/developer-plans', { headers: { 'x-forwarded-for': '49.36.0.1' } })).json()).plans
     assert.ok((await catalog()).every(p => !p.available))
     assert.equal((await publish(1, 'plan_month', 400, 2000)).status, 409)
     assert.equal((await publish(1, 'plan_month', 29900, 2000)).status, 200, output())

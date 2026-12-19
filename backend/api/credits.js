@@ -7,6 +7,11 @@ const rates = require('./creditRates')
 async function initBilling() {
   // A single SQLite exec keeps migration of the old job trigger atomic, including
   // when the web process and worker start together against the same DB.
+  const columns = await new Promise((resolve, reject) => db.all('PRAGMA table_info(api_offers)', (err, rows) => err ? reject(err) : resolve(rows)))
+  if (columns.length && !columns.some(c => c.name === 'currency')) {
+    try { await dbRun("ALTER TABLE api_offers ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'") }
+    catch (err) { if (!/duplicate column name/i.test(err.message)) throw err }
+  }
   const sql = `
     BEGIN IMMEDIATE;
     CREATE TABLE IF NOT EXISTS api_checkout_environment (id INTEGER PRIMARY KEY CHECK(id=1), mode TEXT NOT NULL);
@@ -81,8 +86,9 @@ async function initBilling() {
         ON CONFLICT(user_id,period) DO UPDATE SET count=count+1;
       UPDATE api_holds SET settled_at=NEW.finished_at WHERE id=NEW.id AND NEW.status='completed';
       DELETE FROM api_holds WHERE id=NEW.id AND NEW.status='failed';
-      INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at)
-        VALUES(NEW.user_id,NEW.key_id,NEW.endpoint,NEW.http_status,NEW.finished_at-NEW.created_at,NEW.finished_at);
+      INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at,request_id,error_code)
+        VALUES(NEW.user_id,NEW.key_id,NEW.endpoint,NEW.http_status,NEW.finished_at-NEW.created_at,NEW.finished_at,
+          COALESCE((SELECT batch_id FROM api_batch_items WHERE job_id=NEW.id),NEW.id),NEW.error_code);
     END;
     ${require('./subscriptionSchema')}
     ${require('./teamSchema')}

@@ -1,15 +1,17 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-export const amount = n => '₹' + (n / 100).toLocaleString('en-IN')
+export const amount = (n, currency = 'INR') => (currency === 'USD' ? '$' : '₹') + (n / 100).toLocaleString(currency === 'USD' ? 'en-US' : 'en-IN')
 const button = 'rounded-lg bg-emerald-700 px-3 py-2 text-white font-semibold text-sm disabled:opacity-50'
-export const describe = plan => [plan.tier, plan.period, amount(plan.amount), plan.credits.toLocaleString() + ' credits'].join(' · ')
+export const describe = plan => [plan.tier, plan.period, amount(plan.amount, plan.currency), plan.credits.toLocaleString() + ' credits'].join(' · ')
 
 export default function ApiPlans({ data, manage, busy }) {
   const [period, setPeriod] = useState(data.subscription?.plan.period || 'monthly')
+  const usd = data.currency === 'USD'
   const sub = data.subscription
   const yearly = period === 'yearly'
   return <div className="space-y-4 text-sm text-slate-700">
+    <p className="font-semibold">{usd ? "International · USD · Dodo Payments" : "India · INR · Razorpay"}</p>
     <div className="flex flex-wrap gap-3 items-center justify-between">
       <div className="inline-flex gap-1 p-1 rounded-xl bg-slate-100">
         {['monthly','yearly'].map(p => <button key={p} aria-pressed={period === p} onClick={() => setPeriod(p)}
@@ -24,32 +26,32 @@ export default function ApiPlans({ data, manage, busy }) {
       <div className="flex gap-3 flex-wrap">
         {sub.status === 'created' && !sub.ending && <button className={button} disabled={busy || data.checkout === 'off'} onClick={() => manage('resume')}>Resume checkout</button>}
         <button disabled={busy} className="font-semibold underline" onClick={() => manage('sync')}>Sync status</button>
-        {!sub.ending && <button disabled={busy} className="font-semibold text-red-700" onClick={() => manage('cancel')}>{sub.status === 'active' ? 'Cancel renewal' : 'Cancel subscription'}</button>}
+        {!sub.ending && !(usd && sub.status === 'created') && <button disabled={busy} className="font-semibold text-red-700" onClick={() => manage('cancel')}>{sub.status === 'active' ? 'Cancel renewal' : 'Cancel subscription'}</button>}
       </div>
     </div>}
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div className="rounded-2xl border bg-white p-4 flex flex-col gap-3">
         <h3 className="font-bold text-slate-900">Free</h3>
-        <div className="text-2xl font-bold">₹0</div>
-        <p>50 monthly calls on the free website plan. Paid website plans keep their existing limits.</p>
+        <div className="text-2xl font-bold">{amount(0, data.currency)}</div>
+        <p>{data.monthlyCalls?.free?.toLocaleString()} monthly calls on the free website plan. Paid website plans keep their existing limits.</p>
         <Link className="mt-auto font-semibold text-emerald-700" href="/account/api/#keys">Manage keys →</Link>
       </div>
       {data.plans.filter(p => p.period === period).map(plan => {
         const current = sub?.plan.tier === plan.tier && sub.plan.period === period
-        const canChange = !sub || (sub.status === 'active' && !sub.next && !sub.ending && !current)
+        const canChange = !sub || (!usd && sub.status === 'active' && !sub.next && !sub.ending && !current)
         const action = sub ? 'Switch next cycle' : 'Subscribe'
         return <div className={'rounded-2xl bg-white border p-4 flex flex-col gap-3 ' + (current ? 'border-emerald-500' : '')} key={plan.id}>
           <h3 className="capitalize font-bold text-slate-900">{plan.tier}</h3>
-          <div><span className="text-2xl font-bold">{amount(plan.amount)}</span> / {yearly ? 'year' : 'month'}</div>
+          <div><span className="text-2xl font-bold">{amount(plan.amount, plan.currency)}</span> / {yearly ? 'year' : 'month'}</div>
           <p><strong>{plan.credits.toLocaleString('en-IN')}</strong> credits per {yearly ? 'year' : 'month'}, issued together after payment.</p>
           {!manage ? <Link href="/account/api/#subscriptions" className="mt-auto font-semibold text-emerald-700">{plan.available ? 'Choose plan' : 'Preview plan'} →</Link> :
             <button disabled={busy || !plan.available || !canChange} className={button + ' mt-auto'} onClick={() => manage(sub ? 'change' : 'create', plan)}>
-              {current ? 'Current tier' : !plan.available ? 'Preview only' : action}
+              {current ? 'Current tier' : sub && usd ? 'End renewal to switch' : !plan.available ? 'Preview only' : action}
             </button>}
         </div>
       })}
     </div>
-    <p className="text-xs leading-5">Paid plans renew automatically for up to {yearly ? '5 annual' : '60 monthly'} payments unless cancelled.
+    <p className="text-xs leading-5">{usd ? 'Dodo bills in USD each cycle. Applicable taxes appear at checkout.' : 'Paid plans renew automatically for up to ' + (yearly ? '5 annual' : '60 monthly') + ' payments unless cancelled.'}
       Unused credits carry over. Choose “Use credits” on a key to spend them. Website membership stays separate.
       Preview prices are provisional. Plan changes depend on payment method support.</p>
   </div>

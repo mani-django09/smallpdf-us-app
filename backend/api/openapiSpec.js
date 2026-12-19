@@ -21,14 +21,18 @@ const EPS = [
   { id: 'png-to-pdf', tag: 'Convert', summary: 'PNG to PDF', desc: 'Combine PNG images into a single PDF.', multi: 'files', returns: 'application/pdf' },
 ]
 
+const requestIdHeader = { description: 'Account conversion request ID. Search completed requests in dashboard analytics.', schema: { type: 'string', format: 'uuid' } }
+
 function errorResponse(desc) {
   return {
     description: desc,
-    content: { 'application/json': { schema: { type: 'object', properties: { error: { type: 'string' }, code: { type: 'string' } } } } },
+    headers: { "X-Request-Id": requestIdHeader },
+    content: { 'application/json': { schema: { type: 'object', properties: { request_id: { type: 'string', format: 'uuid' }, error: { type: 'string' }, code: { type: 'string' } } } } },
   }
 }
 
 const billingHeaders = {
+  "X-Request-Id": requestIdHeader,
   'X-API-Billing': { schema: { type: 'string', enum: ['plan', 'credits'] } },
   'X-Credit-Cost': { description: 'Prepaid credits per successful item.', schema: { type: 'integer' } },
   'X-Credits-Available': { description: 'Available prepaid credits before reservation.', schema: { type: 'integer' } },

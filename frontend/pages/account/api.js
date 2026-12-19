@@ -32,11 +32,12 @@ export default function ApiDashboard() {
   const [error, setError] = useState("")
   const [creating, setCreating] = useState(false)
   const [newKey, setNewKey] = useState(null)   // shown once
+  const [demoKey, setDemoKey] = useState(null)
   const [copied, setCopied] = useState(false)
   const [busyId, setBusyId] = useState(null)
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !authLoading && !user) router.push("/auth/login?redirect=/account/api")
+    if (typeof window !== "undefined" && !authLoading && !user) router.push({ pathname: "/auth/login", query: { redirect: router.query.demo === "100kb" ? "/account/api?demo=100kb#playground" : "/account/api" } })
   }, [user, authLoading, router])
 
   const load = useCallback(async () => {
@@ -63,7 +64,7 @@ export default function ApiDashboard() {
         body: JSON.stringify({ name }),
       })
       const d = await r.json()
-      if (d.success) { setNewKey(d.key); load() }
+      if (d.success) { setNewKey(d.key); setDemoKey(d.id); setRetry(null); load() }
       else setError(d.error || "Could not create key")
     } catch { setError("Could not create key") }
     finally { setCreating(false) }
@@ -131,7 +132,7 @@ export default function ApiDashboard() {
             <div className="flex items-center justify-between mt-2">
               <span className="text-xs text-gray-500"><strong className="capitalize">{usage.plan}</strong> · {Math.max(0, usage.quota - usage.used).toLocaleString()} calls left in plan</span>
               {usage.plan === "free" && (
-                <Link href="/pricing" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1">
+                <Link href="/api-pricing" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1">
                   <Zap className="w-3 h-3" /> Upgrade for more
                 </Link>
               )}
@@ -140,7 +141,7 @@ export default function ApiDashboard() {
         )}
 
         <ApiBilling key={'billing-' + user.id} keys={usable} revision={revision} data={billing} onData={setBilling} />
-        <ApiPlayground billing={billing} key={'play-' + user.id + (retry?.batch_id || '')} retry={retry} clearRetry={() => setRetry(null)}
+        <ApiPlayground billing={billing} key={['play', user.id, retry?.batch_id, demoKey, router.query.demo].join('-')} demo={!retry && (!!demoKey || router.query.demo === '100kb')} initialKey={demoKey} retry={retry} clearRetry={() => setRetry(null)}
           keys={usable} onComplete={() => setRevision(r => r + 1)} />
         <ApiJobs key={'jobs-' + user.id} revision={revision} onRetry={batch => {
           setRetry(batch)
@@ -159,6 +160,7 @@ export default function ApiDashboard() {
                 {copied ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy</>}
               </button>
             </div>
+            <a href="#playground" className="mr-4 text-sm text-emerald-800 underline">Try this key on the 100 KB sample</a>
             <button onClick={() => setNewKey(null)} className="text-xs text-emerald-700 hover:text-emerald-900 mt-3">Done</button>
           </div>
         )}

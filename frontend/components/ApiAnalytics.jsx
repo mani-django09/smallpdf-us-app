@@ -36,6 +36,43 @@ function Ranking({ title, rows, label }) {
   </section>
 }
 
+function RequestSearch({ authFetch }) {
+  const [id, setId] = useState('')
+  const [rows, setRows] = useState([])
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function search(event) {
+    event.preventDefault()
+    setBusy(true)
+    setRows([])
+    setMessage('')
+    try {
+      const response = await authFetch(getApiUrl() + '/api/keys/requests/' + encodeURIComponent(id.trim()), { cache: 'no-store' })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'Search failed.')
+      setRows(result.rows)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <section className={panel}>
+    <form onSubmit={search} className="flex flex-wrap items-end gap-3">
+      <label className="font-semibold">Find a request by ID
+        <input className="block mt-2 rounded border px-3 py-2 font-mono text-sm" value={id} required
+          placeholder="X-Request-Id" disabled={busy} onChange={e => { setId(e.target.value); setRows([]); setMessage('') }} />
+      </label>
+      <button disabled={busy || !id.trim()} className="rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50">
+        {busy ? 'Searching…' : 'Search'}
+      </button>
+    </form>
+    <div role="status" className="mt-2 text-sm">{message}
+      {rows.map((r, i) => <p key={i}>{r.endpoint} · HTTP {r.status} {r.error_code} · {r.duration_ms} ms · {new Date(r.finished_at).toLocaleString()}</p>)}
+    </div>
+  </section>
+}
+
 function Chart({ daily }) {
   const [selected, select] = useState(null)
   const day = daily.find(d => d.date === selected) || daily[daily.length - 1]
@@ -125,6 +162,7 @@ export default function ApiAnalytics({ keys, onUsage, revision }) {
         <button className="px-2" aria-label="Refresh analytics" onClick={() => setRefresh(r => r + 1)}><RefreshCw size={15} /></button>
       </div>
     </div>
+    <RequestSearch authFetch={authFetch} />
     {data && <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
@@ -146,7 +184,7 @@ export default function ApiAnalytics({ keys, onUsage, revision }) {
           <div className="overflow-auto max-h-80">
             <table className="w-full text-sm text-left whitespace-nowrap">
               <thead className="sticky top-0 bg-white text-xs text-gray-500"><tr>
-                {['Local time', 'Endpoint', 'Key', 'Status', 'Duration'].map(h => <th key={h} className="py-2 pr-4">{h}</th>)}
+                {['Local time', 'Endpoint', 'Key', 'Status', 'Duration', 'Request ID'].map(h => <th key={h} className="py-2 pr-4">{h}</th>)}
               </tr></thead>
               <tbody>{data.recent.map(r => <tr key={r.id} className="border-t border-gray-100">
                 <td className="pr-4 py-3">{new Date(r.finished_at).toLocaleString()}</td>
@@ -154,6 +192,7 @@ export default function ApiAnalytics({ keys, onUsage, revision }) {
                 <td className="pr-4 max-w-44 truncate">{keyName(r.key_id)}</td>
                 <td className={r.status >= 200 && r.status < 300 ? 'text-emerald-700' : 'text-rose-700'}>{r.status === 499 ? '499 · Disconnected' : r.status}</td>
                 <td>{number(r.duration_ms)} ms</td>
+                <td className="pl-4 font-mono">{r.request_id || "—"}</td>
               </tr>)}</tbody>
             </table>
           </div>

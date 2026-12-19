@@ -24,10 +24,10 @@ jobs:
             backend/package-lock.json
             frontend/package-lock.json
       - run: npm ci --prefix backend --no-audit --no-fund
-      - name: Install Redis for the private queue test
+      - name: Install Redis and qpdf for queue and API compression tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends redis-server
+          sudo apt-get install -y --no-install-recommends redis-server qpdf
       - name: Run Node tests including the two-worker Redis test
         run: npm --prefix backend test
       - uses: actions/setup-python@v5
