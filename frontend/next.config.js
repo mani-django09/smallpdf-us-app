@@ -613,6 +613,7 @@ const nextConfig = {
       // ocr-pdf (all locales) and edit-pdf (id only) keep the same top-level
       // slug but still have localized sub-pages
       ...buildSameSlugRewrites('ocr-pdf', ocrSubPages),
+      ...buildSameSlugRewrites('sign-pdf', ocrSubPages),
       ...buildSameSlugRewrites('edit-pdf', editPdfSubPages),
       // compress-image-to-*kb landing pages → compress-image preview/download pages
       ...buildSameToolAliasRewrites('compress-image-to-50kb', 'compress-image'),
@@ -730,6 +731,7 @@ const nextConfig = {
       ...buildHiLegacyRedirects(),
       // ocr-pdf / edit-pdf canonical sub-page redirects
       ...buildSameSlugRedirects('ocr-pdf', ocrSubPages),
+      ...buildSameSlugRedirects('sign-pdf', ocrSubPages),
       ...buildSameSlugRedirects('edit-pdf', editPdfSubPages),
       // heic-to-jpg: legacy "EN tool slug + localized sub-page" combos → canonical
       { source: '/pt/heic-to-jpg/visualizar',  destination: '/pt/heic-para-jpg/visualizar',  permanent: true, locale: false },

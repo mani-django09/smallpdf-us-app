@@ -23,6 +23,7 @@ const JPG_NEXT = ['compress-image', 'compress-image-to-50kb', 'jpg-to-pdf']
 const PNG_NEXT = ['compress-image', 'png-to-webp', 'png-to-pdf']
 
 export const CHAIN = {
+  'sign-pdf': ['compress-pdf', 'protect-pdf', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'pdf-to-jpg'],
   'add-page-numbers': PDF_NEXT,
   'merge-pdf':   ['add-page-numbers', 'compress-pdf', 'split-pdf', 'rotate-pdf', 'protect-pdf', 'edit-pdf', 'pdf-to-word'],
   'compress-pdf':['merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'pdf-to-jpg', 'edit-pdf'],

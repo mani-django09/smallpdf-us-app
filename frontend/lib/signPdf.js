@@ -24,7 +24,7 @@ export async function openPdf(file) {
   catch (e) { await task.destroy(); throw e }
 }
 
-export async function downloadCopy(file, doc, marks) {
+export async function makeCopy(file, doc, marks) {
   const { PDFDocument, degrees } = await loadWriter()
   const copy = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false })
   const images = new Map()
@@ -41,13 +41,18 @@ export async function downloadCopy(file, doc, marks) {
     })
   }
   const bytes = await copy.save({ updateFieldAppearances: false })
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
-  link.download = file.name.replace(/\.pdf$/i, '') + '-signed.pdf'
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  return new File([bytes], file.name.replace(/\.pdf$/i, '') + '-signed.pdf', { type: 'application/pdf' })
+}
+
+// Client-only handoff. Never serialize signatures into URLs or persistent storage.
+export const signing = {
+  file: null, marks: [], page: 1, result: null,
+  reset() {
+    this.file = null
+    this.marks = []
+    this.page = 1
+    this.result = null
+  },
 }
 
 // Remove blank borders and make the white paper of a signature photo transparent.
