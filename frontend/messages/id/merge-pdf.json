@@ -162,5 +162,15 @@
     "privacyDesc": "File Anda dienkripsi dengan SSL 256-bit saat transfer dan otomatis dihapus dari server kami dalam 1 jam. Kami tidak membaca isi dokumen Anda."
   },
   "seoDescription": "Gabung PDF online gratis. Satukan beberapa file PDF menjadi satu dokumen dengan urutan pilihan Anda, tanpa watermark. Seret, lepas, dan unduh.",
-  "seoSectionTitle": "Mengapa Menggabungkan PDF"
+  "seoSectionTitle": "Mengapa Menggabungkan PDF",
+  "mergeStatus": {
+    "filesSelected": "{n} file PDF dipilih",
+    "totalSize": "Total: {size} MB",
+    "errPassword": "\"{name}\" dilindungi kata sandi pembuka. Hapus dulu dengan alat Buka Kunci PDF kami, lalu gabungkan lagi.",
+    "errCorrupt": "Tidak dapat membaca \"{name}\". File mungkin rusak - coba simpan ulang atau unduh ulang.",
+    "errGeneric": "Penggabungan gagal. Silakan coba lagi sebentar lagi.",
+    "loading": "Memuat...",
+    "shareTitle": "PDF gabungan saya",
+    "shareText": "Lihat file PDF gabungan saya"
+  }
 }

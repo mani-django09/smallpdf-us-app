@@ -196,5 +196,8 @@
     "security2": "Files auto-deleted within 1 hour",
     "security3": "No data stored or shared with third parties",
     "security4": "Files auto-deleted - your privacy protected"
+  },
+  "resultLabels": {
+    "defaultFilename": "converted-images.pdf"
   }
 }

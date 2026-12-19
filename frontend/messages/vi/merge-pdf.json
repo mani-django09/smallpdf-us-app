@@ -162,5 +162,15 @@
     "statusComplete": "Hoàn tất",
     "yourPrivacy": "Quyền riêng tư của bạn",
     "privacyDesc": "Tệp của bạn được mã hóa bằng SSL 256-bit khi truyền tải và tự động xóa khỏi máy chủ của chúng tôi trong vòng 1 giờ. Chúng tôi không đọc nội dung tài liệu của bạn."
+  },
+  "mergeStatus": {
+    "filesSelected": "Đã chọn {n} tệp PDF",
+    "totalSize": "Tổng: {size} MB",
+    "errPassword": "\"{name}\" được bảo vệ bằng mật khẩu mở tệp. Hãy gỡ mật khẩu bằng công cụ Mở khóa PDF của chúng tôi trước, rồi gộp lại.",
+    "errCorrupt": "Không thể đọc \"{name}\". Tệp có thể bị hỏng - hãy thử lưu lại hoặc tải lại tệp.",
+    "errGeneric": "Gộp thất bại. Vui lòng thử lại sau giây lát.",
+    "loading": "Đang tải...",
+    "shareTitle": "PDF đã gộp của tôi",
+    "shareText": "Xem tệp PDF đã gộp của tôi"
   }
 }

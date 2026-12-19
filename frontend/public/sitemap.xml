@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<sitemap><loc>https://smallpdf.us/sitemap-0.xml</loc></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-en.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-ja.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-de.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-fr.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-es.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-it.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-id.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-pt.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-vi.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-hi.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-ar.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-tr.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-ru.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+<sitemap><loc>https://smallpdf.us/sitemap-pl.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
 </sitemapindex>

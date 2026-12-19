@@ -7,10 +7,11 @@
 //   3. Dodo returns to /payment/success?gateway=dodo&plan=...&subscription_id=...
 //   4. Webhook POST /api/dodo/webhook activates the plan
 //
-// Required .env:
+// Live deployment: DODO_MODE=live, DODO_LIVE_API_KEY, DODO_LIVE_WEBHOOK_SECRET.
+// Legacy/test .env:
 //   DODO_API_KEY                 dodo_test_... or dodo_live_...
 //   DODO_WEBHOOK_SECRET          whsec_... (Developer → Webhooks → endpoint)
-//   DODO_PRODUCT_STARTER_MONTHLY / STARTER_YEARLY / PRO_MONTHLY / PRO_YEARLY
+//   Test only: DODO_PRODUCT_STARTER_MONTHLY / STARTER_YEARLY / PRO_MONTHLY / PRO_YEARLY
 // Optional:
 //   DODO_MODE=test|live          default: taken from the key prefix
 //   DODO_PRODUCT_AGENCY_MONTHLY / AGENCY_YEARLY
@@ -33,14 +34,28 @@ const {
 
 const GATEWAY      = 'dodo'
 const FRONTEND_URL = process.env.FRONTEND_URL || 'https://smallpdf.us'
-const API_KEY      = process.env.DODO_API_KEY || ''
-const WH_SECRET    = process.env.DODO_WEBHOOK_SECRET || ''
-const MODE         = process.env.DODO_MODE || (API_KEY.startsWith('dodo_live_') ? 'live' : 'test')
+const defaultKey = process.env.DODO_API_KEY || ''
+const MODE = process.env.DODO_MODE || (defaultKey.startsWith('dodo_live_') ? 'live' : 'test')
+// Staging a live pair must not replace sandbox credentials or mix secrets.
+const useLivePair = MODE === 'live' && !!(process.env.DODO_LIVE_API_KEY || process.env.DODO_LIVE_WEBHOOK_SECRET)
+const API_KEY = (useLivePair ? process.env.DODO_LIVE_API_KEY : defaultKey) || ''
+const WH_SECRET = (useLivePair ? process.env.DODO_LIVE_WEBHOOK_SECRET : process.env.DODO_WEBHOOK_SECRET) || ''
 const API_HOST     = MODE === 'live' ? 'live.dodopayments.com' : 'test.dodopayments.com'
 const ENABLED      = !!API_KEY
 const localTest = MODE === 'test' && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(FRONTEND_URL)
 
-const PRODUCT_IDS = {
+// The server may retain sandbox product variables after the switch to live.
+const LIVE_PRODUCTS = {
+  starter: {
+    monthly: 'pdt_0NuP9zoy2g0EDAuqlwEq1',
+    yearly:  'pdt_0NuPA8ERBIYCZcSS4c9hk',
+  },
+  pro: {
+    monthly: 'pdt_0NuPAE0LdA6XeQRtytX2y',
+    yearly:  'pdt_0NuPAKCs2mXCfb8eT5mcx',
+  },
+}
+const TEST_PRODUCTS = {
   starter: {
     monthly: process.env.DODO_PRODUCT_STARTER_MONTHLY,
     yearly:  process.env.DODO_PRODUCT_STARTER_YEARLY,
@@ -49,7 +64,9 @@ const PRODUCT_IDS = {
     monthly: process.env.DODO_PRODUCT_PRO_MONTHLY,
     yearly:  process.env.DODO_PRODUCT_PRO_YEARLY,
   },
-  // Optional — LS never sold Agency internationally; set these to start.
+}
+const PRODUCT_IDS = {
+  ...(MODE === 'live' ? LIVE_PRODUCTS : TEST_PRODUCTS),
   agency: {
     monthly: process.env.DODO_PRODUCT_AGENCY_MONTHLY,
     yearly:  process.env.DODO_PRODUCT_AGENCY_YEARLY,

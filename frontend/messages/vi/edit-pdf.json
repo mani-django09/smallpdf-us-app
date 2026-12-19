@@ -163,5 +163,10 @@
   },
   "seoTitle": "Sửa file PDF online: chỉnh sửa văn bản | SmallPDF.us",
   "seoDescription": "Sửa văn bản trong PDF online miễn phí. Nhấp vào một dòng và gõ lại ngay trên trình duyệt. Không có hình mờ, kết quả sắc nét và tìm kiếm được.",
-  "seoKeywords": "chỉnh sửa pdf, sửa văn bản pdf, chỉnh sửa pdf online, đổi văn bản trong pdf, trình chỉnh sửa văn bản pdf, chỉnh sửa pdf miễn phí"
+  "seoKeywords": "chỉnh sửa pdf, sửa văn bản pdf, chỉnh sửa pdf online, đổi văn bản trong pdf, trình chỉnh sửa văn bản pdf, chỉnh sửa pdf miễn phí",
+  "redactShortcut": {
+    "label": "Xóa thông tin nhạy cảm",
+    "tooltip": "Xóa vĩnh viễn văn bản nhạy cảm bằng Redact PDF. Chỉnh sửa chỉ che chữ, còn che thông tin sẽ xóa hẳn.",
+    "confirm": "Redact PDF mở tệp gốc nên các chỉnh sửa ở đây sẽ không được đưa vào. Tiếp tục?"
+  }
 }

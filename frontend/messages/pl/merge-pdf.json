@@ -162,5 +162,15 @@
     "statusComplete": "Zakończono",
     "yourPrivacy": "Twoja prywatność",
     "privacyDesc": "Twoje pliki są szyfrowane przez SSL 256-bit podczas przesyłania i automatycznie usuwane z naszych serwerów w ciągu godziny. Nie czytamy zawartości Twoich dokumentów."
+  },
+  "mergeStatus": {
+    "filesSelected": "Wybrano plików PDF: {n}",
+    "totalSize": "Razem: {size} MB",
+    "errPassword": "Plik „{name}” jest zabezpieczony hasłem do otwarcia. Najpierw zdejmij hasło narzędziem Odblokuj PDF, a potem połącz pliki ponownie.",
+    "errCorrupt": "Nie udało się odczytać pliku „{name}”. Może być uszkodzony. Spróbuj zapisać go ponownie lub pobrać jeszcze raz.",
+    "errGeneric": "Nie udało się połączyć plików. Spróbuj ponownie za chwilę.",
+    "loading": "Wczytywanie...",
+    "shareTitle": "Mój połączony PDF",
+    "shareText": "Zobacz mój połączony plik PDF"
   }
 }

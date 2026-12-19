@@ -159,5 +159,12 @@
     "complete": "Conversion terminée !",
     "progressSuffix": "terminé",
     "failed": "Échec de la conversion"
+  },
+  "resultLabels": {
+    "pdfDocument": "Document PDF",
+    "conversionPreservedNote": "Fichier Excel converti en PDF avec succès. Mise en forme, graphiques et données entièrement préservés.",
+    "loadResultError": "Échec du chargement du résultat de conversion",
+    "downloadUrlNotFound": "URL de téléchargement introuvable",
+    "downloadFailedPrefix": "Échec du téléchargement : "
   }
 }

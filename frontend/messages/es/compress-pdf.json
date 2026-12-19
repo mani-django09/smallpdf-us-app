@@ -236,5 +236,26 @@
         "text": "No. La compresión actúa sobre las imágenes del PDF. El texto sigue siendo texto, así que se mantiene nítido y se puede buscar."
       }
     ]
+  },
+  "verification": {
+    "title": "Revisa el resultado",
+    "pass": "Cumple: {size} está por debajo de tu límite de {kb} KB",
+    "fail": "No cumple: {size} supera tu límite de {kb} KB por {by}",
+    "preview": "Vista previa",
+    "pageOf": "Página {n} de {total}",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "openFull": "Abrir a tamaño completo",
+    "fixTitle": "¿Pasa del límite? Corrígelo aquí",
+    "changeTarget": "Cambiar el tamaño objetivo",
+    "customKB": "Personalizado (KB)",
+    "again": "Comprimir de nuevo",
+    "removePages": "O quita páginas",
+    "pickPages": "Selecciona las páginas que quieres quitar",
+    "removeBtn": "Quitar {n} y comprimir de nuevo",
+    "working": "Comprimiendo de nuevo…",
+    "noOriginal": "El archivo original ya no está guardado en este navegador, así que no se puede comprimir de nuevo aquí.",
+    "failed": "No se pudo comprimir de nuevo. Inténtalo otra vez.",
+    "uploadAgain": "Súbelo de nuevo"
   }
 }

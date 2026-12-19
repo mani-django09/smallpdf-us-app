@@ -159,5 +159,12 @@
     "complete": "कन्वर्ज़न पूरा हुआ!",
     "progressSuffix": "पूरा",
     "failed": "कन्वर्ज़न विफल"
+  },
+  "resultLabels": {
+    "pdfDocument": "PDF दस्तावेज़",
+    "conversionPreservedNote": "Excel फ़ाइल सफलतापूर्वक PDF में बदल गई। फ़ॉर्मेटिंग, चार्ट और डेटा पूरी तरह सुरक्षित हैं।",
+    "loadResultError": "कन्वर्ज़न का नतीजा लोड नहीं हो सका",
+    "downloadUrlNotFound": "डाउनलोड URL नहीं मिला",
+    "downloadFailedPrefix": "डाउनलोड विफल: "
   }
 }

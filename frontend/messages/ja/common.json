@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "待ち順：{position} 番目",
+    "cancelQueue": "待機をキャンセル",
+    "cancelled": "待機をキャンセルしました。",
     "preparing": "ファイルを準備中",
     "upload": "アップロード中",
     "checking": "ファイルを確認中",
@@ -327,5 +330,33 @@
     "errTooMany": "一度に送れるのは最大{max}枚です。",
     "errBadType": "送信できるのは写真(JPG、PNG、WEBP、HEIC)のみです。",
     "errFailed": "送信に失敗しました。インターネット接続を確認して、もう一度お試しください。"
+  },
+  "billingActions": {
+    "subscription": "サブスクリプション",
+    "manage": "サブスクリプションの管理・解約",
+    "updatePayment": "支払い方法を更新",
+    "invoices": "請求書と請求"
+  },
+  "planNote": {
+    "total": "合計{n} MBまで",
+    "perFile": "1ファイル{n} MBまで",
+    "files": "最大{n}ファイル",
+    "one": "一度に1ファイル",
+    "any": "ファイル数無制限",
+    "pages": "最大{n}ページ",
+    "daily": "1日{n}回まで",
+    "keep": "ファイル保存{n}時間",
+    "more": "すべての上限を見る"
+  },
+  "continueWith": {
+    "title": "このファイルで続ける",
+    "sub": "ダウンロードして再アップロードする必要はありません。",
+    "errText": "ファイルを読み込めませんでした。ダウンロードして次のツールにアップロードしてください。"
+  },
+  "cookieConsent": {
+    "msg": "当サイトは分析・広告のためにCookieを使用しています（サービスを無料に保つため）。",
+    "accept": "同意する",
+    "decline": "拒否する",
+    "policy": "プライバシーポリシー"
   }
 }

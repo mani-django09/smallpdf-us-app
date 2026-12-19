@@ -196,5 +196,8 @@
     "security2": "Файлы автоматически удаляются в течение 1 часа",
     "security3": "Данные не хранятся и не передаются третьим лицам",
     "security4": "Автоудаление файлов: ваша конфиденциальность защищена"
+  },
+  "resultLabels": {
+    "defaultFilename": "konvertirovannye-izobrazheniya.pdf"
   }
 }

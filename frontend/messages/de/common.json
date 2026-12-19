@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Position in der Warteschlange: {position}",
+    "cancelQueue": "Warteschlange verlassen",
+    "cancelled": "Aus der Warteschlange entfernt.",
     "preparing": "Dateien vorbereiten",
     "upload": "Hochladen",
     "checking": "Dateien prüfen",
@@ -327,5 +330,33 @@
     "errTooMany": "Sie können bis zu {max} Fotos auf einmal senden.",
     "errBadType": "Nur Fotos (JPG, PNG, WEBP, HEIC) können gesendet werden.",
     "errFailed": "Senden fehlgeschlagen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+  },
+  "billingActions": {
+    "subscription": "Abonnement",
+    "manage": "Abo verwalten oder kündigen",
+    "updatePayment": "Zahlungsmethode ändern",
+    "invoices": "Rechnungen & Abrechnung"
+  },
+  "planNote": {
+    "total": "Bis zu {n} MB insgesamt",
+    "perFile": "Bis zu {n} MB pro Datei",
+    "files": "bis zu {n} Dateien",
+    "one": "1 Datei auf einmal",
+    "any": "beliebig viele Dateien",
+    "pages": "max. {n} Seiten",
+    "daily": "{n} Konvertierungen/Tag",
+    "keep": "Dateien {n} Std. gespeichert",
+    "more": "Alle Limits ansehen"
+  },
+  "continueWith": {
+    "title": "Mit dieser Datei weitermachen",
+    "sub": "Kein erneutes Herunter- und Hochladen nötig.",
+    "errText": "Die Datei konnte nicht geladen werden. Bitte laden Sie sie herunter und im nächsten Tool hoch."
+  },
+  "cookieConsent": {
+    "msg": "Wir verwenden Cookies für Analysen und Werbung, um diese Seite kostenlos zu halten.",
+    "accept": "Akzeptieren",
+    "decline": "Ablehnen",
+    "policy": "Datenschutz"
   }
 }

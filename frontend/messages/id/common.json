@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Posisi antrean: {position}",
+    "cancelQueue": "Keluar dari antrean",
+    "cancelled": "Permintaan dihapus dari antrean.",
     "preparing": "Menyiapkan berkas",
     "upload": "Mengunggah",
     "checking": "Memeriksa berkas",
@@ -327,5 +330,33 @@
     "errTooMany": "Maksimal {max} foto sekali kirim.",
     "errBadType": "Hanya foto (JPG, PNG, WEBP, HEIC) yang bisa dikirim.",
     "errFailed": "Gagal mengirim. Periksa internet Anda lalu coba lagi."
+  },
+  "billingActions": {
+    "subscription": "Langganan",
+    "manage": "Kelola atau batalkan langganan",
+    "updatePayment": "Perbarui metode pembayaran",
+    "invoices": "Faktur & tagihan"
+  },
+  "planNote": {
+    "total": "Maks. {n} MB total",
+    "perFile": "Maks. {n} MB per file",
+    "files": "hingga {n} file",
+    "one": "1 file sekali proses",
+    "any": "jumlah file tanpa batas",
+    "pages": "maks. {n} halaman",
+    "daily": "{n} konversi/hari",
+    "keep": "file disimpan {n} jam",
+    "more": "Lihat semua batas"
+  },
+  "continueWith": {
+    "title": "Lanjutkan dengan file ini",
+    "sub": "Tidak perlu mengunduh dan mengunggahnya lagi.",
+    "errText": "File tidak dapat dimuat. Silakan unduh lalu unggah ke alat berikutnya."
+  },
+  "cookieConsent": {
+    "msg": "Kami menggunakan cookie untuk analitik dan iklan agar situs ini tetap gratis.",
+    "accept": "Terima",
+    "decline": "Tolak",
+    "policy": "Privasi"
   }
 }

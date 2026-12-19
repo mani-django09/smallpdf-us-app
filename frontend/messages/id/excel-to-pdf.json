@@ -159,5 +159,12 @@
     "complete": "Konversi selesai!",
     "progressSuffix": "Selesai",
     "failed": "Konversi gagal"
+  },
+  "resultLabels": {
+    "pdfDocument": "Dokumen PDF",
+    "conversionPreservedNote": "File Excel berhasil dikonversi ke PDF. Format, grafik, dan data sepenuhnya terjaga.",
+    "loadResultError": "Gagal memuat hasil konversi",
+    "downloadUrlNotFound": "URL unduhan tidak ditemukan",
+    "downloadFailedPrefix": "Unduhan gagal: "
   }
 }

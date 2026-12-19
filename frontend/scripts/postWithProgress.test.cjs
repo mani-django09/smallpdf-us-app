@@ -78,6 +78,30 @@ test('lost progress connection preserves the daily limit response', async () => 
   assert.equal(h.changes.at(-1).phase, 'processing')
 })
 
+test('queue cancellation closes both connections and stale controls cannot abort processing', async () => {
+  const h = setup()
+  const pending = h.post()
+  h.xhr().upload.onload()
+  const stream = h.connect()
+  stream.onmessage({ data: '{"phase":"queued","current":2}' })
+  const waiting = h.changes.at(-1)
+  assert.equal(waiting.current, 2)
+  stream.onmessage({ data: '{"phase":"processing"}' })
+  waiting.cancel('stale')
+  assert.ok(!stream.closed)
+  h.xhr().status = 200
+  h.xhr().onload()
+  await pending
+
+  const cancelled = h.post()
+  h.xhr().upload.onload()
+  const second = h.connect()
+  second.onmessage({ data: '{"phase":"queued","current":1}' })
+  h.changes.at(-1).cancel('Cancelled')
+  await assert.rejects(cancelled, { name: 'AbortError', message: 'Cancelled' })
+  assert.ok(second.closed)
+})
+
 test('aborting an upload also closes its progress connection', async () => {
   const h = setup()
   const controller = new AbortController()

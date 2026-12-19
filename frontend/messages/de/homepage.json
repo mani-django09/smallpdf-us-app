@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Entfernen",
+    "choose": "Datei auswählen",
+    "drop": "Datei ablegen",
+    "browse": "oder klicken · PDF, DOCX, JPG, PNG…",
+    "action": "Was möchten Sie tun?",
+    "unsupported": "Dieser Dateityp wird nicht unterstützt"
+  },
+  "tools": {
+    "merge-pdf": "Mehrere PDFs zusammenführen",
+    "split-pdf": "Seiten aus PDF extrahieren",
+    "compress-pdf": "Dateigröße reduzieren",
+    "pdf-to-word": "In DOCX konvertieren",
+    "word-to-pdf": "DOCX in PDF umwandeln",
+    "pdf-to-excel": "Tabellen in XLSX extrahieren",
+    "excel-to-pdf": "XLSX in PDF umwandeln",
+    "pdf-to-ppt": "In PowerPoint konvertieren",
+    "ppt-to-pdf": "PowerPoint in PDF",
+    "pdf-to-jpg": "Bilder extrahieren",
+    "jpg-to-pdf": "Bilder in PDF",
+    "png-to-pdf": "PNG in PDF-Format",
+    "pdf-to-png": "Als PNG exportieren",
+    "compress-image": "Bilder optimieren",
+    "compress-image-to-20kb": "Genau auf 20 KB",
+    "compress-image-to-50kb": "Genau auf 50 KB",
+    "compress-image-to-100kb": "Genau auf 100 KB",
+    "webp-to-png": "WebP-Konvertierung",
+    "png-to-webp": "In WebP konvertieren",
+    "heic-to-jpg": "iPhone-Fotos konvertieren",
+    "heic-to-png": "iPhone-Fotos verlustfrei",
+    "unlock-pdf": "Passwortschutz entfernen",
+    "rotate-pdf": "PDF-Seiten drehen",
+    "protect-pdf": "Mit Passwort schützen",
+    "redact-pdf": "Inhalte dauerhaft schwärzen",
+    "ocr-pdf": "Text aus PDF extrahieren",
+    "edit-pdf": "Überdecken und neu eintippen"
+  },
+  "ctaText": "Jetzt testen",
+  "badgeText": "Neu",
+  "featured": {
+    "edit": "Klicke auf jeden Text in deinem PDF und tippe ihn direkt neu - echte Textbearbeitung, kein Bild.",
+    "redact": "Vertrauliche Inhalte dauerhaft entfernen - nicht nur überdeckt, sondern wirklich aus dem PDF gelöscht.",
+    "ocr": "Verwandle gescannte PDFs in durchsuchbaren, kopierbaren Text."
+  },
+  "faqs": [
+    {
+      "question": "Ist diese Website wirklich kostenlos?",
+      "answer": "Ja - alle Tools lassen sich kostenlos nutzen, und Sie können sofort ohne Bezahlung loslegen. Der kostenlose Plan hat ein Tageslimit und Dateigrößengrenzen; für größere Dateien, Stapelverarbeitung oder ein werbefreies Erlebnis gibt es die Pläne Starter und Pro. Den kostenlosen Plan finanzieren wir über wenige Anzeigen."
+    },
+    {
+      "question": "Wie sicher sind meine Dateien beim Hochladen?",
+      "answer": "Dateien werden über eine verschlüsselte HTTPS-Verbindung (256-Bit-SSL) übertragen, sodass niemand sie unterwegs lesen kann. Im Gratis-Plan werden hochgeladene und konvertierte Dateien etwa 1 Stunde nach der Verarbeitung automatisch gelöscht. In bezahlten Plänen bleiben Ergebnisse 24 oder 48 Stunden in „Meine Dateien“, damit Sie sie erneut herunterladen können, und Sie können sie auch früher löschen. Schlägt eine Konvertierung fehl, kann die hochgeladene Datei bis zu 24 Stunden zur Fehlerbehebung aufbewahrt und danach gelöscht werden. Wir verkaufen oder teilen Ihre Dokumente nie."
+    },
+    {
+      "question": "Welche Dateiformate werden unterstützt?",
+      "answer": "Dokumente: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) und PowerPoint (PPT, PPTX). Bilder: JPG, PNG und WebP sowie HEIC/HEIF-Fotos vom iPhone. Sie können PDFs zusammenfügen, teilen, komprimieren, konvertieren, bearbeiten, schwärzen, per OCR erkennen, drehen, schützen und entsperren sowie Bilder komprimieren oder konvertieren."
+    },
+    {
+      "question": "Muss ich ein Konto erstellen?",
+      "answer": "Nein - alle Tools funktionieren ohne Konto. Mit einem kostenlosen Konto erhalten Sie ein höheres Tageslimit und einen Verlauf Ihrer letzten Dateien; bezahlte Pläne bieten größere Dateien und Stapelverarbeitung."
+    },
+    {
+      "question": "Kann ich die Website auf meinem Smartphone oder Tablet nutzen?",
+      "answer": "Natürlich! Die gesamte Website funktioniert nahtlos auf jedem Gerät. Ob iPhone, Android-Smartphone, iPad, Surface-Tablet, MacBook oder Windows-Desktop – Sie erhalten überall das gleiche schnelle und flüssige Erlebnis. Alles wurde für Touchscreens optimiert, sodass das Tippen auf Schaltflächen und das Ziehen von Dateien auf Mobilgeräten ganz natürlich wirkt. Es gibt keine separate App zum Herunterladen oder Installieren."
+    }
+  ],
+  "premFeatures": [
+    "Dateien bis 100 MB und Stapelverarbeitung",
+    "Erweitertes OCR für gescannte Dokumente",
+    "Werbefreies Erlebnis"
+  ],
+  "premIncludes": [
+    "Unbegrenzte Konvertierungen",
+    "Dateien bis 100 MB",
+    "Stapelverarbeitung",
+    "Werbefreies Erlebnis",
+    "Vorrangiger Support"
+  ],
+  "sections": {
+    "h1a": "Kostenlose Online-PDF-Tools",
+    "h1b": "für alltägliche Dokumente",
+    "sub": "PDFs in Sekunden konvertieren, komprimieren, zusammenführen & bearbeiten.",
+    "pill1": "256-Bit-SSL-Verschlüsselung",
+    "pill2": "Blitzschnell",
+    "pill3": "Auto-Löschung 1 Std.",
+    "start": "Kostenlos starten",
+    "viewAll": "Alle Tools",
+    "statTools": "Tools",
+    "statLang": "Sprachen",
+    "statPlan": "Plan",
+    "done": "Fertig",
+    "deleted": "Gelöscht in 1 Std.",
+    "launched": "Neu bei uns",
+    "featH": "Diese Tools noch nicht ausprobiert?",
+    "featSub": "Gleiche kostenlose, sichere Verarbeitung - jetzt mit mehr Möglichkeiten.",
+    "allH": "Alle PDF-Tools",
+    "allSub": "Alles für die Arbeit mit PDFs",
+    "fmtH": "Mit jedem Format arbeiten",
+    "fmtSub": "Nahtlos konvertieren",
+    "fmtImages": "Bilder",
+    "fmtMore": "Weitere",
+    "whyH": "Kein Login nötig. Klare Limits. Kein Unsinn.",
+    "whySub": "Was andere PDF-Tools kompliziert machen, machen wir einfach.",
+    "why1t": "256-Bit-SSL-Verschlüsselung",
+    "why1d": "256-Bit-Verschlüsselung. Dateien im Gratis-Plan werden etwa 1 Stunde nach der Verarbeitung automatisch gelöscht.",
+    "why2t": "Blitzschnell",
+    "why2d": "Dateien in Sekunden mit optimierten Servern verarbeiten.",
+    "why3t": "Kostenlos starten",
+    "why3d": "Keine versteckten Kosten. Premium-Pläne für mehr Leistung.",
+    "secH": "Automatisch gelöscht. Nie geteilt oder verkauft.",
+    "secP": "Jede Datei wird per 256-Bit-SSL übertragen und automatisch gelöscht: im Gratis-Plan etwa 1 Stunde nach der Verarbeitung, in bezahlten Plänen nach 24 bis 48 Stunden aus „Meine Dateien“. Schlägt eine Konvertierung fehl, kann die Datei bis zu 24 Stunden zur Fehlerbehebung aufbewahrt und danach gelöscht werden.",
+    "sec1t": "256-Bit-SSL-Verschlüsselung",
+    "sec1d": "Ihre Dateien sind auf dem Weg zu und von unseren Servern verschlüsselt",
+    "sec2t": "Auto-Löschung nach 1 Stunde",
+    "sec2d": "Dateien im Gratis-Plan werden automatisch von unseren Servern entfernt",
+    "sec3t": "Nie geteilt oder verkauft",
+    "sec3d": "Ihre Dokumente werden nur für die gewünschte Konvertierung verwendet, nie verkauft oder an Dritte weitergegeben",
+    "sec4t": "Sie behalten die Kontrolle",
+    "sec4d": "Tools ohne Konto nutzen und Dateien jederzeit in „Meine Dateien“ löschen",
+    "badgeShare": "Keine Weitergabe",
+    "builtH": "Warum wir das gebaut haben",
+    "faqH": "Häufig gestellte Fragen",
+    "faqSub": "Alles, was Sie wissen müssen",
+    "premBadge": "Premium-Funktionen",
+    "premH": "Mehr brauchen? Upgrade in 60 Sekunden.",
+    "premBtn": "Premium holen",
+    "premInc": "Was enthalten ist",
+    "search": "Tools suchen"
+  },
+  "photoName": "Foto für eine Bewerbung",
+  "photoDesc": "Auf 20, 50 oder 100 KB verkleinern",
+  "groups": {
+    "convert": "Konvertieren",
+    "organize": "Organisieren",
+    "editSecure": "Bearbeiten & Schützen",
+    "images": "Bildwerkzeuge"
+  },
+  "story": [
+    "PDFs können unglaublich frustrierend sein. Wir kennen das alle: verzweifelt versuchen, mehrere Dateien zusammenzuführen, während eine Deadline näher rückt; ein riesiges Dokument verkleinern, damit es per E-Mail versandt werden kann; oder ein PDF in Word konvertieren, ohne dass die Formatierung völlig durcheinander gerät. Kommt Ihnen das bekannt vor?",
+    "Genau diese Frustration hat uns dazu bewogen, diese Website zu erstellen. Wir wollten etwas Anderes bauen – etwas, das so funktioniert, wie man es erwartet. Keine verwirrenden Menüs drei Klicks tief vergraben, keine überraschenden Bezahlschranken genau dann, wenn man etwas braucht, und absolut kein Zwang, noch ein weiteres Konto zu erstellen, nur um ein Bild zu verkleinern oder zwei Dateien zusammenzuführen.",
+    "Ob Student, der mitten in der Nacht Forschungsarbeiten zusammenstellt, ein Profi, der Verträge und Rechnungen bearbeitet, oder jemand, der schnell ein Dokument unterschreiben und versenden muss – diese Tools sind darauf ausgelegt, Zeit zu sparen und Kopfschmerzen zu ersparen. Wir haben jede Funktion auf Basis echten Nutzerfeedbacks verfeinert und verbessern uns weiter, weil Ihre Zeit das Wichtigste ist."
+  ],
+  "authorLocation": "Neu-Delhi, Indien"
+}

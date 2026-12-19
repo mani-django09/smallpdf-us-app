@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { USD_PRICES_ID, IDR_PRICES, rupiahEstimate } from '../lib/indonesiaPricing'
 import SEOHead from '../components/SEOHead'
 import {
   Check, X, Minus, Zap, Crown, FileText, Shield,
@@ -27,20 +28,6 @@ import { PRICING_TOOL_GROUPS, BATCH_LIMITS, RETENTION_HOURS, MAX_FILE_MB, descri
 const INR_PRICES = {
   starter: { monthly: 399, yearly: 3990 },
   pro:     { monthly: 799, yearly: 7990 },
-}
-
-// Match the discounted Indonesian products on both international gateways.
-const USD_PRICES_ID = {
-  starter: { monthly: 5,   yearly: 50   },
-  pro:     { monthly: 9.5, yearly: 95   },
-}
-
-// "≈ Rp" reference shown next to the discounted USD price above — purely a
-// local-currency hint (USD is still what's billed). Rough reference at
-// ~15,800 IDR/USD, rounded to clean numbers.
-const IDR_PRICES = {
-  starter: { monthly: 79000,  yearly: 790000  },
-  pro:     { monthly: 150000, yearly: 1500000 },
 }
 
 const FREE_PLAN_FEATURE_KEYS = [
@@ -240,18 +227,14 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
 
   const displayPrice = isIndia
     ? (isYear ? Math.round(inrPrices.yearly / 12) : inrPrices.monthly)
-    : (isYear ? Math.round(baseYearly / 12 * 10) / 10 : baseMonthly)
+    : (isYear ? (isIdDiscount ? baseYearly / 12 : Math.round(baseYearly / 12 * 10) / 10) : baseMonthly)
   const currency     = isIndia ? '₹' : '$'
   const annualTotal  = isIndia ? inrPrices.yearly : baseYearly
   const annualSaving = isIndia
     ? (inrPrices.monthly * 12 - inrPrices.yearly)
     : (baseMonthly * 12 - baseYearly)
 
-  // "≈ Rp" hint under the (discounted, for Indonesia) USD price — informational
-  // only; USD is still what's actually billed.
-  const idrPrices   = IDR_PRICES[plan.id] || { monthly: 0, yearly: 0 }
-  const idrDisplay  = isYear ? Math.round(idrPrices.yearly / 12) : idrPrices.monthly
-  const showIdrHint = isIdDiscount
+  const idrDisplay = isIdDiscount ? IDR_PRICES[plan.id][interval] : null
 
   // Real, calculated annual-billing discount (not a marketing number) — used
   // for the strikethrough price and the "Save X%" badge on the yearly view.
@@ -320,10 +303,10 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
         ) : isYear ? (
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <p className={`text-xs ${isPro ? 'text-slate-400' : 'text-slate-400'}`}>
-              {currency}{annualTotal} {t('pricing.billing.billedAnnually', { total: annualTotal }).replace(/[\$₹]\d+/g, '')}
+              {isIdDiscount ? t('pricing.billing.billedAnnually', { total: annualTotal }) : <>{currency}{annualTotal} {t('pricing.billing.billedAnnually', { total: annualTotal }).replace(/[\$₹]\d+/g, '')}</>}
             </p>
             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${isPro ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-700'}`}>
-              You save {currency}{annualSaving}/yr
+              {isIdDiscount ? t('pricing.billing.save', { amount: annualSaving.toFixed(2) }) : <>You save {currency}{annualSaving}/yr</>}
             </span>
           </div>
         ) : (
@@ -331,9 +314,9 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
             {t('pricing.billing.billedMonthly')}
           </p>
         )}
-        {showIdrHint && (
+        {isIdDiscount && (
           <p className={`text-[11px] mt-1 ${isPro ? 'text-slate-500' : 'text-slate-400'}`}>
-            ≈ Rp {idrDisplay.toLocaleString('id-ID')} - billed in USD
+            {rupiahEstimate(idrDisplay)}{t(isYear ? 'pricing.perYear' : 'pricing.perMonth')}
           </p>
         )}
       </div>
@@ -452,7 +435,7 @@ function FreeBanner({ isCurrentPlan, t }) {
 }
 
 // ── Billing toggle ─────────────────────────────────────────────────────────────
-function BillingToggle({ interval, onChange, t }) {
+function BillingToggle({ interval, onChange, t, isIndonesia }) {
   return (
     <div className="inline-flex items-center gap-1 bg-slate-100 rounded-full p-1 ring-1 ring-slate-200/60">
       <button
@@ -475,7 +458,7 @@ function BillingToggle({ interval, onChange, t }) {
       >
         {t('pricing.billing.yearly')}
         <span className="ml-2 inline-flex items-center bg-gradient-to-r from-green-500 to-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm shadow-green-500/30 animate-pulse">
-          {t('pricing.billing.monthsFree')}
+          {isIndonesia ? '−16%' : t('pricing.billing.monthsFree')}
         </span>
       </button>
     </div>
@@ -499,6 +482,13 @@ export default function PricingPage() {
   const autoStarted = useRef(false)
   const viewTracked = useRef(false)
 
+  function purchaseLabel(id) {
+    const plan = PLANS.find(p => p.id === id)
+    const price = isIndia ? '₹' + INR_PRICES[id][interval].toLocaleString('en-IN')
+      : '$' + (isIndonesia ? USD_PRICES_ID[id][interval] : plan[interval + 'Price'])
+    return t('pricing.plans.' + id + '.cta') + ' - ' + price + t(interval === 'yearly' ? 'pricing.perYear' : 'pricing.perMonth')
+  }
+
   // Funnel: wrap every buy button so a click is recorded before checkout starts.
   const buy = (gw, start) => (plan, iv) => {
     track('plan_click', { plan, interval: iv, gw, u: user ? 1 : 0, src: router.query.src || null })
@@ -513,8 +503,7 @@ export default function PricingPage() {
   const { t } = useTranslations()
 
   // Detect India via timezone (IST = Asia/Kolkata, only used in India)
-  // Detect Indonesia the same way (WIB/WITA/WIT) — used only to show a small
-  // "≈ Rp" reference under the USD price; checkout still runs in USD.
+  // Match the time zones used by checkout and the daily limit offer.
   useEffect(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -684,10 +673,10 @@ export default function PricingPage() {
 
             {/* Billing interval toggle */}
             <div className="mt-9 flex justify-center">
-              <BillingToggle interval={interval} onChange={setInterval} t={t} />
+              <BillingToggle interval={interval} onChange={setInterval} t={t} isIndonesia={isIndonesia} />
             </div>
 
-            {interval === 'yearly' && (
+            {interval === 'yearly' && !isIndonesia && (
               <div className="mt-4 flex justify-center">
                 <span className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-full px-4 py-2 text-sm text-emerald-700 font-bold shadow-sm">
                   {t('pricing.billing.saveAnnually')}
@@ -907,7 +896,7 @@ export default function PricingPage() {
             <p className="text-gray-400 mb-8 max-w-md mx-auto text-lg">
               {t('pricing.bottomCta.subtitle')}
             </p>
-            {interval === 'yearly' && (
+            {interval === 'yearly' && !isIndonesia && (
               <div className="flex justify-center mb-6 -mt-4">
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-400">
                   <Sparkles className="w-4 h-4" />
@@ -922,18 +911,14 @@ export default function PricingPage() {
                 className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white font-bold px-8 py-4 rounded-xl transition-all text-sm shadow-xl shadow-red-500/25 disabled:opacity-70 active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                {isIndia
-                  ? (interval === 'yearly' ? `${t('pricing.plans.pro.cta')} - ₹7,990${t('pricing.perYear')}` : `${t('pricing.plans.pro.cta')} - ₹799${t('pricing.perMonth')}`)
-                  : (interval === 'yearly' ? `${t('pricing.plans.pro.cta')} - $190${t('pricing.perYear')}` : `${t('pricing.plans.pro.cta')} - $19${t('pricing.perMonth')}`)}
+                {purchaseLabel('pro')}
               </button>
               <button
                 onClick={() => (isIndia ? buy('razorpay', startCheckout) : buy(intlGateway, startIntlCheckout))('starter', interval)}
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-8 py-4 rounded-xl transition-all text-sm"
               >
-                {isIndia
-                  ? (interval === 'yearly' ? `${t('pricing.plans.starter.cta')} - ₹3,990${t('pricing.perYear')}` : `${t('pricing.plans.starter.cta')} - ₹399${t('pricing.perMonth')}`)
-                  : (interval === 'yearly' ? `${t('pricing.plans.starter.cta')} - $90${t('pricing.perYear')}` : `${t('pricing.plans.starter.cta')} - $9${t('pricing.perMonth')}`)}
+                {purchaseLabel('starter')}
               </button>
             </div>
             <p className="mt-5 text-xs text-gray-500">

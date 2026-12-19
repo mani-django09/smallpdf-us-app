@@ -196,5 +196,8 @@
     "security2": "Archivos eliminados automáticamente en 1 hora",
     "security3": "Sin datos almacenados ni compartidos con terceros",
     "security4": "Sin cuenta necesaria - anonimato total"
+  },
+  "resultLabels": {
+    "defaultFilename": "imagenes-convertidas.pdf"
   }
 }

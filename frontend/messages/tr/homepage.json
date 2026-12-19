@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Kaldır",
+    "choose": "Bir dosya seçin",
+    "drop": "Dosyanızı buraya bırakın",
+    "browse": "ya da tıklayıp seçin · PDF, DOCX, JPG, PNG…",
+    "action": "Ne yapmak istiyorsunuz?",
+    "unsupported": "Bu dosya türü desteklenmiyor"
+  },
+  "tools": {
+    "merge-pdf": "Birden çok PDF'i birleştirin",
+    "split-pdf": "PDF'ten sayfa ayırın",
+    "compress-pdf": "Dosya boyutunu küçültün",
+    "pdf-to-word": "DOCX'e dönüştürün",
+    "word-to-pdf": "DOCX'i PDF'e dönüştürün",
+    "pdf-to-excel": "Tabloları XLSX'e çıkarın",
+    "excel-to-pdf": "XLSX'i PDF'e dönüştürün",
+    "pdf-to-ppt": "PowerPoint'e dönüştürün",
+    "ppt-to-pdf": "PowerPoint'ten PDF'e",
+    "pdf-to-jpg": "Görselleri çıkarın",
+    "jpg-to-pdf": "Görselleri PDF'e",
+    "png-to-pdf": "PNG'yi PDF biçimine",
+    "pdf-to-png": "PNG olarak dışa aktarın",
+    "compress-image": "Görselleri optimize edin",
+    "compress-image-to-20kb": "Tam 20KB hedefine ulaşın",
+    "compress-image-to-50kb": "Tam 50KB hedefine ulaşın",
+    "compress-image-to-100kb": "Tam 100KB hedefine ulaşın",
+    "webp-to-png": "WebP dönüştürme",
+    "png-to-webp": "WebP'ye dönüştürün",
+    "heic-to-jpg": "iPhone fotoğraflarını dönüştürün",
+    "heic-to-png": "Kayıpsız HEIC dönüştürme",
+    "unlock-pdf": "Parola korumasını kaldırın",
+    "rotate-pdf": "PDF sayfalarını döndürün",
+    "protect-pdf": "PDF'i parolayla koruyun",
+    "redact-pdf": "İçeriği kalıcı olarak karartın",
+    "ocr-pdf": "PDF'ten metin çıkarın",
+    "edit-pdf": "Metni kapatıp yeniden yazın"
+  },
+  "ctaText": "Ücretsiz deneyin",
+  "badgeText": "Yeni",
+  "featured": {
+    "edit": "PDF'inizdeki herhangi bir metne tıklayın ve doğrudan yeniden yazın; gerçek metin düzenleme, düz bir görsel değil.",
+    "redact": "Hassas bilgileri kalıcı olarak silin; yalnızca örtülmez, PDF'ten gerçekten kaldırılır.",
+    "ocr": "Taranmış PDF'i gerçekten arayıp kopyalayabileceğiniz metne dönüştürün."
+  },
+  "faqs": [
+    {
+      "question": "Web siteniz gerçekten ücretsiz mi?",
+      "answer": "Evet, her araç ücretsiz kullanılabilir ve ödeme yapmadan hemen başlayabilirsiniz. Ücretsiz paketin günlük bir limiti ve dosya boyutu sınırları vardır; daha büyük dosyalara, toplu işlemeye ya da reklamsız bir deneyime ihtiyacınız olursa Starter ve Pro paketleri mevcut. Ücretsiz paketi az sayıda reklamla ayakta tutuyoruz."
+    },
+    {
+      "question": "Dosyalarım yüklerken ne kadar güvende?",
+      "answer": "Dosyalar şifreli bir HTTPS bağlantısı (256 bit SSL) üzerinden gönderilir, bu yüzden yolda kimse okuyamaz. Ücretsiz planda yüklenen ve dönüştürülen dosyalar işlemden yaklaşık 1 saat sonra otomatik silinir. Ücretli planlarda sonuçlar tekrar indirebilmeniz için \"Dosyalarım\" bölümünde 24 veya 48 saat kalır ve isterseniz daha önce silebilirsiniz. Bir dönüştürme başarısız olursa, sorunu çözmek için yüklenen dosya en fazla 24 saat saklanabilir, ardından silinir. Belgelerinizi asla satmaz veya paylaşmayız."
+    },
+    {
+      "question": "Hangi dosya biçimlerini destekliyor?",
+      "answer": "Belgeler: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) ve PowerPoint (PPT, PPTX). Görseller: JPG, PNG ve WebP, ayrıca iPhone HEIC/HEIF fotoğrafları. PDF birleştirebilir, bölebilir, sıkıştırabilir, dönüştürebilir, düzenleyebilir, karartabilir, OCR uygulayabilir, döndürebilir, koruyabilir ve kilidini açabilir; görselleri sıkıştırabilir veya dönüştürebilirsiniz."
+    },
+    {
+      "question": "Hesap oluşturmam gerekiyor mu?",
+      "answer": "Hayır, her aracı hesap oluşturmadan kullanabilirsiniz. Ücretsiz bir hesap size daha yüksek günlük limit ve son dosyalarınızın geçmişini verir; ücretli paketler daha büyük dosyalar ve toplu işleme ekler."
+    },
+    {
+      "question": "Telefonumda ya da tabletimde kullanabilir miyim?",
+      "answer": "Tabii ki! Sitenin tamamı elinizdeki her cihazda sorunsuz çalışır. iPhone, Android telefon, iPad, Surface tablet, MacBook ya da Windows masaüstü kullanıyor olun, aynı hızlı, akıcı deneyimi yaşarsınız. Her şey dokunmatik ekranlarla da kusursuz çalışacak şekilde tasarlandı; böylece mobil cihazlarda düğmelere dokunmak ve dosyaları sürüklemek doğal hissettirir. İndirip kurulacak ayrı bir uygulama yok. Tarayıcınızı açın, siteye girin ve çalışmaya başlayın. Bu kadar basit."
+    }
+  ],
+  "premFeatures": [
+    "100 MB'a kadar dosyalar ve toplu işleme",
+    "Taranmış belgeler için gelişmiş OCR",
+    "Reklamsız deneyim"
+  ],
+  "premIncludes": [
+    "Sınırsız dönüştürme",
+    "100 MB'a kadar dosyalar",
+    "Toplu işleme",
+    "Reklamsız",
+    "Öncelikli destek"
+  ],
+  "sections": {
+    "h1a": "Ücretsiz Online PDF Araçları",
+    "h1b": "her gün kullandığınız belgeler için",
+    "sub": "PDF'leri saniyeler içinde dönüştürün, sıkıştırın, birleştirin ve düzenleyin.",
+    "pill1": "256 bit SSL şifreleme",
+    "pill2": "Şimşek gibi hızlı",
+    "pill3": "1 saatte otomatik silinir",
+    "start": "Ücretsiz Başla",
+    "viewAll": "Tüm Araçları Gör",
+    "statTools": "Araç",
+    "statLang": "Dil",
+    "statPlan": "Paket",
+    "done": "Tamam, indirme hazır",
+    "deleted": "1 saatte silinir",
+    "launched": "Yeni çıktı",
+    "featH": "Kaçırmış olabileceğiniz araçlar",
+    "featSub": "Aynı ücretsiz, güvenli işleme; artık yapabileceğiniz çok daha fazla şeyle.",
+    "allH": "Tüm PDF Araçları",
+    "allSub": "PDF dosyalarıyla çalışmak için ihtiyacınız olan her şey",
+    "fmtH": "Her Dosya Biçimiyle Çalışın",
+    "fmtSub": "Tüm başlıca belge ve görsel biçimleri arasında sorunsuz dönüştürün",
+    "fmtImages": "Görseller",
+    "fmtMore": "Daha Fazla",
+    "whyH": "Giriş gerekmez. Net limitler. Boş vaat yok.",
+    "whySub": "Diğer PDF araçlarının karmaşıklaştırdığını biz basitçe çalıştırırız.",
+    "why1t": "256 bit SSL Şifreleme",
+    "why1d": "256 bit şifreleme. Ücretsiz plandaki dosyalar işlemden yaklaşık 1 saat sonra otomatik silinir.",
+    "why2t": "Hızlı İşleme",
+    "why2d": "Optimize sunucularla dosyaları saniyeler içinde işleyin.",
+    "why3t": "Ücretsiz Başlayın",
+    "why3d": "Gizli ücret yok. Daha fazla güç için Premium'a yükseltin.",
+    "secH": "Otomatik silinir. Asla paylaşılmaz veya satılmaz.",
+    "secP": "Her dosya 256 bit SSL ile aktarılır ve otomatik silinir: ücretsiz planda işlemden yaklaşık 1 saat sonra, ücretli planlarda ise \"Dosyalarım\" bölümünden 24 ila 48 saat sonra. Bir dönüştürme başarısız olursa, sorunu çözmek için dosya en fazla 24 saat saklanabilir, ardından silinir.",
+    "sec1t": "256 bit SSL Şifreleme",
+    "sec1d": "Dosyalarınız sunucularımıza gidip gelirken şifrelenir",
+    "sec2t": "1 Saatte Otomatik Silinir",
+    "sec2d": "Ücretsiz plandaki dosyalar sunucularımızdan otomatik olarak kaldırılır",
+    "sec3t": "Asla Paylaşılmaz veya Satılmaz",
+    "sec3d": "Belgeleriniz yalnızca istediğiniz dönüştürme için kullanılır, asla satılmaz veya üçüncü taraflarla paylaşılmaz",
+    "sec4t": "Kontrol Sizde",
+    "sec4d": "Araçları hesap olmadan kullanın ve dosyaları \"Dosyalarım\" bölümünden istediğiniz zaman silin",
+    "badgeShare": "Paylaşım yok",
+    "builtH": "Bunu Neden Yaptık",
+    "faqH": "Sık Sorulan Sorular",
+    "faqSub": "Bilmeniz gereken her şey",
+    "premBadge": "Premium Özellikler",
+    "premH": "Daha fazlasına mı ihtiyacınız var? Yükseltme 60 saniye sürer.",
+    "premBtn": "Premium'u Şimdi Alın",
+    "premInc": "Neler Dahil",
+    "search": "Araçlarda ara"
+  },
+  "photoName": "Başvuru için fotoğraf",
+  "photoDesc": "20, 50 veya 100 KB’a küçült",
+  "groups": {
+    "convert": "Dönüştür",
+    "organize": "Düzenle",
+    "editSecure": "Düzenle ve Koru",
+    "images": "Görsel Araçlar"
+  },
+  "story": [
+    "PDF'ler beni hep bıktırdı. Son teslimden önce dosyaları birleştirmeye çalışmak, bir belgeyi e-postayla gidecek kadar küçültmek, biçimlendirme bozulmadan bir PDF'i Word'e çevirmek; hep aynı duvarlara toslayıp durdum. Her araç ya para istiyordu, ya hesap, ya da ikisini birden.",
+    "Bu yüzden bunu yaptım. Üç tık derine gömülü menüler yok, sürpriz ödeme duvarları yok, sırf bir görseli yeniden boyutlandırmak için «lütfen hesap oluşturun» yok. Beklediğiniz gibi çalışan bir şey istedim: açarsınız, kullanırsınız, gidersiniz. Hepsi bu.",
+    "Ben Manikant, Yeni Delhi'den bir geliştiriciyim. Bu sitedeki her aracı kendim yapıyor ve sürdürüyorum. Bir şey bozuksa ya da bir özelliğe ihtiyacınız varsa bana doğrudan ulaşabilirsiniz; destek ekibi yok, yalnızca ben varım."
+  ],
+  "authorLocation": "Yeni Delhi, Hindistan"
+}

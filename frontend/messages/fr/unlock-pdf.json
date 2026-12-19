@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Ne déverrouillez que des PDF qui vous appartiennent ou que vous avez le droit de modifier."
+  },
+  "fileErrors": {
+    "needsPassword": "Ce PDF nécessite son mot de passe d'ouverture. Saisissez-le ci-dessus et réessayez.",
+    "unreadable": "Impossible de lire ce PDF. Le fichier est peut-être endommagé."
   }
 }

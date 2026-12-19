@@ -163,5 +163,10 @@
   },
   "seoTitle": "PDF bearbeiten: Text online ändern | SmallPDF.us",
   "seoDescription": "PDF online kostenlos bearbeiten. Zeile anklicken und im Browser neu schreiben. Ohne Wasserzeichen, die Ausgabe bleibt scharf und durchsuchbar.",
-  "seoKeywords": "pdf bearbeiten, pdf text bearbeiten, pdf online bearbeiten, text in pdf ändern, pdf texteditor, kostenloser pdf editor"
+  "seoKeywords": "pdf bearbeiten, pdf text bearbeiten, pdf online bearbeiten, text in pdf ändern, pdf texteditor, kostenloser pdf editor",
+  "redactShortcut": {
+    "label": "Sensible Daten entfernen",
+    "tooltip": "Sensible Texte mit Redact PDF endgültig entfernen. Bearbeiten überdeckt Text nur, Schwärzen löscht ihn.",
+    "confirm": "Redact PDF öffnet die Originaldatei, deine Änderungen hier werden nicht übernommen. Fortfahren?"
+  }
 }

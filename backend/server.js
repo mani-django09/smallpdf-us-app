@@ -16,6 +16,7 @@ if (typeof globalThis.Path2D === 'undefined') {
 }
 
   require('dotenv').config()
+  const workerOnly = process.env.CONVERSION_ROLE === 'worker'
   const express = require("express")
   const multer = require("multer")
   const cors = require("cors")
@@ -210,13 +211,13 @@ if (typeof globalThis.Path2D === 'undefined') {
 
   // "My Files" history: ensure the table exists and start the retention sweep
   // (free = 1h, paid = 24h). Sweep also unrefs so it never blocks shutdown.
-  initMyFilesTable().then(() => startFileRetentionSweep())
+  if (!workerOnly) initMyFilesTable().then(() => startFileRetentionSweep())
 
   // Developer API: key management (JWT dashboard) + versioned public endpoints
   // (X-API-Key auth, metered per plan quota).
   app.use('/api/keys', apiKeysRouter)
   app.use('/api/v1', apiV1Router)
-  initApiTables()
+  if (!workerOnly) initApiTables()
 // IP DETECTION MIDDLEWARE
 // ============================================
 function getClientIP(req) {
@@ -283,6 +284,8 @@ app.get('/api/tool-progress/:id', rateLimit({
 }), streamProgress)
 app.use("/api/", apiLimiter)
 app.use('/api', trackConversion)
+const { conversionQueue } = require('./middleware/conversionQueue')
+const conversionPost = conversionQueue.register(app)
 
 // Validate any :jobId route param once, globally — guards every download endpoint
 // against path traversal and malformed IDs.
@@ -1823,7 +1826,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
   // EXISTING ROUTES WITH ACTIVITY TRACKING
 
   app.get("/api/health", (req, res) => {
-    res.json({ status: "ok", message: "API is running" })
+    res.json({ status: "ok", message: "API is running", conversions: conversionQueue.stats() })
   })
 
   // BLOG ENDPOINTS (WITH DATABASE)
@@ -2212,7 +2215,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
     }
   })
   // Word to PDF Conversion
-  app.post("/api/word-to-pdf", upload.single("file"), fileSizeLimiter("word-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/word-to-pdf", upload.single("file"), fileSizeLimiter("word-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -2347,7 +2350,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
   })
 
   // PNG to PDF - FIXED VERSION
-  app.post("/api/png-to-pdf", upload.array("files", 500), fileSizeLimiter("png-to-pdf"), batchLimiter("png-to-pdf"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/png-to-pdf", upload.array("files", 500), fileSizeLimiter("png-to-pdf"), batchLimiter("png-to-pdf"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
@@ -2577,7 +2580,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
   // EXCEL TO PDF ENDPOINTS
 
 // Excel to PDF Conversion
-app.post("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.file) {
@@ -3071,7 +3074,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   }
 })
   // PNG to WEBP conversion endpoint
-  app.post("/api/png-to-webp", upload.array("files", 500), fileSizeLimiter("png-to-webp"), batchLimiter("png-to-webp"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/png-to-webp", upload.array("files", 500), fileSizeLimiter("png-to-webp"), batchLimiter("png-to-webp"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
@@ -3373,7 +3376,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   }
 
   // Compress Image endpoint
-  app.post("/api/compress-image", upload.array("files", 500), fileSizeLimiter("compress-image"), batchLimiter("compress-image"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/compress-image", upload.array("files", 500), fileSizeLimiter("compress-image"), batchLimiter("compress-image"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       console.log("Compress Image - " + req.files.length + " file(s) received")
@@ -4016,7 +4019,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
     }
   })
 
-  app.post("/api/merge-pdf", upload.array("files", 500), fileSizeLimiter("merge-pdf"), batchLimiter("merge-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/merge-pdf", upload.array("files", 500), fileSizeLimiter("merge-pdf"), batchLimiter("merge-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length < 2) {
@@ -4160,7 +4163,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // Rotates pages by a multiple of 90°. Rotation is ADDITIVE to any rotation the
   // page already has. Optional `pages` (JSON array of 1-based page numbers) limits
   // which pages are rotated; omitted/empty = all pages.
-  app.post("/api/rotate-pdf", upload.single("file"), fileSizeLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/rotate-pdf", upload.single("file"), fileSizeLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -4281,7 +4284,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // searchable/selectable). `boxes` coordinates arrive in the CSS-pixel space
   // of the canvas the frontend rendered that page at (canvasWidth/canvasHeight
   // per box) — we rescale to the actual rasterized PNG's pixel size below.
-  app.post("/api/redact-pdf", upload.single("file"), fileSizeLimiter("redact-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/redact-pdf", upload.single("file"), fileSizeLimiter("redact-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -4535,7 +4538,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // The 14 standard PDF fonts only encode WinAnsi. If an edit needs characters
   // they can't represent (CJK, Devanagari, emoji, …) that page falls back to the
   // rasterise + SVG-burn path, which can render anything.
-  app.post("/api/edit-pdf", upload.single("file"), fileSizeLimiter("edit-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/edit-pdf", upload.single("file"), fileSizeLimiter("edit-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) return res.status(400).json({ error: "No PDF file uploaded" })
@@ -5045,7 +5048,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // Encrypts a PDF with a user password using qpdf (AES-256). We use execFile
   // with an args array (NOT a shell string) so the password can never be
   // interpreted by the shell — eliminates command injection.
-  app.post("/api/protect-pdf", upload.single("file"), fileSizeLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/protect-pdf", upload.single("file"), fileSizeLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     const { execFile } = require("child_process")
     const execFileP = util.promisify(execFile)
@@ -5201,7 +5204,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
     res.status(500).json({ error: "Processing failed" })
   }
 
-  app.post("/api/rotate-pdf-batch", upload.array("files", 20), fileSizeLimiter("rotate-pdf"), batchLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/rotate-pdf-batch", upload.array("files", 20), fileSizeLimiter("rotate-pdf"), batchLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     const outputs = []
     try {
@@ -5235,7 +5238,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
     }
   })
 
-  app.post("/api/protect-pdf-batch", upload.array("files", 20), fileSizeLimiter("protect-pdf"), batchLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/protect-pdf-batch", upload.array("files", 20), fileSizeLimiter("protect-pdf"), batchLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     const { execFile } = require("child_process")
     const execFileP = util.promisify(execFile)
@@ -5275,7 +5278,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   })
 
 
-app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter("compress-pdf"), batchLimiter("compress-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter("compress-pdf"), batchLimiter("compress-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -5873,7 +5876,7 @@ app.get("/api/compress-meta/:jobId", async (req, res) => {
 // Uses heic-convert (pure JS, bundles libheif with HEVC decode) because the
 // prebuilt sharp binary only ships AVIF support, not the HEVC codec real HEIC uses.
 // ============================================
-app.post("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to-jpg"), batchLimiter("heic-to-jpg"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+conversionPost("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to-jpg"), batchLimiter("heic-to-jpg"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -6152,7 +6155,7 @@ app.get("/api/download-heic-jpg/:jobId", async (req, res) => {
 // HEIC to PNG endpoint
 // Same heic-convert library, format: "PNG" (lossless)
 // ============================================
-app.post("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to-png"), batchLimiter("heic-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+conversionPost("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to-png"), batchLimiter("heic-to-png"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -6362,7 +6365,7 @@ app.get("/api/download-heic-png/:jobId", async (req, res) => {
 
 //api/pdf-to-jpg endpoint
 
-app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+conversionPost("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.file) {
@@ -6566,7 +6569,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 })
 
   // PDF to PNG Conversion
-  app.post("/api/pdf-to-png", upload.single("pdf"), fileSizeLimiter("pdf-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/pdf-to-png", upload.single("pdf"), fileSizeLimiter("pdf-to-png"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -6713,7 +6716,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
   })
 
   // WEBP to PNG Conversion
-  app.post("/api/webp-to-png", upload.array("files", 500), fileSizeLimiter("webp-to-png"), batchLimiter("webp-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/webp-to-png", upload.array("files", 500), fileSizeLimiter("webp-to-png"), batchLimiter("webp-to-png"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
@@ -7041,7 +7044,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
   // ============================================
 
   // Analyze PDF and generate thumbnails
-  app.post("/api/analyze-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), fileValidation, async (req, res) => {
+  conversionPost("/api/analyze-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -7173,7 +7176,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
   })
 
   // Split PDF - Extract specific pages
-  app.post("/api/split-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  conversionPost("/api/split-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       if (!req.file) {
@@ -7402,7 +7405,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
 
 // ── PDF TO WORD CONVERSION ENDPOINT ──────────────────────────────────────────
-app.post("/api/pdf-to-word", upload.array("files", 500), fileSizeLimiter("pdf-to-word"), batchLimiter("pdf-to-word"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/pdf-to-word", upload.array("files", 500), fileSizeLimiter("pdf-to-word"), batchLimiter("pdf-to-word"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -7804,7 +7807,7 @@ app.get("/api/download-word/:jobId", async (req, res) => {
   // JPG TO PDF ENDPOINT
   // ============================================
 
-  app.post("/api/jpg-to-pdf", upload.array("files", 500), fileSizeLimiter("jpg-to-pdf"), batchLimiter("jpg-to-pdf"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  conversionPost("/api/jpg-to-pdf", upload.array("files", 500), fileSizeLimiter("jpg-to-pdf"), batchLimiter("jpg-to-pdf"), dailyConversionLimiter(), fileValidation, optionalAuth, async (req, res) => {
     req.reportProgress?.('processing')
     try {
       console.log("Files received:", req.files?.length) // ADD THIS LOG
@@ -8078,7 +8081,7 @@ app.get("/api/download-word/:jobId", async (req, res) => {
     }
   })
 // PDF to Excel Conversion using pdfplumber
-app.post("/api/pdf-to-excel", upload.array("files", 500), fileSizeLimiter("pdf-to-excel"), batchLimiter("pdf-to-excel"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/pdf-to-excel", upload.array("files", 500), fileSizeLimiter("pdf-to-excel"), batchLimiter("pdf-to-excel"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -9118,7 +9121,7 @@ app.get("/api/download-excel/:jobId", async (req, res) => {
 })
 
 // PPT to PDF Conversion using LibreOffice
-app.post("/api/ppt-to-pdf", upload.array("files", 500), fileSizeLimiter("ppt-to-pdf"), batchLimiter("ppt-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/ppt-to-pdf", upload.array("files", 500), fileSizeLimiter("ppt-to-pdf"), batchLimiter("ppt-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -9466,7 +9469,7 @@ app.get("/api/download-ppt-pdf/:jobId", async (req, res) => {
   }
 })
 // PDF to PowerPoint Conversion using LibreOffice
-app.post("/api/pdf-to-ppt", upload.array("files", 500), fileSizeLimiter("pdf-to-ppt"), batchLimiter("pdf-to-ppt"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/pdf-to-ppt", upload.array("files", 500), fileSizeLimiter("pdf-to-ppt"), batchLimiter("pdf-to-ppt"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -9908,7 +9911,7 @@ async function checkQpdfInstalled() {
 }
 
 // Unlock PDF - Remove password and restrictions while preserving ALL content
-app.post("/api/unlock-pdf", upload.array("files", 20), fileSizeLimiter("unlock-pdf"), batchLimiter("unlock-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+conversionPost("/api/unlock-pdf", upload.array("files", 20), fileSizeLimiter("unlock-pdf"), batchLimiter("unlock-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
   req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
@@ -10699,7 +10702,7 @@ async function embedOcrFont(doc, ocrLang) {
 // Survives restarts and is shared across instances.
 
 // ── Route ─────────────────────────────────────────────────────────────────────
-app.post('/api/ocr-pdf',
+conversionPost('/api/ocr-pdf',
   upload.single('file'),
   fileSizeLimiter('ocr-pdf'),
   batchLimiter('ocr-pdf'),
@@ -10998,6 +11001,16 @@ app.post('/api/ocr-pdf',
     }
   }
 )
+  // Workers register the same handlers, but never listen on the public API
+  // port or run billing reminders, file sweeps or maintenance schedules.
+  if (workerOnly) {
+    conversionQueue.startWorker().catch(error => {
+      console.error('Conversion worker startup failed:', error.message)
+      process.exit(1)
+    })
+    return
+  }
+
   // ── Scheduled plan-expiry cleanup ────────────────────────────────────────
   // Runs every hour to downgrade users whose plan_expires_at has passed AND
   // whose Razorpay/Paddle renewal webhook failed to arrive (network issue,

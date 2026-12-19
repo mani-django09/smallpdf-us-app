@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Only unlock PDFs you own or have permission to change."
+  },
+  "fileErrors": {
+    "needsPassword": "This PDF needs its open password. Enter it above and try again.",
+    "unreadable": "Could not read this PDF. The file may be damaged."
   }
 }

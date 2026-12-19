@@ -2,6 +2,7 @@
 import { Cpu, Database, HardDrive, MemoryStick, Server, Timer } from "lucide-react"
 import { Badge, Card, EmptyState, ErrorNote, Skeleton, fmtBytes, fmtDuration, fmtNum, useAdminData } from "./adminUi"
 import { Gauge } from "./charts"
+import ConversionMonitor from "./ConversionMonitor"
 import { AlertList } from "./OverviewPanel"
 import { formatIST, timeAgo } from "../../lib/adminTime"
 
@@ -23,6 +24,7 @@ export default function HealthPanel({ api, token, onUnauthorized }) {
       <div className="flex items-center justify-between"><div><h2 className="text-base font-bold text-slate-900">Health &amp; alerts</h2><p className="text-xs text-slate-400">Refreshes every 15 seconds · last check {formatIST(data.generatedAt, { seconds: true })}</p></div>
         <Badge tone={alerts.some((x) => x.level === "critical") ? "red" : alerts.some((x) => x.level === "warning") ? "amber" : "green"}>{alerts.some((x) => x.level === "critical") ? "Action needed" : alerts.some((x) => x.level === "warning") ? "Warnings" : "Healthy"}</Badge></div>
 
+      <ConversionMonitor api={api} token={token} onUnauthorized={onUnauthorized} />
       <Card title={`Alerts (${alerts.length})`}><AlertList items={alerts} /></Card>
 
       <div className="grid gap-6 lg:grid-cols-3">

@@ -162,5 +162,15 @@
     "privacyDesc": "Seus arquivos são criptografados com SSL de 256 bits durante a transferência e excluídos automaticamente dos nossos servidores em até 1 hora. Não lemos o conteúdo dos seus documentos."
   },
   "seoDescription": "Juntar PDF online grátis. Combine vários arquivos PDF em um só documento na ordem que quiser, sem marca d'água. Arraste, solte e baixe.",
-  "seoSectionTitle": "Por que unir PDFs"
+  "seoSectionTitle": "Por que unir PDFs",
+  "mergeStatus": {
+    "filesSelected": "{n} arquivos PDF selecionados",
+    "totalSize": "Total: {size} MB",
+    "errPassword": "\"{name}\" está protegido por uma senha de abertura. Remova-a primeiro com nossa ferramenta Desbloquear PDF e depois junte novamente.",
+    "errCorrupt": "Não foi possível ler \"{name}\". O arquivo pode estar danificado - tente salvá-lo ou baixá-lo novamente.",
+    "errGeneric": "Falha ao juntar. Tente novamente em instantes.",
+    "loading": "Carregando...",
+    "shareTitle": "Meu PDF mesclado",
+    "shareText": "Veja meu arquivo PDF mesclado"
+  }
 }

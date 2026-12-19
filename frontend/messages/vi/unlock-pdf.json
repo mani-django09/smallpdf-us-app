@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Chỉ mở khóa những PDF bạn sở hữu hoặc có quyền thay đổi."
+  },
+  "fileErrors": {
+    "needsPassword": "PDF này cần mật khẩu mở tệp. Hãy nhập ở trên rồi thử lại.",
+    "unreadable": "Không thể đọc PDF này. Tệp có thể bị hỏng."
   }
 }

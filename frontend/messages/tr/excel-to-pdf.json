@@ -159,5 +159,12 @@
     "complete": "Dönüştürme tamamlandı!",
     "progressSuffix": "tamamlandı",
     "failed": "Dönüştürme başarısız oldu"
+  },
+  "resultLabels": {
+    "pdfDocument": "PDF Belgesi",
+    "conversionPreservedNote": "Excel dosyası başarıyla PDF'e dönüştürüldü. Biçimlendirme, grafikler ve veriler tamamen korundu.",
+    "loadResultError": "Dönüştürme sonucu yüklenemedi",
+    "downloadUrlNotFound": "İndirme bağlantısı bulunamadı",
+    "downloadFailedPrefix": "İndirme başarısız oldu: "
   }
 }

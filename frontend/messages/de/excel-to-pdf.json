@@ -159,5 +159,12 @@
     "complete": "Konvertierung abgeschlossen!",
     "progressSuffix": "Abgeschlossen",
     "failed": "Konvertierung fehlgeschlagen"
+  },
+  "resultLabels": {
+    "pdfDocument": "PDF-Dokument",
+    "conversionPreservedNote": "Excel-Datei erfolgreich in PDF konvertiert. Formatierung, Diagramme und Daten vollständig erhalten.",
+    "loadResultError": "Konvertierungsergebnis konnte nicht geladen werden",
+    "downloadUrlNotFound": "Download-URL nicht gefunden",
+    "downloadFailedPrefix": "Download fehlgeschlagen: "
   }
 }

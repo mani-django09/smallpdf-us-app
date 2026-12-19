@@ -48,6 +48,7 @@ function loadJSON(locale, file) {
 // contains it, and — for the handful of namespaces that are really a
 // sub-object of a bigger file — which sub-key to pull out.
 const NAMESPACE_SOURCES = {
+  homepage: 'homepage.json',
   pdfToJpg: 'pdf-to-jpg.json',
   jpgToPdf: 'jpg-to-pdf.json',
   pdfToWord: 'pdf-to-word.json',

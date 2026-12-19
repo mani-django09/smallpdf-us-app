@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Retirer",
+    "choose": "Choisir un fichier",
+    "drop": "Déposer le fichier",
+    "browse": "ou cliquez · PDF, DOCX, JPG, PNG…",
+    "action": "Que voulez-vous faire ?",
+    "unsupported": "Ce type de fichier n'est pas pris en charge"
+  },
+  "tools": {
+    "merge-pdf": "Combiner plusieurs PDF",
+    "split-pdf": "Extraire des pages du PDF",
+    "compress-pdf": "Réduire la taille du fichier",
+    "pdf-to-word": "Convertir en DOCX",
+    "word-to-pdf": "Convertir DOCX en PDF",
+    "pdf-to-excel": "Extraire des tableaux en XLSX",
+    "excel-to-pdf": "Convertir XLSX en PDF",
+    "pdf-to-ppt": "Convertir en PowerPoint",
+    "ppt-to-pdf": "PowerPoint en PDF",
+    "pdf-to-jpg": "Extraire des images",
+    "jpg-to-pdf": "Images en PDF",
+    "png-to-pdf": "PNG au format PDF",
+    "pdf-to-png": "Exporter en PNG",
+    "compress-image": "Optimiser les images",
+    "compress-image-to-20kb": "Exactement 20 Ko",
+    "compress-image-to-50kb": "Exactement 50 Ko",
+    "compress-image-to-100kb": "Exactement 100 Ko",
+    "webp-to-png": "Conversion WebP",
+    "png-to-webp": "Convertir en WebP",
+    "heic-to-jpg": "Convertir les photos iPhone",
+    "heic-to-png": "HEIC en PNG sans perte",
+    "unlock-pdf": "Supprimer la protection",
+    "rotate-pdf": "Pivoter les pages PDF",
+    "protect-pdf": "Protéger par mot de passe",
+    "redact-pdf": "Masquer définitivement",
+    "ocr-pdf": "Extraire le texte du PDF",
+    "edit-pdf": "Recouvrir et retaper du texte"
+  },
+  "ctaText": "Essayer",
+  "badgeText": "Nouveau",
+  "featured": {
+    "edit": "Cliquez sur n'importe quel texte de votre PDF et retapez-le directement - vraie modification, pas une image.",
+    "redact": "Supprimez définitivement les infos sensibles - pas seulement masquées, vraiment retirées du PDF.",
+    "ocr": "Transformez un PDF scanné en texte consultable et copiable."
+  },
+  "faqs": [
+    {
+      "question": "Ce site est-il vraiment gratuit ?",
+      "answer": "Oui - tous les outils sont utilisables gratuitement et vous pouvez commencer tout de suite sans payer. Le forfait gratuit a une limite quotidienne et des tailles de fichier maximales ; pour des fichiers plus lourds, le traitement par lots ou une expérience sans publicité, les forfaits Starter et Pro sont disponibles. Le forfait gratuit est financé par quelques publicités."
+    },
+    {
+      "question": "Mes fichiers sont-ils sécurisés lors du téléchargement ?",
+      "answer": "Les fichiers sont envoyés via une connexion HTTPS chiffrée (SSL 256 bits) : personne ne peut les lire pendant le transfert. Avec le forfait gratuit, les fichiers envoyés et convertis sont supprimés automatiquement environ 1 heure après le traitement. Avec un forfait payant, les résultats restent 24 ou 48 heures dans « Mes fichiers » pour être retéléchargés, et vous pouvez les supprimer plus tôt. Si une conversion échoue, le fichier envoyé peut être conservé jusqu'à 24 heures pour corriger le problème, puis il est supprimé. Nous ne vendons ni ne partageons jamais vos documents."
+    },
+    {
+      "question": "Quels formats de fichiers sont pris en charge ?",
+      "answer": "Documents : PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) et PowerPoint (PPT, PPTX). Images : JPG, PNG et WebP, ainsi que les photos HEIC/HEIF de l'iPhone. Vous pouvez fusionner, diviser, compresser, convertir, modifier, caviarder, passer à l'OCR, pivoter, protéger et déverrouiller des PDF, et compresser ou convertir des images."
+    },
+    {
+      "question": "Dois-je créer un compte ?",
+      "answer": "Non - tous les outils fonctionnent sans compte. Un compte gratuit vous donne une limite quotidienne plus élevée et l'historique de vos fichiers récents ; les forfaits payants ajoutent des fichiers plus lourds et le traitement par lots."
+    },
+    {
+      "question": "Puis-je l'utiliser sur mon téléphone ou ma tablette ?",
+      "answer": "Bien sûr ! L'ensemble du site fonctionne parfaitement sur n'importe quel appareil. Que vous soyez sur un iPhone, un téléphone Android, un iPad, une tablette Surface, un MacBook ou un bureau Windows, vous bénéficierez de la même expérience rapide et fluide. Tout est conçu pour fonctionner parfaitement avec les écrans tactiles."
+    }
+  ],
+  "premFeatures": [
+    "Fichiers jusqu'à 100 Mo et traitement par lots",
+    "OCR avancé pour documents numérisés",
+    "Expérience sans publicité"
+  ],
+  "premIncludes": [
+    "Conversions illimitées",
+    "Fichiers jusqu'à 100 Mo",
+    "Traitement par lots",
+    "Sans publicité",
+    "Support prioritaire"
+  ],
+  "sections": {
+    "h1a": "Outils PDF gratuits en ligne",
+    "h1b": "pour vos documents du quotidien",
+    "sub": "Convertissez, compressez, fusionnez et modifiez vos PDF en secondes.",
+    "pill1": "Chiffrement SSL 256 bits",
+    "pill2": "Ultra rapide",
+    "pill3": "Suppression auto 1h",
+    "start": "Commencer gratuitement",
+    "viewAll": "Tous les outils",
+    "statTools": "Outils",
+    "statLang": "Langues",
+    "statPlan": "Forfait",
+    "done": "Terminé",
+    "deleted": "Supprimé dans 1h",
+    "launched": "Nouveau chez nous",
+    "featH": "Vous n'avez pas encore essayé ces outils ?",
+    "featSub": "Même traitement gratuit et sécurisé - avec encore plus de possibilités.",
+    "allH": "Tous les outils PDF",
+    "allSub": "Tout pour vos PDF",
+    "fmtH": "Tous les formats",
+    "fmtSub": "Convertissez entre tous les formats",
+    "fmtImages": "Images",
+    "fmtMore": "Autres",
+    "whyH": "Sans inscription. Des limites claires. Sans chichi.",
+    "whySub": "Ce que les autres outils PDF compliquent, nous le simplifions.",
+    "why1t": "Chiffrement SSL 256 bits",
+    "why1d": "Chiffrement 256 bits. Avec le forfait gratuit, les fichiers sont supprimés automatiquement environ 1 heure après le traitement.",
+    "why2t": "Ultra rapide",
+    "why2d": "Traitement des fichiers en quelques secondes avec des serveurs optimisés.",
+    "why3t": "Commencez gratuitement",
+    "why3d": "Aucuns frais cachés. Passez en Premium pour plus de puissance.",
+    "secH": "Supprimés automatiquement. Jamais partagés ni vendus.",
+    "secP": "Chaque fichier est transféré via SSL 256 bits et supprimé automatiquement : environ 1 heure après le traitement avec le forfait gratuit, ou après 24 à 48 heures depuis « Mes fichiers » avec un forfait payant. Si une conversion échoue, le fichier peut être conservé jusqu'à 24 heures pour corriger le problème, puis il est supprimé.",
+    "sec1t": "Chiffrement SSL 256 bits",
+    "sec1d": "Vos fichiers sont chiffrés pendant leur transfert vers et depuis nos serveurs",
+    "sec2t": "Suppression automatique en 1 heure",
+    "sec2d": "Avec le forfait gratuit, les fichiers sont retirés automatiquement de nos serveurs",
+    "sec3t": "Jamais partagés ni vendus",
+    "sec3d": "Vos documents servent uniquement à la conversion demandée, sans jamais être vendus ni partagés avec des tiers",
+    "sec4t": "Vous gardez le contrôle",
+    "sec4d": "Utilisez les outils sans compte et supprimez vos fichiers à tout moment depuis « Mes fichiers »",
+    "badgeShare": "Aucun partage",
+    "builtH": "Pourquoi nous avons construit cela",
+    "faqH": "Questions fréquentes",
+    "faqSub": "Tout ce que vous devez savoir",
+    "premBadge": "Fonctionnalités Premium",
+    "premH": "Besoin de plus ? Passez à la version Pro en 60 sec.",
+    "premBtn": "Obtenir Premium",
+    "premInc": "Ce qui est inclus",
+    "search": "Rechercher des outils"
+  },
+  "photoName": "Photo pour un dossier",
+  "photoDesc": "Réduire à 20, 50 ou 100 Ko",
+  "groups": {
+    "convert": "Convertir",
+    "organize": "Organiser",
+    "editSecure": "Modifier et sécuriser",
+    "images": "Outils d’image"
+  },
+  "story": [
+    "Les PDF peuvent être incroyablement frustrants. Nous sommes tous passés par là : tenter désespérément de fusionner plusieurs fichiers alors qu'une échéance approche, lutter pour réduire un document volumineux afin de pouvoir l'envoyer par e-mail, ou vouloir convertir un PDF en Word sans que la mise en forme ne parte dans tous les sens. Ça vous parle ?",
+    "C'est exactement cette frustration qui nous a poussés à créer ce site. Nous voulions construire quelque chose de différent, quelque chose qui fonctionne vraiment comme vous l'attendez. Pas de menus déroutants enfouis à trois clics de profondeur, pas de paywalls surprises qui surgissent au mauvais moment, et absolument aucune obligation de créer encore un compte juste pour redimensionner une image ou fusionner deux fichiers.",
+    "Que vous soyez étudiant assemblant des travaux de recherche à minuit, un professionnel gérant des contrats et des factures, ou simplement quelqu'un qui doit signer et envoyer rapidement un document, ces outils sont conçus pour vous faire gagner du temps. Nous affinons chaque fonctionnalité en fonction des retours réels des utilisateurs."
+  ],
+  "authorLocation": "New Delhi, Inde"
+}

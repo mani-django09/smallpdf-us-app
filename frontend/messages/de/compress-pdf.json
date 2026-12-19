@@ -236,5 +236,26 @@
         "text": "Nein. Die Komprimierung wirkt auf die Bilder im PDF. Text bleibt Text und damit scharf und durchsuchbar."
       }
     ]
+  },
+  "verification": {
+    "title": "Ergebnis prüfen",
+    "pass": "Bestanden: {size} liegt unter deinem Limit von {kb} KB",
+    "fail": "Nicht bestanden: {size} liegt {by} über deinem Limit von {kb} KB",
+    "preview": "Vorschau",
+    "pageOf": "Seite {n} von {total}",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "openFull": "In voller Größe öffnen",
+    "fixTitle": "Über dem Limit? Hier beheben",
+    "changeTarget": "Zielgröße ändern",
+    "customKB": "Eigene (KB)",
+    "again": "Erneut komprimieren",
+    "removePages": "Oder Seiten entfernen",
+    "pickPages": "Seiten zum Entfernen auswählen",
+    "removeBtn": "{n} entfernen und erneut komprimieren",
+    "working": "Wird erneut komprimiert…",
+    "noOriginal": "Die Originaldatei ist nicht mehr in diesem Browser gespeichert und kann hier nicht erneut komprimiert werden.",
+    "failed": "Erneutes Komprimieren fehlgeschlagen. Bitte versuche es noch einmal.",
+    "uploadAgain": "Erneut hochladen"
   }
 }

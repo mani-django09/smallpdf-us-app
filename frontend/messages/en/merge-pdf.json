@@ -162,5 +162,15 @@
     "statusComplete": "Complete",
     "yourPrivacy": "Your Privacy",
     "privacyDesc": "Your files are encrypted with 256-bit SSL during transfer and automatically deleted from our servers within 1 hour. We do not read your document content."
+  },
+  "mergeStatus": {
+    "filesSelected": "{n} PDF Files Selected",
+    "totalSize": "Total: {size} MB",
+    "errPassword": "\"{name}\" is protected with an open password. Remove it with our Unlock PDF tool first, then merge again.",
+    "errCorrupt": "Could not read \"{name}\". The file may be damaged - try re-saving or re-downloading it.",
+    "errGeneric": "Merging failed. Please try again in a moment.",
+    "loading": "Loading...",
+    "shareTitle": "My Merged PDF",
+    "shareText": "Check out my merged PDF file"
   }
 }

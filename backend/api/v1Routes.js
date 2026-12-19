@@ -30,6 +30,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage, limits: { fileSize: 100 * 1024 * 1024 } })
 
 const router = express.Router()
+const conversionPost = require('../middleware/conversionQueue').conversionQueue.register(router)
 
 // Public OpenAPI spec — import this URL into RapidAPI / Postman / Swagger.
 router.get('/openapi.json', (req, res) => {
@@ -69,7 +70,7 @@ function isPdf(file) {
 }
 
 // ── POST /v1/merge ──────────────────────────────────────────────────────────
-router.post('/merge', apiKeyAuth, upload.array('files', 100), virusScan, async (req, res) => {
+conversionPost('/merge', apiKeyAuth, upload.array('files', 100), virusScan, async (req, res) => {
   const paths = (req.files || []).map((f) => f.path)
   try {
     // One file is allowed (returned as-is, re-saved) so marketplace testers that
@@ -97,7 +98,7 @@ router.post('/merge', apiKeyAuth, upload.array('files', 100), virusScan, async (
 })
 
 // ── POST /v1/rotate ─────────────────────────────────────────────────────────
-router.post('/rotate', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/rotate', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   try {
     if (!isPdf(req.file)) { cleanup([p]); return res.status(400).json({ error: 'Provide a PDF in the "file" field.', code: 'BAD_INPUT' }) }
@@ -118,7 +119,7 @@ router.post('/rotate', apiKeyAuth, upload.single('file'), virusScan, async (req,
 })
 
 // ── POST /v1/protect ────────────────────────────────────────────────────────
-router.post('/protect', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/protect', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const out = p ? p.replace(/\.pdf$/i, '') + '-enc.pdf' : null
   try {
@@ -148,7 +149,7 @@ router.post('/protect', apiKeyAuth, upload.single('file'), virusScan, async (req
 // Response headers: X-Original-Size, X-Compressed-Size, and with target_kb also
 // X-Target-KB, X-Target-Reached (true/false), X-Min-Size-KB (when unreachable).
 // Cloudflare cuts requests at 100 s, so the search stops at ~80 s.
-router.post('/compress', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/compress', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const out = p ? p.replace(/\.pdf$/i, '') + '-min.pdf' : null
   let work = null
@@ -223,7 +224,7 @@ const IMAGE_FMT = { 'image/jpeg': 'jpeg', 'image/jpg': 'jpeg', 'image/pjpeg': 'j
 const IMAGE_EXT = { jpeg: 'jpg', png: 'png', webp: 'webp' }
 const IMAGE_MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
-router.post('/compress-image', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/compress-image', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const started = Date.now()
   try {
@@ -333,7 +334,7 @@ async function runLO(input, target, outDir) {
 // ── POST /v1/split ──────────────────────────────────────────────────────────
 // No "pages" field → ZIP with one PDF per page. With "pages" (e.g. 1,3,5-7) →
 // a single PDF containing just those pages.
-router.post('/split', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/split', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const work = makeWork()
   try {
@@ -402,8 +403,8 @@ async function imagesToPdf(req, res) {
     res.status(500).json({ error: 'Conversion failed.', code: 'PROCESSING_ERROR' })
   }
 }
-router.post('/jpg-to-pdf', apiKeyAuth, upload.array('files', 100), virusScan, imagesToPdf)
-router.post('/png-to-pdf', apiKeyAuth, upload.array('files', 100), virusScan, imagesToPdf)
+conversionPost('/jpg-to-pdf', apiKeyAuth, upload.array('files', 100), virusScan, imagesToPdf)
+conversionPost('/png-to-pdf', apiKeyAuth, upload.array('files', 100), virusScan, imagesToPdf)
 
 // ── POST /v1/pdf-to-jpg  &  /v1/pdf-to-png ──────────────────────────────────
 // Renders each page to an image via Ghostscript, returns a ZIP. Optional
@@ -436,11 +437,11 @@ function pdfToImages(device, ext) {
     }
   }
 }
-router.post('/pdf-to-jpg', apiKeyAuth, upload.single('file'), virusScan, pdfToImages('jpeg', 'jpg'))
-router.post('/pdf-to-png', apiKeyAuth, upload.single('file'), virusScan, pdfToImages('png16m', 'png'))
+conversionPost('/pdf-to-jpg', apiKeyAuth, upload.single('file'), virusScan, pdfToImages('jpeg', 'jpg'))
+conversionPost('/pdf-to-png', apiKeyAuth, upload.single('file'), virusScan, pdfToImages('png16m', 'png'))
 
 // ── POST /v1/word-to-pdf ────────────────────────────────────────────────────
-router.post('/word-to-pdf', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/word-to-pdf', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const work = makeWork()
   try {
@@ -463,7 +464,7 @@ router.post('/word-to-pdf', apiKeyAuth, upload.single('file'), virusScan, async 
 // ── POST /v1/pdf-to-word ────────────────────────────────────────────────────
 // Primary: Python pdf2docx (best layout). Fallback: LibreOffice. Mirrors the
 // website route — LO alone is unreliable for PDF→DOCX.
-router.post('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+conversionPost('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const work = makeWork()
   const outDocx = path.join(work, 'out.docx')

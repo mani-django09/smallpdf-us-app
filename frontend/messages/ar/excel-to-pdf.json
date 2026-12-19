@@ -159,5 +159,12 @@
     "complete": "اكتمل التحويل!",
     "progressSuffix": "مكتمل",
     "failed": "فشل التحويل"
+  },
+  "resultLabels": {
+    "pdfDocument": "مستند PDF",
+    "conversionPreservedNote": "تم تحويل ملف Excel إلى PDF بنجاح. التنسيق والمخططات والبيانات محفوظة بالكامل.",
+    "loadResultError": "تعذّر تحميل نتيجة التحويل",
+    "downloadUrlNotFound": "لم يُعثر على رابط التنزيل",
+    "downloadFailedPrefix": "فشل التنزيل: "
   }
 }

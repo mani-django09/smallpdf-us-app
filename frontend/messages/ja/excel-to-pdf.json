@@ -159,5 +159,12 @@
     "complete": "変換完了！",
     "progressSuffix": "完了",
     "failed": "変換失敗"
+  },
+  "resultLabels": {
+    "pdfDocument": "PDF ドキュメント",
+    "conversionPreservedNote": "ExcelファイルがPDFに正常に変換されました。書式・グラフ・データが完全に保持されています。",
+    "loadResultError": "変換結果の読み込みに失敗しました",
+    "downloadUrlNotFound": "ダウンロードURLが見つかりません",
+    "downloadFailedPrefix": "ダウンロード失敗: "
   }
 }

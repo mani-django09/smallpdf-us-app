@@ -163,5 +163,10 @@
   },
   "seoTitle": "Edytuj PDF online za darmo: zmień tekst w PDF | SmallPDF.us",
   "seoDescription": "Edytuj tekst w PDF online za darmo. Kliknij dowolną linijkę i wpisz ją na nowo w przeglądarce. Bez znaku wodnego, a wynik pozostaje ostry i przeszukiwalny.",
-  "seoKeywords": "edytuj pdf, edycja tekstu pdf, edytuj pdf online, zmień tekst w pdf, edytor tekstu pdf, darmowy edytor pdf"
+  "seoKeywords": "edytuj pdf, edycja tekstu pdf, edytuj pdf online, zmień tekst w pdf, edytor tekstu pdf, darmowy edytor pdf",
+  "redactShortcut": {
+    "label": "Usuń dane wrażliwe",
+    "tooltip": "Trwale usuń wrażliwy tekst za pomocą Redact PDF. Edycja tylko zakrywa tekst, redakcja go usuwa.",
+    "confirm": "Redact PDF otwiera oryginalny plik, więc zmiany wprowadzone tutaj nie zostaną uwzględnione. Kontynuować?"
+  }
 }

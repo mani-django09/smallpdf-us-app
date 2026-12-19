@@ -196,5 +196,8 @@
     "security2": "File dihapus otomatis dalam 1 jam",
     "security3": "Tidak ada data yang disimpan atau dibagikan ke pihak ketiga",
     "security4": "Tidak perlu akun - anonimitas penuh"
+  },
+  "resultLabels": {
+    "defaultFilename": "gambar-dikonversi.pdf"
   }
 }

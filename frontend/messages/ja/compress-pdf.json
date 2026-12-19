@@ -236,5 +236,26 @@
         "text": "いいえ。圧縮の対象はPDF内の画像です。文字は文字のまま残るので、くっきりしたまま検索もできます。"
       }
     ]
+  },
+  "verification": {
+    "title": "結果を確認",
+    "pass": "合格：{size}は上限{kb} KB以内です",
+    "fail": "不合格：{size}は上限{kb} KBを{by}超えています",
+    "preview": "プレビュー",
+    "pageOf": "{n} / {total}ページ",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "openFull": "原寸大で開く",
+    "fixTitle": "上限を超えた？ここで修正",
+    "changeTarget": "目標サイズを変更",
+    "customKB": "カスタム（KB）",
+    "again": "もう一度圧縮",
+    "removePages": "またはページを削除",
+    "pickPages": "削除するページを選択",
+    "removeBtn": "{n}を削除して再圧縮",
+    "working": "再圧縮中…",
+    "noOriginal": "元のファイルはこのブラウザに保存されていないため、ここでは再圧縮できません。",
+    "failed": "再圧縮できませんでした。もう一度お試しください。",
+    "uploadAgain": "再アップロード"
   }
 }

@@ -162,5 +162,15 @@
     "privacyDesc": "ファイルは転送中に256ビットSSLで暗号化され、1時間以内にサーバーから自動的に削除されます。文書の内容を読むことはありません。"
   },
   "seoDescription": "PDFを無料でオンライン結合。複数のPDFを好きな順番で1つにまとめます。透かしなし。ドラッグ＆ドロップで簡単。",
-  "seoSectionTitle": "PDFを結合する理由"
+  "seoSectionTitle": "PDFを結合する理由",
+  "mergeStatus": {
+    "filesSelected": "{n}個のPDFファイルを選択",
+    "totalSize": "合計: {size} MB",
+    "errPassword": "「{name}」は開くためのパスワードで保護されています。先に「PDFロック解除」ツールでパスワードを解除してから、もう一度結合してください。",
+    "errCorrupt": "「{name}」を読み込めませんでした。ファイルが破損している可能性があります。保存し直すか、再度ダウンロードしてください。",
+    "errGeneric": "結合に失敗しました。しばらくしてからもう一度お試しください。",
+    "loading": "読み込み中...",
+    "shareTitle": "結合したPDF",
+    "shareText": "結合したPDFファイルをご覧ください"
+  }
 }

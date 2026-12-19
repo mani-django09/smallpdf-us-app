@@ -162,5 +162,15 @@
     "privacyDesc": "I tuoi file sono cifrati con SSL a 256 bit durante il trasferimento ed eliminati automaticamente dai nostri server entro 1 ora. Non leggiamo il contenuto dei tuoi documenti."
   },
   "seoDescription": "Unire PDF online gratis. Combina più file PDF in un unico documento nell'ordine che preferisci, senza filigrana. Trascina, rilascia e scarica.",
-  "seoSectionTitle": "Perché unire i PDF"
+  "seoSectionTitle": "Perché unire i PDF",
+  "mergeStatus": {
+    "filesSelected": "{n} file PDF selezionati",
+    "totalSize": "Totale: {size} MB",
+    "errPassword": "\"{name}\" è protetto da una password di apertura. Rimuovila prima con il nostro strumento Sblocca PDF, poi unisci di nuovo.",
+    "errCorrupt": "Impossibile leggere \"{name}\". Il file potrebbe essere danneggiato: salvalo o scaricalo di nuovo.",
+    "errGeneric": "Unione non riuscita. Riprova tra un momento.",
+    "loading": "Caricamento...",
+    "shareTitle": "Il mio PDF unito",
+    "shareText": "Guarda il mio file PDF unito"
+  }
 }

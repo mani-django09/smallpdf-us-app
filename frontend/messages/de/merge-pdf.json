@@ -162,5 +162,15 @@
     "privacyDesc": "Ihre Dateien werden bei der Übertragung mit 256-Bit-SSL verschlüsselt und innerhalb von 1 Stunde automatisch von unseren Servern gelöscht. Wir lesen den Inhalt Ihrer Dokumente nicht."
   },
   "seoDescription": "PDF zusammenfügen online und kostenlos. Mehrere PDF-Dateien in beliebiger Reihenfolge zu einem Dokument verbinden, ohne Wasserzeichen. Per Drag & Drop.",
-  "seoSectionTitle": "Warum PDFs zusammenführen?"
+  "seoSectionTitle": "Warum PDFs zusammenführen?",
+  "mergeStatus": {
+    "filesSelected": "{n} PDF-Dateien ausgewählt",
+    "totalSize": "Gesamt: {size} MB",
+    "errPassword": "„{name}“ ist mit einem Öffnungspasswort geschützt. Entfernen Sie es zuerst mit unserem Tool „PDF entsperren“ und führen Sie die Dateien dann erneut zusammen.",
+    "errCorrupt": "„{name}“ konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt – speichern oder laden Sie sie erneut herunter.",
+    "errGeneric": "Zusammenführen fehlgeschlagen. Bitte versuchen Sie es gleich noch einmal.",
+    "loading": "Wird geladen...",
+    "shareTitle": "Meine zusammengefügte PDF",
+    "shareText": "Schau dir meine zusammengefügte PDF-Datei an"
+  }
 }

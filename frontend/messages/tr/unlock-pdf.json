@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Yalnızca sahibi olduğunuz ya da değiştirmek için izniniz olan PDF'lerin kilidini açın."
+  },
+  "fileErrors": {
+    "needsPassword": "Bu PDF'i açmak için parola gerekiyor. Yukarıya girip tekrar deneyin.",
+    "unreadable": "Bu PDF okunamadı. Dosya hasarlı olabilir."
   }
 }

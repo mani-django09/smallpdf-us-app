@@ -10,7 +10,8 @@
     "build": "next build",
     "postbuild": "node gen-sitemap.js",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:locales": "node scripts/check-locale.js --all"
   },
   "dependencies": {
     "fflate": "^0.8.2",

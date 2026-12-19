@@ -15,95 +15,11 @@ import useDailyLimit from "../../hooks/useDailyLimit"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-// Inline translations for strings not yet in JSON files
-const INLINE_T = {
-  filesSelected: {
-    en: "{n} PDF Files Selected", ja: "{n}個のPDFファイルを選択",
-    de: "{n} PDF-Dateien ausgewählt", fr: "{n} fichiers PDF sélectionnés",
-    es: "{n} archivos PDF seleccionados", it: "{n} file PDF selezionati",
-    id: "{n} file PDF dipilih", pt: "{n} arquivos PDF selecionados",
-    vi: "Đã chọn {n} tệp PDF",
-    hi: "{n} PDF फ़ाइलें चुनी गईं",
-    ar: "تم تحديد {n} ملفات PDF",
-    tr: "{n} PDF dosyası seçildi",
-    ru: "Выбрано PDF-файлов: {n}", pl: "Wybrano plików PDF: {n}",
-  },
-  totalSize: {
-    en: "Total: {size} MB", ja: "合計: {size} MB", de: "Gesamt: {size} MB",
-    fr: "Total : {size} Mo", es: "Total: {size} MB", it: "Totale: {size} MB",
-    id: "Total: {size} MB", pt: "Total: {size} MB",
-    vi: "Tổng: {size} MB",
-    hi: "कुल: {size} MB",
-    ar: "الإجمالي: {size} MB",
-    tr: "Toplam: {size} MB",
-    ru: "Всего: {size} МБ", pl: "Razem: {size} MB",
-  },
-  errPassword: {
-    en: "\"{name}\" is protected with an open password. Remove it with our Unlock PDF tool first, then merge again.",
-    de: "„{name}“ ist mit einem Öffnungspasswort geschützt. Entfernen Sie es zuerst mit unserem Tool „PDF entsperren“ und führen Sie die Dateien dann erneut zusammen.",
-    fr: "« {name} » est protégé par un mot de passe d'ouverture. Supprimez-le d'abord avec notre outil Déverrouiller un PDF, puis fusionnez à nouveau.",
-    es: "\"{name}\" está protegido con una contraseña de apertura. Quítala primero con nuestra herramienta Desbloquear PDF y vuelve a unir los archivos.",
-    it: "\"{name}\" è protetto da una password di apertura. Rimuovila prima con il nostro strumento Sblocca PDF, poi unisci di nuovo.",
-    id: "\"{name}\" dilindungi kata sandi pembuka. Hapus dulu dengan alat Buka Kunci PDF kami, lalu gabungkan lagi.",
-    pt: "\"{name}\" está protegido por uma senha de abertura. Remova-a primeiro com nossa ferramenta Desbloquear PDF e depois junte novamente.",
-    ja: "「{name}」は開くためのパスワードで保護されています。先に「PDFロック解除」ツールでパスワードを解除してから、もう一度結合してください。",
-    vi: "\"{name}\" được bảo vệ bằng mật khẩu mở tệp. Hãy gỡ mật khẩu bằng công cụ Mở khóa PDF của chúng tôi trước, rồi gộp lại.",
-    hi: "\"{name}\" खोलने के पासवर्ड से सुरक्षित है। पहले हमारे PDF अनलॉक करें टूल से उसे हटाएँ, फिर दोबारा जोड़ें।",
-    ar: "\"{name}\" محمي بكلمة مرور فتح. أزلها أولاً بأداة فك قفل PDF لدينا، ثم ادمج الملفات مرة أخرى.",
-    tr: "\"{name}\" bir açma parolasıyla korunuyor. Önce PDF Kilidini Aç aracımızla parolayı kaldırın, sonra tekrar birleştirin.",
-    ru: "Файл «{name}» защищён паролем на открытие. Сначала снимите пароль инструментом «Разблокировать PDF», затем объедините файлы снова.", pl: "Plik „{name}” jest zabezpieczony hasłem do otwarcia. Najpierw zdejmij hasło narzędziem Odblokuj PDF, a potem połącz pliki ponownie.",
-  },
-  errCorrupt: {
-    en: "Could not read \"{name}\". The file may be damaged - try re-saving or re-downloading it.",
-    de: "„{name}“ konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt – speichern oder laden Sie sie erneut herunter.",
-    fr: "Impossible de lire « {name} ». Le fichier est peut-être endommagé : réenregistrez-le ou téléchargez-le à nouveau.",
-    es: "No se pudo leer \"{name}\". Es posible que el archivo esté dañado: vuelve a guardarlo o descargarlo.",
-    it: "Impossibile leggere \"{name}\". Il file potrebbe essere danneggiato: salvalo o scaricalo di nuovo.",
-    id: "Tidak dapat membaca \"{name}\". File mungkin rusak - coba simpan ulang atau unduh ulang.",
-    pt: "Não foi possível ler \"{name}\". O arquivo pode estar danificado - tente salvá-lo ou baixá-lo novamente.",
-    ja: "「{name}」を読み込めませんでした。ファイルが破損している可能性があります。保存し直すか、再度ダウンロードしてください。",
-    vi: "Không thể đọc \"{name}\". Tệp có thể bị hỏng - hãy thử lưu lại hoặc tải lại tệp.",
-    hi: "\"{name}\" पढ़ी नहीं जा सकी। फ़ाइल खराब हो सकती है - उसे दोबारा सहेजें या दोबारा डाउनलोड करें।",
-    ar: "تعذّرت قراءة \"{name}\". قد يكون الملف تالفاً، فجرّب حفظه مجدداً أو إعادة تنزيله.",
-    tr: "\"{name}\" okunamadı. Dosya hasarlı olabilir; yeniden kaydetmeyi ya da tekrar indirmeyi deneyin.",
-    ru: "Не удалось прочитать файл «{name}». Возможно, он повреждён. Попробуйте пересохранить или заново скачать его.", pl: "Nie udało się odczytać pliku „{name}”. Może być uszkodzony. Spróbuj zapisać go ponownie lub pobrać jeszcze raz.",
-  },
-  errGeneric: {
-    en: "Merging failed. Please try again in a moment.", de: "Zusammenführen fehlgeschlagen. Bitte versuchen Sie es gleich noch einmal.",
-    fr: "La fusion a échoué. Veuillez réessayer dans un instant.", es: "No se pudo unir. Inténtalo de nuevo en un momento.",
-    it: "Unione non riuscita. Riprova tra un momento.", id: "Penggabungan gagal. Silakan coba lagi sebentar lagi.",
-    pt: "Falha ao juntar. Tente novamente em instantes.", ja: "結合に失敗しました。しばらくしてからもう一度お試しください。",
-    vi: "Gộp thất bại. Vui lòng thử lại sau giây lát.",
-    hi: "जोड़ना विफल रहा। कृपया कुछ देर बाद दोबारा कोशिश करें।",
-    ar: "فشل الدمج. حاول مرة أخرى بعد قليل.",
-    tr: "Birleştirme başarısız oldu. Lütfen biraz sonra tekrar deneyin.",
-    ru: "Не удалось объединить файлы. Попробуйте ещё раз чуть позже.", pl: "Nie udało się połączyć plików. Spróbuj ponownie za chwilę.",
-  },
-  loading: {
-    en: "Loading...", ja: "読み込み中...", de: "Wird geladen...",
-    fr: "Chargement...", es: "Cargando...", it: "Caricamento...",
-    id: "Memuat...", pt: "Carregando...",
-    vi: "Đang tải...",
-    hi: "लोड हो रहा है...",
-    ar: "جارٍ التحميل...",
-    tr: "Yükleniyor...",
-    ru: "Загрузка...", pl: "Wczytywanie...",
-  },
-}
-
 export default function PreviewMergePDF() {
   const router = useLocalizedRouter()
-  const { t, locale } = useTranslations()
+  const { t } = useTranslations()
   const { authFetch } = useAuth()
 
-  // Helper: pick the right locale from INLINE_T, fall back to English
-  const ti = (key, replacements = {}) => {
-    let str = INLINE_T[key]?.[locale] ?? INLINE_T[key]?.en ?? key
-    for (const [k, v] of Object.entries(replacements)) {
-      str = str.replace(`{${k}}`, v)
-    }
-    return str
-  }
   const [filesData, setFilesData] = useState([])
   const [merging, setMerging] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -226,16 +142,16 @@ export default function PreviewMergePDF() {
         if (handleDailyLimitError(mergeResponse.status, body, handleMerge)) { setMerging(false); setProgress(0); return }  // daily limit modal
         console.error('Merge failed:', mergeResponse.status, body || errorText.slice(0, 300))
         // Show a readable, localized message — this used to dump the raw JSON body.
-        if (body?.error === 'PASSWORD_PROTECTED') throw new Error(ti('errPassword', { name: body.fileName || '' }))
-        if (body?.error === 'CORRUPT_PDF') throw new Error(ti('errCorrupt', { name: body.fileName || '' }))
-        throw new Error(body?.message && mergeResponse.status < 500 ? body.message : ti('errGeneric'))
+        if (body?.error === 'PASSWORD_PROTECTED') throw new Error(t('mergePdf.mergeStatus.errPassword', { name: body.fileName || '' }))
+        if (body?.error === 'CORRUPT_PDF') throw new Error(t('mergePdf.mergeStatus.errCorrupt', { name: body.fileName || '' }))
+        throw new Error(body?.message && mergeResponse.status < 500 ? body.message : t('mergePdf.mergeStatus.errGeneric'))
       }
 
       const contentType = mergeResponse.headers.get("content-type")
       if (!contentType || !contentType.includes("application/json")) {
         const text = await mergeResponse.text()
         console.error('Non-JSON response:', text.substring(0, 200))
-        throw new Error(ti('errGeneric'))
+        throw new Error(t('mergePdf.mergeStatus.errGeneric'))
       }
 
       const result = await mergeResponse.json()
@@ -260,7 +176,7 @@ export default function PreviewMergePDF() {
           totalSize: filesData.reduce((acc, f) => acc + f.size, 0),
         }),
       )
-      
+
       setTimeout(() => {
         goToDownload(router, `/merge-pdf/download?file=${encodeURIComponent(absoluteDownloadUrl)}`)
       }, 500)
@@ -289,7 +205,7 @@ export default function PreviewMergePDF() {
               <div className="absolute inset-0 border-3 border-slate-200 rounded-full"></div>
               <div className="absolute inset-0 border-3 border-t-indigo-600 rounded-full animate-spin"></div>
             </div>
-            <p className="text-slate-600 font-medium text-sm">{ti('loading')}</p>
+            <p className="text-slate-600 font-medium text-sm">{t('mergePdf.mergeStatus.loading')}</p>
           </div>
         </div>
             </div>
@@ -372,10 +288,10 @@ export default function PreviewMergePDF() {
                       </div>
                       <div>
                         <p className=" text-sm font-semibold text-white">
-                          {ti('filesSelected', { n: filesData.length })}
+                          {t('mergePdf.mergeStatus.filesSelected', { n: filesData.length })}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
-                          {ti('totalSize', { size: (totalSize / 1024 / 1024).toFixed(2) })}
+                          {t('mergePdf.mergeStatus.totalSize', { size: (totalSize / 1024 / 1024).toFixed(2) })}
                         </p>
                       </div>
                     </div>

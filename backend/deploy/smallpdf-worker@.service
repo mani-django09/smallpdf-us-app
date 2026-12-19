@@ -1,0 +1,30 @@
+[Unit]
+Description=SmallPDF conversion worker %i
+After=smallpdf-redis.service
+Wants=smallpdf-redis.service
+
+[Service]
+Type=simple
+User=svc-smallpdf
+Group=svc-smallpdf
+WorkingDirectory=/var/www/smallpdf.us/backend
+Environment=HOME=/var/lib/svc-smallpdf
+Environment=CONVERSION_ROLE=worker CONVERSION_ENGINE=bullmq NODE_ENV=production
+Environment=CONVERSION_WORKER_ID=%i
+Environment=NODE_PATH=/var/www/smallpdf.us/queue-deps/node_modules
+Environment=OMP_THREAD_LIMIT=1 VIPS_CONCURRENCY=1
+ExecStart=/opt/node24/bin/node server.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=300
+KillMode=mixed
+Nice=5
+CPUQuota=100%
+MemoryMax=1500M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

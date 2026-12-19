@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Buka kunci hanya PDF milik Anda atau yang boleh Anda ubah."
+  },
+  "fileErrors": {
+    "needsPassword": "PDF ini memerlukan kata sandi pembuka. Masukkan di atas lalu coba lagi.",
+    "unreadable": "Tidak dapat membaca PDF ini. File mungkin rusak."
   }
 }

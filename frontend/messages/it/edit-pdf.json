@@ -163,5 +163,10 @@
   },
   "seoTitle": "Modificare PDF online gratis: cambia testo | SmallPDF.us",
   "seoDescription": "Modificare il testo di un PDF online gratis. Clicca su una riga e riscrivila nel browser. Senza filigrana, risultato nitido e ricercabile.",
-  "seoKeywords": "modifica pdf, modifica testo pdf, modifica pdf online, cambia testo pdf, editor testo pdf, editor pdf gratis"
+  "seoKeywords": "modifica pdf, modifica testo pdf, modifica pdf online, cambia testo pdf, editor testo pdf, editor pdf gratis",
+  "redactShortcut": {
+    "label": "Rimuovi dati sensibili",
+    "tooltip": "Rimuovi definitivamente il testo sensibile con Redact PDF. La modifica lo copre soltanto, la redazione lo elimina.",
+    "confirm": "Redact PDF apre il file originale, quindi le modifiche fatte qui non saranno incluse. Continuare?"
+  }
 }

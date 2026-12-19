@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Desbloqueie apenas PDFs que sejam seus ou que você tenha permissão para alterar."
+  },
+  "fileErrors": {
+    "needsPassword": "Este PDF precisa da senha de abertura. Digite-a acima e tente novamente.",
+    "unreadable": "Não foi possível ler este PDF. O arquivo pode estar danificado."
   }
 }

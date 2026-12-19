@@ -2,6 +2,7 @@
 import { Activity, AlertTriangle, CheckCircle2, Download, IndianRupee, ShieldAlert, TrendingUp, UserPlus, Users, Wifi, XCircle } from "lucide-react"
 import { Card, ErrorNote, Skeleton, StatCard, fmtMoney, fmtNum, useAdminData, EmptyState } from "./adminUi"
 import { HBars } from "./charts"
+import ConversionMonitor from "./ConversionMonitor"
 import { timeAgo as agoIST } from "../../lib/adminTime"
 
 const LEVEL = {
@@ -61,6 +62,8 @@ export default function OverviewPanel({ api, token, onUnauthorized, goTo }) {
           </button>
         </div>
       </div>
+
+      <ConversionMonitor api={api} token={token} onUnauthorized={onUnauthorized} />
 
       {/* Today cards */}
       <div>

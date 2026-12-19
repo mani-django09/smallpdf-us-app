@@ -236,5 +236,26 @@
         "text": "Tidak. Kompresi bekerja pada gambar di dalam PDF. Teks tetap berupa teks, jadi tetap tajam dan bisa dicari."
       }
     ]
+  },
+  "verification": {
+    "title": "Periksa hasilnya",
+    "pass": "Lolos: {size} di bawah batas {kb} KB Anda",
+    "fail": "Belum lolos: {size} melebihi batas {kb} KB Anda sebesar {by}",
+    "preview": "Pratinjau",
+    "pageOf": "Halaman {n} dari {total}",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "openFull": "Buka ukuran penuh",
+    "fixTitle": "Melebihi batas? Perbaiki di sini",
+    "changeTarget": "Ubah ukuran target",
+    "customKB": "Kustom (KB)",
+    "again": "Kompres lagi",
+    "removePages": "Atau hapus halaman",
+    "pickPages": "Pilih halaman yang akan dihapus",
+    "removeBtn": "Hapus {n} lalu kompres lagi",
+    "working": "Mengompres lagi…",
+    "noOriginal": "File asli tidak lagi tersimpan di browser ini, jadi tidak bisa dikompres ulang di sini.",
+    "failed": "Gagal mengompres lagi. Silakan coba lagi.",
+    "uploadAgain": "Unggah ulang"
   }
 }

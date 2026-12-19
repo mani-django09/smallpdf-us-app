@@ -236,5 +236,26 @@
         "text": "No. Compression works on the images inside the PDF. Text stays as text, so it remains sharp and searchable."
       }
     ]
+  },
+  "verification": {
+    "title": "Check your result",
+    "pass": "Passed: {size} is under your {kb} KB limit",
+    "fail": "Not passed: {size} is {by} over your {kb} KB limit",
+    "preview": "Preview",
+    "pageOf": "Page {n} of {total}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "openFull": "Open full size",
+    "fixTitle": "Over the limit? Fix it here",
+    "changeTarget": "Change target size",
+    "customKB": "Custom (KB)",
+    "again": "Compress again",
+    "removePages": "Or remove pages",
+    "pickPages": "Select the pages to remove",
+    "removeBtn": "Remove {n} and compress again",
+    "working": "Compressing again…",
+    "noOriginal": "The original file is no longer saved in this browser, so it cannot be compressed again here.",
+    "failed": "Could not compress again. Please try again.",
+    "uploadAgain": "Upload it again"
   }
 }

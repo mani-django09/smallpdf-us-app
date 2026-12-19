@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Posição na fila: {position}",
+    "cancelQueue": "Sair da fila",
+    "cancelled": "Solicitação removida da fila.",
     "preparing": "Preparando arquivos",
     "upload": "Enviando",
     "checking": "Verificando arquivos",
@@ -327,5 +330,33 @@
     "errTooMany": "Você pode enviar até {max} fotos por vez.",
     "errBadType": "Só é possível enviar fotos (JPG, PNG, WEBP, HEIC).",
     "errFailed": "Falha no envio. Verifique sua internet e tente novamente."
+  },
+  "billingActions": {
+    "subscription": "Assinatura",
+    "manage": "Gerenciar ou cancelar assinatura",
+    "updatePayment": "Atualizar forma de pagamento",
+    "invoices": "Faturas e cobrança"
+  },
+  "planNote": {
+    "total": "Até {n} MB no total",
+    "perFile": "Até {n} MB por arquivo",
+    "files": "até {n} arquivos",
+    "one": "1 arquivo por vez",
+    "any": "qualquer quantidade de arquivos",
+    "pages": "máx. {n} páginas",
+    "daily": "{n} conversões/dia",
+    "keep": "arquivos mantidos {n} h",
+    "more": "Ver todos os limites"
+  },
+  "continueWith": {
+    "title": "Continuar com este arquivo",
+    "sub": "Não precisa baixar e enviar de novo.",
+    "errText": "Não foi possível carregar o arquivo. Baixe-o e envie para a próxima ferramenta."
+  },
+  "cookieConsent": {
+    "msg": "Usamos cookies para análises e anúncios para manter este site gratuito.",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "policy": "Privacidade"
   }
 }

@@ -236,5 +236,26 @@
         "text": "Nie. Kompresja działa na obrazy wewnątrz PDF. Tekst pozostaje tekstem, więc jest nadal ostry i można go przeszukiwać."
       }
     ]
+  },
+  "verification": {
+    "title": "Sprawdź wynik",
+    "pass": "Zaliczone: {size} mieści się w limicie {kb} KB",
+    "fail": "Niezaliczone: {size} przekracza limit {kb} KB o {by}",
+    "preview": "Podgląd",
+    "pageOf": "Strona {n} z {total}",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz",
+    "openFull": "Otwórz w pełnym rozmiarze",
+    "fixTitle": "Powyżej limitu? Napraw tutaj",
+    "changeTarget": "Zmień docelowy rozmiar",
+    "customKB": "Własny (KB)",
+    "again": "Skompresuj ponownie",
+    "removePages": "Albo usuń strony",
+    "pickPages": "Zaznacz strony do usunięcia",
+    "removeBtn": "Usuń {n} i skompresuj ponownie",
+    "working": "Ponowna kompresja…",
+    "noOriginal": "Oryginalny plik nie jest już zapisany w tej przeglądarce, więc nie można go tu ponownie skompresować.",
+    "failed": "Nie udało się skompresować ponownie. Spróbuj jeszcze raz.",
+    "uploadAgain": "Wgraj go ponownie"
   }
 }

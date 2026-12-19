@@ -163,5 +163,10 @@
   },
   "seoTitle": "PDF Düzenle: Metni Online Değiştir | SmallPDF.us",
   "seoDescription": "PDF içindeki metni online ve ücretsiz düzenleyin. Bir satıra tıklayın ve tarayıcıda yeniden yazın. Filigran yok, çıktı net ve aranabilir kalır.",
-  "seoKeywords": "pdf düzenle, pdf metnini düzenle, pdf'i online düzenle, pdf'teki metni değiştir, pdf metin düzenleyici, ücretsiz pdf düzenleyici"
+  "seoKeywords": "pdf düzenle, pdf metnini düzenle, pdf'i online düzenle, pdf'teki metni değiştir, pdf metin düzenleyici, ücretsiz pdf düzenleyici",
+  "redactShortcut": {
+    "label": "Hassas bilgiyi kaldır",
+    "tooltip": "Hassas metni Redact PDF ile kalıcı olarak kaldırın. Düzenleme metni yalnızca kapatır, karartma siler.",
+    "confirm": "Redact PDF orijinal dosyayı açar, bu yüzden buradaki düzenlemeler dahil edilmez. Devam edilsin mi?"
+  }
 }

@@ -162,5 +162,15 @@
     "privacyDesc": "Vos fichiers sont chiffrés en SSL 256 bits pendant le transfert et supprimés automatiquement de nos serveurs sous 1 heure. Nous ne lisons pas le contenu de vos documents."
   },
   "seoDescription": "Fusionner des PDF en ligne gratuitement. Combinez plusieurs PDF en un document dans l'ordre voulu, sans filigrane. Glissez, déposez, téléchargez.",
-  "seoSectionTitle": "Pourquoi fusionner des PDF ?"
+  "seoSectionTitle": "Pourquoi fusionner des PDF ?",
+  "mergeStatus": {
+    "filesSelected": "{n} fichiers PDF sélectionnés",
+    "totalSize": "Total : {size} Mo",
+    "errPassword": "« {name} » est protégé par un mot de passe d'ouverture. Supprimez-le d'abord avec notre outil Déverrouiller un PDF, puis fusionnez à nouveau.",
+    "errCorrupt": "Impossible de lire « {name} ». Le fichier est peut-être endommagé : réenregistrez-le ou téléchargez-le à nouveau.",
+    "errGeneric": "La fusion a échoué. Veuillez réessayer dans un instant.",
+    "loading": "Chargement...",
+    "shareTitle": "Mon PDF fusionné",
+    "shareText": "Découvrez mon fichier PDF fusionné"
+  }
 }

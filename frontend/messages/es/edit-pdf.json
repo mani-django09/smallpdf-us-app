@@ -163,5 +163,10 @@
   },
   "seoTitle": "Editar PDF online gratis: cambiar texto | SmallPDF.us",
   "seoDescription": "Editar texto de un PDF online gratis. Haz clic en una línea y reescríbela en el navegador. Sin marca de agua, con resultado nítido y buscable.",
-  "seoKeywords": "editar pdf, editar texto pdf, editar pdf online, cambiar texto en pdf, editor de texto pdf, editor pdf gratis"
+  "seoKeywords": "editar pdf, editar texto pdf, editar pdf online, cambiar texto en pdf, editor de texto pdf, editor pdf gratis",
+  "redactShortcut": {
+    "label": "Quitar información sensible",
+    "tooltip": "Elimina el texto sensible de forma permanente con Redact PDF. Editar solo lo tapa; redactar lo borra.",
+    "confirm": "Redact PDF abre el archivo original, así que tus ediciones aquí no se incluirán. ¿Continuar?"
+  }
 }

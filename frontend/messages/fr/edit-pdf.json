@@ -163,5 +163,10 @@
   },
   "seoTitle": "Modifier PDF : changer le texte en ligne | SmallPDF.us",
   "seoDescription": "Modifier un PDF en ligne gratuitement. Cliquez sur une ligne et retapez-la dans votre navigateur. Sans filigrane, rendu net et consultable.",
-  "seoKeywords": "modifier pdf, modifier texte pdf, modifier pdf en ligne, changer texte pdf, éditeur de texte pdf, éditeur pdf gratuit"
+  "seoKeywords": "modifier pdf, modifier texte pdf, modifier pdf en ligne, changer texte pdf, éditeur de texte pdf, éditeur pdf gratuit",
+  "redactShortcut": {
+    "label": "Supprimer les infos sensibles",
+    "tooltip": "Supprimez définitivement le texte sensible avec Redact PDF. La modification ne fait que le recouvrir, la rédaction le supprime.",
+    "confirm": "Redact PDF ouvre le fichier d'origine : vos modifications ici n'y seront pas incluses. Continuer ?"
+  }
 }

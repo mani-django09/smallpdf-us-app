@@ -13,45 +13,11 @@ import { unlockPdfStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-// Per-file results from the server (error codes → localized text).
-const INLINE_T = {
-  needsPassword: {
-    en: "This PDF needs its open password. Enter it above and try again.",
-    de: "Diese PDF benötigt ihr Öffnungspasswort. Geben Sie es oben ein und versuchen Sie es erneut.",
-    fr: "Ce PDF nécessite son mot de passe d'ouverture. Saisissez-le ci-dessus et réessayez.",
-    es: "Este PDF necesita su contraseña de apertura. Escríbela arriba e inténtalo de nuevo.",
-    it: "Questo PDF richiede la password di apertura. Inseriscila sopra e riprova.",
-    id: "PDF ini memerlukan kata sandi pembuka. Masukkan di atas lalu coba lagi.",
-    pt: "Este PDF precisa da senha de abertura. Digite-a acima e tente novamente.",
-    ja: "このPDFを開くにはパスワードが必要です。上に入力してもう一度お試しください。",
-    vi: "PDF này cần mật khẩu mở tệp. Hãy nhập ở trên rồi thử lại.",
-    hi: "इस PDF को खोलने का पासवर्ड चाहिए। उसे ऊपर डालें और दोबारा कोशिश करें।",
-    ar: "يحتاج ملف PDF هذا إلى كلمة مرور لفتحه. أدخلها أعلاه وحاول مرة أخرى.",
-    tr: "Bu PDF'i açmak için parola gerekiyor. Yukarıya girip tekrar deneyin.",
-    ru: "Для открытия этого PDF нужен пароль. Введите его выше и попробуйте ещё раз.", pl: "Do otwarcia tego pliku PDF potrzebne jest hasło. Wpisz je powyżej i spróbuj ponownie.",
-  },
-  unreadable: {
-    en: "Could not read this PDF. The file may be damaged.",
-    de: "Diese PDF konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt.",
-    fr: "Impossible de lire ce PDF. Le fichier est peut-être endommagé.",
-    es: "No se pudo leer este PDF. Es posible que el archivo esté dañado.",
-    it: "Impossibile leggere questo PDF. Il file potrebbe essere danneggiato.",
-    id: "Tidak dapat membaca PDF ini. File mungkin rusak.",
-    pt: "Não foi possível ler este PDF. O arquivo pode estar danificado.",
-    ja: "このPDFを読み込めませんでした。ファイルが破損している可能性があります。",
-    vi: "Không thể đọc PDF này. Tệp có thể bị hỏng.",
-    hi: "यह PDF पढ़ी नहीं जा सकी। फ़ाइल खराब हो सकती है।",
-    ar: "تعذّرت قراءة ملف PDF هذا. قد يكون الملف تالفاً.",
-    tr: "Bu PDF okunamadı. Dosya hasarlı olabilir.",
-    ru: "Не удалось прочитать этот PDF. Возможно, файл повреждён.", pl: "Nie udało się odczytać tego pliku PDF. Plik może być uszkodzony.",
-  },
-}
-
 export default function PreviewUnlockPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
-  const { t, locale } = useTranslations()
-  const ti = (key) => INLINE_T[key]?.[locale] ?? INLINE_T[key]?.en ?? key
+  const { t } = useTranslations()
+
   const [filesData, setFilesData] = useState([])
   const [unlocking, setUnlocking] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -149,7 +115,7 @@ export default function PreviewUnlockPdf() {
           const fd = filesData.find((x) => x.name === e.filename) || (filesData.length === 1 ? filesData[0] : null)
           if (!fd) continue
           perFile[fd.id] = e.code === "WRONG_PASSWORD" ? t("unlockPdf.previewPasswordErrorMsg")
-            : e.code === "NEEDS_PASSWORD" ? ti("needsPassword") : ti("unreadable")
+            : e.code === "NEEDS_PASSWORD" ? t("unlockPdf.fileErrors.needsPassword") : t("unlockPdf.fileErrors.unreadable")
         }
         if (Object.keys(perFile).length) {
           setErrors(perFile)

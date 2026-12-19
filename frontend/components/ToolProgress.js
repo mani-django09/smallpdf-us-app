@@ -6,7 +6,7 @@ export default function ToolProgress({ progress }) {
   const { t } = useTranslations()
   const { phase = 'preparing', current, total, fraction, loaded } = progress || {}
   const done = progress === 100
-  const label = t('toolProgress.' + (done ? 'complete' : phase))
+  const label = t('toolProgress.' + (done ? 'complete' : phase), { position: current })
   const bytes = phase === 'upload' || phase === 'receiving'
   const counted = current > 0 && total > 0
   const ratio = done ? 1 : bytes && total ? loaded / total : fraction
@@ -21,6 +21,12 @@ export default function ToolProgress({ progress }) {
       </div>
       <progress aria-label={label} max={100} value={percent ?? undefined}
         className="block h-2.5 w-full overflow-hidden rounded-full accent-[#14130F]" />
+      {phase === 'queued' && progress.cancel && (
+        <button type="button" className="mt-2 font-semibold underline"
+          onClick={() => progress.cancel(t('toolProgress.cancelled'))}>
+          {t('toolProgress.cancelQueue')}
+        </button>
+      )}
     </div>
   )
 }

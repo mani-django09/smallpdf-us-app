@@ -163,5 +163,10 @@
   },
   "seoTitle": "Edit PDF Online Free: Change Text in PDF | SmallPDF.us",
   "seoDescription": "Edit text in a PDF online for free. Click any line and retype it in your browser. No watermark, and the output stays sharp and searchable.",
-  "seoKeywords": "edit pdf, edit pdf text, edit pdf online, change text in pdf, pdf text editor, free pdf editor"
+  "seoKeywords": "edit pdf, edit pdf text, edit pdf online, change text in pdf, pdf text editor, free pdf editor",
+  "redactShortcut": {
+    "label": "Remove sensitive info",
+    "tooltip": "Permanently remove sensitive text with Redact PDF. Editing only covers text; redaction deletes it.",
+    "confirm": "Redact PDF opens the original file, so the edits you made here will not be included. Continue?"
+  }
 }

@@ -36,78 +36,11 @@ import SidebarAd from "../../components/SidebarAd"
 
 // Header ad
 
-// Inline translations for strings not yet in JSON files
-const INLINE_T = {
-  shareTitle: {
-    en: "My Merged PDF", ja: "結合したPDF", de: "Meine zusammengefügte PDF",
-    fr: "Mon PDF fusionné", es: "Mi PDF combinado", it: "Il mio PDF unito",
-    id: "PDF gabungan saya", pt: "Meu PDF mesclado",
-    vi: "PDF đã gộp của tôi",
-    hi: "मेरी जोड़ी हुई PDF",
-    ar: "ملف PDF الذي دمجته",
-    tr: "Birleştirdiğim PDF",
-    ru: "Мой объединённый PDF", pl: "Mój połączony PDF",
-  },
-  shareText: {
-    en: "Check out my merged PDF file", ja: "結合したPDFファイルをご覧ください",
-    de: "Schau dir meine zusammengefügte PDF-Datei an",
-    fr: "Découvrez mon fichier PDF fusionné",
-    es: "Mira mi archivo PDF combinado",
-    it: "Guarda il mio file PDF unito",
-    id: "Lihat file PDF gabungan saya",
-    pt: "Veja meu arquivo PDF mesclado",
-    vi: "Xem tệp PDF đã gộp của tôi",
-    hi: "मेरी जोड़ी हुई PDF फ़ाइल देखें",
-    ar: "شاهد ملف PDF الذي دمجته",
-    tr: "Birleştirdiğim PDF dosyasına göz atın",
-    ru: "Посмотрите на мой объединённый PDF-файл", pl: "Zobacz mój połączony plik PDF",
-  },
-  filesSelected: {
-    en: "{n} PDF Files Selected", ja: "{n}個のPDFファイルを選択",
-    de: "{n} PDF-Dateien ausgewählt", fr: "{n} fichiers PDF sélectionnés",
-    es: "{n} archivos PDF seleccionados", it: "{n} file PDF selezionati",
-    id: "{n} file PDF dipilih", pt: "{n} arquivos PDF selecionados",
-    vi: "Đã chọn {n} tệp PDF",
-    hi: "{n} PDF फ़ाइलें चुनी गईं",
-    ar: "تم تحديد {n} ملفات PDF",
-    tr: "{n} PDF dosyası seçildi",
-    ru: "Выбрано PDF-файлов: {n}", pl: "Wybrano plików PDF: {n}",
-  },
-  totalSize: {
-    en: "Total: {size} MB", ja: "合計: {size} MB", de: "Gesamt: {size} MB",
-    fr: "Total : {size} Mo", es: "Total: {size} MB", it: "Totale: {size} MB",
-    id: "Total: {size} MB", pt: "Total: {size} MB",
-    vi: "Tổng: {size} MB",
-    hi: "कुल: {size} MB",
-    ar: "الإجمالي: {size} MB",
-    tr: "Toplam: {size} MB",
-    ru: "Всего: {size} МБ", pl: "Razem: {size} MB",
-  },
-  loading: {
-    en: "Loading...", ja: "読み込み中...", de: "Wird geladen...",
-    fr: "Chargement...", es: "Cargando...", it: "Caricamento...",
-    id: "Memuat...", pt: "Carregando...",
-    vi: "Đang tải...",
-    hi: "लोड हो रहा है...",
-    ar: "جارٍ التحميل...",
-    tr: "Yükleniyor...",
-    ru: "Загрузка...", pl: "Wczytywanie...",
-  },
-}
-
 export default function DownloadMergePDF() {
   const router = useLocalizedRouter()
   const { file } = router.query
-  const { t, locale } = useTranslations()
+  const { t } = useTranslations()
 
-  // Helper: pick the right locale from INLINE_T, fall back to English
-  const ti = (key, replacements = {}) => {
-    let str = INLINE_T[key]?.[locale] ?? INLINE_T[key]?.en ?? key
-    for (const [k, v] of Object.entries(replacements)) {
-      str = str.replace(`{${k}}`, v)
-    }
-    return str
-  }
   const [mergeResult, setMergeResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
@@ -214,8 +147,8 @@ export default function DownloadMergePDF() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: ti('shareTitle'),
-          text: ti('shareText'),
+          title: t('mergePdf.mergeStatus.shareTitle'),
+          text: t('mergePdf.mergeStatus.shareText'),
           url: window.location.href,
         })
       } catch (err) {
@@ -284,10 +217,10 @@ export default function DownloadMergePDF() {
         noIndex={true}
       />
       <style jsx global>{`
-        
+
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
-        
+
         @keyframes checkmark-draw {
           0% { stroke-dashoffset: 24; }
           100% { stroke-dashoffset: 0; }
@@ -323,7 +256,6 @@ export default function DownloadMergePDF() {
           background: #14130F;
         }
       `}</style>
-
 
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">

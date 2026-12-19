@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Usuń",
+    "choose": "Wybierz plik",
+    "drop": "Upuść plik tutaj",
+    "browse": "lub kliknij, aby wybrać · PDF, DOCX, JPG, PNG…",
+    "action": "Co chcesz zrobić?",
+    "unsupported": "Ten typ pliku nie jest obsługiwany"
+  },
+  "tools": {
+    "merge-pdf": "Połącz kilka plików PDF",
+    "split-pdf": "Wyodrębnij strony z PDF",
+    "compress-pdf": "Zmniejsz rozmiar pliku",
+    "pdf-to-word": "Zamień na DOCX",
+    "word-to-pdf": "Zamień DOCX na PDF",
+    "pdf-to-excel": "Tabele do pliku XLSX",
+    "excel-to-pdf": "Zamień XLSX na PDF",
+    "pdf-to-ppt": "Zamień na PowerPoint",
+    "ppt-to-pdf": "PowerPoint na PDF",
+    "pdf-to-jpg": "Wyodrębnij obrazy",
+    "jpg-to-pdf": "Obrazy do PDF",
+    "png-to-pdf": "PNG do formatu PDF",
+    "pdf-to-png": "Eksportuj jako PNG",
+    "compress-image": "Optymalizuj obrazy",
+    "compress-image-to-20kb": "Dokładnie 20 KB",
+    "compress-image-to-50kb": "Dokładnie 50 KB",
+    "compress-image-to-100kb": "Dokładnie 100 KB",
+    "webp-to-png": "Konwersja do WebP",
+    "png-to-webp": "Zamień na WebP",
+    "heic-to-jpg": "Konwertuj zdjęcia z iPhone'a",
+    "heic-to-png": "Konwersja HEIC bez utraty jakości",
+    "unlock-pdf": "Usuń zabezpieczenie hasłem",
+    "rotate-pdf": "Obróć strony PDF",
+    "protect-pdf": "Zabezpiecz PDF hasłem",
+    "redact-pdf": "Trwale zasłoń treść",
+    "ocr-pdf": "Wyciągnij tekst z PDF",
+    "edit-pdf": "Zamaż i wpisz tekst na nowo"
+  },
+  "ctaText": "Wypróbuj za darmo",
+  "badgeText": "Nowość",
+  "featured": {
+    "edit": "Kliknij dowolny tekst w PDF i popraw go od razu na stronie. To prawdziwa edycja tekstu, a nie płaski obrazek.",
+    "redact": "Trwale usuń dane wrażliwe. Nie są tylko zakryte, ale naprawdę znikają z pliku PDF.",
+    "ocr": "Zamień zeskanowany PDF w tekst, który można przeszukiwać i kopiować."
+  },
+  "faqs": [
+    {
+      "question": "Czy z Waszej strony naprawdę można korzystać za darmo?",
+      "answer": "Tak, z każdego narzędzia możesz korzystać za darmo i zacząć od razu, bez płacenia. Plan darmowy ma dzienny limit i limity rozmiaru plików. Jeśli potrzebujesz większych plików, przetwarzania wsadowego albo wersji bez reklam, dostępne są plany Starter i Pro. Plan darmowy utrzymujemy dzięki niewielkiej liczbie reklam."
+    },
+    {
+      "question": "Czy moje pliki są bezpieczne podczas wgrywania?",
+      "answer": "Pliki są wysyłane szyfrowanym połączeniem HTTPS (SSL 256-bit), więc nikt nie przeczyta ich po drodze. W planie darmowym wgrane i przekonwertowane pliki są usuwane automatycznie około godziny po przetworzeniu. W planach płatnych wyniki zostają w sekcji Moje pliki przez 24 lub 48 godzin, żeby można je było pobrać ponownie, a usunąć możesz je też wcześniej. Jeśli konwersja się nie powiedzie, wgrany plik możemy zachować do 24 godzin, żeby znaleźć przyczynę, a potem go usuwamy. Nigdy nie sprzedajemy ani nie udostępniamy Twoich dokumentów."
+    },
+    {
+      "question": "Jakie formaty plików są obsługiwane?",
+      "answer": "Dokumenty: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) i PowerPoint (PPT, PPTX). Obrazy: JPG, PNG i WebP, a także zdjęcia HEIC/HEIF z iPhone'ów. Możesz łączyć, dzielić, kompresować, konwertować, edytować, zaczerniać, rozpoznawać tekst (OCR), obracać, zabezpieczać i odblokowywać pliki PDF oraz kompresować i konwertować obrazy."
+    },
+    {
+      "question": "Czy muszę zakładać konto?",
+      "answer": "Nie, z każdego narzędzia możesz korzystać bez konta. Darmowe konto daje wyższy dzienny limit i historię ostatnich plików, a plany płatne dodają większe pliki i przetwarzanie wsadowe."
+    },
+    {
+      "question": "Czy mogę korzystać z tego na telefonie lub tablecie?",
+      "answer": "Jasne! Cała strona działa płynnie na każdym urządzeniu. Niezależnie od tego, czy masz iPhone'a, telefon z Androidem, iPada, tablet Surface, MacBooka czy komputer z Windowsem, dostaniesz tak samo szybkie i płynne działanie. Wszystko zaprojektowano tak, żeby świetnie działało też na ekranach dotykowych, więc stukanie w przyciski i przeciąganie plików na urządzeniach mobilnych jest naturalne. Nie ma osobnej aplikacji do pobrania ani instalowania. Po prostu otwórz przeglądarkę, wejdź na stronę i zacznij pracę. To naprawdę takie proste."
+    }
+  ],
+  "premFeatures": [
+    "Pliki do 100 MB i przetwarzanie wsadowe",
+    "Zaawansowany OCR dla zeskanowanych dokumentów",
+    "Bez reklam"
+  ],
+  "premIncludes": [
+    "Konwersje bez limitu",
+    "Pliki do 100 MB",
+    "Przetwarzanie wsadowe",
+    "Bez reklam",
+    "Priorytetowe wsparcie"
+  ],
+  "sections": {
+    "h1a": "Darmowe narzędzia PDF online",
+    "h1b": "do codziennych dokumentów",
+    "sub": "Konwertuj, kompresuj, łącz i edytuj pliki PDF w kilka sekund.",
+    "pill1": "Szyfrowanie SSL 256-bit",
+    "pill2": "Błyskawicznie",
+    "pill3": "Usunięcie po 1 godz.",
+    "start": "Zacznij za darmo",
+    "viewAll": "Zobacz wszystkie narzędzia",
+    "statTools": "Narzędzi",
+    "statLang": "Języków",
+    "statPlan": "Plan",
+    "done": "Gotowe, możesz pobierać",
+    "deleted": "Usunięte po 1 godz.",
+    "launched": "Nowość w ofercie",
+    "featH": "Narzędzia, które mogły Ci umknąć",
+    "featSub": "Ta sama darmowa i bezpieczna obróbka plików, tylko z dużo większymi możliwościami.",
+    "allH": "Wszystkie narzędzia PDF",
+    "allSub": "Wszystko, czego potrzebujesz do pracy z plikami PDF",
+    "fmtH": "Pracuj z każdym formatem pliku",
+    "fmtSub": "Swobodnie konwertuj między najpopularniejszymi formatami dokumentów i obrazów",
+    "fmtImages": "Obrazy",
+    "fmtMore": "Więcej",
+    "whyH": "Bez logowania. Jasne limity. Bez ściemy.",
+    "whySub": "To, co inne narzędzia PDF komplikują, u nas po prostu działa.",
+    "why1t": "Szyfrowanie SSL 256-bit",
+    "why1d": "Szyfrowanie 256-bit. Pliki z planu darmowego są usuwane automatycznie około godziny po przetworzeniu.",
+    "why2t": "Szybkie przetwarzanie",
+    "why2d": "Pliki są gotowe w kilka sekund dzięki zoptymalizowanym serwerom.",
+    "why3t": "Zacznij za darmo",
+    "why3d": "Bez ukrytych opłat. Potrzebujesz więcej? Przejdź na Premium.",
+    "secH": "Usuwane automatycznie. Nigdy ich nie udostępniamy ani nie sprzedajemy.",
+    "secP": "Każdy plik jest przesyłany szyfrowanym połączeniem SSL 256-bit i usuwany automatycznie: około godziny po przetworzeniu w planie darmowym albo po 24 do 48 godzin z sekcji Moje pliki w planach płatnych. Jeśli konwersja się nie powiedzie, możemy zachować plik do 24 godzin, żeby znaleźć przyczynę, a potem go usuwamy.",
+    "sec1t": "Szyfrowanie SSL 256-bit",
+    "sec1d": "Twoje pliki są szyfrowane w drodze na nasze serwery i z powrotem",
+    "sec2t": "Automatyczne usunięcie po 1 godzinie",
+    "sec2d": "Pliki z planu darmowego są automatycznie usuwane z naszych serwerów",
+    "sec3t": "Nigdy nie udostępniamy ani nie sprzedajemy",
+    "sec3d": "Twoje dokumenty służą wyłącznie do konwersji, o którą prosisz. Nigdy ich nie sprzedajemy ani nie przekazujemy osobom trzecim",
+    "sec4t": "Ty masz kontrolę",
+    "sec4d": "Korzystaj z narzędzi bez konta i usuwaj pliki z sekcji Moje pliki, kiedy chcesz",
+    "badgeShare": "Bez udostępniania",
+    "builtH": "Dlaczego to zbudowaliśmy",
+    "faqH": "Najczęstsze pytania",
+    "faqSub": "Wszystko, co warto wiedzieć",
+    "premBadge": "Funkcje Premium",
+    "premH": "Potrzebujesz więcej? Zmiana planu zajmuje 60 sekund.",
+    "premBtn": "Wybierz Premium",
+    "premInc": "Co zawiera",
+    "search": "Szukaj narzędzi"
+  },
+  "photoName": "Zdjęcie do wniosku",
+  "photoDesc": "Zmniejsz do 20, 50 lub 100 KB",
+  "groups": {
+    "convert": "Konwertuj",
+    "organize": "Organizuj",
+    "editSecure": "Edycja i ochrona",
+    "images": "Narzędzia obrazu"
+  },
+  "story": [
+    "Pliki PDF zawsze mnie irytowały. Łączenie plików tuż przed terminem, zmniejszanie dokumentu tak, żeby w ogóle przeszedł e-mailem, zamiana PDF na Word bez tego, żeby formatowanie zmieniło się w chaos: raz po raz wpadałem na te same ściany. Każde narzędzie chciało albo pieniędzy, albo konta, albo jednego i drugiego.",
+    "Dlatego to zbudowałem. Żadnych menu schowanych trzy kliknięcia głębiej, żadnych nagłych paywalli, żadnego „załóż konto” tylko po to, żeby zmienić rozmiar obrazka. Chciałem czegoś, co działa tak, jak się tego spodziewasz: otwierasz, korzystasz, wychodzisz. To wszystko.",
+    "Jestem Manikant, programista z New Delhi w Indiach. Każde narzędzie na tej stronie zbudowałem i utrzymuję sam. Jeśli coś nie działa albo brakuje Ci jakiejś funkcji, możesz napisać do mnie bezpośrednio: nie ma zespołu wsparcia, jestem tylko ja."
+  ],
+  "authorLocation": "Nowe Delhi, Indie"
+}

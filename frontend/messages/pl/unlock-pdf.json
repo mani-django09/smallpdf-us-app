@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Odblokowuj tylko pliki PDF, których jesteś właścicielem albo które masz prawo zmieniać."
+  },
+  "fileErrors": {
+    "needsPassword": "Do otwarcia tego pliku PDF potrzebne jest hasło. Wpisz je powyżej i spróbuj ponownie.",
+    "unreadable": "Nie udało się odczytać tego pliku PDF. Plik może być uszkodzony."
   }
 }

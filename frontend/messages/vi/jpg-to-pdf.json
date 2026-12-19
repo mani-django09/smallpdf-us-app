@@ -196,5 +196,8 @@
     "security2": "Tệp tự động bị xóa trong vòng 1 giờ",
     "security3": "Không lưu trữ hay chia sẻ dữ liệu với bên thứ ba",
     "security4": "Tệp tự động bị xóa - quyền riêng tư của bạn được bảo vệ"
+  },
+  "resultLabels": {
+    "defaultFilename": "anh-da-chuyen-doi.pdf"
   }
 }

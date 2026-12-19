@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import SEOHead from "../../components/SEOHead"
+import { useNamespaceMessages } from "../../lib/i18n"
 import { getPageMessages } from "../../lib/i18nLoader"
 import {
   FileText,
@@ -21,282 +22,10 @@ import { pdfToExcelStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-// ── i18n translations ──────────────────────────────────────────────────────────
-const translations = {
-  en: {
-    pageTitle: "Preview & Convert - PDF to Excel | SmallPDF.us",
-    previewHeader: "Convert PDF to Excel",
-    previewChangeFile: "Change File",
-    previewFilesTitle: "PDF Files Ready to Convert",
-    previewFilesSubtitle: "Review your files below",
-    previewSelectAll: "Select all",
-    previewDeselectAll: "Deselect all",
-    previewConvertButton: "Convert {count} PDF{plural} to Excel",
-    previewWaitText: "Please wait while we extract tables from your PDF...",
-    previewConversionDetailsTitle: "Conversion Details",
-    previewInputFormat: "Input Format",
-    previewOutputFormat: "Output Format",
-    previewFilesSelected: "Files Selected",
-    previewTotalSize: "Total Size",
-    previewWhatYouGetTitle: "What You'll Get",
-    previewWhatYouGet1: "Editable Excel spreadsheet",
-    previewWhatYouGet2: "Tables extracted accurately",
-    previewWhatYouGet3: "Formatting preserved",
-    previewWhatYouGet4: "Ready in seconds",
-    previewSecurityTitle: "Your Data is Safe",
-    previewSecurity1: "256-bit SSL encryption",
-    previewSecurity2: "Files auto-deleted in 1 hour",
-    previewSecurity3: "No data stored permanently",
-    previewSecurity4: "Never shared or sold",
-    previewStage1: "Preparing PDF files...",
-    previewStage2: "Analyzing PDF structure...",
-    previewStage3: "Detecting tables...",
-    previewStage4: "Extracting data...",
-    previewStage5: "Converting to Excel format...",
-    previewStage6: "Generating spreadsheet...",
-    previewStage7: "Finalizing...",
-    previewStageComplete: "Complete!",
-    previewLoadingText: "Loading files...",
-    previewRemoveFile: "Remove file",
-    conversionFailedAlert: "Conversion failed: ",
-    conversionErrorAlert: "Failed to convert files: ",
-  },
-  ja: {
-    pageTitle: "プレビューと変換 - PDFからExcel | SmallPDF.us",
-    previewHeader: "PDFをExcelに変換",
-    previewChangeFile: "ファイルを変更",
-    previewFilesTitle: "変換準備完了のPDFファイル",
-    previewFilesSubtitle: "以下のファイルを確認してください",
-    previewSelectAll: "すべて選択",
-    previewDeselectAll: "選択を解除",
-    previewConvertButton: "{count}件のPDFをExcelに変換",
-    previewWaitText: "PDFから表を抽出中です。しばらくお待ちください...",
-    previewConversionDetailsTitle: "変換の詳細",
-    previewInputFormat: "入力形式",
-    previewOutputFormat: "出力形式",
-    previewFilesSelected: "選択ファイル数",
-    previewTotalSize: "合計サイズ",
-    previewWhatYouGetTitle: "提供される機能",
-    previewWhatYouGet1: "編集可能なExcelスプレッドシート",
-    previewWhatYouGet2: "高精度な表の抽出",
-    previewWhatYouGet3: "書式を保持",
-    previewWhatYouGet4: "数秒で完了",
-    previewSecurityTitle: "データは安全です",
-    previewSecurity1: "256ビットSSL暗号化",
-    previewSecurity2: "ファイルは1時間後に自動削除",
-    previewSecurity3: "データは永続的に保存されません",
-    previewSecurity4: "共有も販売もしません",
-    previewStage1: "PDFファイルを準備中...",
-    previewStage2: "PDF構造を解析中...",
-    previewStage3: "表を検出中...",
-    previewStage4: "データを抽出中...",
-    previewStage5: "Excel形式に変換中...",
-    previewStage6: "スプレッドシートを生成中...",
-    previewStage7: "最終処理中...",
-    previewStageComplete: "完了！",
-    previewLoadingText: "ファイルを読み込み中...",
-    previewRemoveFile: "ファイルを削除",
-    conversionFailedAlert: "変換に失敗しました: ",
-    conversionErrorAlert: "ファイルの変換に失敗しました: ",
-  },
-  fr: {
-    pageTitle: "Aperçu et conversion – PDF en Excel | SmallPDF.us",
-    previewHeader: "Convertir PDF en Excel",
-    previewChangeFile: "Changer de fichier",
-    previewFilesTitle: "Fichiers PDF prêts à convertir",
-    previewFilesSubtitle: "Vérifiez vos fichiers ci-dessous",
-    previewSelectAll: "Tout sélectionner",
-    previewDeselectAll: "Désélectionner tout",
-    previewConvertButton: "Convertir {count} PDF en Excel",
-    previewWaitText: "Veuillez patienter pendant l’extraction des tableaux de votre PDF...",
-    previewConversionDetailsTitle: "Détails de la conversion",
-    previewInputFormat: "Format d’entrée",
-    previewOutputFormat: "Format de sortie",
-    previewFilesSelected: "Fichiers sélectionnés",
-    previewTotalSize: "Taille totale",
-    previewWhatYouGetTitle: "Ce que vous obtiendrez",
-    previewWhatYouGet1: "Feuille de calcul Excel modifiable",
-    previewWhatYouGet2: "Tableaux extraits avec précision",
-    previewWhatYouGet3: "Mise en forme préservée",
-    previewWhatYouGet4: "Prêt en quelques secondes",
-    previewSecurityTitle: "Vos données sont sécurisées",
-    previewSecurity1: "Chiffrement SSL 256 bits",
-    previewSecurity2: "Fichiers supprimés automatiquement en 1 heure",
-    previewSecurity3: "Aucune donnée stockée de façon permanente",
-    previewSecurity4: "Jamais partagés ni vendus",
-    previewStage1: "Préparation des fichiers PDF...",
-    previewStage2: "Analyse de la structure PDF...",
-    previewStage3: "Détection des tableaux...",
-    previewStage4: "Extraction des données...",
-    previewStage5: "Conversion au format Excel...",
-    previewStage6: "Génération de la feuille de calcul...",
-    previewStage7: "Finalisation...",
-    previewStageComplete: "Terminé !",
-    previewLoadingText: "Chargement des fichiers...",
-    previewRemoveFile: "Supprimer le fichier",
-    conversionFailedAlert: "Échec de la conversion : ",
-    conversionErrorAlert: "Échec de la conversion des fichiers : ",
-  },
-  es: {
-    pageTitle: "Vista previa y conversión – PDF a Excel | SmallPDF.us",
-    previewHeader: "Convertir PDF a Excel",
-    previewChangeFile: "Cambiar archivo",
-    previewFilesTitle: "Archivos PDF listos para convertir",
-    previewFilesSubtitle: "Revisa tus archivos a continuación",
-    previewSelectAll: "Seleccionar todo",
-    previewDeselectAll: "Deseleccionar todo",
-    previewConvertButton: "Convertir {count} PDF a Excel",
-    previewWaitText: "Por favor espera mientras extraemos las tablas de tu PDF...",
-    previewConversionDetailsTitle: "Detalles de la conversión",
-    previewInputFormat: "Formato de entrada",
-    previewOutputFormat: "Formato de salida",
-    previewFilesSelected: "Archivos seleccionados",
-    previewTotalSize: "Tamaño total",
-    previewWhatYouGetTitle: "Lo que obtendrás",
-    previewWhatYouGet1: "Hoja de cálculo Excel editable",
-    previewWhatYouGet2: "Tablas extraídas con precisión",
-    previewWhatYouGet3: "Formato preservado",
-    previewWhatYouGet4: "Listo en segundos",
-    previewSecurityTitle: "Tus datos están seguros",
-    previewSecurity1: "Cifrado SSL de 256 bits",
-    previewSecurity2: "Archivos eliminados automáticamente en 1 hora",
-    previewSecurity3: "Sin almacenamiento permanente de datos",
-    previewSecurity4: "Nunca compartidos ni vendidos",
-    previewStage1: "Preparando archivos PDF...",
-    previewStage2: "Analizando estructura del PDF...",
-    previewStage3: "Detectando tablas...",
-    previewStage4: "Extrayendo datos...",
-    previewStage5: "Convirtiendo a formato Excel...",
-    previewStage6: "Generando hoja de cálculo...",
-    previewStage7: "Finalizando...",
-    previewStageComplete: "¡Completado!",
-    previewLoadingText: "Cargando archivos...",
-    previewRemoveFile: "Eliminar archivo",
-    conversionFailedAlert: "Error en la conversión: ",
-    conversionErrorAlert: "Error al convertir los archivos: ",
-  },
-  de: {
-    pageTitle: "Vorschau & Konvertierung – PDF in Excel | SmallPDF.us",
-    previewHeader: "PDF in Excel konvertieren",
-    previewChangeFile: "Datei ändern",
-    previewFilesTitle: "PDF-Dateien bereit zur Konvertierung",
-    previewFilesSubtitle: "Überprüfen Sie Ihre Dateien unten",
-    previewSelectAll: "Alle auswählen",
-    previewDeselectAll: "Auswahl aufheben",
-    previewConvertButton: "{count} PDF(s) in Excel konvertieren",
-    previewWaitText: "Bitte warten, während wir Tabellen aus Ihrer PDF extrahieren...",
-    previewConversionDetailsTitle: "Konvertierungsdetails",
-    previewInputFormat: "Eingabeformat",
-    previewOutputFormat: "Ausgabeformat",
-    previewFilesSelected: "Ausgewählte Dateien",
-    previewTotalSize: "Gesamtgröße",
-    previewWhatYouGetTitle: "Was Sie erhalten",
-    previewWhatYouGet1: "Bearbeitbare Excel-Tabelle",
-    previewWhatYouGet2: "Tabellen präzise extrahiert",
-    previewWhatYouGet3: "Formatierung erhalten",
-    previewWhatYouGet4: "In Sekunden fertig",
-    previewSecurityTitle: "Ihre Daten sind sicher",
-    previewSecurity1: "256-Bit-SSL-Verschlüsselung",
-    previewSecurity2: "Dateien werden nach 1 Stunde automatisch gelöscht",
-    previewSecurity3: "Keine dauerhafte Datenspeicherung",
-    previewSecurity4: "Nie geteilt oder verkauft",
-    previewStage1: "PDF-Dateien werden vorbereitet...",
-    previewStage2: "PDF-Struktur wird analysiert...",
-    previewStage3: "Tabellen werden erkannt...",
-    previewStage4: "Daten werden extrahiert...",
-    previewStage5: "In Excel-Format wird konvertiert...",
-    previewStage6: "Tabellenkalkulation wird generiert...",
-    previewStage7: "Wird abgeschlossen...",
-    previewStageComplete: "Abgeschlossen!",
-    previewLoadingText: "Dateien werden geladen...",
-    previewRemoveFile: "Datei entfernen",
-    conversionFailedAlert: "Konvertierung fehlgeschlagen: ",
-    conversionErrorAlert: "Fehler beim Konvertieren der Dateien: ",
-  },
-  it: {
-    pageTitle: "Anteprima e converti - Da PDF a Excel | SmallPDF.us",
-    previewHeader: "Converti PDF in Excel",
-    previewChangeFile: "Cambia file",
-    previewFilesTitle: "File PDF pronti per la conversione",
-    previewFilesSubtitle: "Controlla i tuoi file qui sotto",
-    previewSelectAll: "Seleziona tutto",
-    previewDeselectAll: "Deseleziona tutto",
-    previewConvertButton: "Converti {count} PDF in Excel",
-    previewWaitText: "Attendere mentre estraiamo le tabelle dal tuo PDF...",
-    previewConversionDetailsTitle: "Dettagli della conversione",
-    previewInputFormat: "Formato di input",
-    previewOutputFormat: "Formato di output",
-    previewFilesSelected: "File selezionati",
-    previewTotalSize: "Dimensione totale",
-    previewWhatYouGetTitle: "Cosa otterrai",
-    previewWhatYouGet1: "Foglio Excel modificabile",
-    previewWhatYouGet2: "Tabelle estratte con precisione",
-    previewWhatYouGet3: "Formattazione preservata",
-    previewWhatYouGet4: "Pronto in pochi secondi",
-    previewSecurityTitle: "I tuoi dati sono al sicuro",
-    previewSecurity1: "Crittografia SSL a 256 bit",
-    previewSecurity2: "File eliminati automaticamente in 1 ora",
-    previewSecurity3: "Nessun dato archiviato in modo permanente",
-    previewSecurity4: "Mai condivisi o venduti",
-    previewStage1: "Preparazione dei file PDF...",
-    previewStage2: "Analisi della struttura PDF...",
-    previewStage3: "Rilevamento delle tabelle...",
-    previewStage4: "Estrazione dei dati...",
-    previewStage5: "Conversione in formato Excel...",
-    previewStage6: "Generazione del foglio di calcolo...",
-    previewStage7: "Finalizzazione...",
-    previewStageComplete: "Completato!",
-    previewLoadingText: "Caricamento file...",
-    previewRemoveFile: "Rimuovi file",
-    conversionFailedAlert: "Conversione fallita: ",
-    conversionErrorAlert: "Errore durante la conversione dei file: ",
-  },
-  id: {
-    pageTitle: "Pratinjau & Konversi - PDF ke Excel | SmallPDF.us",
-    previewHeader: "Konversi PDF ke Excel",
-    previewChangeFile: "Ganti File",
-    previewFilesTitle: "File PDF Siap Dikonversi",
-    previewFilesSubtitle: "Tinjau file Anda di bawah ini",
-    previewSelectAll: "Pilih semua",
-    previewDeselectAll: "Batalkan semua pilihan",
-    previewConvertButton: "Konversi {count} PDF ke Excel",
-    previewWaitText: "Harap tunggu sementara kami mengekstrak tabel dari PDF Anda...",
-    previewConversionDetailsTitle: "Detail Konversi",
-    previewInputFormat: "Format Input",
-    previewOutputFormat: "Format Output",
-    previewFilesSelected: "File Dipilih",
-    previewTotalSize: "Total Ukuran",
-    previewWhatYouGetTitle: "Yang Akan Anda Dapatkan",
-    previewWhatYouGet1: "Spreadsheet Excel yang dapat diedit",
-    previewWhatYouGet2: "Tabel diekstrak dengan akurat",
-    previewWhatYouGet3: "Format dipertahankan",
-    previewWhatYouGet4: "Siap dalam hitungan detik",
-    previewSecurityTitle: "Data Anda Aman",
-    previewSecurity1: "Enkripsi SSL 256-bit",
-    previewSecurity2: "File dihapus otomatis dalam 1 jam",
-    previewSecurity3: "Tidak ada data yang disimpan secara permanen",
-    previewSecurity4: "Tidak pernah dibagikan atau dijual",
-    previewStage1: "Menyiapkan file PDF...",
-    previewStage2: "Menganalisis struktur PDF...",
-    previewStage3: "Mendeteksi tabel...",
-    previewStage4: "Mengekstrak data...",
-    previewStage5: "Mengkonversi ke format Excel...",
-    previewStage6: "Membuat spreadsheet...",
-    previewStage7: "Menyelesaikan...",
-    previewStageComplete: "Selesai!",
-    previewLoadingText: "Memuat file...",
-    previewRemoveFile: "Hapus file",
-    conversionFailedAlert: "Konversi gagal: ",
-    conversionErrorAlert: "Gagal mengkonversi file: ",
-  },
-}
-// ──────────────────────────────────────────────────────────────────────────────
-
 export default function PreviewPdfToExcel() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
-  const { locale } = router
-  const t = translations[locale] || translations.en
+  const t = useNamespaceMessages("pdfToExcel")
 
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
@@ -406,7 +135,7 @@ export default function PreviewPdfToExcel() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t.pageTitle} noIndex={true} />
+        <SEOHead title={t.previewPageTitle} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
@@ -422,10 +151,10 @@ export default function PreviewPdfToExcel() {
   }
 
   return (
-    <Layout title={t.pageTitle}>
+    <Layout title={t.previewPageTitle}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex=true — preview is a transient post-upload page with no static content for search engines */}
-      <SEOHead title={t.pageTitle} noIndex={true} />
+      <SEOHead title={t.previewPageTitle} noIndex={true} />
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Manrope', sans-serif; }
@@ -605,13 +334,9 @@ export default function PreviewPdfToExcel() {
   )
 }
 
-// Layout renders nav/login/etc via t('nav.*') / t('layout.*') — those live in
-// common.json, which getPageMessages always loads regardless of the namespace
-// list. Without this, TranslationsProvider gets messages=undefined and every
-// t() call on this page falls back to printing the raw key (e.g. "nav.pricing").
 export async function getStaticProps({ locale }) {
   return {
-    props: { messages: getPageMessages(locale, []) },
+    props: { messages: getPageMessages(locale, ["pdfToExcel"]) },
     revalidate: 86400,
   }
 }

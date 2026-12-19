@@ -227,14 +227,21 @@ function dailyConversionLimiter() {
         // Refund the slot if the conversion fails (4xx/5xx): a guest whose photo
         // couldn't be read three times in a row used to be locked out for the day
         // without ever getting a file.
-        res.on('finish', () => {
-          if (res.statusCode < 400 || res.statusCode === 429) return
-          for (const id of idents) {
+        // Queued clients may disconnect without emitting finish. Refund at
+        // most once, and never decrement a new day's counter.
+        let refunded = false
+        req.refundConversion = () => {
+          if (refunded) return
+          refunded = true
+          for (const [i, id] of idents.entries()) {
             dbRun(
-              'UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE bucket = ? AND ident = ?',
-              [DAILY_CONV_BUCKET, id]
+              'UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE bucket = ? AND ident = ? AND expires_at = ?',
+              [DAILY_CONV_BUCKET, id, checks[i].resetTime.getTime()]
             ).catch(() => {})
           }
+        }
+        res.on('finish', () => {
+          if (res.statusCode >= 400 && res.statusCode !== 429) req.refundConversion()
         })
         return next()
       }

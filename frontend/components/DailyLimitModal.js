@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { USD_PRICES_ID, IDR_PRICES, rupiahEstimate } from "../lib/indonesiaPricing"
 import { Zap, Clock, ArrowRight, X, Flame, PlayCircle, CheckCircle2, Loader2 } from "lucide-react"
 import { useTranslations } from "../lib/i18n"
 import { track } from "../lib/funnel"
@@ -18,7 +19,11 @@ import { showRewardedAd } from "../lib/rewardedAd"
 // shown here is the price the pricing page's checkout will charge.
 const STARTER_PRICE = {
   india:     { main: "₹399",  perDay: "₹13" },
-  indonesia: { main: "$5",    local: "≈ Rp 79.000", perDay: "Rp 2.600" },
+  indonesia: {
+    main: "$" + USD_PRICES_ID.starter.monthly,
+    local: rupiahEstimate(IDR_PRICES.starter.monthly),
+    perDay: "Rp " + Math.round(IDR_PRICES.starter.monthly / 30).toLocaleString("id-ID"),
+  },
   default:   { main: "$9",    perDay: "$0.30" },
 }
 

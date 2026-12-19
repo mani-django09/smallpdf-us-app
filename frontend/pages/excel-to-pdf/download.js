@@ -33,76 +33,12 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 import { printBlob, printFile } from "../../lib/fileActions"
 
-// Inline translations for strings not yet in JSON files
 // Covers all 8 supported locales — no new JSON keys needed
-const INLINE_T = {
-  pdfDocument: {
-    en: "PDF Document", ja: "PDF ドキュメント", de: "PDF-Dokument",
-    fr: "Document PDF", es: "Documento PDF", it: "Documento PDF",
-    id: "Dokumen PDF", pt: "Documento PDF",
-    vi: "Tài liệu PDF",
-    hi: "PDF दस्तावेज़",
-    ar: "مستند PDF",
-    tr: "PDF Belgesi",
-    ru: "PDF-документ", pl: "Dokument PDF",
-  },
-  conversionPreservedNote: {
-    en: "Excel file successfully converted to PDF. Formatting, charts, and data fully preserved.",
-    ja: "ExcelファイルがPDFに正常に変換されました。書式・グラフ・データが完全に保持されています。",
-    de: "Excel-Datei erfolgreich in PDF konvertiert. Formatierung, Diagramme und Daten vollständig erhalten.",
-    fr: "Fichier Excel converti en PDF avec succès. Mise en forme, graphiques et données entièrement préservés.",
-    es: "Archivo Excel convertido a PDF exitosamente. Formato, gráficos y datos totalmente conservados.",
-    it: "File Excel convertito in PDF con successo. Formattazione, grafici e dati completamente conservati.",
-    id: "File Excel berhasil dikonversi ke PDF. Format, grafik, dan data sepenuhnya terjaga.",
-    pt: "Arquivo Excel convertido para PDF com sucesso. Formatação, gráficos e dados totalmente preservados.",
-    vi: "Đã chuyển tệp Excel sang PDF thành công. Định dạng, biểu đồ và dữ liệu được giữ nguyên hoàn toàn.",
-    hi: "Excel फ़ाइल सफलतापूर्वक PDF में बदल गई। फ़ॉर्मेटिंग, चार्ट और डेटा पूरी तरह सुरक्षित हैं।",
-    ar: "تم تحويل ملف Excel إلى PDF بنجاح. التنسيق والمخططات والبيانات محفوظة بالكامل.",
-    tr: "Excel dosyası başarıyla PDF'e dönüştürüldü. Biçimlendirme, grafikler ve veriler tamamen korundu.",
-    ru: "Файл Excel успешно конвертирован в PDF. Оформление, диаграммы и данные сохранены полностью.", pl: "Plik Excel został przekonwertowany na PDF. Formatowanie, wykresy i dane zostały w pełni zachowane.",
-  },
-  loadResultError: {
-    en: "Failed to load conversion result", ja: "変換結果の読み込みに失敗しました",
-    de: "Konvertierungsergebnis konnte nicht geladen werden",
-    fr: "Échec du chargement du résultat de conversion",
-    es: "Error al cargar el resultado de conversión",
-    it: "Impossibile caricare il risultato della conversione",
-    id: "Gagal memuat hasil konversi", pt: "Falha ao carregar resultado da conversão",
-    vi: "Không tải được kết quả chuyển đổi",
-    hi: "कन्वर्ज़न का नतीजा लोड नहीं हो सका",
-    ar: "تعذّر تحميل نتيجة التحويل",
-    tr: "Dönüştürme sonucu yüklenemedi",
-    ru: "Не удалось загрузить результат конвертации", pl: "Nie udało się wczytać wyniku konwersji",
-  },
-  downloadUrlNotFound: {
-    en: "Download URL not found", ja: "ダウンロードURLが見つかりません",
-    de: "Download-URL nicht gefunden", fr: "URL de téléchargement introuvable",
-    es: "URL de descarga no encontrada", it: "URL di download non trovato",
-    id: "URL unduhan tidak ditemukan", pt: "URL de download não encontrado",
-    vi: "Không tìm thấy URL tải xuống",
-    hi: "डाउनलोड URL नहीं मिला",
-    ar: "لم يُعثر على رابط التنزيل",
-    tr: "İndirme bağlantısı bulunamadı",
-    ru: "Ссылка для скачивания не найдена", pl: "Nie znaleziono adresu do pobrania",
-  },
-  downloadFailedPrefix: {
-    en: "Download failed: ", ja: "ダウンロード失敗: ", de: "Download fehlgeschlagen: ",
-    fr: "Échec du téléchargement : ", es: "Descarga fallida: ", it: "Download fallito: ",
-    id: "Unduhan gagal: ", pt: "Download falhou: ",
-    vi: "Tải xuống thất bại: ",
-    hi: "डाउनलोड विफल: ",
-    ar: "فشل التنزيل: ",
-    tr: "İndirme başarısız oldu: ",
-    ru: "Не удалось скачать: ", pl: "Pobieranie nie powiodło się: ",
-  },
-}
 
 export default function DownloadExcelToPDF() {
   const router = useLocalizedRouter()
-  const { t, locale } = useTranslations()
+  const { t } = useTranslations()
 
-  // Helper: pick the right locale from INLINE_T, fall back to English
-  const ti = (key) => INLINE_T[key]?.[locale] ?? INLINE_T[key]?.en ?? key
   const { user } = useAuth()
   const isIndia = useIsIndia()
   const [mounted, setMounted] = useState(false)
@@ -133,7 +69,7 @@ export default function DownloadExcelToPDF() {
         setResult(parsed)
       } catch (err) {
         console.error("Error parsing result:", err)
-        setError(ti("loadResultError"))
+        setError(t("excelToPdf.resultLabels.loadResultError"))
       }
     } else {
       router.push("/excel-to-pdf")
@@ -142,7 +78,7 @@ export default function DownloadExcelToPDF() {
 
   const handleDownload = async () => {
     if (!result || !result.downloadUrl) {
-      setError(ti("downloadUrlNotFound"))
+      setError(t("excelToPdf.resultLabels.downloadUrlNotFound"))
       return
     }
 
@@ -201,7 +137,7 @@ export default function DownloadExcelToPDF() {
     } catch (err) {
       console.error("Download error:", err)
       setError(
-        `${ti("downloadFailedPrefix")}${err.message}`
+        `${t("excelToPdf.resultLabels.downloadFailedPrefix")}${err.message}`
       )
     } finally {
       setDownloading(false)
@@ -317,7 +253,6 @@ export default function DownloadExcelToPDF() {
         </div>
       </div>
 
-
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
@@ -365,7 +300,7 @@ export default function DownloadExcelToPDF() {
                   <div className="flex items-center gap-3 text-sm text-slate-400 mt-1">
                     <span>{formatFileSize(result.fileSize)}</span>
                     <span className="w-1 h-1 bg-slate-500 rounded-full"></span>
-                    <span>{ti("pdfDocument")}</span>
+                    <span>{t("excelToPdf.resultLabels.pdfDocument")}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-[#0F8F4F]/20 px-3 py-1.5 rounded-full">
@@ -386,7 +321,7 @@ export default function DownloadExcelToPDF() {
                       {result.originalName}
                     </p>
                     <p className=" text-xs text-[#0F8F4F] mt-1">
-                      {ti("conversionPreservedNote")}
+                      {t("excelToPdf.resultLabels.conversionPreservedNote")}
                     </p>
                   </div>
                 </div>

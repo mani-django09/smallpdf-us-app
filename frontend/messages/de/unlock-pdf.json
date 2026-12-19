@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Entsperren Sie nur PDFs, die Ihnen gehören oder die Sie ändern dürfen."
+  },
+  "fileErrors": {
+    "needsPassword": "Diese PDF benötigt ihr Öffnungspasswort. Geben Sie es oben ein und versuchen Sie es erneut.",
+    "unreadable": "Diese PDF konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt."
   }
 }

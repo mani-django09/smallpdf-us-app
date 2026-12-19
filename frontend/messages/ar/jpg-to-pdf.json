@@ -196,5 +196,8 @@
     "security2": "تُحذف الملفات تلقائياً خلال ساعة",
     "security3": "لا تُخزَّن بيانات ولا تُشارك مع أطراف ثالثة",
     "security4": "حذف تلقائي للملفات - خصوصيتك محمية"
+  },
+  "resultLabels": {
+    "defaultFilename": "converted-images.pdf"
   }
 }

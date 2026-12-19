@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Vị trí trong hàng đợi: {position}",
+    "cancelQueue": "Rời hàng đợi",
+    "cancelled": "Đã xóa yêu cầu khỏi hàng đợi.",
     "preparing": "Đang chuẩn bị tệp",
     "upload": "Đang tải lên",
     "checking": "Đang kiểm tra tệp",
@@ -327,5 +330,33 @@
     "errTooMany": "Bạn có thể gửi tối đa {max} ảnh mỗi lần.",
     "errBadType": "Chỉ gửi được ảnh (JPG, PNG, WEBP, HEIC).",
     "errFailed": "Gửi thất bại. Kiểm tra kết nối mạng và thử lại."
+  },
+  "billingActions": {
+    "subscription": "Đăng ký",
+    "manage": "Quản lý hoặc hủy đăng ký",
+    "updatePayment": "Cập nhật phương thức thanh toán",
+    "invoices": "Hóa đơn & thanh toán"
+  },
+  "planNote": {
+    "total": "Tối đa {n} MB tổng cộng",
+    "perFile": "Tối đa {n} MB mỗi tệp",
+    "files": "tối đa {n} tệp",
+    "one": "1 tệp mỗi lần",
+    "any": "không giới hạn số tệp",
+    "pages": "tối đa {n} trang",
+    "daily": "{n} lượt chuyển đổi/ngày",
+    "keep": "tệp lưu {n} giờ",
+    "more": "Xem tất cả giới hạn"
+  },
+  "continueWith": {
+    "title": "Tiếp tục với tệp này",
+    "sub": "Không cần tải xuống rồi tải lên lại.",
+    "errText": "Không thể tải tệp. Vui lòng tải xuống và tải lên công cụ tiếp theo."
+  },
+  "cookieConsent": {
+    "msg": "Chúng tôi dùng cookie cho phân tích và quảng cáo để giữ trang web này miễn phí.",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối",
+    "policy": "Quyền riêng tư"
   }
 }

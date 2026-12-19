@@ -159,5 +159,12 @@
     "complete": "Chuyển đổi hoàn tất!",
     "progressSuffix": "hoàn tất",
     "failed": "Chuyển đổi thất bại"
+  },
+  "resultLabels": {
+    "pdfDocument": "Tài liệu PDF",
+    "conversionPreservedNote": "Đã chuyển tệp Excel sang PDF thành công. Định dạng, biểu đồ và dữ liệu được giữ nguyên hoàn toàn.",
+    "loadResultError": "Không tải được kết quả chuyển đổi",
+    "downloadUrlNotFound": "Không tìm thấy URL tải xuống",
+    "downloadFailedPrefix": "Tải xuống thất bại: "
   }
 }

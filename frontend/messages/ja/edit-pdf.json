@@ -163,5 +163,10 @@
   },
   "seoTitle": "PDF編集：文字を書き換え | SmallPDF.us",
   "seoDescription": "PDFのテキストを無料でオンライン編集。行をクリックしてブラウザ上で書き換え。透かしなし、鮮明で検索可能なまま。",
-  "seoKeywords": "pdf 編集, pdf テキスト編集, pdf オンライン編集, pdf 文字 変更, pdf テキストエディタ, 無料 pdf エディタ"
+  "seoKeywords": "pdf 編集, pdf テキスト編集, pdf オンライン編集, pdf 文字 変更, pdf テキストエディタ, 無料 pdf エディタ",
+  "redactShortcut": {
+    "label": "機密情報を削除",
+    "tooltip": "Redact PDFで機密テキストを完全に削除します。編集は文字を覆うだけですが、墨消しは削除します。",
+    "confirm": "Redact PDFは元のファイルを開くため、ここでの編集は反映されません。続行しますか？"
+  }
 }

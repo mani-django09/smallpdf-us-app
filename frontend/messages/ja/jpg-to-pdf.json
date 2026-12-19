@@ -196,5 +196,8 @@
     "security2": "ファイルは1時間以内に自動削除",
     "security3": "データの保存・第三者への提供は一切なし",
     "security4": "アカウント不要 - 完全な匿名性"
+  },
+  "resultLabels": {
+    "defaultFilename": "変換済み画像.pdf"
   }
 }

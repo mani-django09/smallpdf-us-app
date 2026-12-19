@@ -163,5 +163,10 @@
   },
   "seoTitle": "Edit PDF Online Gratis: Ubah Teks | SmallPDF.us",
   "seoDescription": "Edit teks PDF online gratis. Klik satu baris dan ketik ulang di browser. Tanpa watermark, hasil tetap tajam dan bisa dicari.",
-  "seoKeywords": "edit pdf, edit teks pdf, edit pdf online, ubah teks di pdf, editor teks pdf, editor pdf gratis"
+  "seoKeywords": "edit pdf, edit teks pdf, edit pdf online, ubah teks di pdf, editor teks pdf, editor pdf gratis",
+  "redactShortcut": {
+    "label": "Hapus info sensitif",
+    "tooltip": "Hapus teks sensitif secara permanen dengan Redact PDF. Edit hanya menutupi teks, redaksi menghapusnya.",
+    "confirm": "Redact PDF membuka file asli, sehingga hasil edit di sini tidak ikut. Lanjutkan?"
+  }
 }

@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Sıradaki yeriniz: {position}",
+    "cancelQueue": "Sıradan çık",
+    "cancelled": "İsteğiniz sıradan çıkarıldı.",
     "preparing": "Dosyalar hazırlanıyor",
     "upload": "Yükleniyor",
     "checking": "Dosyalar kontrol ediliyor",
@@ -327,5 +330,33 @@
     "errTooMany": "Tek seferde en fazla {max} fotoğraf gönderebilirsiniz.",
     "errBadType": "Yalnızca fotoğraflar (JPG, PNG, WEBP, HEIC) gönderilebilir.",
     "errFailed": "Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "billingActions": {
+    "subscription": "Abonelik",
+    "manage": "Aboneliği yönet veya iptal et",
+    "updatePayment": "Ödeme yöntemini güncelle",
+    "invoices": "Faturalar ve faturalama"
+  },
+  "planNote": {
+    "total": "Toplam {n} MB’a kadar",
+    "perFile": "Dosya başına {n} MB’a kadar",
+    "files": "{n} dosyaya kadar",
+    "one": "Tek seferde 1 dosya",
+    "any": "sınırsız dosya sayısı",
+    "pages": "en fazla {n} sayfa",
+    "daily": "günde {n} dönüşüm",
+    "keep": "dosyalar {n} saat saklanır",
+    "more": "Tüm limitleri gör"
+  },
+  "continueWith": {
+    "title": "Bu dosyayla devam edin",
+    "sub": "İndirip yeniden yüklemenize gerek yok.",
+    "errText": "Dosya yüklenemedi. Lütfen indirip sonraki araca yükleyin."
+  },
+  "cookieConsent": {
+    "msg": "Bu siteyi ücretsiz tutmak için analiz ve reklam çerezleri kullanıyoruz.",
+    "accept": "Kabul et",
+    "decline": "Reddet",
+    "policy": "Gizlilik"
   }
 }

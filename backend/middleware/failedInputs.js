@@ -36,16 +36,26 @@ function uploadedFiles(req) {
   return req.file ? [req.file] : []
 }
 
-function track(req, res) {
+function track(req, res, metadataOnly = false) {
+  const { optionsFor, identifyRetry, reason } = require('./failureHistory')
+  const retry = identifyRetry(req)
+  if (retry) {
+    res.once('finish', () => Object.assign(retry, req.failureInfo))
+    return
+  }
   const files = uploadedFiles(req).filter((f) => f && f.path)
   if (!files.length) return
   ensureDirs()
   const held = []
-  for (const f of files) {
+  for (const [index, f] of files.entries()) {
+    if (metadataOnly) {
+      held.push({ index, originalname: f.originalname, size: f.size })
+      continue
+    }
     const link = path.join(PENDING, crypto.randomBytes(8).toString('hex') + '-' + path.basename(f.path))
     try {
       try { fs.linkSync(f.path, link) } catch (_) { fs.copyFileSync(f.path, link) }
-      held.push({ link, originalname: f.originalname, size: f.size })
+      held.push({ index, link, originalname: f.originalname, size: f.size, mime: f.mimetype })
     } catch (_) { /* never let diagnostics break an upload */ }
   }
   if (!held.length) return
@@ -70,24 +80,37 @@ function track(req, res) {
     settled = true
     const status = res.statusCode
     const ms = Date.now() - started
-    const failed = aborted ? ms >= ABORT_MIN_MS : status >= 400 && !IGNORED_STATUS.has(status)
+    const partial = status < 400 && req.failureInfo?.partial
+    const failed = aborted ? ms >= ABORT_MIN_MS : partial || status >= 400 && !IGNORED_STATUS.has(status)
     try {
-      if (!failed) {
-        for (const h of held) try { fs.unlinkSync(h.link) } catch (_) {}
+      if (!failed || req.queueDiscarded) {
+        for (const h of held) if (h.link) try { fs.unlinkSync(h.link) } catch (_) {}
         return
       }
-      const tool = String(req.path || '').replace(/^\/api\//, '').replace(/[^a-z0-9-]/gi, '_').slice(0, 40) || 'unknown'
+      const route = String(req.route?.path || req.path || '').replace(/^\/(?:api\/)?/, '')
+      const tool = (metadataOnly ? 'v1-' : '') + (route.replace(/[^a-z0-9-]/gi, '_').slice(0, 40) || 'unknown')
       const stamp = new Date().toISOString().replace(/[:.]/g, '-')
       const dest = path.join(DIR, `${stamp}-${tool}-${aborted ? 'aborted' : status}-${crypto.randomBytes(3).toString('hex')}`)
       fs.mkdirSync(dest, { recursive: true, mode: 0o700 })
-      const meta = { time: new Date().toISOString(), tool, status: aborted ? null : status, aborted, durationMs: ms, error: errorCode, message: errorMessage, files: [] }
+      const meta = { time: new Date().toISOString(), tool, status: aborted ? null : status, aborted, durationMs: ms,
+        reason: req.failureInfo?.reason || reason([errorCode, errorMessage].join(' '), status),
+        partial: !!partial, complete: held.length === files.length,
+        options: metadataOnly || partial && req.body?.transforms ? null : optionsFor(req), files: [] }
       held.forEach((h, i) => {
+        if (partial && !req.failureInfo.indices.includes(h.index)) {
+          if (h.link) try { fs.unlinkSync(h.link) } catch {}
+          return
+        }
+        if (metadataOnly) {
+          meta.files.push({ originalname: h.originalname, size: h.size })
+          return
+        }
         const ext = path.extname(h.originalname || '').slice(0, 10).replace(/[^.a-z0-9]/gi, '')
         const name = `input-${i + 1}${ext}`
         try {
           fs.renameSync(h.link, path.join(dest, name))
-          meta.files.push({ stored: name, originalname: h.originalname, size: h.size })
-        } catch (_) { try { fs.unlinkSync(h.link) } catch (_e) {} }
+          meta.files.push({ stored: name, originalname: h.originalname, size: h.size, mime: h.mime })
+        } catch (_) { meta.complete = false; try { fs.unlinkSync(h.link) } catch (_e) {} }
       })
       fs.writeFileSync(path.join(dest, 'meta.json'), JSON.stringify(meta, null, 2), { mode: 0o600 })
     } catch (_) {
@@ -157,4 +180,4 @@ function sweepFailedInputs() {
   }
 }
 
-module.exports = { keepInputsOnFailure, sweepFailedInputs, FAILED_INPUTS_DIR: DIR }
+module.exports = { keepInputsOnFailure, sweepFailedInputs, FAILED_INPUTS_DIR: DIR, track }

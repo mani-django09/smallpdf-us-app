@@ -196,5 +196,8 @@
     "security2": "Dateien werden innerhalb von 1 Stunde automatisch gelöscht",
     "security3": "Keine Daten gespeichert oder an Dritte weitergegeben",
     "security4": "Kein Konto erforderlich – vollständige Anonymität"
+  },
+  "resultLabels": {
+    "defaultFilename": "konvertierte-bilder.pdf"
   }
 }

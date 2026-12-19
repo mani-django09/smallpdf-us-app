@@ -157,5 +157,9 @@
       }
     ],
     "footnote": "Sblocca solo i PDF di tua proprietà o che hai il permesso di modificare."
+  },
+  "fileErrors": {
+    "needsPassword": "Questo PDF richiede la password di apertura. Inseriscila sopra e riprova.",
+    "unreadable": "Impossibile leggere questo PDF. Il file potrebbe essere danneggiato."
   }
 }

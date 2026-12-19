@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Xóa",
+    "choose": "Chọn tệp",
+    "drop": "Thả tệp của bạn vào đây",
+    "browse": "hoặc nhấp để chọn · PDF, DOCX, JPG, PNG…",
+    "action": "Bạn muốn làm gì?",
+    "unsupported": "Không hỗ trợ loại tệp này"
+  },
+  "tools": {
+    "merge-pdf": "Gộp nhiều PDF",
+    "split-pdf": "Trích xuất trang từ PDF",
+    "compress-pdf": "Giảm dung lượng tệp",
+    "pdf-to-word": "Chuyển sang DOCX",
+    "word-to-pdf": "Chuyển DOCX sang PDF",
+    "pdf-to-excel": "Trích xuất bảng sang XLSX",
+    "excel-to-pdf": "Chuyển XLSX sang PDF",
+    "pdf-to-ppt": "Chuyển sang PowerPoint",
+    "ppt-to-pdf": "PowerPoint sang PDF",
+    "pdf-to-jpg": "Trích xuất hình ảnh",
+    "jpg-to-pdf": "Ảnh sang PDF",
+    "png-to-pdf": "PNG sang định dạng PDF",
+    "pdf-to-png": "Xuất dưới dạng PNG",
+    "compress-image": "Tối ưu ảnh",
+    "compress-image-to-20kb": "Đạt đúng mục tiêu 20KB",
+    "compress-image-to-50kb": "Đạt đúng mục tiêu 50KB",
+    "compress-image-to-100kb": "Đạt đúng mục tiêu 100KB",
+    "webp-to-png": "Chuyển đổi WebP",
+    "png-to-webp": "Chuyển sang WebP",
+    "heic-to-jpg": "Chuyển ảnh iPhone",
+    "heic-to-png": "Chuyển HEIC không mất dữ liệu",
+    "unlock-pdf": "Gỡ bảo vệ bằng mật khẩu",
+    "rotate-pdf": "Xoay các trang PDF",
+    "protect-pdf": "Đặt mật khẩu cho PDF",
+    "redact-pdf": "Che đen nội dung vĩnh viễn",
+    "ocr-pdf": "Trích xuất văn bản từ PDF",
+    "edit-pdf": "Che và gõ lại văn bản"
+  },
+  "ctaText": "Dùng thử miễn phí",
+  "badgeText": "Mới",
+  "featured": {
+    "edit": "Nhấp vào bất kỳ văn bản nào trong PDF và gõ lại trực tiếp - chỉnh sửa văn bản thật, không phải ảnh phẳng.",
+    "redact": "Xóa vĩnh viễn thông tin nhạy cảm - không chỉ bị che đi, mà thực sự bị gỡ khỏi PDF.",
+    "ocr": "Biến PDF quét thành văn bản bạn có thể thực sự tìm kiếm và sao chép."
+  },
+  "faqs": [
+    {
+      "question": "Trang web của bạn có thực sự miễn phí không?",
+      "answer": "Có - mọi công cụ đều có thể dùng miễn phí và bạn có thể bắt đầu ngay mà không phải trả tiền. Gói miễn phí có giới hạn hằng ngày và giới hạn dung lượng tệp; nếu bạn cần tệp lớn hơn, xử lý hàng loạt hoặc trải nghiệm không quảng cáo, có các gói Starter và Pro. Chúng tôi duy trì gói miễn phí bằng một lượng nhỏ quảng cáo."
+    },
+    {
+      "question": "Tệp của tôi an toàn đến mức nào khi tải lên?",
+      "answer": "Tệp được gửi qua kết nối HTTPS được mã hóa (SSL 256-bit), nên không ai đọc được trên đường truyền. Với gói miễn phí, tệp tải lên và tệp đã chuyển đổi tự động bị xóa khoảng 1 giờ sau khi xử lý. Với gói trả phí, kết quả được giữ trong \"Tệp của tôi\" 24 hoặc 48 giờ để bạn tải lại, và bạn có thể xóa sớm hơn. Nếu chuyển đổi thất bại, tệp tải lên có thể được giữ tối đa 24 giờ để khắc phục sự cố, sau đó bị xóa. Chúng tôi không bao giờ bán hay chia sẻ tài liệu của bạn."
+    },
+    {
+      "question": "Công cụ hỗ trợ những định dạng tệp nào?",
+      "answer": "Tài liệu: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) và PowerPoint (PPT, PPTX). Ảnh: JPG, PNG và WebP, cùng ảnh HEIC/HEIF từ iPhone. Bạn có thể gộp, tách, nén, chuyển đổi, chỉnh sửa, che thông tin, OCR, xoay, bảo vệ và mở khóa PDF, cũng như nén hoặc chuyển đổi ảnh."
+    },
+    {
+      "question": "Tôi có cần tạo tài khoản không?",
+      "answer": "Không - bạn có thể dùng mọi công cụ mà không cần tạo tài khoản. Tài khoản miễn phí cho bạn giới hạn hằng ngày cao hơn và lịch sử các tệp gần đây, còn các gói trả phí bổ sung tệp lớn hơn và xử lý hàng loạt."
+    },
+    {
+      "question": "Tôi có thể dùng trên điện thoại hoặc máy tính bảng không?",
+      "answer": "Chắc chắn rồi! Toàn bộ trang web hoạt động mượt mà trên mọi thiết bị bạn dùng. Dù bạn dùng iPhone, điện thoại Android, iPad, máy tính bảng Surface, MacBook hay máy tính Windows, bạn đều có trải nghiệm nhanh, mượt như nhau. Mọi thứ cũng được thiết kế để hoạt động hoàn hảo với màn hình cảm ứng, nên việc nhấn nút và kéo tệp trên thiết bị di động rất tự nhiên. Không có ứng dụng riêng nào để tải về hay cài đặt. Chỉ cần mở trình duyệt, truy cập trang web và bắt đầu làm việc. Đơn giản vậy thôi."
+    }
+  ],
+  "premFeatures": [
+    "Tệp tối đa 100 MB và xử lý hàng loạt",
+    "OCR nâng cao cho tài liệu quét",
+    "Trải nghiệm không quảng cáo"
+  ],
+  "premIncludes": [
+    "Chuyển đổi không giới hạn",
+    "Tệp tối đa 100 MB",
+    "Xử lý hàng loạt",
+    "Không quảng cáo",
+    "Hỗ trợ ưu tiên"
+  ],
+  "sections": {
+    "h1a": "Công cụ PDF online miễn phí",
+    "h1b": "cho tài liệu hằng ngày",
+    "sub": "Chuyển đổi, nén, gộp & chỉnh sửa PDF trong vài giây.",
+    "pill1": "Mã hóa SSL 256-bit",
+    "pill2": "Cực nhanh",
+    "pill3": "Tự xóa sau 1 giờ",
+    "start": "Bắt đầu miễn phí",
+    "viewAll": "Xem tất cả công cụ",
+    "statTools": "Công cụ",
+    "statLang": "Ngôn ngữ",
+    "statPlan": "Gói",
+    "done": "Xong - sẵn sàng tải xuống",
+    "deleted": "Xóa sau 1 giờ",
+    "launched": "Mới ra mắt",
+    "featH": "Những công cụ bạn có thể đã bỏ lỡ",
+    "featSub": "Vẫn xử lý miễn phí, an toàn - nhưng giờ bạn làm được nhiều hơn rất nhiều.",
+    "allH": "Tất cả công cụ PDF",
+    "allSub": "Mọi thứ bạn cần để làm việc với tệp PDF",
+    "fmtH": "Làm việc với mọi định dạng tệp",
+    "fmtSub": "Chuyển đổi liền mạch giữa mọi định dạng tài liệu và ảnh phổ biến",
+    "fmtImages": "Ảnh",
+    "fmtMore": "Thêm",
+    "whyH": "Không cần đăng nhập. Giới hạn rõ ràng. Không rườm rà.",
+    "whySub": "Điều các công cụ PDF khác làm phức tạp, chúng tôi chỉ làm cho nó chạy.",
+    "why1t": "Mã hóa SSL 256-bit",
+    "why1d": "Mã hóa 256-bit. Tệp của gói miễn phí tự động bị xóa khoảng 1 giờ sau khi xử lý.",
+    "why2t": "Xử lý nhanh",
+    "why2d": "Xử lý tệp trong vài giây với máy chủ được tối ưu.",
+    "why3t": "Miễn phí để bắt đầu",
+    "why3d": "Không phí ẩn. Nâng cấp lên Premium để mạnh mẽ hơn.",
+    "secH": "Tự động xóa. Không bao giờ chia sẻ hay bán.",
+    "secP": "Mỗi tệp được truyền qua SSL 256-bit và tự động bị xóa: khoảng 1 giờ sau khi xử lý với gói miễn phí, hoặc sau 24 đến 48 giờ từ \"Tệp của tôi\" với gói trả phí. Nếu chuyển đổi thất bại, tệp có thể được giữ tối đa 24 giờ để khắc phục sự cố, sau đó bị xóa.",
+    "sec1t": "Mã hóa SSL 256-bit",
+    "sec1d": "Tệp của bạn được mã hóa khi truyền đến và đi từ máy chủ của chúng tôi",
+    "sec2t": "Tự động xóa sau 1 giờ",
+    "sec2d": "Tệp của gói miễn phí được tự động xóa khỏi máy chủ của chúng tôi",
+    "sec3t": "Không chia sẻ hay bán",
+    "sec3d": "Tài liệu của bạn chỉ được dùng cho việc chuyển đổi bạn yêu cầu, không bao giờ bị bán hay chia sẻ với bên thứ ba",
+    "sec4t": "Bạn luôn kiểm soát",
+    "sec4d": "Dùng công cụ không cần tài khoản và xóa tệp trong \"Tệp của tôi\" bất cứ lúc nào",
+    "badgeShare": "Không chia sẻ",
+    "builtH": "Vì sao chúng tôi xây dựng công cụ này",
+    "faqH": "Câu hỏi thường gặp",
+    "faqSub": "Mọi điều bạn cần biết",
+    "premBadge": "Tính năng Premium",
+    "premH": "Cần nhiều hơn? Nâng cấp chỉ mất 60 giây.",
+    "premBtn": "Dùng Premium ngay",
+    "premInc": "Bao gồm những gì",
+    "search": "Tìm công cụ"
+  },
+  "photoName": "Ảnh cho hồ sơ",
+  "photoDesc": "Giảm còn 20, 50 hoặc 100 KB",
+  "groups": {
+    "convert": "Chuyển đổi",
+    "organize": "Sắp xếp",
+    "editSecure": "Chỉnh sửa & Bảo mật",
+    "images": "Công cụ ảnh"
+  },
+  "story": [
+    "PDF có thể gây bực bội vô cùng. Chúng ta đều từng như vậy: cuống cuồng gộp nhiều tệp khi hạn chót đang đến gần, vật lộn thu nhỏ một tài liệu khổng lồ để gửi được qua email, hoặc muốn chuyển PDF sang Word mà định dạng không bị loạn hết cả lên. Nghe quen không?",
+    "Chính nỗi bực bội đó là lý do chúng tôi tạo ra trang web này. Chúng tôi muốn xây dựng một thứ khác biệt - thứ thực sự hoạt động đúng như bạn mong đợi. Không có menu rối rắm giấu sâu ba cú nhấp, không có bức tường trả phí bất ngờ hiện ra đúng lúc bạn cần, và hoàn toàn không ép bạn tạo thêm một tài khoản nữa chỉ để đổi kích thước một bức ảnh hay gộp hai tệp.",
+    "Dù bạn là sinh viên đang tổng hợp bài nghiên cứu lúc nửa đêm, người đi làm xử lý hợp đồng và hóa đơn, hay đơn giản là người cần ký và gửi nhanh một tài liệu, các công cụ này được thiết kế để tiết kiệm thời gian của bạn. Chúng tôi tinh chỉnh từng tính năng dựa trên phản hồi thực tế của người dùng, và luôn cải thiện vì thời gian của bạn là điều quan trọng nhất."
+  ],
+  "authorLocation": "New Delhi, Ấn Độ"
+}

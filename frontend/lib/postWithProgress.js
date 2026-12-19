@@ -47,9 +47,15 @@ export function postWithProgress(url, init = {}, onProgress = () => {}) {
     }
     headers.forEach((v, k) => xhr.setRequestHeader(k, v))
 
-    let stream, subscribe, receiving = false
+    let stream, subscribe, receiving = false, queued = false, cancelMessage
+    const cancel = message => {
+      if (!queued) return
+      cancelMessage = message
+      xhr.abort()
+    }
     const abort = () => xhr.abort()
     const closeStream = () => {
+      queued = false
       clearTimeout(subscribe)
       stream?.close()
       stream = null
@@ -72,7 +78,11 @@ export function postWithProgress(url, init = {}, onProgress = () => {}) {
           stream.addEventListener('finished', closeStream)
           stream.onmessage = e => {
             if (!stream || receiving) return
-            try { onProgress(JSON.parse(e.data)) } catch {}
+            try {
+              const event = JSON.parse(e.data)
+              queued = event.phase === 'queued'
+              onProgress(queued ? { ...event, cancel } : event)
+            } catch {}
           }
           stream.onerror = () => {
             if (!stream || receiving) return
@@ -103,7 +113,7 @@ export function postWithProgress(url, init = {}, onProgress = () => {}) {
     // .network: pages show their "check your connection" message for this
     xhr.onerror = () => { stop(); const e = new TypeError("Failed to fetch"); e.network = true; reject(e) }
     xhr.ontimeout = xhr.onerror
-    xhr.onabort = () => { stop(); reject(new DOMException("The user aborted a request.", "AbortError")) }
+    xhr.onabort = () => { stop(); reject(new DOMException(cancelMessage || "The user aborted a request.", "AbortError")) }
     if (init.signal?.aborted) {
       reject(new DOMException("The user aborted a request.", "AbortError"))
       return

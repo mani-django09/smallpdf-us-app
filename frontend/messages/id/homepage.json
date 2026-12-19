@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Hapus",
+    "choose": "Pilih file",
+    "drop": "Seret file di sini",
+    "browse": "atau klik · PDF, DOCX, JPG, PNG…",
+    "action": "Apa yang ingin Anda lakukan?",
+    "unsupported": "Jenis file ini tidak didukung"
+  },
+  "tools": {
+    "merge-pdf": "Gabungkan beberapa PDF",
+    "split-pdf": "Ekstrak halaman dari PDF",
+    "compress-pdf": "Kurangi ukuran file",
+    "pdf-to-word": "Konversi ke DOCX",
+    "word-to-pdf": "Konversi DOCX ke PDF",
+    "pdf-to-excel": "Ekstrak tabel ke XLSX",
+    "excel-to-pdf": "Konversi XLSX ke PDF",
+    "pdf-to-ppt": "Konversi ke PowerPoint",
+    "ppt-to-pdf": "PowerPoint ke PDF",
+    "pdf-to-jpg": "Ekstrak gambar",
+    "jpg-to-pdf": "Gambar ke PDF",
+    "png-to-pdf": "PNG ke format PDF",
+    "pdf-to-png": "Ekspor sebagai PNG",
+    "compress-image": "Optimalkan gambar",
+    "compress-image-to-20kb": "Tepat 20KB",
+    "compress-image-to-50kb": "Tepat 50KB",
+    "compress-image-to-100kb": "Tepat 100KB",
+    "webp-to-png": "Konversi WebP",
+    "png-to-webp": "Konversi ke WebP",
+    "heic-to-jpg": "Konversi foto iPhone",
+    "heic-to-png": "Konversi HEIC lossless",
+    "unlock-pdf": "Hapus proteksi kata sandi",
+    "rotate-pdf": "Putar halaman PDF",
+    "protect-pdf": "Lindungi dengan kata sandi",
+    "redact-pdf": "Hapus konten permanen",
+    "ocr-pdf": "Ekstrak teks dari PDF",
+    "edit-pdf": "Tutup dan ketik ulang teks"
+  },
+  "ctaText": "Coba sekarang",
+  "badgeText": "Baru",
+  "featured": {
+    "edit": "Klik teks mana pun di PDF-mu dan ketik ulang langsung - pengeditan teks sungguhan, bukan gambar.",
+    "redact": "Hapus info sensitif secara permanen - bukan hanya ditutup, benar-benar dihapus dari PDF.",
+    "ocr": "Ubah PDF hasil pindaian menjadi teks yang bisa dicari dan disalin."
+  },
+  "faqs": [
+    {
+      "question": "Apakah situs ini benar-benar gratis?",
+      "answer": "Ya - semua alat bisa digunakan secara gratis dan Anda bisa langsung mulai tanpa membayar. Paket gratis memiliki batas harian dan batas ukuran file; jika butuh file lebih besar, pemrosesan batch, atau pengalaman tanpa iklan, tersedia paket Starter dan Pro. Paket gratis kami didukung oleh sedikit iklan."
+    },
+    {
+      "question": "Apakah file saya aman saat diunggah?",
+      "answer": "File dikirim lewat koneksi HTTPS terenkripsi (SSL 256-bit), jadi tidak ada yang bisa membacanya di tengah jalan. Pada paket gratis, file yang diunggah dan dikonversi dihapus otomatis sekitar 1 jam setelah diproses. Pada paket berbayar, hasil disimpan di \"File Saya\" selama 24 atau 48 jam agar bisa diunduh lagi, dan Anda bisa menghapusnya lebih cepat. Jika konversi gagal, file yang diunggah dapat disimpan hingga 24 jam untuk memperbaiki masalahnya, lalu dihapus. Kami tidak pernah menjual atau membagikan dokumen Anda."
+    },
+    {
+      "question": "Format file apa yang didukung?",
+      "answer": "Dokumen: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV), dan PowerPoint (PPT, PPTX). Gambar: JPG, PNG, dan WebP, plus foto HEIC/HEIF dari iPhone. Anda bisa menggabungkan, memisah, mengompres, mengonversi, mengedit, meredaksi, OCR, memutar, melindungi, dan membuka kunci PDF, serta mengompres atau mengonversi gambar."
+    },
+    {
+      "question": "Apakah saya perlu membuat akun?",
+      "answer": "Tidak - semua alat bisa digunakan tanpa membuat akun. Akun gratis memberi Anda batas harian yang lebih tinggi dan riwayat file terbaru, sedangkan paket berbayar menambahkan file lebih besar dan pemrosesan batch."
+    },
+    {
+      "question": "Bisakah saya menggunakannya di ponsel atau tablet?",
+      "answer": "Tentu saja! Seluruh situs bekerja dengan mulus di perangkat apa pun. Baik Anda menggunakan iPhone, ponsel Android, iPad, tablet Surface, MacBook, atau desktop Windows, Anda akan mendapatkan pengalaman yang sama cepatnya. Semuanya dirancang untuk bekerja sempurna dengan layar sentuh juga, jadi mengetuk tombol dan menyeret file terasa alami di perangkat mobile. Tidak ada aplikasi terpisah yang perlu diunduh atau diinstal."
+    }
+  ],
+  "premFeatures": [
+    "File hingga 100 MB dan pemrosesan batch",
+    "OCR canggih untuk dokumen yang dipindai",
+    "Pengalaman bebas iklan"
+  ],
+  "premIncludes": [
+    "Konversi tak terbatas",
+    "File hingga 100 MB",
+    "Pemrosesan batch",
+    "Bebas iklan",
+    "Dukungan prioritas"
+  ],
+  "sections": {
+    "h1a": "Alat PDF Online Gratis",
+    "h1b": "untuk dokumen sehari-hari",
+    "sub": "Konversi, kompres, gabung & edit PDF dalam hitungan detik.",
+    "pill1": "Enkripsi SSL 256-bit",
+    "pill2": "Sangat cepat",
+    "pill3": "Hapus otomatis 1 jam",
+    "start": "Mulai Gratis",
+    "viewAll": "Semua Alat",
+    "statTools": "Alat",
+    "statLang": "Bahasa",
+    "statPlan": "Paket",
+    "done": "Selesai",
+    "deleted": "Dihapus dalam 1 jam",
+    "launched": "Baru diluncurkan",
+    "featH": "Alat yang mungkin terlewat",
+    "featSub": "Pemrosesan gratis dan aman yang sama - kini dengan lebih banyak kemampuan.",
+    "allH": "Semua Alat PDF",
+    "allSub": "Semua untuk bekerja dengan file PDF",
+    "fmtH": "Format File Apa Pun",
+    "fmtSub": "Konversi mulus antar format",
+    "fmtImages": "Gambar",
+    "fmtMore": "Lainnya",
+    "whyH": "Tanpa login. Batas yang jelas. Tanpa omong kosong.",
+    "whySub": "Yang dipersulit alat PDF lain, kami buat mudah.",
+    "why1t": "Enkripsi SSL 256-bit",
+    "why1d": "Enkripsi 256-bit. File paket gratis dihapus otomatis sekitar 1 jam setelah diproses.",
+    "why2t": "Sangat Cepat",
+    "why2d": "Proses file dalam hitungan detik dengan server yang dioptimalkan.",
+    "why3t": "Mulai Gratis",
+    "why3d": "Tidak ada biaya tersembunyi. Upgrade ke Premium untuk lebih banyak fitur.",
+    "secH": "Dihapus otomatis. Tidak pernah dibagikan atau dijual.",
+    "secP": "Setiap file ditransfer lewat SSL 256-bit dan dihapus otomatis: sekitar 1 jam setelah diproses pada paket gratis, atau setelah 24 hingga 48 jam dari \"File Saya\" pada paket berbayar. Jika konversi gagal, file dapat disimpan hingga 24 jam untuk memperbaiki masalahnya, lalu dihapus.",
+    "sec1t": "Enkripsi SSL 256-bit",
+    "sec1d": "File Anda dienkripsi saat dikirim ke dan dari server kami",
+    "sec2t": "Hapus Otomatis dalam 1 Jam",
+    "sec2d": "File paket gratis dihapus otomatis dari server kami",
+    "sec3t": "Tidak Pernah Dibagikan atau Dijual",
+    "sec3d": "Dokumen Anda hanya dipakai untuk konversi yang Anda minta, tidak pernah dijual atau dibagikan ke pihak ketiga",
+    "sec4t": "Anda Tetap Memegang Kendali",
+    "sec4d": "Gunakan alat tanpa akun, dan hapus file dari \"File Saya\" kapan saja",
+    "badgeShare": "Tanpa berbagi",
+    "builtH": "Mengapa Kami Membangun Ini",
+    "faqH": "Pertanyaan yang Sering Diajukan",
+    "faqSub": "Semua yang perlu Anda ketahui",
+    "premBadge": "Fitur Premium",
+    "premH": "Butuh lebih? Upgrade dalam 60 detik.",
+    "premBtn": "Dapatkan Premium",
+    "premInc": "Yang Termasuk",
+    "search": "Cari alat"
+  },
+  "photoName": "Foto untuk formulir",
+  "photoDesc": "Kecilkan ke 20, 50, atau 100 KB",
+  "groups": {
+    "convert": "Konversi",
+    "organize": "Atur",
+    "editSecure": "Edit & Amankan",
+    "images": "Alat Gambar"
+  },
+  "story": [
+    "PDF bisa sangat membuat frustrasi. Kita semua pernah mengalaminya: mencoba menggabungkan beberapa file saat tenggat waktu semakin dekat, berjuang mengecilkan dokumen besar agar bisa dikirim lewat email, atau ingin mengkonversi PDF ke Word tanpa format berantakan. Kedengarannya familiar?",
+    "Frustrasi itulah yang mendorong kami membuat situs ini. Kami ingin membangun sesuatu yang berbeda - sesuatu yang benar-benar bekerja sesuai harapan. Tidak ada menu membingungkan yang tersembunyi tiga klik lebih dalam, tidak ada paywall mengejutkan yang muncul tepat saat Anda membutuhkan sesuatu, dan sama sekali tidak memaksa Anda membuat akun lagi hanya untuk mengubah ukuran gambar atau menggabungkan dua file.",
+    "Baik Anda seorang pelajar yang mengumpulkan makalah penelitian tengah malam, seorang profesional yang menangani kontrak dan faktur, atau hanya seseorang yang perlu menandatangani dan mengirim dokumen dengan cepat, alat-alat ini dirancang untuk menghemat waktu Anda. Kami terus meningkatkan karena waktu Anda yang paling penting."
+  ],
+  "authorLocation": "New Delhi, India"
+}

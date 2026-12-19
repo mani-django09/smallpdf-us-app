@@ -28,7 +28,35 @@
 | [Redact PDF](https://smallpdf.us/redact-pdf/) | Permanently black out sensitive information |
 | [Protect PDF](https://smallpdf.us/protect-pdf/) · [Unlock PDF](https://smallpdf.us/unlock-pdf/) | Add or remove a PDF password |
 
-The site is available in English, Deutsch, Español, Français, Italiano, Português, Bahasa Indonesia and 日本語. See [plans and pricing](https://smallpdf.us/pricing/) for higher limits.
+The site supports 14 languages: English, Deutsch, Español, Français, Italiano, Português, Bahasa Indonesia, 日本語, Tiếng Việt, हिन्दी, العربية, Türkçe, Русский and Polski. See [plans and pricing](https://smallpdf.us/pricing/) for higher limits.
+
+## Translations
+
+Run `npm run check:locales` from `frontend/` to check all translations against English.
+
+Edit homepage copy in `frontend/messages/<locale>/homepage.json`, including the upload area and FAQs. Keep shared labels in `common.json`. Register page-specific namespaces in `frontend/lib/i18nLoader.js` and load them in the page's `getStaticProps`. Run `node frontend/scripts/check-locale.js hi` to compare Hindi keys, placeholders and HTML tags with English. Replace `hi` with the locale you edited.
+
+## Conversion queue
+
+Production runs BullMQ with a dedicated Redis instance and two independent worker services on the same Linux VPS. See [queue operations](backend/deploy/README.md) for installation, testing and rollback. With `CONVERSION_ENGINE` unset, local development uses the in-process queue without Redis.
+
+The web tools and developer API share the pool. Each request, including a batch, occupies one slot. Uploads, validation, virus scans and individual operations inside a batch have separate resource costs.
+
+Set these variables in the backend environment and restart the server to apply changes.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `CONVERSION_CONCURRENCY` | 2, or 1 on a single CPU | Maximum simultaneous conversion handlers |
+| `CONVERSION_QUEUE_SIZE` | 20 | Maximum waiting requests. Use 0 to reject immediately when busy. |
+| `CONVERSION_QUEUE_WAIT_MS` | 30000 | Maximum wait before processing starts, in milliseconds |
+
+Verified paid plans get a five-second head start in the waiting order. The browser progress stream reports the current waiting position starting at 1. Leaving the queue aborts the upload request. The server removes waiting work when it sees the disconnect. Work already running keeps its slot until it finishes.
+
+HTTP 503 with `QUEUE_FULL` or `QUEUE_TIMEOUT` means processing never started. Retry after the delay in the `Retry-After` header. The server does not automatically replay requests. Check `GET /api/health` for aggregate queue counts since process startup.
+
+Keep reverse proxy timeouts above the queue wait plus conversion time and forward client disconnects. The production configuration uses one HTTP API process. Redis persists scheduling tickets, but a restart of the API interrupts open HTTP requests. Clients must resubmit interrupted requests.
+
+Run `node --test backend/tests/conversionQueue.test.js backend/tests/conversionProgress.test.js frontend/scripts/postWithProgress.test.cjs` from the repository root.
 
 ## Chrome extension
 

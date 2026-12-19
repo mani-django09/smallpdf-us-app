@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Position dans la file : {position}",
+    "cancelQueue": "Quitter la file",
+    "cancelled": "Demande retirée de la file.",
     "preparing": "Préparation des fichiers",
     "upload": "Envoi",
     "checking": "Vérification des fichiers",
@@ -327,5 +330,33 @@
     "errTooMany": "Vous pouvez envoyer jusqu'à {max} photos à la fois.",
     "errBadType": "Seules les photos (JPG, PNG, WEBP, HEIC) peuvent être envoyées.",
     "errFailed": "Échec de l'envoi. Vérifiez votre connexion et réessayez."
+  },
+  "billingActions": {
+    "subscription": "Abonnement",
+    "manage": "Gérer ou résilier l'abonnement",
+    "updatePayment": "Modifier le moyen de paiement",
+    "invoices": "Factures et facturation"
+  },
+  "planNote": {
+    "total": "Jusqu’à {n} Mo au total",
+    "perFile": "Jusqu’à {n} Mo par fichier",
+    "files": "jusqu’à {n} fichiers",
+    "one": "1 fichier à la fois",
+    "any": "nombre de fichiers illimité",
+    "pages": "{n} pages max.",
+    "daily": "{n} conversions/jour",
+    "keep": "fichiers conservés {n} h",
+    "more": "Voir toutes les limites"
+  },
+  "continueWith": {
+    "title": "Continuer avec ce fichier",
+    "sub": "Inutile de le télécharger puis de le réimporter.",
+    "errText": "Impossible de charger le fichier. Téléchargez-le puis importez-le dans l'outil suivant."
+  },
+  "cookieConsent": {
+    "msg": "Nous utilisons des cookies pour les analyses et la publicité afin de garder ce site gratuit.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "policy": "Confidentialité"
   }
 }

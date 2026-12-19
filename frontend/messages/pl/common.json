@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Pozycja w kolejce: {position}",
+    "cancelQueue": "Opuść kolejkę",
+    "cancelled": "Usunięto zadanie z kolejki.",
     "preparing": "Przygotowywanie plików",
     "upload": "Wysyłanie",
     "checking": "Sprawdzanie plików",
@@ -327,5 +330,33 @@
     "errTooMany": "Jednorazowo możesz wysłać do {max} zdjęć.",
     "errBadType": "Można wysyłać tylko zdjęcia (JPG, PNG, WEBP, HEIC).",
     "errFailed": "Wysyłanie nie powiodło się. Sprawdź internet i spróbuj ponownie."
+  },
+  "billingActions": {
+    "subscription": "Subskrypcja",
+    "manage": "Zarządzaj subskrypcją lub anuluj",
+    "updatePayment": "Zmień metodę płatności",
+    "invoices": "Faktury i rozliczenia"
+  },
+  "planNote": {
+    "total": "Do {n} MB łącznie",
+    "perFile": "Do {n} MB na plik",
+    "files": "do {n} plików",
+    "one": "1 plik naraz",
+    "any": "dowolna liczba plików",
+    "pages": "maks. {n} stron",
+    "daily": "{n} konwersji dziennie",
+    "keep": "pliki przechowywane {n} godz.",
+    "more": "Zobacz wszystkie limity"
+  },
+  "continueWith": {
+    "title": "Kontynuuj z tym plikiem",
+    "sub": "Nie musisz go pobierać i wgrywać od nowa.",
+    "errText": "Nie udało się wczytać pliku. Pobierz go i wgraj do następnego narzędzia."
+  },
+  "cookieConsent": {
+    "msg": "Używamy plików cookie do analityki i reklam, dzięki czemu ta strona może pozostać darmowa.",
+    "accept": "Akceptuję",
+    "decline": "Odrzucam",
+    "policy": "Prywatność"
   }
 }

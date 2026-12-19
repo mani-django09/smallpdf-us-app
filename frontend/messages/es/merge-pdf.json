@@ -162,5 +162,15 @@
     "privacyDesc": "Tus archivos se cifran con SSL de 256 bits durante la transferencia y se eliminan automáticamente de nuestros servidores en 1 hora. No leemos el contenido de tus documentos."
   },
   "seoDescription": "Unir PDF gratis online: juntar o unificar varios archivos en un solo documento, en el orden que elijas y sin marca de agua. Unir PDFs en segundos.",
-  "seoSectionTitle": "Por qué unir PDFs en un solo archivo"
+  "seoSectionTitle": "Por qué unir PDFs en un solo archivo",
+  "mergeStatus": {
+    "filesSelected": "{n} archivos PDF seleccionados",
+    "totalSize": "Total: {size} MB",
+    "errPassword": "\"{name}\" está protegido con una contraseña de apertura. Quítala primero con nuestra herramienta Desbloquear PDF y vuelve a unir los archivos.",
+    "errCorrupt": "No se pudo leer \"{name}\". Es posible que el archivo esté dañado: vuelve a guardarlo o descargarlo.",
+    "errGeneric": "No se pudo unir. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando...",
+    "shareTitle": "Mi PDF combinado",
+    "shareText": "Mira mi archivo PDF combinado"
+  }
 }

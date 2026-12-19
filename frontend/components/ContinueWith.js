@@ -39,23 +39,6 @@ export const CHAIN = {
   'compress-image': ['jpg-to-pdf', 'compress-image-to-50kb', 'compress-image-to-20kb'],
 }
 
-const TEXT = {
-  en: ['Continue with this file', 'No need to download and upload it again.', "Couldn't load the file. Please download it and upload it to the next tool."],
-  hi: ['इसी फ़ाइल के साथ आगे बढ़ें', 'डाउनलोड करके दोबारा अपलोड करने की ज़रूरत नहीं।', 'फ़ाइल लोड नहीं हो सकी। कृपया इसे डाउनलोड करके अगले टूल में अपलोड करें।'],
-  ja: ['このファイルで続ける', 'ダウンロードして再アップロードする必要はありません。', 'ファイルを読み込めませんでした。ダウンロードして次のツールにアップロードしてください。'],
-  de: ['Mit dieser Datei weitermachen', 'Kein erneutes Herunter- und Hochladen nötig.', 'Die Datei konnte nicht geladen werden. Bitte laden Sie sie herunter und im nächsten Tool hoch.'],
-  fr: ['Continuer avec ce fichier', 'Inutile de le télécharger puis de le réimporter.', "Impossible de charger le fichier. Téléchargez-le puis importez-le dans l'outil suivant."],
-  es: ['Continuar con este archivo', 'No hace falta descargarlo y volver a subirlo.', 'No se pudo cargar el archivo. Descárgalo y súbelo a la siguiente herramienta.'],
-  it: ['Continua con questo file', 'Non serve scaricarlo e caricarlo di nuovo.', 'Impossibile caricare il file. Scaricalo e caricalo nello strumento successivo.'],
-  id: ['Lanjutkan dengan file ini', 'Tidak perlu mengunduh dan mengunggahnya lagi.', 'File tidak dapat dimuat. Silakan unduh lalu unggah ke alat berikutnya.'],
-  pt: ['Continuar com este arquivo', 'Não precisa baixar e enviar de novo.', 'Não foi possível carregar o arquivo. Baixe-o e envie para a próxima ferramenta.'],
-  vi: ['Tiếp tục với tệp này', 'Không cần tải xuống rồi tải lên lại.', 'Không thể tải tệp. Vui lòng tải xuống và tải lên công cụ tiếp theo.'],
-  ar: ['تابع بهذا الملف', 'لا حاجة لتنزيله ورفعه مرة أخرى.', 'تعذّر تحميل الملف. يُرجى تنزيله ثم رفعه إلى الأداة التالية.'],
-  tr: ['Bu dosyayla devam edin', 'İndirip yeniden yüklemenize gerek yok.', 'Dosya yüklenemedi. Lütfen indirip sonraki araca yükleyin.'],
-  ru: ['Продолжить с этим файлом', 'Не нужно скачивать и загружать его заново.', 'Не удалось загрузить файл. Скачайте его и загрузите в следующий инструмент.'],
-  pl: ['Kontynuuj z tym plikiem', 'Nie musisz go pobierać i wgrywać od nowa.', 'Nie udało się wczytać pliku. Pobierz go i wgraj do następnego narzędzia.'],
-}
-
 const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 const extOf = (name) => (name.split('.').pop() || '').toLowerCase()
 
@@ -88,7 +71,9 @@ export default function ContinueWith({ current, blob, getUrl, fileName }) {
   const [error, setError] = useState(false)
   const targets = CHAIN[current]
   if (!targets) return null
-  const [title, sub, errText] = TEXT[router.locale] || TEXT.en
+  const title = t('continueWith.title')
+  const sub = t('continueWith.sub')
+  const errText = t('continueWith.errText')
 
   const go = async (slug) => {
     setBusy(slug); setError(false)

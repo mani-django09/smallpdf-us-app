@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Posición en la cola: {position}",
+    "cancelQueue": "Salir de la cola",
+    "cancelled": "Solicitud retirada de la cola.",
     "preparing": "Preparando archivos",
     "upload": "Subiendo",
     "checking": "Comprobando archivos",
@@ -327,5 +330,33 @@
     "errTooMany": "Puedes enviar hasta {max} fotos a la vez.",
     "errBadType": "Solo se pueden enviar fotos (JPG, PNG, WEBP, HEIC).",
     "errFailed": "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "billingActions": {
+    "subscription": "Suscripción",
+    "manage": "Gestionar o cancelar la suscripción",
+    "updatePayment": "Actualizar método de pago",
+    "invoices": "Facturas y facturación"
+  },
+  "planNote": {
+    "total": "Hasta {n} MB en total",
+    "perFile": "Hasta {n} MB por archivo",
+    "files": "hasta {n} archivos",
+    "one": "1 archivo a la vez",
+    "any": "cualquier cantidad de archivos",
+    "pages": "máx. {n} páginas",
+    "daily": "{n} conversiones/día",
+    "keep": "archivos guardados {n} h",
+    "more": "Ver todos los límites"
+  },
+  "continueWith": {
+    "title": "Continuar con este archivo",
+    "sub": "No hace falta descargarlo y volver a subirlo.",
+    "errText": "No se pudo cargar el archivo. Descárgalo y súbelo a la siguiente herramienta."
+  },
+  "cookieConsent": {
+    "msg": "Usamos cookies para análisis y publicidad para mantener este sitio gratuito.",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "policy": "Privacidad"
   }
 }

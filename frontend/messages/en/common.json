@@ -1,5 +1,8 @@
 {
   "toolProgress": {
+    "queued": "Queue position: {position}",
+    "cancelQueue": "Leave queue",
+    "cancelled": "Removed from queue.",
     "preparing": "Preparing files",
     "upload": "Uploading",
     "checking": "Checking files",
@@ -327,5 +330,33 @@
     "errTooMany": "You can send up to {max} photos at a time.",
     "errBadType": "Only photos (JPG, PNG, WEBP, HEIC) can be sent.",
     "errFailed": "Sending failed. Check your internet and try again."
+  },
+  "billingActions": {
+    "subscription": "Subscription",
+    "manage": "Manage or cancel subscription",
+    "updatePayment": "Update payment method",
+    "invoices": "Invoices & billing"
+  },
+  "planNote": {
+    "total": "Up to {n} MB total",
+    "perFile": "Up to {n} MB per file",
+    "files": "up to {n} files",
+    "one": "1 file at a time",
+    "any": "any number of files",
+    "pages": "max {n} pages",
+    "daily": "{n} conversions/day",
+    "keep": "files kept {n} h",
+    "more": "See all limits"
+  },
+  "continueWith": {
+    "title": "Continue with this file",
+    "sub": "No need to download and upload it again.",
+    "errText": "Couldn't load the file. Please download it and upload it to the next tool."
+  },
+  "cookieConsent": {
+    "msg": "We use cookies for analytics and ads to keep this site free.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "policy": "Privacy Policy"
   }
 }

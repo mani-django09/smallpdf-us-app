@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Remove",
+    "choose": "Choose a file",
+    "drop": "Drop your file here",
+    "browse": "or click to browse · PDF, DOCX, JPG, PNG…",
+    "action": "What do you want to do?",
+    "unsupported": "This file type isn't supported"
+  },
+  "tools": {
+    "merge-pdf": "Combine multiple PDFs",
+    "split-pdf": "Extract pages from PDF",
+    "compress-pdf": "Reduce file size",
+    "pdf-to-word": "Convert to DOCX",
+    "word-to-pdf": "Convert DOCX to PDF",
+    "pdf-to-excel": "Extract tables to XLSX",
+    "excel-to-pdf": "Convert XLSX to PDF",
+    "pdf-to-ppt": "Convert to PowerPoint",
+    "ppt-to-pdf": "PowerPoint to PDF",
+    "pdf-to-jpg": "Extract images",
+    "jpg-to-pdf": "Images to PDF",
+    "png-to-pdf": "PNG to PDF format",
+    "pdf-to-png": "Export as PNG",
+    "compress-image": "Optimize images",
+    "compress-image-to-20kb": "Hit an exact 20KB target",
+    "compress-image-to-50kb": "Hit an exact 50KB target",
+    "compress-image-to-100kb": "Hit an exact 100KB target",
+    "webp-to-png": "WebP conversion",
+    "png-to-webp": "Convert to WebP",
+    "heic-to-jpg": "Convert iPhone photos",
+    "heic-to-png": "Lossless HEIC conversion",
+    "unlock-pdf": "Remove password protection",
+    "rotate-pdf": "Rotate PDF pages",
+    "protect-pdf": "Password-protect PDF",
+    "redact-pdf": "Permanently black out content",
+    "ocr-pdf": "Extract text from PDF",
+    "edit-pdf": "Whiteout and retype text"
+  },
+  "ctaText": "Try it free",
+  "badgeText": "New",
+  "featured": {
+    "edit": "Click any text in your PDF and retype it directly - real text editing, not a flattened image.",
+    "redact": "Permanently remove sensitive info - not just covered up, actually stripped from the PDF.",
+    "ocr": "Turn a scanned PDF into text you can actually search and copy."
+  },
+  "faqs": [
+    {
+      "question": "Is your website really free to use?",
+      "answer": "Yes - every tool can be used for free, and you can start right away without paying. The free plan has a daily limit and file-size limits; if you need bigger files, batch processing or an ad-free experience, the Starter and Pro plans are available. We keep the free plan running with a small number of ads."
+    },
+    {
+      "question": "How secure are my files when I upload them?",
+      "answer": "Files are sent over an encrypted HTTPS connection (256-bit SSL), so nobody can read them on the way. On the free plan, your uploaded and converted files are deleted automatically about 1 hour after processing. On paid plans, results stay in My Files for 24 or 48 hours so you can download them again, and you can delete them sooner. If a conversion fails, the uploaded file may be kept for up to 24 hours so we can fix the problem, then it is deleted. We never sell or share your documents."
+    },
+    {
+      "question": "What file formats does this support?",
+      "answer": "Documents: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) and PowerPoint (PPT, PPTX). Images: JPG, PNG and WebP, plus HEIC/HEIF photos from iPhones. You can merge, split, compress, convert, edit, redact, OCR, rotate, protect and unlock PDFs, and compress or convert images."
+    },
+    {
+      "question": "Do I need to create an account?",
+      "answer": "No - you can use every tool without creating an account. A free account gives you a higher daily limit and a history of your recent files, and paid plans add bigger files and batch processing."
+    },
+    {
+      "question": "Can I use this on my phone or tablet?",
+      "answer": "You bet! The entire site works seamlessly on any device you throw at it. Whether you're on an iPhone, Android phone, iPad, Surface tablet, MacBook, or Windows desktop, you'll get the same fast, smooth experience. Everything's been designed to work perfectly with touchscreens too, so tapping buttons and dragging files feels natural on mobile devices. There's no separate app to download or install. Just open your browser, visit the site, and start working. It's that straightforward."
+    }
+  ],
+  "premFeatures": [
+    "Files up to 100 MB and batch processing",
+    "Advanced OCR for scanned documents",
+    "Ad-free experience"
+  ],
+  "premIncludes": [
+    "Unlimited conversions",
+    "Files up to 100 MB",
+    "Batch processing",
+    "Ad-free experience",
+    "Priority support"
+  ],
+  "sections": {
+    "h1a": "Free Online PDF Tools",
+    "h1b": "for Everyday Documents",
+    "sub": "Convert, compress, merge & edit PDFs in seconds.",
+    "pill1": "256-bit SSL encryption",
+    "pill2": "Lightning fast",
+    "pill3": "Auto-delete in 1hr",
+    "start": "Start For Free",
+    "viewAll": "View All Tools",
+    "statTools": "Tools",
+    "statLang": "Languages",
+    "statPlan": "Plan",
+    "done": "Done - download ready",
+    "deleted": "Deleted in 1 hr",
+    "launched": "Just launched",
+    "featH": "Tools you might have missed",
+    "featSub": "Same free, secure processing - now with a lot more you can do.",
+    "allH": "All PDF Tools",
+    "allSub": "Everything you need to work with PDF files",
+    "fmtH": "Work With Any File Format",
+    "fmtSub": "Seamlessly convert between all major document and image formats",
+    "fmtImages": "Images",
+    "fmtMore": "More",
+    "whyH": "No login needed. Clear limits. No BS.",
+    "whySub": "What other PDF tools make complicated, we just make work.",
+    "why1t": "256-bit SSL Encryption",
+    "why1d": "256-bit encryption. Free-plan files are auto-deleted about 1 hour after processing.",
+    "why2t": "Fast Processing",
+    "why2d": "Process files in seconds with optimized servers.",
+    "why3t": "Free to Start",
+    "why3d": "No hidden fees. Upgrade to Premium for more power.",
+    "secH": "Deleted automatically. Never shared or sold.",
+    "secP": "Every file is transferred over 256-bit SSL and deleted automatically: about 1 hour after processing on the free plan, or after 24 to 48 hours from My Files on paid plans. If a conversion fails, the file may be kept for up to 24 hours so we can fix the problem, then it is deleted.",
+    "sec1t": "256-bit SSL Encryption",
+    "sec1d": "Your files are encrypted on the way to and from our servers",
+    "sec2t": "Auto-Delete in 1 Hour",
+    "sec2d": "Free-plan files are removed from our servers automatically",
+    "sec3t": "Never Shared or Sold",
+    "sec3d": "Your documents are only used for the conversion you asked for, never sold or shared with third parties",
+    "sec4t": "You Stay in Control",
+    "sec4d": "Use the tools without an account, and delete files from My Files anytime",
+    "badgeShare": "No sharing",
+    "builtH": "Why We Built This",
+    "faqH": "Frequently Asked Questions",
+    "faqSub": "Everything you need to know",
+    "premBadge": "Premium Features",
+    "premH": "Need more? Upgrade takes 60 seconds.",
+    "premBtn": "Get Premium Now",
+    "premInc": "What is Included",
+    "search": "Search tools"
+  },
+  "photoName": "Photo for an application",
+  "photoDesc": "Resize to 20, 50 or 100 KB",
+  "groups": {
+    "convert": "Convert",
+    "organize": "Organize",
+    "editSecure": "Edit & Secure",
+    "images": "Image Tools"
+  },
+  "story": [
+    "PDFs have always frustrated me. Trying to merge files before a deadline, shrinking a document so it'll actually go through email, converting a PDF to Word without the formatting turning into chaos - I kept running into the same walls. Every tool either wanted money, an account, or both.",
+    "So I built this. No menus buried three clicks deep, no surprise paywalls, no \"please create an account\" just to resize an image. I wanted something that actually works the way you'd expect - you open it, you use it, you leave. That's it.",
+    "I'm Manikant, a developer from New Delhi, India. I built and maintain every tool on this site myself. If something's broken or you need a feature, you can reach me directly - there's no support team, just me."
+  ],
+  "authorLocation": "New Delhi, India"
+}

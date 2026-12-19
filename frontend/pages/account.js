@@ -44,8 +44,8 @@ function fmtDate(iso) {
 
 function AccountPage() {
   const { user, logout, authFetch } = useAuth()
-  const { t, locale } = useTranslations()
-  const L = (map) => map[locale] ?? map.en
+  const { t } = useTranslations()
+
   const [tab, setTab] = useState('profile')
   const [name, setName] = useState(user?.name || '')
   const [passwords, setPasswords] = useState({ current: '', newPwd: '', confirm: '' })
@@ -132,18 +132,8 @@ function AccountPage() {
   // Paid plans can manage / cancel at /account/subscription (it used to be linked only from the
   // payment-success page, so subscribers could not find how to cancel).
   const canManageSubscription = ['starter', 'pro', 'agency'].includes(user?.plan)
-  const subscriptionNavLabel = L({
-    en: 'Subscription', ja: 'サブスクリプション', de: 'Abonnement', fr: 'Abonnement', es: 'Suscripción',
-    it: 'Abbonamento', id: 'Langganan', pt: 'Assinatura', vi: 'Đăng ký', hi: 'सब्सक्रिप्शन',
-    ar: 'الاشتراك', tr: 'Abonelik', ru: 'Подписка', pl: 'Subskrypcja',
-  })
-  const manageSubscriptionLabel = L({
-    en: 'Manage or cancel subscription', ja: 'サブスクリプションの管理・解約', de: 'Abo verwalten oder kündigen',
-    fr: "Gérer ou résilier l'abonnement", es: 'Gestionar o cancelar la suscripción', it: "Gestisci o annulla l'abbonamento",
-    id: 'Kelola atau batalkan langganan', pt: 'Gerenciar ou cancelar assinatura', vi: 'Quản lý hoặc hủy đăng ký',
-    hi: 'सब्सक्रिप्शन प्रबंधित करें या रद्द करें', ar: 'إدارة الاشتراك أو إلغاؤه', tr: 'Aboneliği yönet veya iptal et',
-    ru: 'Управление подпиской или отмена', pl: 'Zarządzaj subskrypcją lub anuluj',
-  })
+  const subscriptionNavLabel = t('billingActions.subscription')
+  const manageSubscriptionLabel = t('billingActions.manage')
 
   const tabs = [
     { id: 'profile',  label: t('account.tabProfile')  },

@@ -236,5 +236,26 @@
         "text": "Hayır. Sıkıştırma PDF'in içindeki görsellerle ilgilenir. Metin metin olarak kalır, bu yüzden net ve aranabilir olmaya devam eder."
       }
     ]
+  },
+  "verification": {
+    "title": "Sonucu kontrol edin",
+    "pass": "Geçti: {size}, {kb} KB sınırınızın altında",
+    "fail": "Geçmedi: {size}, {kb} KB sınırınızı {by} aşıyor",
+    "preview": "Önizleme",
+    "pageOf": "Sayfa {n} / {total}",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "openFull": "Tam boyutta aç",
+    "fixTitle": "Sınırı aştı mı? Buradan düzeltin",
+    "changeTarget": "Hedef boyutu değiştir",
+    "customKB": "Özel (KB)",
+    "again": "Tekrar sıkıştır",
+    "removePages": "Ya da sayfa silin",
+    "pickPages": "Silinecek sayfaları seçin",
+    "removeBtn": "{n} sil ve tekrar sıkıştır",
+    "working": "Tekrar sıkıştırılıyor…",
+    "noOriginal": "Orijinal dosya bu tarayıcıda artık kayıtlı değil, bu yüzden burada yeniden sıkıştırılamaz.",
+    "failed": "Tekrar sıkıştırılamadı. Lütfen yeniden deneyin.",
+    "uploadAgain": "Yeniden yükle"
   }
 }

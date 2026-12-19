@@ -1,11 +1,11 @@
 // Compare a locale's message files against English: same keys, same arrays
 // lengths, same {placeholders}, no leftover English-only HTML/tags removed.
-// Usage: node scripts/check-locale.js vi [file.json ...]
+// Usage: node scripts/check-locale.js <locale|--all> [file.json ...]
 const fs = require('fs')
 const path = require('path')
 
-const locale = process.argv[2]
-if (!locale) { console.error('usage: node scripts/check-locale.js <locale> [files...]'); process.exit(2) }
+const selected = process.argv[2]
+if (!selected) { console.error('usage: node scripts/check-locale.js <locale|--all> [files...]'); process.exit(2) }
 const dir = path.join(__dirname, '..', 'messages')
 const only = process.argv.slice(3)
 const files = (only.length ? only : fs.readdirSync(path.join(dir, 'en')).filter((f) => f.endsWith('.json')))
@@ -15,7 +15,6 @@ const files = (only.length ? only : fs.readdirSync(path.join(dir, 'en')).filter(
 const ph = (s) => (s.match(/\{[a-zA-Z0-9_]+\}/g) || []).filter((x) => x !== '{plural}').sort().join(',')
 const tags = (s) => (s.match(/<\/?[a-zA-Z][^>]*>/g) || []).map((t) => t.replace(/\s.*>/, '>')).sort().join(',')
 
-let problems = 0, missingFiles = 0, ok = 0
 function walk(en, loc, p, out) {
   if (typeof en === 'string') {
     if (typeof loc !== 'string') return out.push(`${p}: expected string`)
@@ -36,16 +35,23 @@ function walk(en, loc, p, out) {
   }
 }
 
-for (const f of files) {
-  const lp = path.join(dir, locale, f)
-  if (!fs.existsSync(lp)) { missingFiles++; console.log(`MISSING  ${f}`); continue }
-  let loc, en
-  try { loc = JSON.parse(fs.readFileSync(lp, 'utf8')) } catch (e) { problems++; console.log(`BAD JSON ${f}: ${e.message}`); continue }
-  en = JSON.parse(fs.readFileSync(path.join(dir, 'en', f), 'utf8'))
-  const out = []
-  walk(en, loc, '', out)
-  if (out.length) { problems += out.length; console.log(`PROBLEMS ${f} (${out.length})`); out.slice(0, 12).forEach((l) => console.log('   ' + l)) }
-  else { ok++; console.log(`ok       ${f}`) }
+const locales = selected === '--all'
+  ? fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== 'en').map(d => d.name)
+  : [selected]
+
+for (const locale of locales) {
+  let problems = 0, missingFiles = 0, ok = 0
+  for (const f of files) {
+    const lp = path.join(dir, locale, f)
+    if (!fs.existsSync(lp)) { missingFiles++; console.log(`MISSING  ${f}`); continue }
+    let loc, en
+    try { loc = JSON.parse(fs.readFileSync(lp, 'utf8')) } catch (e) { problems++; console.log(`BAD JSON ${f}: ${e.message}`); continue }
+    en = JSON.parse(fs.readFileSync(path.join(dir, 'en', f), 'utf8'))
+    const out = []
+    walk(en, loc, '', out)
+    if (out.length) { problems += out.length; console.log(`PROBLEMS ${f} (${out.length})`); out.slice(0, 12).forEach((l) => console.log('   ' + l)) }
+    else { ok++; if (selected !== '--all') console.log(`ok       ${f}`) }
+  }
+  console.log(`${locale}: ${ok} ok, ${missingFiles} missing, ${problems} problem(s)`)
+  if (problems || missingFiles) process.exitCode = 1
 }
-console.log(`\n${ok} ok, ${missingFiles} missing, ${problems} problem(s)`)
-process.exit(problems || missingFiles ? 1 : 0)

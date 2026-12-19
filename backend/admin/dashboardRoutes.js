@@ -221,6 +221,23 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
     }
   }
 
+  app.get(`${base}/conversion-queue`, adminAuth, wrap(async (req, res) => {
+    const { conversionQueue } = require('../middleware/conversionQueue')
+    res.set('Cache-Control', 'private, no-store')
+    res.json(await conversionQueue.dashboard())
+  }))
+
+  const failures = require('../middleware/failureHistory').history()
+  app.get(`${base}/conversion-failures`, adminAuth, wrap(async (req, res) => {
+    res.set('Cache-Control', 'private, no-store')
+    res.json({ rows: await failures.list() })
+  }))
+  app.post(`${base}/conversion-failures/:id/retry`, adminAuth, wrap(async (req, res) => {
+    res.set('Cache-Control', 'private, no-store')
+    const { status, message } = await failures.retry(req.params.id)
+    res.status(status).json({ message })
+  }))
+
   // ── 1. OVERVIEW ───────────────────────────────────────────────────────────
   app.get(`${base}/overview`, adminAuth, wrap(async (req, res) => {
     const now = Date.now()

@@ -33,26 +33,10 @@ import { useIsIndia } from "../../hooks/useIsIndia"
 import RelatedTools from "../../components/RelatedTools"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
 
-// Inline translations for strings not yet in JSON files
-const INLINE_T = {
-  defaultFilename: {
-    en: "converted-images.pdf", ja: "変換済み画像.pdf", de: "konvertierte-bilder.pdf",
-    fr: "images-converties.pdf", es: "imagenes-convertidas.pdf", it: "immagini-convertite.pdf",
-    id: "gambar-dikonversi.pdf", pt: "imagens-convertidas.pdf",
-    vi: "anh-da-chuyen-doi.pdf",
-    hi: "badli-gai-images.pdf",
-    ar: "converted-images.pdf",
-    tr: "donusturulen-gorseller.pdf",
-    ru: "konvertirovannye-izobrazheniya.pdf", pl: "skonwertowane-obrazy.pdf",
-  },
-}
-
 export default function DownloadJpgToPdf() {
   const router = useLocalizedRouter()
-  const { t, locale } = useTranslations()
+  const { t } = useTranslations()
 
-  // Helper: pick the right locale from INLINE_T, fall back to English
-  const ti = (key) => INLINE_T[key]?.[locale] ?? INLINE_T[key]?.en ?? key
   const { jobId } = router.query
   const [convertResult, setConvertResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
@@ -116,7 +100,7 @@ export default function DownloadJpgToPdf() {
 
     const downloadUrl = `${API_URL}/api/download-jpg-pdf/${convertResult.jobId}`
     const response = await fetch(downloadUrl)
-    
+
     if (!response.ok) {
       const errorData = await response.json()
       throw new Error(errorData.error || "Download failed")
@@ -131,7 +115,7 @@ export default function DownloadJpgToPdf() {
     // Get filename from Content-Disposition header or use default
     const contentDisposition = response.headers.get("content-disposition")
     let filename = "converted-images.pdf"
-    
+
     filename = filenameFromDisposition(contentDisposition, filename)
 
     link.download = filename
@@ -339,7 +323,7 @@ export default function DownloadJpgToPdf() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h2 className=" text-lg sm:text-xl font-semibold text-white truncate">
-                        {ti("defaultFilename")}
+                        {t("jpgToPdf.resultLabels.defaultFilename")}
                       </h2>
                       <div className="flex items-center gap-3 mt-1.5">
                         <span className="inline-flex items-center gap-1.5 bg-white/10 text-white/75 px-2.5 py-0.5 rounded-full text-xs font-medium">

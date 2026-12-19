@@ -162,5 +162,15 @@
     "statusComplete": "Tamamlandı",
     "yourPrivacy": "Gizliliğiniz",
     "privacyDesc": "Dosyalarınız aktarım sırasında 256 bit SSL ile şifrelenir ve 1 saat içinde sunucularımızdan otomatik olarak silinir. Belge içeriğinizi okumayız."
+  },
+  "mergeStatus": {
+    "filesSelected": "{n} PDF dosyası seçildi",
+    "totalSize": "Toplam: {size} MB",
+    "errPassword": "\"{name}\" bir açma parolasıyla korunuyor. Önce PDF Kilidini Aç aracımızla parolayı kaldırın, sonra tekrar birleştirin.",
+    "errCorrupt": "\"{name}\" okunamadı. Dosya hasarlı olabilir; yeniden kaydetmeyi ya da tekrar indirmeyi deneyin.",
+    "errGeneric": "Birleştirme başarısız oldu. Lütfen biraz sonra tekrar deneyin.",
+    "loading": "Yükleniyor...",
+    "shareTitle": "Birleştirdiğim PDF",
+    "shareText": "Birleştirdiğim PDF dosyasına göz atın"
   }
 }

@@ -1,0 +1,145 @@
+{
+  "upload": {
+    "remove": "Remover",
+    "choose": "Escolher arquivo",
+    "drop": "Solte o arquivo aqui",
+    "browse": "ou clique · PDF, DOCX, JPG, PNG…",
+    "action": "O que você quer fazer?",
+    "unsupported": "Este tipo de arquivo não é compatível"
+  },
+  "tools": {
+    "merge-pdf": "Combinar vários PDFs",
+    "split-pdf": "Extrair páginas do PDF",
+    "compress-pdf": "Reduzir o tamanho do arquivo",
+    "pdf-to-word": "Converter para DOCX",
+    "word-to-pdf": "Converter DOCX para PDF",
+    "pdf-to-excel": "Extrair tabelas para XLSX",
+    "excel-to-pdf": "Converter XLSX para PDF",
+    "pdf-to-ppt": "Converter para PowerPoint",
+    "ppt-to-pdf": "PowerPoint para PDF",
+    "pdf-to-jpg": "Extrair imagens",
+    "jpg-to-pdf": "Imagens para PDF",
+    "png-to-pdf": "PNG para formato PDF",
+    "pdf-to-png": "Exportar como PNG",
+    "compress-image": "Otimizar imagens",
+    "compress-image-to-20kb": "Exatamente 20KB",
+    "compress-image-to-50kb": "Exatamente 50KB",
+    "compress-image-to-100kb": "Exatamente 100KB",
+    "webp-to-png": "Conversão WebP",
+    "png-to-webp": "Converter para WebP",
+    "heic-to-jpg": "Converter fotos do iPhone",
+    "heic-to-png": "HEIC para PNG sem perda",
+    "unlock-pdf": "Remover proteção por senha",
+    "rotate-pdf": "Girar páginas PDF",
+    "protect-pdf": "Proteger com senha",
+    "redact-pdf": "Ocultar permanentemente",
+    "ocr-pdf": "Extrair texto do PDF",
+    "edit-pdf": "Cobrir e reescrever texto"
+  },
+  "ctaText": "Experimentar",
+  "badgeText": "Novo",
+  "featured": {
+    "edit": "Clique em qualquer texto do seu PDF e reescreva direto - edição real, não uma imagem.",
+    "redact": "Remova informações sensíveis permanentemente - não só cobertas, realmente removidas do PDF.",
+    "ocr": "Transforme um PDF digitalizado em texto pesquisável e copiável."
+  },
+  "faqs": [
+    {
+      "question": "Este site é realmente gratuito?",
+      "answer": "Sim - todas as ferramentas podem ser usadas grátis e você pode começar agora mesmo, sem pagar. O plano gratuito tem um limite diário e tamanhos máximos de arquivo; se você precisar de arquivos maiores, processamento em lote ou uma experiência sem anúncios, existem os planos Starter e Pro. Mantemos o plano gratuito com poucos anúncios."
+    },
+    {
+      "question": "Meus arquivos ficam seguros quando os envio?",
+      "answer": "Os arquivos são enviados por uma conexão HTTPS criptografada (SSL de 256 bits), então ninguém consegue lê-los no caminho. No plano gratuito, os arquivos enviados e convertidos são excluídos automaticamente cerca de 1 hora após o processamento. Nos planos pagos, os resultados ficam em \"Meus arquivos\" por 24 ou 48 horas para você baixar de novo, e você pode excluí-los antes. Se uma conversão falhar, o arquivo enviado pode ser mantido por até 24 horas para corrigirmos o problema e depois é excluído. Nunca vendemos nem compartilhamos seus documentos."
+    },
+    {
+      "question": "Quais formatos de arquivo são suportados?",
+      "answer": "Documentos: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) e PowerPoint (PPT, PPTX). Imagens: JPG, PNG e WebP, além de fotos HEIC/HEIF do iPhone. Você pode juntar, dividir, comprimir, converter, editar, ocultar dados, aplicar OCR, girar, proteger e desbloquear PDFs, e comprimir ou converter imagens."
+    },
+    {
+      "question": "Preciso criar uma conta?",
+      "answer": "Não - você pode usar todas as ferramentas sem criar conta. Uma conta gratuita dá um limite diário maior e o histórico dos seus arquivos recentes, e os planos pagos adicionam arquivos maiores e processamento em lote."
+    },
+    {
+      "question": "Posso usar no meu celular ou tablet?",
+      "answer": "Claro que sim! O site inteiro funciona perfeitamente em qualquer dispositivo. Seja no iPhone, Android, iPad, tablet Surface, MacBook ou computador Windows, você terá a mesma experiência rápida e fluida. Tudo foi projetado para funcionar perfeitamente com telas touch também, então tocar nos botões e arrastar arquivos parece natural em dispositivos móveis. Não há nenhum aplicativo separado para baixar ou instalar."
+    }
+  ],
+  "premFeatures": [
+    "Arquivos de até 100 MB e processamento em lote",
+    "OCR avançado para documentos digitalizados",
+    "Experiência sem anúncios"
+  ],
+  "premIncludes": [
+    "Conversões ilimitadas",
+    "Arquivos de até 100 MB",
+    "Processamento em lote",
+    "Sem anúncios",
+    "Suporte prioritário"
+  ],
+  "sections": {
+    "h1a": "Ferramentas PDF online grátis",
+    "h1b": "para os documentos do dia a dia",
+    "sub": "Converta, comprima, mescle e edite PDFs em segundos.",
+    "pill1": "Criptografia SSL 256 bits",
+    "pill2": "Extremamente rápido",
+    "pill3": "Exclusão auto 1h",
+    "start": "Comece Grátis",
+    "viewAll": "Todas as Ferramentas",
+    "statTools": "Ferramentas",
+    "statLang": "Idiomas",
+    "statPlan": "Plano",
+    "done": "Pronto",
+    "deleted": "Excluído em 1h",
+    "launched": "Recém-lançado",
+    "featH": "Ferramentas que você pode ter perdido",
+    "featSub": "O mesmo processamento grátis e seguro - agora com muito mais possibilidades.",
+    "allH": "Todas as Ferramentas PDF",
+    "allSub": "Tudo para trabalhar com PDFs",
+    "fmtH": "Qualquer Formato",
+    "fmtSub": "Converta entre todos os formatos",
+    "fmtImages": "Imagens",
+    "fmtMore": "Mais",
+    "whyH": "Sem login. Limites claros. Sem enrolação.",
+    "whySub": "O que outras ferramentas PDF complicam, nós simplificamos.",
+    "why1t": "Criptografia SSL de 256 bits",
+    "why1d": "Criptografia de 256 bits. No plano gratuito, os arquivos são excluídos automaticamente cerca de 1 hora após o processamento.",
+    "why2t": "Extremamente Rápido",
+    "why2d": "Processe arquivos em segundos com servidores otimizados.",
+    "why3t": "Comece Grátis",
+    "why3d": "Sem taxas ocultas. Faça upgrade para Premium para mais recursos.",
+    "secH": "Excluídos automaticamente. Nunca compartilhados ou vendidos.",
+    "secP": "Cada arquivo é transferido por SSL de 256 bits e excluído automaticamente: cerca de 1 hora após o processamento no plano gratuito, ou após 24 a 48 horas em \"Meus arquivos\" nos planos pagos. Se uma conversão falhar, o arquivo pode ser mantido por até 24 horas para corrigirmos o problema e depois é excluído.",
+    "sec1t": "Criptografia SSL de 256 bits",
+    "sec1d": "Seus arquivos são criptografados no caminho de ida e volta aos nossos servidores",
+    "sec2t": "Exclusão Automática em 1 Hora",
+    "sec2d": "No plano gratuito, os arquivos são removidos automaticamente de nossos servidores",
+    "sec3t": "Nunca Compartilhados ou Vendidos",
+    "sec3d": "Seus documentos são usados apenas para a conversão solicitada, nunca vendidos ou compartilhados com terceiros",
+    "sec4t": "Você no Controle",
+    "sec4d": "Use as ferramentas sem conta e exclua arquivos em \"Meus arquivos\" quando quiser",
+    "badgeShare": "Sem compartilhamento",
+    "builtH": "Por Que Construímos Isso",
+    "faqH": "Perguntas Frequentes",
+    "faqSub": "Tudo que você precisa saber",
+    "premBadge": "Recursos Premium",
+    "premH": "Precisa de mais? Upgrade em 60 segundos.",
+    "premBtn": "Obtenha Premium",
+    "premInc": "O Que Inclui",
+    "search": "Pesquisar ferramentas"
+  },
+  "photoName": "Foto para um formulário",
+  "photoDesc": "Reduza para 20, 50 ou 100 KB",
+  "groups": {
+    "convert": "Converter",
+    "organize": "Organizar",
+    "editSecure": "Editar e proteger",
+    "images": "Ferramentas de imagem"
+  },
+  "story": [
+    "PDFs podem ser incrivelmente frustrantes. Já passamos por isso: desesperadamente tentando combinar vários arquivos enquanto um prazo se aproxima, lutando para reduzir um documento enorme para poder enviá-lo por e-mail, ou querendo converter um PDF para Word sem que a formatação vire um caos total. Parece familiar?",
+    "Essa frustração é exatamente o motivo pelo qual criamos este site. Queríamos construir algo diferente, algo que realmente funcione do jeito que você espera. Sem menus confusos enterrados três cliques de profundidade, sem paywall surpresa aparecendo exatamente quando você mais precisa, e absolutamente sem forçar você a criar mais uma conta só para redimensionar uma imagem ou mesclar dois arquivos.",
+    "Seja você um estudante reunindo trabalhos de pesquisa à meia-noite, um profissional lidando com contratos e faturas, ou simplesmente alguém que precisa assinar e enviar um documento rapidamente, essas ferramentas foram projetadas para economizar seu tempo. Refinamos cada recurso com base no feedback real dos usuários, e continuamos melhorando porque seu tempo é o que mais importa."
+  ],
+  "authorLocation": "Nova Délhi, Índia"
+}

@@ -196,5 +196,8 @@
     "security2": "Dosyalar 1 saat içinde otomatik silinir",
     "security3": "Veri saklanmaz ya da üçüncü taraflarla paylaşılmaz",
     "security4": "Dosyalar otomatik silinir; gizliliğiniz korunur"
+  },
+  "resultLabels": {
+    "defaultFilename": "donusturulen-gorseller.pdf"
   }
 }

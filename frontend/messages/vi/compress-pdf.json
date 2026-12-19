@@ -236,5 +236,26 @@
         "text": "Không. Việc nén chỉ tác động đến các ảnh bên trong PDF. Văn bản vẫn là văn bản, nên vẫn sắc nét và có thể tìm kiếm."
       }
     ]
+  },
+  "verification": {
+    "title": "Kiểm tra kết quả",
+    "pass": "Đạt: {size} dưới giới hạn {kb} KB của bạn",
+    "fail": "Chưa đạt: {size} vượt giới hạn {kb} KB của bạn {by}",
+    "preview": "Xem trước",
+    "pageOf": "Trang {n} / {total}",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "openFull": "Mở kích thước đầy đủ",
+    "fixTitle": "Vượt giới hạn? Sửa tại đây",
+    "changeTarget": "Đổi dung lượng mục tiêu",
+    "customKB": "Tùy chỉnh (KB)",
+    "again": "Nén lại",
+    "removePages": "Hoặc xóa bớt trang",
+    "pickPages": "Chọn các trang cần xóa",
+    "removeBtn": "Xóa {n} và nén lại",
+    "working": "Đang nén lại…",
+    "noOriginal": "Tệp gốc không còn được lưu trong trình duyệt này nên không thể nén lại tại đây.",
+    "failed": "Không thể nén lại. Vui lòng thử lại.",
+    "uploadAgain": "Tải lên lại"
   }
 }

@@ -159,5 +159,12 @@
     "complete": "Конвертация завершена!",
     "progressSuffix": "готово",
     "failed": "Не удалось выполнить конвертацию"
+  },
+  "resultLabels": {
+    "pdfDocument": "PDF-документ",
+    "conversionPreservedNote": "Файл Excel успешно конвертирован в PDF. Оформление, диаграммы и данные сохранены полностью.",
+    "loadResultError": "Не удалось загрузить результат конвертации",
+    "downloadUrlNotFound": "Ссылка для скачивания не найдена",
+    "downloadFailedPrefix": "Не удалось скачать: "
   }
 }

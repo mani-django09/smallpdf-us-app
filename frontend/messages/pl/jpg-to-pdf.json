@@ -196,5 +196,8 @@
     "security2": "Pliki usuwane automatycznie w ciągu godziny",
     "security3": "Dane nie są przechowywane ani udostępniane osobom trzecim",
     "security4": "Pliki usuwane automatycznie, Twoja prywatność jest chroniona"
+  },
+  "resultLabels": {
+    "defaultFilename": "skonwertowane-obrazy.pdf"
   }
 }
