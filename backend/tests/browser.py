@@ -114,6 +114,14 @@ def journey(page, url, tool):
     def button(pattern):
         return page.locator('#main-content').get_by_role('button', name=re.compile(pattern, re.I)).first
     names = FILES.get(tool, ['photo.jpg' if tool.startswith('compress-image') else 'one.pdf'])
+    if tool == 'pdf-to-word':
+        # Next dev compiles this route on demand (81s on a cold Windows run).
+        # Compile it before selecting files so the real UI still has a 60s
+        # navigation deadline. This HTTP request does not execute page JS.
+        print('  compiling PDF-to-Word preview', flush=True)
+        preview = page.request.get(url + '/pdf-to-word/preview/', timeout=180000)
+        expect(preview).to_be_ok()
+        preview.dispose()
     page.goto(url + '/' + tool + '/', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.next?.router?.isReady')
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
