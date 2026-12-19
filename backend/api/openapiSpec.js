@@ -28,14 +28,62 @@ function errorResponse(desc) {
   }
 }
 
+const billingHeaders = {
+  'X-API-Billing': { schema: { type: 'string', enum: ['plan', 'credits'] } },
+  'X-Credit-Cost': { description: 'Prepaid credits per successful item.', schema: { type: 'integer' } },
+  'X-Credits-Available': { description: 'Available prepaid credits before reservation.', schema: { type: 'integer' } },
+}
+
+function successResponse(e) {
+  const binary = { schema: { type: 'string', format: 'binary' } }
+  const content = { [e.returns]: binary }
+  if (e.id === 'split') content['application/pdf'] = binary
+  if (e.id === 'compress-image') {
+    content['image/png'] = binary
+    content['image/webp'] = binary
+  }
+  content['application/json'] = { schema: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' }, filename: { type: 'string' }, contentType: { type: 'string' },
+      size: { type: 'integer', description: 'Byte count before Base64 encoding.' },
+      data: { type: 'string', format: 'byte' },
+    },
+  } }
+  const headers = {
+    ...billingHeaders,
+    'X-RateLimit-Limit': { schema: { type: 'integer' } },
+    'X-RateLimit-Remaining': { description: 'Available calls before this conversion.', schema: { type: 'integer' } },
+    'X-RateLimit-Period': { description: 'UTC calendar month, YYYY-MM.', schema: { type: 'string' } },
+  }
+  if (e.id.startsWith('compress')) {
+    for (const name of ['X-Original-Size', 'X-Compressed-Size', 'X-Target-KB']) headers[name] = { schema: { type: 'integer' } }
+    headers['X-Target-Reached'] = { schema: { type: 'boolean' } }
+    if (e.id === 'compress') headers['X-Min-Size-KB'] = { schema: { type: 'integer' } }
+    else for (const name of ['X-Image-Width', 'X-Image-Height']) headers[name] = { schema: { type: 'integer' } }
+  }
+  return { description: 'Processed file or Base64 JSON when requested.', content, headers }
+}
+
 function buildSpec() {
+  const job = { description: 'Conversion status. Poll with the submitting key.', content: {
+    'application/json': { schema: { type: 'object', properties: {
+      job_id: { type: 'string', format: 'uuid' }, status: { type: 'string', enum: ['queued','processing','completed','failed'] },
+      queue_position: { type: 'integer', nullable: true }, code: { type: 'string', nullable: true },
+      status_url: { type: 'string' }, download_url: { type: 'string', nullable: true },
+      expires_at: { type: 'integer', format: 'int64', nullable: true, description: 'Unix milliseconds' },
+      webhook: { type: 'string', nullable: true },
+    } } },
+  } }
   const paths = {}
+  const idempotency = { name: 'Idempotency-Key', in: 'header', schema: { type: 'string', maxLength: 128 },
+    description: 'Prepaid only. Use a unique value per request. Pending or charged duplicates return 409.' }
   for (const e of EPS) {
     const props = {}
     const required = []
 
     if (e.multi) {
-      props[e.multi] = { type: 'array', items: { type: 'string', format: 'binary' }, description: 'Two or more files.' }
+      props[e.multi] = { type: 'array', minItems: 1, maxItems: 100, items: { type: 'string', format: 'binary' }, description: 'Repeat the files field in order. Maximum 100 MiB per file.' }
       required.push(e.multi)
     }
     if (e.file) {
@@ -44,35 +92,107 @@ function buildSpec() {
     }
     for (const [k, v] of Object.entries(e.fields || {})) {
       props[k] = { type: v.type || 'string', description: v.desc || '' }
+      if (k === 'password') Object.assign(props[k], { format: 'password', writeOnly: true, minLength: 1 })
+      if (k === 'target_kb') Object.assign(props[k], { minimum: 5, maximum: 500000 })
+      if (k === 'angle') Object.assign(props[k], { enum: ['90', '180', '270'], default: '90' })
+      if (k === 'quality') Object.assign(props[k], e.id === 'compress-image'
+        ? { minimum: 10, maximum: 95, default: 75 }
+        : { enum: ['standard', 'high', 'maximum'], default: 'standard' })
       if (v.required) required.push(k)
     }
 
     paths['/' + e.id] = {
       post: {
         tags: [e.tag],
+        'x-credits-per-output': require('./creditRates')['/' + e.id],
         summary: e.summary,
         description: e.desc,
         operationId: e.id.replace(/-/g, '_'),
+        parameters: [
+          idempotency,
+          { in: 'query', name: 'async', schema: { type: 'boolean' }, description: 'Return HTTP 202 with a job ID. Direct API keys only. Omit JSON response mode.' },
+          { in: 'query', name: 'webhook', schema: { type: 'boolean' }, description: 'With async=true, notify the configured dashboard webhook.' },
+          { in: 'header', name: 'X-Response-Format', schema: { type: 'string', enum: ['json'] }, description: 'Optional. Request Base64 JSON instead of binary.' },
+          { in: 'query', name: 'format', schema: { type: 'string', enum: ['json'] }, description: 'Alternative to X-Response-Format.' },
+        ],
         requestBody: {
           required: true,
           content: { 'multipart/form-data': { schema: { type: 'object', properties: props, required } } },
         },
         responses: {
-          200: { description: 'Success - the processed file.', content: { [e.returns]: { schema: { type: 'string', format: 'binary' } } } },
+          200: successResponse(e),
+          202: { ...job, headers: billingHeaders },
+          402: errorResponse('Insufficient prepaid credits'),
+          409: errorResponse('Duplicate prepaid request'),
           400: errorResponse('Invalid input.'),
           401: errorResponse('Missing or invalid API key.'),
+          403: errorResponse('Account suspended.'),
+          422: errorResponse('Upload rejected by scanner.'),
           429: errorResponse('Monthly quota exceeded.'),
           500: errorResponse('Processing error.'),
+          503: errorResponse('Conversion queue full or queue wait expired.'),
         },
       },
     }
   }
 
+  const parameters = [{ in: 'path', name: 'id', required: true, schema: { type: 'string', format: 'uuid' } }]
+  const batchSchema = {
+    type: 'object',
+    properties: {
+      batch_id: { type: 'string', format: 'uuid' },
+      status: { type: 'string', enum: ['queued', 'processing', 'completed', 'partial', 'failed'] },
+      total: { type: 'integer' }, completed: { type: 'integer' }, failed: { type: 'integer' },
+      progress: { type: 'integer', minimum: 0, maximum: 100 },
+      status_url: { type: 'string' }, csv_url: { type: 'string' }, zip_url: { type: 'string', nullable: true },
+      expires_at: { type: 'integer', format: 'int64', description: 'Unix milliseconds' },
+      items: { type: 'array', items: { allOf: [job.content['application/json'].schema,
+        { type: 'object', properties: { index: { type: 'integer', minimum: 1 }, inputs: { type: 'integer' } } }] } },
+    },
+  }
+  const batchResponse = { description: 'Batch status. Poll with the same key.', content: { 'application/json': { schema: batchSchema } } }
+  // OpenAPI requires identical template names for GET and POST at this depth.
+  paths['/batches/{operationOrId}'] = { post: {
+    operationId: 'submit_batch', summary: 'Submit an asynchronous batch (100 MiB total)',
+    parameters: [
+      { name: 'operationOrId', in: 'path', required: true, description: 'Conversion operation', schema: { type: 'string', enum: EPS.map(e => e.id) } },
+      idempotency,
+      { name: 'webhook', in: 'query', schema: { type: 'boolean' }, description: 'One signed event when all items settle.' },
+      { name: 'retry_of', in: 'query', schema: { type: 'string', format: 'uuid' }, description: 'Send replacements for the failed items in order.' },
+    ],
+    requestBody: { required: true, content: { 'multipart/form-data': { schema: {
+      type: 'object', required: ['files'], properties: {
+        files: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'string', format: 'binary' } },
+        groups: { type: 'string', description: 'Comma-separated group sizes. Required for merge, optional for image to PDF.', example: '2,3' },
+        target_kb: { type: 'integer', minimum: 5, maximum: 500000 },
+        pages: { type: 'string' }, quality: { type: 'string' }, angle: { type: 'integer' },
+        password: { type: 'string', format: 'password', writeOnly: true },
+      },
+    } } } },
+    responses: { 202: { ...batchResponse, headers: billingHeaders }, 400: errorResponse('Invalid operation, input or group sizes'), 401: errorResponse('Invalid key'),
+      402: errorResponse('Insufficient prepaid credits for the full batch'),
+      404: errorResponse('Original batch missing'), 409: errorResponse('Invalid retry or duplicate request'), 413: errorResponse('Batch too large'),
+      422: errorResponse('Upload rejected'), 429: errorResponse('Insufficient calls for this batch') },
+  } }
+  for (const [suffix, operationId, type] of [['', 'get_batch'], ['/result', 'batch_zip', 'application/zip'], ['/report.csv', 'batch_report', 'text/csv']]) {
+    const target = suffix ? '/batches/{id}' + suffix : '/batches/{operationOrId}'
+    paths[target] = { ...paths[target], get: { operationId,
+      parameters: suffix ? parameters : [{ ...parameters[0], name: 'operationOrId', description: 'Batch ID' }], responses: {
+      200: type ? { description: 'Batch download', content: { [type]: { schema: { type: 'string', format: 'binary' } } } } : batchResponse,
+      401: errorResponse('Invalid key'), 404: errorResponse('Missing or expired batch'),
+      ...(suffix === '/result' ? { 409: errorResponse('No results available') } : {}),
+    } } }
+  }
+  paths['/jobs/{id}'] = { get: { operationId: 'get_job', summary: 'Read async status', parameters,
+    responses: { 200: job, 401: errorResponse('Invalid key'), 404: errorResponse('Missing or expired') } } }
+  paths['/jobs/{id}/result'] = { get: { operationId: 'download_job', summary: 'Download a completed job', parameters,
+    responses: { 200: { description: 'Binary result', content: { '*/*': { schema: { type: 'string', format: 'binary' } } } },
+      401: errorResponse('Invalid key'), 404: errorResponse('Missing or expired'), 409: errorResponse('No result available') } } }
   return {
     openapi: '3.0.3',
     info: {
       title: 'SmallPDF.us PDF API',
-      version: '1.0.0',
+      version: '1.1.0',
       description: 'Merge, split, rotate, compress, password-protect and convert PDF, Word and image files via a simple REST API. Authenticate with the X-API-Key header.',
       contact: { name: 'SmallPDF.us', url: 'https://smallpdf.us/developers' },
     },

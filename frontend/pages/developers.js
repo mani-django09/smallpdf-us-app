@@ -7,107 +7,37 @@ import { useNamespaceMessages } from "../lib/i18n"
 import { getPageMessages } from "../lib/i18nLoader"
 import {
   Code2, KeyRound, Zap, Shield, Terminal, ChevronRight, Copy, Check,
-  Layers, FileText, Image as ImageIcon, Lock, Gauge, Server, Clock, Globe, ExternalLink,
+  Layers, FileText, Lock, Gauge, Server, Clock, Globe, ExternalLink,
 } from "lucide-react"
 
-const BASE = "https://smallpdf.us/api/v1"
+import { apiBase as BASE, example, languages, operations, optionsFor, setup, laravelConfig, sdkDownloads } from '../lib/playground'
 // Public Postman workspace with the whole API as a ready-to-run collection.
 const POSTMAN_URL = "https://www.postman.com/smallpdf-us/smallpdf-us-pdf-api/overview"
 
-// ── Code sample generators ──────────────────────────────────────────────────
-// A param with `ex` is shown in the samples with that value; ex: null hides it.
-const exampleOf = (p) => p.ex ?? (p.n === "password" ? "secret123" : p.n === "angle" ? "90" : p.n === "quality" ? "high" : p.n === "pages" ? "1-3" : "value")
-const inSample = (p) => (p.ex !== undefined ? p.ex !== null : (p.req || ["angle", "quality", "pages"].includes(p.n)))
-const inputExt = (ep) => ep.inExt || (ep.id === "word-to-pdf" ? "docx" : ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf")
-function genCurl(ep) {
-  const lines = [`curl -X POST ${BASE}${ep.path} \\`, `  -H "X-API-Key: YOUR_API_KEY" \\`]
-  const fileLines = []
-  for (const p of ep.params) {
-    if (p.t.startsWith("file")) {
-      if (ep.multi) { fileLines.push(`  -F "${p.n}=@image1.${ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"}" \\`, `  -F "${p.n}=@image2.${ep.id.includes("png") ? "png" : ep.id.includes("jpg") ? "jpg" : "pdf"}" \\`) }
-      else fileLines.push(`  -F "${p.n}=@input.${inputExt(ep)}" \\`)
-    } else if (inSample(p)) {
-      const ex = exampleOf(p)
-      fileLines.push(`  -F "${p.n}=${ex}" \\`)
-    }
-  }
-  return [...lines, ...fileLines, `  -o ${ep.out}`].join("\n")
+function sample(ep, lang) {
+  const op = operations.find(item => item.id === ep.id)
+  const params = optionsFor(ep.id, {
+    target_kb: ep.id === 'compress-image' ? '50' : '100',
+    pages: '1-3', quality: 'high',
+  })
+  return example(op, params, [], lang)
 }
-
-function genNode(ep) {
-  const fileExt = inputExt(ep)
-  const appends = []
-  for (const p of ep.params) {
-    if (p.t.startsWith("file")) {
-      if (ep.multi) { appends.push(`form.append('${p.n}', fs.createReadStream('a.${fileExt}'))`, `form.append('${p.n}', fs.createReadStream('b.${fileExt}'))`) }
-      else appends.push(`form.append('${p.n}', fs.createReadStream('input.${fileExt}'))`)
-    } else if (inSample(p)) {
-      const ex = exampleOf(p)
-      appends.push(`form.append('${p.n}', '${ex}')`)
-    }
-  }
-  return [
-    `import axios from 'axios'`,
-    `import FormData from 'form-data'`,
-    `import fs from 'fs'`,
-    ``,
-    `const form = new FormData()`,
-    ...appends,
-    ``,
-    `const { data } = await axios.post(`,
-    `  '${BASE}${ep.path}',`,
-    `  form,`,
-    `  { headers: { ...form.getHeaders(), 'X-API-Key': 'YOUR_API_KEY' },`,
-    `    responseType: 'arraybuffer' }`,
-    `)`,
-    `fs.writeFileSync('${ep.out}', data)`,
-  ].join("\n")
-}
-
-function genPython(ep) {
-  const fileExt = inputExt(ep)
-  let filesLine, dataLine = ""
-  const data = []
-  for (const p of ep.params) {
-    if (!p.t.startsWith("file") && inSample(p)) {
-      const ex = exampleOf(p)
-      data.push(`'${p.n}': '${ex}'`)
-    }
-  }
-  if (ep.multi) {
-    filesLine = `files = [('${ep.params[0].n}', open('a.${fileExt}','rb')), ('${ep.params[0].n}', open('b.${fileExt}','rb'))]`
-  } else {
-    filesLine = `files = {'file': open('input.${fileExt}','rb')}`
-  }
-  if (data.length) dataLine = `data = {${data.join(", ")}}`
-  return [
-    `import requests`,
-    ``,
-    filesLine,
-    ...(dataLine ? [dataLine] : []),
-    `r = requests.post(`,
-    `    '${BASE}${ep.path}',`,
-    `    headers={'X-API-Key': 'YOUR_API_KEY'},`,
-    `    files=files${dataLine ? ", data=data" : ""})`,
-    `open('${ep.out}', 'wb').write(r.content)`,
-  ].join("\n")
-}
-
-const GEN = { curl: genCurl, node: genNode, python: genPython }
-const LANGS = [{ id: "curl", label: "cURL" }, { id: "node", label: "Node.js" }, { id: "python", label: "Python" }]
 
 const QUOTAS = [
-  { plan: "Free",    calls: "50 / month",      price: "$0" },
-  { plan: "Starter", calls: "1,000 / month",   price: "$9/mo" },
-  { plan: "Pro",     calls: "10,000 / month",  price: "$19/mo" },
-  { plan: "Max",     calls: "100,000 / month", price: "Contact sales" },
+  ['Free', '50'], ['Starter', '1,000'], ['Pro', '10,000'],
+  ['Agency', '100,000'], ['Enterprise', '500,000'],
 ]
 const ERRORS = [
-  ["200", "-",                          "Success. The processed file is returned in the body."],
-  ["400", "BAD_INPUT",                  "Missing or invalid file / parameters."],
-  ["401", "NO_API_KEY · BAD_API_KEY",   "Missing, invalid or revoked key."],
-  ["429", "QUOTA_EXCEEDED",             "Monthly quota used up - upgrade your plan."],
-  ["500", "PROCESSING_ERROR",           "The file could not be processed."],
+  ['200', 'OK', 'Save the binary response. For size targets, check X-Target-Reached before accepting the result.'],
+  ['400', 'BAD_INPUT', 'Check file type, multipart field name, page range and parameter values.'],
+  ['401', 'NO_API_KEY · BAD_API_KEY', 'Check the server environment and replace revoked keys.'],
+  ['403', 'BANNED', 'Contact support about the account status.'],
+  ['422', 'MALWARE_DETECTED', 'The scanner rejected this upload. Stop processing and review the source file.'],
+  ['402', 'INSUFFICIENT_CREDITS', 'Top up prepaid credits or switch to monthly calls before resubmitting.'],
+  ['409', 'DUPLICATE_REQUEST', 'This prepaid request is pending or has been charged. Check the dashboard.'],
+  ['429', 'QUOTA_EXCEEDED', 'Monthly quota exhausted. Wait for the next UTC month or change plans.'],
+  ['500', 'PROCESSING_ERROR', 'Check that the original document opens. If the error persists, contact support with the endpoint and UTC time.'],
+  ['503', 'QUEUE_FULL · QUEUE_TIMEOUT', 'Wait for the Retry-After interval before trying again.'],
 ]
 
 // ── Small components ──────────────────────────────────────────────────────────
@@ -115,22 +45,26 @@ function CopyButton({ text }) {
   const [c, setC] = useState(false)
   return (
     <button
-      onClick={() => { navigator.clipboard?.writeText(text); setC(true); setTimeout(() => setC(false), 1500) }}
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(text); setC(true) }
+        catch { setC('manual') }
+        setTimeout(() => setC(false), 2000)
+      }}
       className="inline-flex items-center gap-1 text-xs text-slate-300 hover:text-white transition-colors"
     >
-      {c ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+      {c === 'manual' ? 'Select code to copy' : c ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
     </button>
   )
 }
 
-function CodeBlock({ code }) {
+function CodeBlock({ code, label = "Request" }) {
   return (
-    <div className="relative bg-slate-900 rounded-xl overflow-hidden">
+    <div className="min-w-0 relative bg-slate-900 rounded-xl overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-slate-700/60">
-        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Request</span>
+        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">{label}</span>
         <CopyButton text={code} />
       </div>
-      <pre className="p-4 text-xs leading-relaxed overflow-x-auto text-slate-100"><code>{code}</code></pre>
+      <pre className="p-4 text-xs leading-relaxed max-h-96 overflow-auto text-slate-100"><code>{code}</code></pre>
     </div>
   )
 }
@@ -138,7 +72,8 @@ function CodeBlock({ code }) {
 const CAT_ICON = { organize: Layers, convert: FileText, optimize: Gauge, secure: Lock }
 
 export default function Developers() {
-  const [lang, setLang] = useState("curl")
+  const [lang, setLang] = useState("cURL")
+  const [query, setQuery] = useState("")
   const d = useNamespaceMessages('developers')
 
   // Endpoint catalogue — descriptions stay in English (industry standard for API docs)
@@ -234,6 +169,15 @@ export default function Developers() {
     },
   ]
 
+  const matches = ENDPOINTS.filter(ep =>
+    [ep.name, '/api/v1' + ep.path, ep.cat, ...ep.params.map(p => p.n)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const tabs = <div className="flex flex-wrap gap-1 bg-slate-100 rounded-lg p-1">
+    {languages.map(l => <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}
+      className={'px-2.5 py-1.5 rounded-md text-sm font-medium ' + (lang === l ? 'bg-white shadow text-slate-900' : 'text-slate-600 hover:text-slate-900')}>
+      {l}
+    </button>)}
+  </div>
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -266,6 +210,9 @@ export default function Developers() {
             <a href="#quickstart" className="bg-white/10 hover:bg-white/20 ring-1 ring-white/15 px-6 py-3 rounded-lg font-semibold transition-colors">
               {d.heroCtaSecondary}
             </a>
+            <a href="#sdks" className="bg-white/10 hover:bg-white/20 ring-1 ring-white/15 px-6 py-3 rounded-lg font-semibold">Download SDKs</a>
+            <Link href="/status" className="text-emerald-300 font-semibold px-3">API status ↗</Link>
+            <Link href="/api-pricing" className="text-emerald-300 font-semibold px-3">API plans ↗</Link>
             <a href={POSTMAN_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 bg-[#FF6C37] hover:bg-[#ff5a1f] text-white px-6 py-3 rounded-lg font-semibold transition-colors">
               {d.heroCtaPostman}
               <ExternalLink className="w-4 h-4" />
@@ -281,8 +228,8 @@ export default function Developers() {
             ].map(({ Icon, key }) => (
               <div key={key} className="bg-white/5 ring-1 ring-white/10 rounded-xl p-4">
                 <Icon className="w-5 h-5 text-emerald-400 mx-auto mb-2" />
-                <div className="font-bold text-sm">{d.trust[key].title}</div>
-                <div className="text-xs text-slate-400">{d.trust[key].desc}</div>
+                <div className="font-bold text-sm">{key === 'noSdk' ? 'Python + Node.js' : d.trust[key].title}</div>
+                <div className="text-xs text-slate-400">{key === 'noSdk' ? 'SDKs · REST API' : d.trust[key].desc}</div>
               </div>
             ))}
           </div>
@@ -296,8 +243,13 @@ export default function Developers() {
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{d.toc.label}</p>
             {[
               ["quickstart",   d.toc.quickstart   ],
+              ["sdks", "Python & Node.js SDKs"],
               ["authentication", d.toc.authentication],
               ["base-url",     d.toc.baseUrl       ],
+              ["integration", "Integration guide"],
+              ["async", "Async jobs & webhooks"],
+              ["batches", "Batch API"],
+              ["billing", "Prepaid credits"],
               ["endpoints",    d.toc.endpoints     ],
               ["quota",        d.toc.quota         ],
               ["errors",       d.toc.errors        ],
@@ -314,7 +266,7 @@ export default function Developers() {
         </aside>
 
         {/* Content */}
-        <div className="lg:col-span-9 space-y-16">
+        <div className="lg:col-span-9 min-w-0 space-y-16">
 
           {/* Quick start */}
           <section id="quickstart" className="scroll-mt-24">
@@ -334,7 +286,35 @@ export default function Developers() {
                 </div>
               ))}
             </div>
-            <CodeBlock code={genCurl(ENDPOINTS[0])} />
+            <div className="space-y-3">
+              {tabs}
+              <p className="text-sm text-slate-600">{setup[lang]}</p>
+              {lang === 'Laravel' && <CodeBlock label="config/services.php" code={laravelConfig} />}
+              <p className="text-sm text-slate-600">Set <code>SMALLPDF_API_KEY</code> on the server. Use two sample PDFs named <code>input1.pdf</code> and <code>input2.pdf</code>. Protect PDF also reads <code>PDF_PASSWORD</code>.</p>
+              <CodeBlock label={lang + ' · Merge PDFs'} code={sample(ENDPOINTS[0], lang)} />
+              <div className="flex flex-wrap gap-4 text-sm text-emerald-700 font-semibold">
+                <Link href="/account/api#playground">Try the playground →</Link>
+                <a href={BASE + '/openapi.json'}>OpenAPI 3.0 JSON ↗</a>
+                <a href="#endpoints">Browse all {operations.length} endpoints ↓</a>
+              </div>
+            </div>
+          </section>
+
+          <section id="sdks" className="scroll-mt-24 space-y-4">
+            <h2 className="text-2xl font-bold text-slate-900">Python &amp; Node.js SDKs</h2>
+            <p className="text-sm text-slate-600">Download version 0.3.0 and run the install command from the download folder. Both clients read <code>SMALLPDF_API_KEY</code> on your server. Each supports all 12 endpoints.</p>
+            <div className="grid md:grid-cols-2 gap-4">
+              {Object.entries(sdkDownloads).map(([name, sdk]) => (
+                <div key={name} className="min-w-0 space-y-3 rounded-xl border border-slate-200 p-4">
+                  <h3 className="font-bold text-slate-900">{sdk.runtime}</h3>
+                  <a href={'/sdks/' + sdk.file} download className="inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Download {name}</a>
+                  <CodeBlock label="Install" code={sdk.command + ' ./' + sdk.file} />
+                  <CodeBlock label="Compress PDF" code={sample(ENDPOINTS.find(ep => ep.id === 'compress'), name)} />
+                  <a href="#endpoints" className="block text-sm font-semibold text-emerald-700" onClick={() => { setLang(name); setQuery('') }}>See all {name} examples →</a>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm text-slate-600">Omit <code>output</code> for in-memory bytes in <code>result.data</code>. With a path, the SDK streams the result to disk and replaces the destination after success. Catch <code>SmallPDFError</code> for API failures and check <code>status</code> and <code>code</code>.</p>
           </section>
 
           {/* Auth */}
@@ -355,30 +335,122 @@ export default function Developers() {
             </p>
             <div className="bg-slate-900 text-emerald-300 font-mono text-sm rounded-xl px-4 py-3 mb-4">{BASE}</div>
             <ul className="space-y-2 text-sm text-slate-600">
-              <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet1}</li>
-              <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet2} <code className="bg-slate-100 px-1 rounded">{`{ "error": "...", "code": "..." }`}</code></li>
-              <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet3} <code className="bg-slate-100 px-1 rounded">X-RateLimit-Limit</code> / <code className="bg-slate-100 px-1 rounded">X-RateLimit-Remaining</code></li>
+              <li className="flex flex-wrap items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet1}</li>
+              <li className="flex flex-wrap items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet2} <code className="bg-slate-100 px-1 rounded">{`{ "error": "...", "code": "..." }`}</code></li>
+              <li className="flex flex-wrap items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> Quota headers after authentication <code className="bg-slate-100 px-1 rounded">X-RateLimit-Limit</code> / <code className="bg-slate-100 px-1 rounded">X-RateLimit-Remaining</code></li>
               <li className="flex items-start gap-2"><Shield className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet4}</li>
             </ul>
+          </section>
+
+          <section id="integration" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+            <h2 className="text-2xl font-bold text-slate-900">Integration guide</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-slate-200 p-4">
+                <h3 className="font-bold mb-1">Multipart uploads</h3>
+                Send a single <code>file</code> or repeat <code>files</code> in order for merge, JPG to PDF and PNG to PDF.
+                Each file can be up to 100 MiB, with up to 100 files per multi-file request.
+                Let the HTTP client set the multipart boundary.
+              </div>
+              <div className="rounded-xl border border-slate-200 p-4">
+                <h3 className="font-bold mb-1">Download handling</h3>
+                Check HTTP status before saving the body. Use <code>Content-Type</code> to distinguish PDF, ZIP, DOCX and image results.
+                For split, omit <code>pages</code> for a ZIP or pass <code>1,3-5</code> for one PDF.
+              </div>
+              <div className="rounded-xl border border-slate-200 p-4">
+                <h3 className="font-bold mb-1">Compression targets</h3>
+                A 200 response can still exceed <code>target_kb</code>. Read <code>X-Target-Reached</code> and compare
+                <code> X-Original-Size</code> with <code>X-Compressed-Size</code> in bytes. PDF responses may include <code>X-Min-Size-KB</code>.
+              </div>
+              <div className="rounded-xl border border-slate-200 p-4">
+                <h3 className="font-bold mb-1">Usage and retries</h3>
+                Keys share account usage. <code>X-RateLimit-Remaining</code> is measured before the current conversion.
+                <code> X-RateLimit-Period</code> uses YYYY-MM in UTC. After a timeout, check the dashboard before resending to avoid a second charge.
+              </div>
+            </div>
+            <h3 className="font-bold">JSON response mode</h3>
+            <p>For clients that cannot receive binary files, send <code>X-Response-Format: json</code> or append <code>?format=json</code>. Decode the Base64 data field to obtain the original bytes. The example below is abbreviated.</p>
+            <CodeBlock label="HTTP 200 · application/json" code={JSON.stringify({
+              success: true, filename: 'merged.pdf', contentType: 'application/pdf', size: 2048, data: 'JVBERi0...'
+            }, null, 2)} />
+          </section>
+
+          <section id="async" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+            <h2 className="text-2xl font-bold text-slate-900">Async jobs &amp; webhooks</h2>
+            <p>Append <code>?async=true</code> to any conversion with a direct API key. Omit JSON output mode.
+              After upload and validation, HTTP 202 returns a job ID. Keep the same key to poll or download, even if your quota is exhausted.</p>
+            <CodeBlock label="1 · Submit" code={'curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" -F "file=@input.pdf" "' + BASE + '/compress?async=true"'} />
+            <CodeBlock label="2 · Check every 2 seconds" code={'curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "' + BASE + '/jobs/$JOB_ID"'} />
+            <p>Set <code>JOB_ID</code> to the returned <code>job_id</code>. A queued job may show <code>queue_position</code>.
+              Wait through <code>processing</code>. On <code>failed</code>, inspect <code>code</code>. On <code>completed</code>, download within 55 minutes. Times are Unix milliseconds.</p>
+            <CodeBlock label="3 · Download a completed result" code={'curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "' + BASE + '/jobs/$JOB_ID/result" -o result.pdf'} />
+            <p>Only completed conversions use a call. Status and download requests are free. A missing or expired job returns HTTP 404. A result that is unavailable returns 409.</p>
+            <h3 className="font-bold">Signed callbacks</h3>
+            <p>Save a public HTTPS receiver in <Link className="underline text-emerald-700" href="/account/api#jobs">Webhook settings</Link> and store its one-time secret.
+              Send <code>?async=true&amp;webhook=true</code> to receive a signed POST when the job finishes. The URL must resolve to public IPv4 on port 443 without redirects, credentials or a query.</p>
+            <CodeBlock label="Event · abbreviated" code={JSON.stringify({ event: 'conversion.completed', job_id: '…', status: 'completed', endpoint: '/compress', size: 2048 }, null, 2)} />
+            <p>Verify the signature against the raw request bytes before parsing JSON. Reject stale timestamps and deduplicate by the signed event ID.
+              Handle both <code>conversion.completed</code> and <code>conversion.failed</code>. Return a 2xx response within 8 seconds. Failed deliveries retry after 15 seconds, 1, 5 and 15 minutes.</p>
+            <CodeBlock label="Node.js · raw body verification" code={`import { createHmac, timingSafeEqual } from 'node:crypto'
+
+function verify(headers, rawBody) {
+  const ts = headers['x-smallpdf-timestamp']
+  const sig = headers['x-smallpdf-signature']
+  if (!/^\\d+$/.test(ts) || Math.abs(Date.now()/1000 - Number(ts)) > 300) return false
+  if (!/^v1=[0-9a-f]{64}$/.test(sig)) return false
+  const mac = createHmac('sha256', process.env.SMALLPDF_WEBHOOK_SECRET)
+    .update(ts + '.').update(rawBody).digest()
+  return timingSafeEqual(mac, Buffer.from(sig.slice(3), 'hex'))
+}`} />
+          </section>
+
+          <section id="batches" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+            <h2 className="text-2xl font-bold text-slate-900">Batch API</h2>
+            <p>POST to <code>/api/v1/batches/&#123;operation&#125;</code> with the same parameters as a single conversion.
+              Repeat the multipart field <code>files</code> for each input. Up to 100 files and 100 MiB total.
+              Every batch runs in the background. Use a direct API key. One call is reserved per output and only successful outputs count.</p>
+            <CodeBlock label="Submit two independent conversions" code={`curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" \\
+  -F "files=@first.pdf" -F "files=@second.pdf" -F "target_kb=200" \\
+  "${BASE}/batches/compress"`} />
+            <p>For merge, include <code>groups=2,3</code> to combine the first two and the next three PDFs into two outputs.
+              Each group must contain at least two PDFs. JPG to PDF and PNG to PDF accept optional groups and otherwise produce one PDF per image.</p>
+            <p>Set <code>BATCH_ID</code> to the returned <code>batch_id</code>. Poll every two seconds until completed, partial or failed.
+              Each item has a one-based index, job ID, status and a download link or error code. The ZIP contains only successful outputs.
+              Batch links expire 55 minutes after submission. Use the submitting key for all reads.</p>
+            <CodeBlock label="Status · ZIP · CSV" code={`curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "${BASE}/batches/$BATCH_ID"
+curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "${BASE}/batches/$BATCH_ID/result" -o results.zip
+curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "${BASE}/batches/$BATCH_ID/report.csv" -o report.csv`} />
+            <p>To retry a finished batch, append <code>?retry_of=</code> and its ID to the same POST route.
+              Re-upload just the failed inputs in order and supply the settings again. This creates a new batch.
+              For a single signed event per batch, add <code>webhook=true</code> to the query.
+              Expect <code>batch.completed</code>, <code>batch.partial</code> or <code>batch.failed</code>.</p>
+            <CodeBlock label="Python SDK · 0.3.0" code={`from smallpdf_us import SmallPDF
+client = SmallPDF()
+batch = client.batch("rotate", ["first.pdf", "second.pdf"], angle=90)
+info = client.get_batch(batch["batch_id"])
+if info["zip_url"]:
+    client.download_batch(info["batch_id"], output="results.zip")`} />
+            <CodeBlock label="Node.js SDK · 0.3.0" code={`import { SmallPDF } from '@smallpdf-us/sdk'
+const client = new SmallPDF()
+const batch = await client.batch('rotate', { files: ['first.pdf', 'second.pdf'], angle: 90 })
+const info = await client.getBatch(batch.batch_id)
+if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.zip' })`} />
           </section>
 
           {/* Endpoints */}
           <section id="endpoints" className="scroll-mt-24">
             <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
               <h2 className="text-2xl font-bold text-slate-900">{d.sections.endpoints}</h2>
-              {/* Language switcher */}
-              <div className="inline-flex bg-slate-100 rounded-lg p-1">
-                {LANGS.map((l) => (
-                  <button key={l.id} onClick={() => setLang(l.id)}
-                    className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${lang === l.id ? "bg-white shadow text-slate-900" : "text-slate-500 hover:text-slate-800"}`}>
-                    {l.label}
-                  </button>
-                ))}
-              </div>
+              {tabs}
             </div>
-
+            <p className="text-sm text-slate-600 mb-3">{setup[lang]} <a className="text-emerald-700 underline" href="#quickstart">Setup</a></p>
+            <input type="search" aria-label="Search endpoints" placeholder="Search endpoints or parameters, e.g. target_kb"
+              className="rounded-xl border border-slate-300 w-full px-4 py-3 mb-3 text-sm text-slate-900" value={query} onChange={e => setQuery(e.target.value)} />
+            <div className="flex flex-wrap gap-2 mb-6" aria-live="polite">
+              {matches.map(ep => <a key={ep.id} href={'#' + ep.id} className="text-xs font-mono px-2 py-1.5 rounded-md bg-emerald-50 text-emerald-800">{ep.path}</a>)}
+              {!matches.length && <button onClick={() => setQuery('')} className="text-sm text-emerald-700">No results. Show all endpoints</button>}
+            </div>
             {CATEGORIES.map((cat) => {
-              const eps = ENDPOINTS.filter((e) => e.cat === cat.id)
+              const eps = matches.filter((e) => e.cat === cat.id)
               if (!eps.length) return null
               const CatIcon = CAT_ICON[cat.id]
               return (
@@ -392,7 +464,7 @@ export default function Developers() {
                         <div className="px-5 py-4 bg-slate-50 border-b border-slate-200">
                           <div className="flex items-center gap-3 flex-wrap">
                             <span className="text-[11px] font-bold text-white bg-emerald-600 px-2 py-1 rounded">POST</span>
-                            <code className="text-sm font-mono text-slate-800">/v1{ep.path}</code>
+                            <a className="text-sm font-mono text-slate-800 hover:underline" href={'#' + ep.id}>/api/v1{ep.path}</a>
                             <span className="text-sm font-semibold text-slate-700 ml-auto">{ep.name}</span>
                           </div>
                           <p className="text-sm text-slate-600 mt-2">{ep.desc}</p>
@@ -416,12 +488,12 @@ export default function Developers() {
                               ))}
                             </div>
                             <p className="text-xs text-slate-500 mt-4">
-                              <strong>{d.params.returns}:</strong> {ep.zip ? "ZIP archive of images" : ep.out.endsWith(".docx") ? "Word .docx file" : ep.out.endsWith(".jpg") ? "Image file (same format as the input)" : "PDF file"} ·{" "}
+                              <strong>{d.params.returns}:</strong> {ep.id === "split" ? "PDF with pages · ZIP if omitted" : ep.zip ? "ZIP archive of images" : ep.out.endsWith(".docx") ? "Word .docx file" : ep.out.endsWith(".jpg") ? "Image file (same format as the input)" : "PDF file"} ·{" "}
                               <code className="bg-slate-100 px-1 rounded">{ep.out}</code>
                             </p>
                           </div>
                           {/* Code */}
-                          <CodeBlock code={GEN[lang](ep)} />
+                          <CodeBlock label={lang} code={sample(ep, lang)} />
                         </div>
                       </div>
                     ))}
@@ -432,6 +504,23 @@ export default function Developers() {
           </section>
 
           {/* Quota */}
+          <section id="billing" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+            <p>See <Link href="/status" className="underline text-emerald-700">service status and recent incidents</Link>.
+              Public monitoring endpoints are <code>GET /api/status</code> and <code>GET /api/status/ready</code>.
+              Readiness returns HTTP 503 for an outage or stale data. Neither endpoint consumes credits.</p>
+            <h2 className="text-2xl font-bold text-slate-900">Prepaid credits</h2>
+            <p>Keys start on the monthly plan. Switch individual keys in <Link className="text-emerald-700 underline" href="/account/api/#billing">Credits &amp; billing</Link>.
+              Prepaid keys share one balance and leave monthly calls untouched. The two modes never switch automatically.</p>
+            <p>PDF to Word costs 5 credits, Word to PDF costs 3, PDF to JPG or PNG costs 2, and each other operation costs 1.
+              A ZIP counts as one conversion. Batches reserve the rate for every output group and charge only successful groups.
+              Status, reports and downloads are free.</p>
+            <p>Check <code>X-API-Billing</code> for the mode. On prepaid keys, <code>X-Credit-Cost</code> gives the rate
+              per item and <code>X-Credits-Available</code> shows the balance before reservation. HTTP 402 means insufficient funds.</p>
+            <p>Send an optional <code>Idempotency-Key</code> header (up to 128 characters) with prepaid POSTs.
+              Reuse it for network retries of the same request. A duplicate while pending or after a charge returns HTTP 409.
+              Use a fresh value for each new request, including retries of failed items from a partial batch.</p>
+          </section>
+
           <section id="quota" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-4">{d.sections.quota}</h2>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -440,21 +529,21 @@ export default function Developers() {
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold">{d.quota.cols.plan}</th>
                     <th className="text-left px-4 py-3 font-semibold">{d.quota.cols.calls}</th>
-                    <th className="text-left px-4 py-3 font-semibold">{d.quota.cols.price}</th>
+
                   </tr>
                 </thead>
                 <tbody>
-                  {QUOTAS.map((q) => (
-                    <tr key={q.plan} className="border-t border-slate-100">
-                      <td className="px-4 py-3 font-semibold text-slate-800">{q.plan}</td>
-                      <td className="px-4 py-3 text-slate-600">{q.calls}</td>
-                      <td className="px-4 py-3 text-slate-600">{q.price}</td>
+                  {QUOTAS.map(([plan, calls]) => (
+                    <tr key={plan} className="border-t border-slate-100">
+                      <td className="px-4 py-3 font-semibold text-slate-800">{plan}</td>
+                      <td className="px-4 py-3 text-slate-600">{calls}</td>
+
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="text-sm text-slate-500 mt-3 flex items-center gap-1.5">
+            <p className="text-sm text-slate-500 mt-3 flex flex-wrap items-center gap-1.5">
               <Clock className="w-4 h-4" /> {d.quota.note}{" "}
               <Link href="/pricing" className="text-emerald-600 font-medium ml-1">{d.quota.pricing} →</Link>
             </p>
@@ -463,6 +552,9 @@ export default function Developers() {
           {/* Errors */}
           <section id="errors" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-4">{d.sections.errors}</h2>
+            <div className="mb-4"><CodeBlock label="HTTP 401 · application/json" code={JSON.stringify({
+              code: 'BAD_API_KEY', error: 'Invalid or revoked API key.'
+            }, null, 2)} /></div>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-slate-600">

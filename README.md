@@ -36,6 +36,314 @@ Run `npm run check:locales` from `frontend/` to check all translations against E
 
 Edit homepage copy in `frontend/messages/<locale>/homepage.json`, including the upload area and FAQs. Keep shared labels in `common.json`. Register page-specific namespaces in `frontend/lib/i18nLoader.js` and load them in the page's `getStaticProps`. Run `node frontend/scripts/check-locale.js hi` to compare Hindi keys, placeholders and HTML tags with English. Replace `hi` with the locale you edited.
 
+## API status and incident monitoring
+
+Open `/status/` for current health, local HTTP latency over the last hour,
+30 UTC days of observed uptime and the latest 15 incident windows. The page
+refreshes every 30 seconds. No account, API key or credit is required.
+
+- `GET /api/status` serves the cached snapshot. Treat `unknown` as unavailable.
+- `GET /api/status/ready` returns HTTP 200 for operational or degraded service,
+  HTTP 503 on outage, missing data or data older than two minutes. Use this
+  for monitoring. Keep `/api/health` as the separate process liveness check.
+- The API process probes its own `/api/v1/openapi.json` at startup and every
+  minute. The latency is local and excludes public DNS, CDN and upload time.
+  A failed probe, failed database access or unavailable BullMQ worker pool
+  signals an outage. HTTP latency above 1.5 seconds, queue saturation or
+  80% backlog, unfinished jobs older than 15 minutes and webhook dispatch
+  over two minutes late signal degraded service.
+- Conversion health uses HTTP 2xx and 5xx results from direct-key requests
+  and the playground over five minutes. With at least five results, 10% or
+  more server failures mark degradation and 100% marks outage. Client
+  errors are excluded. A small sample shows insufficient data.
+- One SQLite row per minute stores service states and local latency only.
+  The worst component determines the observed state. Uptime is the share
+  of recorded checks without an outage. Degraded minutes count as available.
+  Missing minutes are excluded. An incident ends at the first healthy check.
+  A gap longer than two minutes interrupts the incident without assuming
+  recovery. The local monitor cannot record samples during a host failure.
+
+### Independent outage and recovery emails
+
+Run `node statusWatcher.js` from `backend/` on an independent host under
+a process supervisor with the existing Node dependencies installed.
+Set `API_STATUS_ORIGIN` to the public origin (for example
+`https://smallpdf.us`), `API_STATUS_ALERT_EMAIL` to the operator address
+and `SMTP_USER`, `SMTP_PASS`, `SMTP_HOST`, `SMTP_PORT` for the sender.
+Only provide monitoring credentials to this host. The web server does
+not automatically run the watcher or send status emails.
+
+The watcher checks readiness every minute with a 10-second timeout.
+Two consecutive matching checks trigger a notification on a change
+to degraded, outage or recovered. Network errors, invalid responses
+and stale data count as outage. Delivery failures retry on the next
+matching check. Alert state lives in memory and resets on watcher restart.
+Run a single watcher per destination. Verify delivery with a staging
+origin and test inbox before enabling production alerts.
+
+## Developer API subscriptions
+
+Visit `/api-pricing/` for the public catalog or `/account/api/#subscriptions`
+to subscribe. The free option uses existing monthly website-plan calls.
+Starter, Business and Enterprise have separate monthly and yearly credit
+offers. All six prices are previews by default. A successful recurring
+payment grants the full cycle's credits, including the entire annual
+allowance on an annual payment. Credits carry over after cancellation.
+Existing API keys keep their billing mode. Switch individual keys to
+**Use credits** to spend the wallet.
+
+### Enabling recurring checkout
+
+1. Use an isolated staging database and matching Razorpay test credentials
+   as described in the credit checkout section. Set both
+   `API_CREDIT_CHECKOUT=test` and `API_SUBSCRIPTIONS=test`. A separate
+   live database needs both values set to `live` to enable recurring sales.
+   Keep credentials and webhook delivery available for existing renewals
+   and refunds when disabling new sales.
+2. Create dedicated INR plans on Razorpay with interval 1 and the desired
+   monthly or yearly period. Under **Admin → Developer API → Subscription
+   plans**, enter the corresponding plan ID, price in rupees, credits per
+   payment and a reason. Publish only after reviewing the terms. The server
+   verifies provider pricing and cadence. Every revision is retained.
+   A new amount or credit allocation requires a new provider plan ID.
+   Unpublishing stops new sales and preserves existing agreements.
+3. On the signed `/api/payments/webhook` endpoint, enable
+   `subscription.authenticated`, `subscription.activated`,
+   `subscription.charged`, `subscription.updated`, `subscription.pending`,
+   `subscription.halted`, `subscription.cancelled`, `subscription.completed`
+   and the existing payment and refund events. The checkout signature
+   confirms authorization. Only the charged event with a verified payment
+   grants credits. Keep failed webhook deliveries under review and replay
+   missed charged events through Razorpay. **Sync status** only queries
+   subscription state and never grants credits.
+4. Validate the first charge, renewal, plan change, cancellation and refund
+   with test credentials before enabling live checkout. Agreements are
+   created for up to 60 monthly or 5 annual payments. Plan changes are
+   requested at cycle end. Unsupported payment methods may require ending
+   renewal and subscribing again after the current cycle.
+
+### Balance settings and invoices
+
+Automatic top-up draws from an optional reserve funded with existing
+credits. A debit crossing the chosen spendable threshold releases a
+top-up from the reserve. No extra off-session card charges are made.
+Set reserve to zero to release all remaining funds. Large batches must
+fit the spendable amount before admission. The low-credit email uses
+total wallet balance, including the reserve. It requires verified email
+and SMTP credentials. The web process checks every minute, retries failed
+delivery after 15 minutes and limits successful alerts to one per day.
+The alert resets once the balance exceeds the threshold.
+
+Payment history includes downloadable PDF invoices for settled packs
+and subscription orders. These are payment records without GST tax
+breakdowns. They are scoped to the authenticated buyer. Refunds adjust
+the cumulative net amount. Test-mode documents are labelled TEST.
+
+## Developer API administration
+
+Sign in at `/admin/` and choose **Developer API**. The panel uses the admin
+session for `/api/admin/dash/developer/*`. Account JWTs and developer keys
+cannot authorize these operations.
+
+- **Customers** searches by account ID, email, name or visible key prefix.
+  Accounts with a key, wallet or order are listed. Open **Manage** to see
+  remaining funds, reservations, recent ledger entries and key status.
+- **Adjust credits** takes a signed integer up to one million in either
+  direction. Deductions cannot consume reserved credits. Manual adjustments
+  appear in the wallet and are excluded from sales. Enter a reason without
+  secrets or file contents.
+- **Block key** disables future authenticated requests, including polling
+  and playground access. Accepted conversions continue. Unblocking cannot
+  restore a revoked key. **Set limit** changes the threshold for this key
+  against the shared account usage for the UTC month. Zero restores the
+  plan default. Prepaid conversions continue to use the credit balance.
+- **Revenue & payments** shows orders paid in the selected period and
+  cumulative refunds on those orders. Figures are before fees and taxes.
+  Unconfirmed orders are filtered by creation date. Test payments are
+  labelled. Refunds are initiated through Razorpay.
+- **Pack prices** edits INR prices for future orders only. Stored orders
+  retain their amount and credits. Checkout still requires server configuration.
+- **Usage review** flags keys over the last 15 minutes with at least 300
+  recorded results, 10 quota or balance denials, or 50% client errors with
+  at least 20 results. Successful batch items also count. Investigate before
+  acting. No account is automatically blocked.
+- **Audit log** records the administrator, reason, timestamp and before/after
+  values. Changes use a unique request ID and expected prior value. The
+  change and audit entry commit together. Check history before retrying
+  an uncertain request. Payments and audit exports cover the displayed page.
+
+## Developer API credits and billing
+
+Manage per-key billing at `/account/api/#billing`. Monthly calls remain the
+default. Opted-in keys share the account wallet. Each successful conversion
+uses the rate in `backend/api/creditRates.js`. Rates are locked at reservation.
+No automatic fallback, recurring debit or automatic top-up. HTTP 402 means
+the wallet cannot fund every item. A prepaid `Idempotency-Key` (max 128
+characters) prevents repeat charges per key while pending or after success.
+Duplicates return HTTP 409. Use a new value for a partial batch retry.
+
+Checkout is off by default. Review the proposed INR packs under
+**Developer API → Pack prices** before enabling sales. Price defaults are
+seeded once by `backend/api/credits.js` and stored in paise.
+Use a separate database for test mode. Never carry test balances into live.
+Set `API_CREDIT_CHECKOUT=test` or `live` with matching Razorpay
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
+Use automatic capture and subscribe the existing `/api/payments/webhook`
+to `payment.captured`, `order.paid` and `refund.processed` alongside
+subscription events. Keep credentials configured for outstanding orders
+and refunds even when disabling new sales. Reconcile unconfirmed payments
+against Razorpay before asking customers to pay again.
+
+Only verified captured payments credit a stored order. Refunds initiated in
+Razorpay reverse the cumulative proportional credits rounded up. A negative
+balance blocks new prepaid work until replenished. Back up the SQLite DB,
+including the ledger, before migrating. Keep web and worker versions in sync.
+Run `node --test backend/tests/serverRoutes.test.cjs` for the local fake
+gateway integration test. No payment credentials are required for that test.
+
+## Batch API
+
+Submit a multipart POST to `/api/v1/batches/{operation}` with a direct API
+key. Repeat the field `files` in input order. The batch shares the operation's
+normal form settings. Upload at most 100 files and 100 MiB total. For
+`merge`, send comma-separated group sizes in `groups` (e.g. `2,3` merges
+five inputs into two outputs). Image-to-PDF can use the same grouping,
+otherwise each file becomes an independent item. Scanning and admission
+apply to the entire upload before any conversions start.
+
+HTTP 202 returns a batch ID. Use the same key for these GET requests:
+
+- `/api/v1/batches/{id}` lists ordered items, individual job URLs, counts
+  and percentage settled. Poll every two seconds until completed, partial
+  or failed. The index is one-based. No original file names are in this report.
+- `/api/v1/batches/{id}/result` streams the completed outputs in a ZIP
+  with numbered entries. HTTP 409 means no archive is available.
+- `/api/v1/batches/{id}/report.csv` returns a snapshot including failures.
+
+Each batch reserves all output calls or credits together. Only successful
+items count. Two items per batch can enter the shared queue at a
+time. Batch and item downloads expire 55 minutes after submission. The
+existing 20-minute interruption cutoff applies to the whole batch.
+To retry, POST the failed inputs in order with their settings and
+`?retry_of={id}`. This creates a separate batch. The server checks the
+operation, key and number of replacements, and does not retain source files
+for retry. Add `webhook=true` to request one signed batch.completed,
+batch.partial or batch.failed notification.
+
+See `/developers/#batches`, the dashboard's Batch conversion option and
+the SDK 0.3.0 examples for Python and Node.js.
+
+## Async jobs and signed webhooks
+
+Use a direct API key or the dashboard playground. Append `?async=true`
+to a normal binary conversion POST. After authentication, upload and scanning,
+HTTP 202 includes `job_id`, `status_url` and a Location header. Poll
+`GET /api/v1/jobs/{id}` with the submitting key every two seconds. States
+are queued (optional queue_position), processing, completed and failed.
+Fetch the binary from `GET /api/v1/jobs/{id}/result` after completion.
+Job reads do not consume quota. The account dashboard lists the latest
+30 jobs at `/account/api/#jobs`. SDK 0.2.0 adds submit, get_job (Node getJob)
+and download. Synchronous calls remain the default.
+
+An accepted async job reserves credits or a call in its UTC submission month. A SQLite
+trigger accounts for completion and records the terminal analytics row.
+Failures release the reservation. Jobs use the existing conversion queue.
+Keep `backend/async-results/` on persistent private storage with the API
+database. The API process owns in-flight uploads. An interrupted conversion
+is not replayed on restart. Unfinished jobs older than 20 minutes become
+failed with code INTERRUPTED. Results expire 55 minutes after completion.
+Cleanup runs every minute. Never expose the storage directory as static files.
+
+Configure one receiver per account in Webhook settings. Send
+`?async=true&webhook=true` to opt in per job. Set a stable server-side
+`WEBHOOK_SIGNING_KEY` across API instances before enabling delivery.
+The fallback is JWT_SECRET. Changing the root key changes all derived secrets.
+Save the one-time receiver secret when configuring a URL. Changing or removing
+the receiver cancels future delivery attempts for its previous configuration.
+Use a public IPv4-resolvable HTTPS domain on port 443 without a query string
+or credentials. Redirects are not followed.
+
+Verify `X-SmallPDF-Signature` as `v1=` plus the lowercase hex HMAC-SHA256
+of the ASCII timestamp header `X-SmallPDF-Timestamp`, a dot and the exact
+JSON bytes, using the displayed secret as UTF-8 text. Check timestamp freshness
+and deduplicate by the signed event ID before processing. See the verification
+example at `/developers/#async`. The event is conversion.completed or
+conversion.failed. Fetch the result separately with your key. Return HTTP
+2xx within eight seconds. Delivery can repeat. Four retries are scheduled
+after 15 seconds, 1 minute, 5 minutes and 15 minutes. The jobs table stores
+delivery state and an expiring lease so another process can retry after a crash.
+
+## Python and Node.js SDKs
+
+Download the local packages from `/developers/#sdks` or install from
+[Python source](sdk/python/README.md) and [Node.js source](sdk/node/README.md).
+Both clients cover all 12 v1 conversions and read `SMALLPDF_API_KEY` on
+the server. The dashboard and API reference generate SDK calls with the
+selected parameters. No registry publication is required.
+
+Run `python -m pip install "setuptools>=77" wheel` in a build environment,
+then `python sdk/build.py` with npm available to rebuild both files in
+`frontend/public/sdks`. Update the versioned filenames in the frontend
+and tests when releasing a new version. Verify with
+`python -X utf8 backend/tests/sdk_packages.py` after installing httpx,
+backend dependencies and the real conversion test prerequisites. This
+installs local artifacts offline into a disposable directory and checks
+real files, failed authentication, and usage across all endpoints.
+
+## Developer playground
+
+Open `/account/api/#playground` after signing in. Select an active key and
+an operation, choose files and run the conversion. Each successful run uses
+one monthly API call or the displayed prepaid rate. Cancel stops the client waiting. A conversion that
+already finished may still be counted.
+
+The dashboard posts multipart data with the account JWT to
+`/api/keys/playground/:keyId/:operation`. The backend verifies key ownership
+and revocation before using the same conversion, metering and analytics path
+as the public API. Generated cURL, Python and Node.js examples use the public
+`/api/v1` routes, sample file paths and environment variables
+(`SMALLPDF_API_KEY`, plus `PDF_PASSWORD` for protect).
+Run `node backend/tests/playground.test.cjs` to check the operation catalogue
+and code examples against the OpenAPI spec.
+
+## API integration examples
+
+The searchable reference at `/developers/#endpoints` and the playground
+share `frontend/lib/playground.js`. Choose cURL, Python, Node.js, PHP
+or Laravel. PHP snippets use Composer with Guzzle 7.5+ and write to the
+script directory. Run them in a private directory outside the web root.
+Laravel snippets go inside a controller method. Copy the configuration
+entry from Quick start into the array in `config/services.php`, set the
+environment variables and refresh cached configuration if applicable.
+Use files in `storage/app/private/` for these examples.
+
+Import `/api/v1/openapi.json` for the multipart schema and binary and JSON
+response formats. Multi-file calls repeat the same `files` field. Send
+`X-Response-Format: json` for a Base64-encoded result. Check the HTTP
+status before writing any output and check `X-Target-Reached` separately
+when requesting a maximum file size.
+
+## Developer request analytics
+
+After backend restart, authenticated first-party conversion requests populate
+`api_requests` in SQLite. The account dashboard at `/account/api/` polls
+`GET /api/keys/analytics?days=7` with the account JWT every 15 seconds while
+visible. The supported periods are 7, 30 and 90 UTC calendar days including
+today. Older requests cannot be reconstructed from monthly usage counters.
+
+Counts include quota errors and disconnected clients (499). Successful
+responses are HTTP 2xx. Duration covers API authentication through response
+finish or disconnect, including upload and queue time. RapidAPI proxy calls
+and invalid keys have no attributed account and are excluded. Usage for the
+plan remains a separate account-wide monthly count. A per-key quota override
+can change the effective limit for that key.
+
+Only account and key IDs, route template, status, duration and completion time
+are recorded alongside the row ID. Rows older than 90 days are purged on
+startup and hourly. For verification, run `node --test backend/tests/serverRoutes.test.cjs`
+and `python -X utf8 backend/tests/api_dashboard.py` from the root. The latter
+uses the browser test dependencies and mock API responses.
+
 ## Backend layout
 
 Start the API with `npm start` from `backend/`. The API and workers use the same

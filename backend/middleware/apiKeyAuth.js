@@ -3,9 +3,10 @@
 // Loads the owning user, enforces the monthly quota for their plan, meters usage,
 // and sets req.user + quota headers. Used instead of JWT for the developer API.
 
-const { dbGet, dbRun } = require('../database')
+const { dbGet } = require('../database')
 const { getEffectivePlan } = require('./authMiddleware')
-const { quotaForPlan, currentPeriod, getUsage, incrementUsage, findKeyRecord, touchKey } = require('../api/apiKeys')
+const { trackRequest } = require('../api/requestAnalytics')
+const { quotaForPlan, currentPeriod, findKeyRecord, touchKey } = require('../api/apiKeys')
 
 function extractKey(req) {
   const h = req.headers['x-api-key']
@@ -26,7 +27,8 @@ function extractKey(req) {
   return null
 }
 
-async function apiKeyAuth(req, res, next) {
+async function authenticate(req, res, next, readJob) {
+  const started = performance.now()
   try {
     // ── RapidAPI gateway ──────────────────────────────────────────────────
     // When listed on RapidAPI, requests arrive through their proxy carrying a
@@ -34,25 +36,31 @@ async function apiKeyAuth(req, res, next) {
     // plan/quota on its side, so we trust the proxy secret and skip our own
     // key check + metering for these calls.
     const rapidSecret = process.env.RAPIDAPI_PROXY_SECRET
-    if (rapidSecret && req.headers['x-rapidapi-proxy-secret'] === rapidSecret) {
+    const playground = res.locals.playground
+    if (!readJob && !playground && rapidSecret && req.headers['x-rapidapi-proxy-secret'] === rapidSecret) {
       req.user = { id: null, plan: 'rapidapi', via: 'rapidapi' }
       req.meterUsage = async () => {}
       return next()
     }
 
-    const rawKey = extractKey(req)
-    if (!rawKey) {
+    const rawKey = playground ? null : extractKey(req)
+    if (!playground && !rawKey) {
       return res.status(401).json({ error: 'Missing API key. Pass it in the "X-API-Key" header.', code: 'NO_API_KEY' })
     }
 
-    const record = await findKeyRecord(rawKey)
+    const record = playground
+      ? await dbGet('SELECT id,user_id,quota_override,blocked FROM api_keys WHERE id=? AND user_id=? AND revoked=0',
+        [playground.keyId, playground.userId])
+      : await findKeyRecord(rawKey)
     if (!record) {
+      if (playground) return res.status(404).json({ error: 'Select an active API key.', code: 'KEY_UNAVAILABLE' })
       // Diagnose marketplace gateways that mangle the header: log only a short,
       // non-secret prefix and the length, never the key itself.
       console.warn(`[apiKeyAuth] bad key prefix=${rawKey.slice(0, 12)} len=${rawKey.length} ua=${req.headers['user-agent'] || '-'}`)
       return res.status(401).json({ error: 'Invalid or revoked API key.', code: 'BAD_API_KEY' })
     }
 
+    if (record.blocked) return res.status(403).json({ error: 'API key blocked by administrator.', code: 'KEY_BLOCKED' })
     const user = await dbGet(
       'SELECT id, email, name, plan, plan_expires_at, is_banned FROM users WHERE id = ?',
       [record.user_id]
@@ -60,30 +68,21 @@ async function apiKeyAuth(req, res, next) {
     if (!user) return res.status(401).json({ error: 'Account not found.', code: 'NO_USER' })
     if (user.is_banned) return res.status(403).json({ error: 'Account suspended.', code: 'BANNED' })
 
+    if (readJob) {
+      req.user = { id: user.id }
+      req.apiKeyId = record.id
+      return next()
+    }
+    trackRequest(res, user.id, record.id, req.route.path, started)
+    if (req.query.webhook === 'true' && req.query.async !== 'true' && !req.route.path.startsWith('/batches/')) {
+      return res.status(400).json({ error: 'Webhooks require async=true', code: 'BAD_INPUT' })
+    }
     const plan = getEffectivePlan(user)
     const quota = record.quota_override > 0 ? record.quota_override : quotaForPlan(plan)
-    const period = currentPeriod()
-    const used = await getUsage(user.id, period)
-
-    // Quota headers on every response (success or 429).
-    res.set('X-RateLimit-Limit', String(quota))
-    res.set('X-RateLimit-Remaining', String(Math.max(0, quota - used)))
-    res.set('X-RateLimit-Period', period)
-
-    if (used >= quota) {
-      return res.status(429).json({
-        error: `Monthly API quota reached (${quota} requests on the "${plan}" plan). Upgrade for a higher limit.`,
-        code: 'QUOTA_EXCEEDED',
-        quota, used, period,
-      })
-    }
-
-    touchKey(record.id)
     req.user = { id: user.id, email: user.email, name: user.name, plan }
     req.apiKeyId = record.id
-    // Handlers call req.meterUsage() AFTER successful processing so failed
-    // requests don't consume the caller's quota.
-    req.meterUsage = () => incrementUsage(user.id, period)
+    if (!await require('../api/credits').authorize(req, res, quota, currentPeriod())) return
+    touchKey(record.id)
     next()
   } catch (err) {
     console.error('[apiKeyAuth] error:', err.message)
@@ -91,4 +90,6 @@ async function apiKeyAuth(req, res, next) {
   }
 }
 
-module.exports = { apiKeyAuth }
+const apiKeyAuth = (req, res, next) => authenticate(req, res, next, false)
+const apiJobAuth = (req, res, next) => authenticate(req, res, next, true)
+module.exports = { apiKeyAuth, apiJobAuth }

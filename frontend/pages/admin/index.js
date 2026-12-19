@@ -4,6 +4,7 @@ import { Sidebar, TopBar, NAV } from "../../components/admin/AdminNav"
 import OverviewPanel from "../../components/admin/OverviewPanel"
 import AnalyticsPanel from "../../components/admin/AnalyticsPanel"
 import RevenuePanel from "../../components/admin/RevenuePanel"
+import DeveloperPanel from "../../components/admin/DeveloperPanel"
 import HealthPanel from "../../components/admin/HealthPanel"
 import SourcesPanel from "../../components/admin/SourcesPanel"
 import UserDrawer from "../../components/admin/UserDrawer"
@@ -503,6 +504,7 @@ export default function EnhancedAdminDashboard() {
         {activeTab === "charts" && <AnalyticsPanel key={panelKey} api={API} token={token} onUnauthorized={handleLogout} />}
         {activeTab === "sources" && <SourcesPanel key={panelKey} api={API} token={token} onUnauthorized={handleLogout} />}
         {activeTab === "revenue" && <RevenuePanel key={panelKey} api={API} token={token} onUnauthorized={handleLogout} openUser={setUserDrawerId} />}
+        {activeTab === "developer" && <DeveloperPanel key={panelKey} api={API} token={token} onUnauthorized={handleLogout} />}
         {activeTab === "health" && <HealthPanel key={panelKey} api={API} token={token} onUnauthorized={handleLogout} />}
 
         {/* ══════════════════ USERS TAB ══════════════════ */}

@@ -1,0 +1,303 @@
+"""Exercise the dashboard with a local Next server and deterministic API responses."""
+from datetime import date, timedelta
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import os
+from browser import FRONT, Conversions, frontend, sync_playwright, expect
+
+
+def check(page, url):
+    usage = dict(plan='free', used=1, quota=50, period='2026-01')
+    calls = []
+    jobs = []
+    batches = []
+    hook = {}
+    offers = [dict(id=1, tier='starter', period='monthly', credits=2000, amount=29900, available=True),
+              dict(id=2, tier='starter', period='yearly', credits=24000, amount=299000, available=True)]
+    recurring = dict(checkout='test', plans=offers, preferences=dict(threshold=10, notify=0, reserve=0, step=0))
+    billing = dict(prepaid=[], available=50, held=0, balance=50, spent=0, ledger=[], orders=[],
+                   recurring=recurring, rates={'/compress': 1}, packs=[dict(id='small', amount=9900, credits=500)], checkout='off')
+
+    def respond(route):
+        path = route.request.url
+        if path.endswith('/api/developer-plans'):
+            return route.fulfill(json=dict(checkout='test', plans=offers))
+        if path.endswith('/api/keys/billing/subscription'):
+            assert route.request.post_data_json['id'] == 2
+            return route.fulfill(json=dict(key='rzp_test_fake', subscription_id='sub_demo'))
+        if path.endswith('/api/keys/billing/subscription/verify'):
+            assert route.request.post_data_json['razorpay_subscription_id'] == 'sub_demo'
+            recurring['subscription'] = dict(id='sub_demo', status='active', plan=offers[1])
+            return route.fulfill(json=dict(success=True))
+        if path.endswith('/api/keys/billing'):
+            return route.fulfill(json=billing)
+        if path.endswith('/api/keys/billing/orders'):
+            assert route.request.post_data_json == {'pack': 'small', 'expectedAmount': 9900}
+            return route.fulfill(json=dict(key='rzp_test_fake', order_id='order_mock', amount=9900, currency='INR'))
+        if path.endswith('/api/keys/billing/verify'):
+            assert route.request.post_data_json['razorpay_order_id'] == 'order_mock'
+            billing.update(available=550, balance=550)
+            return route.fulfill(json=dict(success=True))
+        if path.endswith('/api/keys/billing/keys/1'):
+            billing['prepaid'] = [1] if route.request.post_data_json['prepaid'] else []
+            return route.fulfill(json=dict(success=True))
+        if path.endswith('/api/keys/jobs'):
+            return route.fulfill(json=dict(jobs=jobs, batches=batches, webhook=hook.get('url')))
+        if '/playground/1/batches/compress?' in path:
+            assert route.request.post_data_buffer.count(b'name="files"') == 2
+            batches.append(dict(batch_id='batch-example', endpoint='/compress', status='partial',
+                                progress=100, total=2, completed=1, failed=1, finished_at=1, expires_at=1000,
+                                zip_url='/result', key_id=1, items=[
+                                    dict(job_id='success', index=1, inputs=1, status='completed', download_url='/result'),
+                                    dict(job_id='failure', index=2, inputs=1, status='failed', code='BAD_INPUT')]))
+            return route.fulfill(status=202, json=batches[0])
+        if path.endswith('/batches/batch-example'):
+            return route.fulfill(json=batches[0])
+        if path.endswith('/batches/batch-example/report.csv'):
+            return route.fulfill(body=b'index,status', content_type='text/csv')
+        if path.endswith('/batches/batch-example/result'):
+            return route.fulfill(body=b'PK-test', content_type='application/zip')
+        if path.endswith('/api/keys/webhook'):
+            hook.update(route.request.post_data_json)
+            return route.fulfill(json=dict(url=hook['url'], secret='test-only-signing-secret'))
+        if path.endswith('/compress?async=true&webhook=true&expected_cost=0'):
+            jobs.append(dict(job_id='job-example', endpoint='/compress', status='completed',
+                             finished_at=1, webhook='delivered', attempts=1))
+            return route.fulfill(status=202, json=jobs[0])
+        if '/api/keys/playground/1/' in path:
+            assert route.request.headers.get('authorization', '').startswith('Bearer ')
+            assert 'x-api-key' not in route.request.headers
+            if path.endswith('/compress?expected_cost=0'):
+                assert b'200' in route.request.post_data_buffer
+                return route.fulfill(body=b'%PDF-result', content_type='application/pdf')
+            return route.fulfill(status=429, json=dict(error='Monthly quota reached', code='QUOTA_EXCEEDED'))
+        if '/api/auth/me' in path:
+            return route.fulfill(json=dict(user=dict(id=1, name='Test', plan='free')))
+        if '/api/keys/analytics?' in path:
+            days = int(path.split('days=')[1])
+            calls.append(days)
+            daily = [dict(date=str(date(2026, 1, 1) - timedelta(days=i)), total=0, ok=0)
+                     for i in reversed(range(days))]
+            daily[-1].update(total=2, ok=1)
+            return route.fulfill(json=dict(usage=usage, now=1, daily=daily, total=2, ok=1,
+                averageMs=123, endpoints=[dict(name='/merge', total=2, ok=1)],
+                keys=[dict(name=1, total=2, ok=1)],
+                recent=[dict(id=1, finished_at=1, endpoint='/merge', key_id=1, status=400, duration_ms=5)]))
+        if path.endswith('/api/keys'):
+            return route.fulfill(json=dict(success=True, usage=usage, keys=[dict(id=1, name='Demo')]))
+        if path.startswith(url + '/'):
+            return route.continue_()
+        return route.abort()
+
+    page.route('**/*', respond)
+    page.add_init_script("localStorage.setItem('auth_token','test.eyJwbGFuIjoiZnJlZSJ9.test')")
+    page.goto(url + '/account/api/', wait_until='domcontentloaded', timeout=300000)
+    expect(page.get_by_text('50.0%', exact=True)).to_be_visible(timeout=30000)
+    expect(page.get_by_text('400', exact=True)).to_be_visible()
+    page.set_viewport_size({'width': 375, 'height': 800})
+    page.get_by_text('90d', exact=True).click()
+    expect(page.locator('button[aria-label*="successful"]')).to_have_count(90)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    with page.expect_download() as result:
+        page.get_by_text('Export daily CSV').click()
+    assert result.value.path().read_text().splitlines()[-1] == '2026-01-01,2,1,1'
+    with page.expect_response('**/api/keys/analytics?days=90', timeout=22000):
+        pass
+    assert calls.count(90) >= 2
+    expect(page.locator('#billing').get_by_text('Preview · ₹99')).to_be_disabled()
+    billing['checkout'] = 'test'
+    page.evaluate("""() => { window.Razorpay = class {
+      constructor(options) { this.options = options }
+      open() { this.options.handler({razorpay_order_id: this.options.order_id, razorpay_subscription_id: this.options.subscription_id}) }
+    } }""")
+    page.get_by_text('Refresh balance').click()
+    page.get_by_text('Test · ₹99').click()
+    expect(page.locator('#billing')).to_contain_text('Payment verified')
+    expect(page.locator('#billing')).to_contain_text('550')
+    page.get_by_text('yearly', exact=True).click()
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.get_by_role('button', name='Subscribe', exact=True).click()
+    expect(page.locator('#subscriptions')).to_contain_text('Checkout verified')
+    expect(page.get_by_text('Cancel renewal', exact=True)).to_be_visible()
+    for button, label in [('Use credits', '1 credit per successful output'), ('Use monthly plan', '1 monthly call')]:
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.get_by_text(button, exact=True).click()
+        expect(page.locator('#playground')).to_contain_text(label)
+    assert page.locator('#playground select').first.locator('option').count() == 12
+    pdf = dict(name='private.pdf', mimeType='application/pdf', buffer=b'%PDF-test')
+    page.locator('#playground input[type=file]').set_input_files(pdf)
+    page.get_by_label('Target KB').fill('200')
+    page.get_by_text('Run request', exact=True).click()
+    with page.expect_download() as download:
+        page.get_by_text('Download result.pdf').click()
+    assert download.value.path().read_bytes() == b'%PDF-result'
+    page.locator('#jobs summary').click()
+    page.get_by_label('Webhook URL').fill('https://example.com/events')
+    page.get_by_text('Save webhook', exact=True).click()
+    expect(page.get_by_text('test-only-signing-secret')).to_be_visible()
+    page.get_by_text('Hide secret').click()
+    page.get_by_label('Run in background').check()
+    page.get_by_label('Notify my configured webhook').check()
+    page.get_by_text('Run request', exact=True).click()
+    expect(page.locator('#jobs')).to_contain_text('job-example')
+    expect(page.locator('#jobs')).to_contain_text('delivered')
+    page.get_by_label('Run in background').uncheck()
+    page.get_by_label('Batch conversion').check()
+    page.locator('#playground input[type=file]').set_input_files([pdf, dict(pdf, name='other.pdf')])
+    expect(page.locator('#playground pre').first).to_contain_text('/batches/compress')
+    page.get_by_text('Run request', exact=True).click()
+    page.get_by_text('View items', exact=True).click()
+    expect(page.locator('#jobs')).to_contain_text('BAD_INPUT')
+    for label, suffix in [('Download ZIP', '.zip'), ('CSV report', '.csv')]:
+        with page.expect_download() as artifact:
+            page.get_by_text(label, exact=True).click()
+        assert artifact.value.suggested_filename.endswith(suffix)
+    page.get_by_text('Retry failed items').click()
+    expect(page.locator('#playground')).to_contain_text('retry_of=batch-example')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_text('Exit retry').click()
+    page.locator('#playground select').first.select_option('protect')
+    page.get_by_label('PDF password').fill('test-private-value')
+    for lang in ['Python', 'Node.js', 'cURL', 'PHP', 'Laravel', 'Python SDK', 'Node SDK']:
+        page.locator('#playground').get_by_text(lang, exact=True).click()
+        code = page.locator('#playground').inner_text()
+        assert 'PDF_PASSWORD' in code and 'test-private-value' not in code
+    page.locator('#playground input[type=file]').set_input_files(pdf)
+    page.get_by_text('Run request', exact=True).click()
+    expect(page.get_by_text('QUOTA_EXCEEDED', exact=False)).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(url + '/developers/', wait_until='domcontentloaded', timeout=300000)
+    for name, suffix in [('Python SDK', '.whl'), ('Node SDK', '.tgz')]:
+        with page.expect_download() as artifact:
+            page.get_by_role('link', name='Download ' + name, exact=True).click()
+        path = artifact.value.suggested_filename
+        assert path.endswith(suffix)
+        assert artifact.value.path().read_bytes() == (FRONT / 'public/sdks' / path).read_bytes()
+        page.get_by_text('See all ' + name + ' examples', exact=False).click()
+        expect(page.locator('#merge pre')).to_contain_text('client.merge(')
+    page.locator('#quickstart').get_by_role('button', name='PHP', exact=True).click()
+    expect(page.locator('#merge pre')).to_contain_text('GuzzleHttp')
+    page.locator('#endpoints').get_by_role('button', name='Laravel', exact=True).click()
+    expect(page.locator('#protect pre')).to_contain_text('services.smallpdf.password')
+    expect(page.locator('#quickstart pre').first).to_contain_text('SMALLPDF_API_KEY')
+    page.get_by_label('Search endpoints').fill('target_kb')
+    expect(page.locator('#endpoints pre')).to_have_count(2)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    page.goto(url + '/api-pricing/', wait_until='domcontentloaded', timeout=300000)
+    expect(page.get_by_text('₹299', exact=True)).to_be_visible(timeout=30000)
+    page.get_by_text('yearly', exact=True).click()
+    expect(page.get_by_text('₹2,990', exact=True)).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    feed = dict(status='degraded', checkedAt=1700000000000, latencyMs=23, uptime=99.95, checks=2000,
+                services=dict(api='operational', database='operational', conversions='idle',
+                              queue='degraded', jobs='operational', webhooks='operational'),
+                hourly=[dict(at=1700000000000, latency=23)],
+                daily=[dict(date=str(date(2026, 1, 1) + timedelta(days=i)), checks=0 if i == 0 else 60,
+                            degraded=int(i == 29), outages=0) for i in range(30)],
+                incidents=[dict(started=1699999900000, last=1700000000000, status='degraded', affected=['queue'])])
+    page.route('**/api/status', lambda route: route.fulfill(json=feed) if feed else route.abort())
+    page.goto(url + '/status/', wait_until='domcontentloaded', timeout=300000)
+    expect(page.get_by_text('Some services are degraded')).to_be_visible(timeout=30000)
+    expect(page.get_by_text('23 ms', exact=True)).to_be_visible()
+    expect(page.get_by_text('Ongoing', exact=True)).to_be_visible()
+    expect(page.locator('button[aria-pressed]')).to_have_count(30)
+    page.get_by_role('button', name='2026-01-01 · No checks').click()
+    expect(page.get_by_text('2026-01-01 · No checks', exact=True)).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    feed.clear()
+    page.get_by_role('button', name='Refresh', exact=True).click()
+    expect(page.get_by_text('Current status unavailable')).to_be_visible()
+    expect(page.get_by_text('Ongoing', exact=True)).to_have_count(0)
+
+    projects = []
+    def team_api(route):
+        if route.request.method == 'POST':
+            body = route.request.post_data_json
+            assert body['action'] == 'project' and body['org'] == 1
+            projects.append(dict(id=1, name=body['name'], spent=0))
+            return route.fulfill(json=dict(org=1))
+        team = dict(id=1, name='Studio', role='owner')
+        if route.request.url.endswith('/1'):
+            return route.fulfill(json=dict(team=team, period='2026-01', available=300, projects=projects,
+                                          keys=[], members=[], invitations=[], events=[]))
+        return route.fulfill(json=dict(teams=[team], invitations=[]))
+    page.route('**/api/teams**', team_api)
+    page.goto(url + '/account/teams/', wait_until='domcontentloaded', timeout=300000)
+    page.get_by_label('Project name', exact=True).fill('HR portal')
+    page.get_by_role('button', name='Create project', exact=True).click()
+    expect(page.get_by_text('HR portal', exact=True)).to_be_visible()
+    expect(page.get_by_role('button', name='Issue project key')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    account = dict(id=1, name='Developer', email='dev@example.invalid', plan='free', balance=10, active=1, blocked=0, used=2)
+    events = []
+    def admin(route):
+        path = route.request.url.split('/api/admin/')[-1].split('?')[0]
+        if path == 'login':
+            return route.fulfill(json=dict(token='test-admin-session'))
+        if path.startswith('dash/developer'):
+            assert route.request.headers.get('authorization') == 'Bearer test-admin-session'
+        if path == 'dash/developer/changes':
+            body = route.request.post_data_json
+            assert body['expected'] == 10 and body['value'] == -2 and body['target'] == 1
+            account['balance'] += body['value']
+            events.append(dict(id=1, actor='operator', action='credits', user_id=1, previous=10, updated=8,
+                               created_at=1700000000000, reason=body['reason']))
+            return route.fulfill(json=dict(success=True))
+        data = {
+            'stats': dict(total={}),
+            'users': dict(users=[], pagination=dict(page=1, totalPages=1, total=0)),
+            'activity': dict(logs=[], pagination=dict(page=1, totalPages=1, total=0)),
+            'dash/overview': dict(alerts=dict(critical=0, warning=0)),
+            'dash/developer/customers': dict(rows=[account]),
+            'dash/developer/customers/1': dict(user=account, period='2026-01', used=2, quota=50, ledger=[],
+                wallet=dict(balance=account['balance'], available=account['balance'], held=0),
+                keys=[dict(id=1, name='Demo', key_prefix='sk_live_demo', blocked=0, revoked=0)]),
+            'dash/developer/audit': dict(rows=events),
+            'dash/developer/plans': dict(rows=offers, history=[], mode='test'),
+            'dash/developer/packs': dict(rows=[dict(id='small', amount=9900, credits=500)]),
+            'dash/developer/payments': dict(rows=[], environment='test', totals=dict(gross=9900, refunds=900, net=9000, paid=1)),
+            'dash/developer/review': dict(rows=[]),
+        }
+        return route.fulfill(json=data.get(path, {}))
+
+    page.route('**/api/admin/**', admin)
+    page.add_init_script("localStorage.setItem('adminTab','developer')")
+    page.goto(url + '/admin/', wait_until='domcontentloaded', timeout=300000)
+    page.get_by_placeholder('Enter username').fill('operator')
+    page.get_by_placeholder('Enter password').fill('test-only')
+    page.get_by_role('button', name='Login', exact=True).click()
+    page.get_by_role('button', name='Manage', exact=True).click()
+    page.get_by_text('Adjust credits', exact=True).click()
+    page.get_by_role('spinbutton').fill('-2')
+    expect(page.get_by_text('Confirm change')).to_be_disabled()
+    page.get_by_label('Reason for audit log').fill('Correction for ticket 42')
+    page.get_by_text('Confirm change').click()
+    expect(page.get_by_text('Saved · Adjust credits', exact=False)).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for tab, expected in [('Audit log', 'Correction for ticket 42'), ('Revenue & payments', '₹90'),
+                          ('Pack prices', '₹99'), ('Usage review', 'No matching records.'),
+                          ('Subscription plans', 'No plan revisions yet.')]:
+        page.get_by_role('button', name=tab, exact=True).click()
+        expect(page.get_by_text(expected, exact=True)).to_be_visible()
+
+
+if __name__ == '__main__':
+    (FRONT / '.next-browser').mkdir(exist_ok=True)
+    with TemporaryDirectory() as tmp, TemporaryDirectory(dir=FRONT / '.next-browser', prefix='dashboard-') as build:
+        os.environ['DASHBOARD_TEST_DIR'] = Path(build).name
+        Conversions.d = Path(tmp)
+        Conversions.base = 'http://localhost:5011'
+        try:
+            site = frontend()
+            with sync_playwright() as pw:
+                channel = None if Path(pw.chromium.executable_path).exists() else 'chrome'
+                with pw.chromium.launch(channel=channel) as browser:
+                    check(browser.new_page(), site)
+            print('Dashboard browser checks passed')
+        except Exception:
+            print((Path(tmp) / 'next.log').read_text(errors='replace')[-1200:])
+            raise
+        finally:
+            Conversions.doClassCleanups()

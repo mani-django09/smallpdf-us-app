@@ -1,0 +1,154 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getApiUrl } from '../lib/getApiUrl'
+import ApiSubscription from './ApiSubscription'
+
+const button = 'rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50'
+const rupees = amount => '₹' + (amount / 100).toLocaleString('en-IN')
+const time = value => new Date(value).toLocaleString()
+
+async function loadCheckout() {
+  if (window.Razorpay) return
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = resolve
+    script.onerror = () => reject(new Error('Could not load Razorpay.'))
+    document.head.appendChild(script)
+  })
+}
+
+export default function ApiBilling({ keys, revision, data, onData }) {
+  const { authFetch } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const sequence = useRef({ value: 0 })
+  const request = useCallback(async (path = '', body, method = 'POST') => {
+    const response = await authFetch(getApiUrl() + '/api/keys/billing' + path, body ? {
+      method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    } : {})
+    const result = await response.json().catch(() => null)
+    if (!response.ok || !result) throw new Error(result?.error || 'Billing unavailable. Check your history before retrying.')
+    return result
+  }, [authFetch])
+
+  const refresh = useCallback(async () => {
+    const id = ++sequence.current.value
+    try {
+      const result = await request()
+      if (id === sequence.current.value) { onData(result); setError('') }
+    } catch (err) {
+      if (id === sequence.current.value) { onData(null); setError(err.message) }
+    }
+  }, [request, onData])
+
+  useEffect(() => {
+    const counter = sequence.current
+    refresh()
+    const timer = setInterval(() => { if (!document.hidden) refresh() }, 15000)
+    return () => { clearInterval(timer); counter.value++ }
+  }, [refresh, revision])
+
+  async function toggle(key, prepaid) {
+    if (!window.confirm('Switch ' + key.name + ' to ' + (prepaid ? 'prepaid credits' : 'monthly calls') + '? This applies to future requests.')) return
+    setBusy(true)
+    setNotice('')
+    try {
+      await request('/keys/' + key.id, { prepaid }, 'PUT')
+      await refresh()
+    } catch (err) { setNotice(err.message) }
+    finally { setBusy(false) }
+  }
+
+  async function invoice(id) {
+    try {
+      const response = await authFetch(getApiUrl() + '/api/keys/billing/invoice/' + encodeURIComponent(id))
+      if (!response.ok) throw new Error('Invoice unavailable.')
+      const file = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = file
+      link.download = 'api-' + id + '.pdf'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(file), 30000)
+    } catch (err) { setNotice(err.message) }
+  }
+
+  async function buy(pack) {
+    setBusy(true)
+    setNotice('')
+    try {
+      await loadCheckout()
+      const order = await request('/orders', { pack: pack.id, expectedAmount: pack.amount })
+      const checkout = new window.Razorpay({
+        ...order, name: 'Developer API', description: pack.credits + ' prepaid credits',
+        modal: { ondismiss: () => { setBusy(false); refresh() } },
+        handler: async proof => {
+          try {
+            await request('/verify', proof)
+            setNotice('Payment verified. See your credit history below.')
+          } catch (err) { setNotice(err.message) }
+          finally { await refresh(); setBusy(false) }
+        },
+      })
+      checkout.open()
+    } catch (err) { setNotice(err.message); setBusy(false) }
+  }
+
+  return <section id="billing" className="mb-6 scroll-mt-24 rounded-xl border bg-white p-5 text-sm text-gray-700 space-y-4">
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="font-bold text-lg text-gray-900">Credits &amp; billing</h2>
+      <button className="text-emerald-700 font-semibold" onClick={refresh}>Refresh balance</button>
+    </div>
+    {error && <p role="alert" className="text-red-700">{error}</p>}
+    {data && <>
+      <dl className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-emerald-50 gap-4 p-4">
+        {[['Available credits', data.available], ['Reserved', data.held], ['Balance', data.balance], ['Spent this month', data.spent]].map(([title, n]) =>
+          <div key={title}><dt className="text-xs text-emerald-900">{title}</dt><dd className="text-xl font-bold tabular-nums">{n.toLocaleString()}</dd></div>)}
+      </dl>
+      {data.reserve > 0 && <p>{data.reserve.toLocaleString()} credits set aside for automatic top-ups.</p>}
+      <p>Each key starts on your monthly plan. Prepaid keys share this wallet and stop when funds run out. Only successful conversions are charged.</p>
+      {keys.map(key => {
+        const paid = data.prepaid.includes(key.id)
+        return <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div className="break-all"><strong>{key.name}</strong> <code className="text-xs">{key.key_prefix}</code> · {paid ? 'Prepaid' : 'Monthly plan'}</div>
+          <button className="text-emerald-700 font-semibold disabled:opacity-50" disabled={busy} onClick={() => toggle(key, !paid)}>
+            {paid ? 'Use monthly plan' : 'Use credits'}
+          </button>
+        </div>
+      })}
+      <details><summary className="cursor-pointer font-semibold">Rates per successful conversion</summary>
+        <div className="grid sm:grid-cols-2 gap-x-6">{Object.entries(data.rates).map(([path, rate]) =>
+          <div key={path} className="flex justify-between py-1"><code>{path}</code><span>{rate} credit{rate > 1 && 's'}</span></div>)}</div>
+      </details>
+      <div className="grid gap-2 sm:grid-cols-3">{data.packs.map(pack =>
+        <div key={pack.id} className="rounded-lg border p-3 flex flex-wrap gap-2 items-center justify-between">
+          <strong>{pack.credits.toLocaleString()} credits</strong>
+          <button disabled={busy || data.checkout === 'off'} onClick={() => buy(pack)} className={button}>
+            {data.checkout === 'off' ? 'Preview' : data.checkout === 'test' ? 'Test' : 'Buy'} · {rupees(pack.amount)}
+          </button>
+        </div>)}</div>
+      {data.checkout === 'off' && <p className="text-xs">Proposed prices. Checkout is disabled.</p>}
+      {data.recurring && <ApiSubscription recurring={data.recurring} request={request} refresh={refresh}
+        busy={busy} setBusy={setBusy} loadCheckout={loadCheckout} />}
+      {notice && <p role="status">{notice}</p>}
+      <details><summary className="cursor-pointer font-semibold">Credit history · latest 50</summary>
+        {!data.ledger.length && <p>No credit activity yet.</p>}
+        {data.ledger.map(row => <div key={row.ref} className="flex gap-3 justify-between border-b py-2">
+          <div>{row.kind} {row.endpoint} {row.key_id && '· Key #' + row.key_id}
+            <div className="text-xs text-gray-500 break-all">{time(row.created_at)} · {row.ref}</div></div>
+          <strong>{row.delta > 0 && '+'}{row.delta}</strong>
+        </div>)}
+      </details>
+      <details><summary className="cursor-pointer font-semibold">Payment history · latest 20 orders</summary>
+        {!data.orders.length && <p>No orders yet.</p>}
+        {data.orders.map(row => <div key={row.id} className="border-b py-2 break-all">
+          {time(row.created_at)} · {rupees(row.amount)} · {row.credits} credits · {row.paid_at ? 'Paid' : 'Unconfirmed'}
+          {row.refunded > 0 && <span> · Refunded {rupees(row.refunded)} · {row.reversed} credits reversed</span>}
+          <div className="text-xs">{row.pack} · {row.id} {row.payment_id}</div>
+          {!!row.paid_at && <button className="text-emerald-700 font-semibold" onClick={() => invoice(row.id)}>Download PDF invoice</button>}
+        </div>)}
+      </details>
+    </>}
+  </section>
+}

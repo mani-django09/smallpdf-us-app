@@ -61,6 +61,7 @@ module.exports = function registerAdmin({
   })
 
   require("../admin/dashboardRoutes")(app, adminAuth)
+  app.use('/api/admin/dash/developer', adminAuth, require('../admin/developerApi'))
   { const vt = require("../admin/visitTracking"); vt.registerVisitBeacon(app); vt.registerSourceRoutes(app, adminAuth) }
   { const ft = require("../admin/funnelTracking"); ft.registerFunnelBeacon(app); ft.registerFunnelRoutes(app, adminAuth) }
   require("../rewardedBonus").registerRewardedRoutes(app)   // daily-limit popup: watch an ad, +1 conversion

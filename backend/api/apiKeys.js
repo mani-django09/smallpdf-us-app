@@ -5,12 +5,13 @@
 // (like Stripe/GitHub). Lookups hash the incoming key and match. A short,
 // non-secret prefix is stored for display ("sk_live_ab12…").
 //
-// Monthly quota is tied to the user's existing plan — no new billing needed.
+// Monthly plan by default. Prepaid keys are metered by credits.js.
 
 const express = require('express')
 const crypto = require('crypto')
 const { dbRun, dbGet, dbAll } = require('../database')
 const { requireAuth } = require('../middleware/authMiddleware')
+const { initAnalytics, report } = require('./requestAnalytics')
 
 // Monthly API call quota per plan. Free gets a small trial allowance.
 const PLAN_QUOTAS = {
@@ -36,6 +37,7 @@ function hashKey(key) {
 
 // ── Schema ────────────────────────────────────────────────────────────────
 async function initApiTables() {
+  await initAnalytics()
   await dbRun(`
     CREATE TABLE IF NOT EXISTS api_keys (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,7 +48,8 @@ async function initApiTables() {
       revoked     INTEGER DEFAULT 0,
       created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
       last_used_at DATETIME,
-      quota_override INTEGER
+      quota_override INTEGER,
+      blocked INTEGER NOT NULL DEFAULT 0
     )
   `)
   await dbRun(`
@@ -60,6 +63,13 @@ async function initApiTables() {
   await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)')
   await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash)')
   const columns = await dbAll('PRAGMA table_info(api_keys)')
+  if (!columns.some(column => column.name === 'blocked')) {
+    try {
+      await dbRun('ALTER TABLE api_keys ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0')
+    } catch (err) {
+      if (!/duplicate column name/i.test(err.message)) throw err
+    }
+  }
   if (!columns.some(column => column.name === 'quota_override')) {
     try {
       await dbRun('ALTER TABLE api_keys ADD COLUMN quota_override INTEGER')
@@ -75,16 +85,11 @@ async function getUsage(userId, period = currentPeriod()) {
   return row ? row.count : 0
 }
 
-async function incrementUsage(userId, period = currentPeriod()) {
-  await dbRun(
-    `INSERT INTO api_usage (user_id, period, count) VALUES (?, ?, 1)
-     ON CONFLICT(user_id, period) DO UPDATE SET count = count + 1`,
-    [userId, period]
-  )
-}
-
 async function findKeyRecord(rawKey) {
-  return dbGet('SELECT * FROM api_keys WHERE key_hash = ? AND revoked = 0', [hashKey(rawKey)])
+  return dbGet(`SELECT k.* FROM api_keys k WHERE key_hash=? AND revoked=0
+    AND NOT EXISTS(SELECT 1 FROM org_key_context t WHERE t.key_id=k.id AND NOT EXISTS(
+      SELECT 1 FROM org_members m JOIN users u ON u.id=m.user
+      WHERE m.org=t.org AND m.user=t.member AND u.is_banned=0 AND m.role IN ('owner','admin','developer')))`, [hashKey(rawKey)])
 }
 
 async function touchKey(id) {
@@ -94,11 +99,27 @@ async function touchKey(id) {
 // ── Management router (JWT-authed dashboard) ────────────────────────────────
 const router = express.Router()
 
+router.get('/analytics', requireAuth, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  const days = Number(req.query.days ?? 7)
+  if (![7, 30, 90].includes(days)) return res.status(400).json({ error: 'Choose 7, 30 or 90 days' })
+  try {
+    const period = currentPeriod()
+    const data = await report(req.user.id, days)
+    const used = await getUsage(req.user.id, period)
+    const plan = req.user.plan || 'free'
+    res.json({ ...data, usage: { period, used, plan, quota: quotaForPlan(plan) } })
+  } catch (err) {
+    console.error('[api analytics] read', err.code)
+    res.status(500).json({ error: 'Could not load analytics' })
+  }
+})
+
 // List the user's keys (never returns the secret — only prefix).
 router.get('/', requireAuth, async (req, res) => {
   try {
     const keys = await dbAll(
-      'SELECT id, name, key_prefix, revoked, created_at, last_used_at FROM api_keys WHERE user_id = ? ORDER BY created_at DESC',
+      'SELECT id, name, key_prefix, revoked, blocked, quota_override, created_at, last_used_at FROM api_keys WHERE user_id = ? AND id NOT IN (SELECT key_id FROM org_keys) ORDER BY created_at DESC',
       [req.user.id]
     )
     const plan = req.user.plan || 'free'
@@ -118,7 +139,7 @@ router.get('/', requireAuth, async (req, res) => {
 // Create a new key — returns the full secret exactly once.
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const existing = await dbAll('SELECT id FROM api_keys WHERE user_id = ? AND revoked = 0', [req.user.id])
+    const existing = await dbAll('SELECT id FROM api_keys WHERE user_id = ? AND revoked = 0 AND id NOT IN (SELECT key_id FROM org_keys)', [req.user.id])
     if (existing.length >= 10) {
       return res.status(400).json({ success: false, error: 'Key limit reached (max 10 active). Revoke one first.' })
     }
@@ -140,7 +161,7 @@ router.post('/', requireAuth, async (req, res) => {
 // Revoke a key the user owns.
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
-    const row = await dbGet('SELECT id FROM api_keys WHERE id = ? AND user_id = ?', [req.params.id, req.user.id])
+    const row = await dbGet('SELECT id FROM api_keys WHERE id = ? AND user_id = ? AND id NOT IN (SELECT key_id FROM org_keys)', [req.params.id, req.user.id])
     if (!row) return res.status(404).json({ success: false, error: 'Key not found' })
     await dbRun('UPDATE api_keys SET revoked = 1 WHERE id = ?', [row.id])
     res.json({ success: true })
@@ -156,7 +177,6 @@ module.exports = {
   quotaForPlan,
   currentPeriod,
   getUsage,
-  incrementUsage,
   findKeyRecord,
   touchKey,
   PLAN_QUOTAS,

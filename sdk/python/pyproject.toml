@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smallpdf-us"
+version = "0.3.0"
+description = "Python client for the SmallPDF.us v1 conversion API"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.urls]
+Documentation = "https://smallpdf.us/developers/"
+
+[tool.setuptools]
+py-modules = ["smallpdf_us"]

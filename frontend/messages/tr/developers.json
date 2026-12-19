@@ -8,7 +8,7 @@
   "heroCtaSecondary": "Hızlı başlangıç",
   "heroCtaPostman": "Postman'de çalıştır",
   "trust": {
-    "endpoints": { "title": "11 uç nokta", "desc": "PDF, Word ve görseller" },
+    "endpoints": { "title": "12 uç nokta", "desc": "PDF, Word ve görseller" },
     "noSdk": { "title": "SDK yok", "desc": "Düz HTTP + multipart" },
     "private": { "title": "Gizli", "desc": "Taranır ve otomatik silinir" },
     "anyLang": { "title": "Her dil", "desc": "cURL, Node, Python…" }

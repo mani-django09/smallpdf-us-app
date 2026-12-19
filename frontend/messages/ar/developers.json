@@ -8,7 +8,7 @@
   "heroCtaSecondary": "بداية سريعة",
   "heroCtaPostman": "التشغيل في Postman",
   "trust": {
-    "endpoints": { "title": "11 نقطة نهاية", "desc": "PDF وWord وصور" },
+    "endpoints": { "title": "12 نقطة نهاية", "desc": "PDF وWord وصور" },
     "noSdk": { "title": "بلا SDK", "desc": "HTTP عادي + multipart" },
     "private": { "title": "خاصة", "desc": "تُفحص وتُحذف تلقائياً" },
     "anyLang": { "title": "أي لغة", "desc": "cURL وNode وPython…" }

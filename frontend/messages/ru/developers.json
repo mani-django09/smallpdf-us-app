@@ -9,7 +9,7 @@
   "heroCtaPostman": "Запустить в Postman",
   "trust": {
     "endpoints": {
-      "title": "11 эндпоинтов",
+      "title": "12 эндпоинтов",
       "desc": "PDF, Word и изображения"
     },
     "noSdk": {

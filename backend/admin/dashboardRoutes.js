@@ -508,7 +508,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
       dbAll('SELECT created_at, gateway, event, plan, interval, amount, currency FROM payment_events WHERE user_id = ? ORDER BY id DESC LIMIT 20', [id]),
       dbAll('SELECT tool, original_name, file_size, created_at FROM user_files WHERE user_id = ? ORDER BY id DESC LIMIT 15', [id]).catch(() => []),
       dbAll('SELECT tool, COUNT(*) AS n FROM user_files WHERE user_id = ? GROUP BY tool ORDER BY n DESC', [id]).catch(() => []),
-      dbAll('SELECT name, key_prefix, revoked, created_at, last_used_at FROM api_keys WHERE user_id = ? ORDER BY id DESC LIMIT 10', [id]).catch(() => []),
+      dbAll('SELECT name, key_prefix, revoked, blocked, created_at, last_used_at FROM api_keys WHERE user_id = ? ORDER BY id DESC LIMIT 10', [id]).catch(() => []),
       dbAll('SELECT period, count FROM api_usage WHERE user_id = ? ORDER BY period DESC LIMIT 3', [id]).catch(() => []),
     ])
     res.json({ user: { ...u, google: !!u.google, has_razorpay: !!u.has_razorpay, has_paypal: !!u.has_paypal }, subscriptions: subs, payments, files, tools, apiKeys: keys, apiUsage: usage })

@@ -1,0 +1,234 @@
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Play, Download, Terminal, Loader2 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { getApiUrl } from '../lib/getApiUrl'
+import { operations, optionsFor, fileExtension, outputName, example, languages, setup, laravelConfig } from '../lib/playground'
+
+const input = 'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white font-normal'
+const size = bytes => bytes < 1024 ? bytes + ' B' : (bytes / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' KB'
+
+function Parameters({ id, values, change }) {
+  const select = (label, name, choices) => <label>{label}
+    <select className={input} value={values[name] || choices[0]} onChange={e => change(name, e.target.value)}>
+      {choices.map(c => <option key={c}>{c}</option>)}
+    </select>
+  </label>
+  if (id === 'rotate') return select('Angle (degrees)', 'angle', ['90', '180', '270'])
+  if (['pdf-to-jpg', 'pdf-to-png'].includes(id)) return select('Image quality', 'quality', ['standard', 'high', 'maximum'])
+  if (id === 'protect') return <label>PDF password
+    <input required type="password" autoComplete="new-password" className={input} value={values.password || ''}
+      onChange={e => change('password', e.target.value)} />
+  </label>
+  if (id === 'split') return <label>Pages (optional)
+    <input className={input} value={values.pages || ''} placeholder="1,3,5-7 or leave blank for ZIP"
+      onChange={e => change('pages', e.target.value)} />
+  </label>
+  if (id.startsWith('compress')) return <div className="grid grid-cols-2 gap-3">
+    <label>Target KB (optional)
+      <input type="number" min="5" max="500000" placeholder="5–500000" className={input}
+        value={values.target_kb || ''} onChange={e => change('target_kb', e.target.value)} />
+    </label>
+    {id === 'compress-image' && !values.target_kb && <label>Quality (10–95)
+      <input type="number" min="10" max="95" className={input} placeholder="75"
+        value={values.quality || ''} onChange={e => change('quality', e.target.value)} />
+    </label>}
+  </div>
+  return null
+}
+
+function Snippet({ op, options, files, suffix }) {
+  const [language, setLanguage] = useState('cURL')
+  const [notice, setNotice] = useState('')
+  const code = example(op, options, files, suffix ? 'cURL' : language, suffix)
+  useEffect(() => setNotice(''), [code])
+  async function copy() {
+    try { await navigator.clipboard.writeText(code); setNotice('Copied') }
+    catch { setNotice('Select the code to copy') }
+  }
+  return <div className="min-w-0 overflow-hidden rounded-xl bg-slate-950 text-white">
+    <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-slate-700 text-xs">
+      {suffix ? <span>cURL · Async submission</span> : languages.map(lang => <button key={lang} aria-pressed={lang === language}
+        onClick={() => setLanguage(lang)} className={'rounded-md px-2 py-2 ' + (lang === language ? 'bg-slate-700 text-white' : 'text-slate-300')}>{lang}</button>)}
+      <button onClick={copy} className="ml-auto text-emerald-300 p-1">{notice || 'Copy code'}</button>
+    </div>
+    <pre className="p-4 text-xs leading-6 overflow-auto max-h-72"><code>{code}</code></pre>
+    <p className="border-t border-slate-700 text-slate-300 px-4 py-3 text-xs leading-5">
+      Set SMALLPDF_API_KEY{op.id === 'protect' && ' and PDF_PASSWORD'} on your server. Replace the sample file paths.
+        {' '}{suffix ? 'Use the returned status_url with the same key.' : setup[language]}
+        {language.endsWith(' SDK') && <Link className="ml-1 text-emerald-300 underline" href="/developers#sdks">SDK downloads</Link>}
+    </p>
+      {!suffix && language === 'Laravel' && <pre className="px-4 pb-4 text-xs overflow-auto"><code>{laravelConfig}</code></pre>}
+  </div>
+}
+
+function Response({ result }) {
+  return <div aria-live="polite" className="rounded-xl border border-gray-200 p-4 text-sm">
+    <div className="flex justify-between items-center">
+      <h3 className="font-bold">Response</h3>
+      {result && <span className={result.error ? 'text-rose-700' : 'text-emerald-700'}>
+        {result.status ? 'HTTP ' + result.status + ' · ' : ''}{result.ms} ms
+      </span>}
+    </div>
+    {!result ? <p className="text-gray-500 mt-2">Run a request to see the result here.</p> :
+      result.error ? <p role="alert" className="mt-2 break-words text-rose-700">{result.error}</p> :
+      result.job ? <div className="mt-2 break-all">Job accepted · {result.job}<a className="block text-emerald-700 underline" href="#jobs">View status and download</a></div> :
+      <div className="mt-3 space-y-2">
+        <p>{size(result.input)} → {size(result.bytes)} · 1 conversion</p>
+        {result.target && <p>{result.target === 'true' ? 'Size target reached' : 'Size target missed'}</p>}
+        <a href={result.url} download={result.name} className="inline-flex gap-2 items-center font-semibold text-emerald-700">
+          <Download size={16} /> Download {result.name}
+        </a>
+      </div>}
+  </div>
+}
+
+export default function ApiPlayground({ billing, keys, onComplete, retry, clearRetry }) {
+  const { authFetch } = useAuth()
+  const [op, setOp] = useState(operations.find(o => '/' + o.id === retry?.endpoint) || operations[0])
+  const [keyId, setKeyId] = useState(String(retry?.key_id || ''))
+  const failed = retry?.items.filter(item => item.status === 'failed')
+  const [batch, setBatch] = useState(Boolean(retry))
+  const [groups, setGroups] = useState(failed?.map(item => item.inputs).join(',') || '')
+  const [files, setFiles] = useState([])
+  const [values, setValues] = useState({})
+  const [error, setError] = useState('')
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [background, setBackground] = useState(false)
+  const [notify, setNotify] = useState(false)
+  const suffix = background || batch ? '?async=true' + (notify ? '&webhook=true' : '') + (retry ? '&retry_of=' + retry.batch_id : '') : ''
+  const endpoint = batch ? 'batches/' + op.id : op.id
+  const request = useRef(null)
+  const selected = keys.find(k => String(k.id) === keyId) || (!retry && keys[0])
+  const rate = billing?.prepaid.includes(selected?.id) ? billing.rates['/' + op.id] : 0
+  const options = optionsFor(op.id, values)
+  if (batch && op.multi && groups) options.groups = groups.replace(/\s/g, '')
+  const bytes = files.reduce((sum, f) => sum + f.size, 0)
+  useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => () => { if (result?.url) URL.revokeObjectURL(result.url) }, [result])
+
+  function pick(list) {
+    const next = Array.from(list)
+    const invalid = next.length > 100 || next.some(f => !fileExtension(op, f) || !f.size || f.size > 100 * 1024 * 1024)
+    setError(invalid ? 'Choose up to 100 non-empty files matching ' + op.accept + ', max 100 MB each.' : '')
+    setFiles(invalid ? [] : next)
+  }
+
+  async function run(e) {
+    e.preventDefault()
+    if (!selected || busy || !files.length) return
+    if (batch && bytes > 100 * 1024 ** 2) return setError('Choose up to 100 MiB in total.')
+    if (batch && op.multi && (groups || op.id === 'merge')) {
+      const sizes = (options.groups || '').split(',').map(Number)
+      if (sizes.some(n => !Number.isInteger(n) || n < (op.id === 'merge' ? 2 : 1)) || sizes.reduce((a,b) => a+b, 0) !== files.length) {
+        return setError('Group sizes must add up to the number of selected files. Each merge needs at least two PDFs.')
+      }
+    }
+    if (options.pages && !/^[1-9]\d{0,5}(-[1-9]\d{0,5})?(,[1-9]\d{0,5}(-[1-9]\d{0,5})?)*$/.test(options.pages)) {
+      setError('Use page numbers and ranges like 1,3,5-7.')
+      return
+    }
+    const form = new FormData()
+    files.forEach(f => form.append(op.multi || batch ? 'files' : 'file', f))
+    Object.entries(options).forEach(([key, value]) => form.append(key, value))
+    const controller = new AbortController()
+    request.current = controller
+    setBusy(true)
+    setResult(null)
+    setError('')
+    const start = performance.now()
+    const ms = () => Math.round(performance.now() - start)
+    try {
+      const expected = (suffix ? '&' : '?') + 'expected_cost=' + rate
+      const response = await authFetch(getApiUrl() + '/api/keys/playground/' + selected.id + '/' + endpoint + suffix + expected,
+        { method: 'POST', body: form, signal: controller.signal })
+      const status = response.status
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}))
+        setResult({ status, ms: ms(), error: [body.code, body.error || response.statusText || 'Request failed'].filter(Boolean).join(' · ') })
+        return
+      }
+      if (status === 202) {
+        const job = await response.json()
+        setResult({ status, ms: ms(), job: job.batch_id || job.job_id })
+        return
+      }
+      const blob = await response.blob()
+      if (!blob.size || !/^(application\/(pdf|zip|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)|image\/(jpeg|png|webp))$/.test(blob.type)) {
+        setResult({ status, ms: ms(), error: 'Unexpected response. No downloadable file received.' })
+        return
+      }
+      if (!controller.signal.aborted) setResult({ status, ms: ms(), url: URL.createObjectURL(blob),
+        bytes: blob.size, input: bytes, target: response.headers.get('X-Target-Reached'),
+        name: outputName(op.id, options, blob.type) })
+    } catch {
+      setResult({ ms: ms(), error: controller.signal.aborted ? 'Stopped waiting. A completed conversion may still count.' : 'Connection failed. Check your usage before retrying.' })
+    } finally {
+      request.current = null
+      setBusy(false)
+      onComplete()
+    }
+  }
+
+  return <section id="playground" className="scroll-mt-24 mb-8 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 text-gray-900">
+    <h2 className="font-bold text-lg flex items-center gap-2"><Terminal size={19} /> API playground</h2>
+    <div className="grid gap-6 lg:grid-cols-2 mt-4">
+      <form className="min-w-0" onSubmit={run} onChange={() => { setResult(null); setError('') }}>
+        <fieldset disabled={busy} className="min-w-0 space-y-4 text-sm font-medium">
+          <label className="block">Endpoint
+            <select className={input} disabled={!!retry} value={op.id} onChange={e => {
+              setGroups('')
+              setOp(operations.find(item => item.id === e.target.value))
+              setValues({})
+              setFiles([])
+            }}>
+              {operations.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
+          </label>
+          <div className="flex gap-2 font-mono text-xs"><strong className="text-emerald-700">POST</strong> /api/v1/{endpoint}</div>
+          {selected ? <label className="block">API key
+            <select className={input} disabled={!!retry} value={selected.id} onChange={e => setKeyId(e.target.value)}>
+              {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id}</option>)}
+            </select>
+          </label> : <a className="block text-emerald-700 underline" href="#keys">Create an API key to run requests</a>}
+          {retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
+            Re-upload failed items in order ({failed.map(i => i.index).join(', ')}) and check conversion settings.
+            {!selected && ' Original API key unavailable.'}
+            <button type="button" className="block underline mt-2" onClick={clearRetry}>Exit retry</button>
+          </div> : <label className="flex gap-2 items-center"><input type="checkbox" checked={batch}
+            onChange={e => { setBatch(e.target.checked); setFiles([]); setGroups('') }} />Batch conversion</label>}
+          {batch && <p className="text-xs text-gray-600">Up to 100 files · 100 MiB total</p>}
+          <label className="block">Input {op.multi || batch ? 'files' : 'file'} · {op.accept}
+            <input key={op.id + batch} type="file" multiple={op.multi || batch} accept={op.accept} required
+              className="block w-full mt-2 p-3 rounded-xl border border-dashed border-gray-300 text-xs file:mr-2 file:border-0 file:bg-emerald-50 file:text-emerald-800 file:p-2"
+              onChange={e => { pick(e.target.files); e.stopPropagation(); setResult(null) }} />
+          </label>
+          {files.length > 0 && <p className="text-xs text-gray-500">{files.length} selected · {size(bytes)}</p>}
+          {batch && files.length > 0 && <ol className="max-h-28 overflow-auto text-xs text-gray-600">{files.map((file,i) =>
+            <li className="truncate" key={i}>{i+1}. {file.name}</li>)}</ol>}
+          {batch && op.multi && <label className="block">Group sizes {op.id === 'merge' ? '(required)' : '(optional)'}
+            <input className={input} value={groups} required={op.id === 'merge'} placeholder="2,3 for five inputs" onChange={e => setGroups(e.target.value)} />
+          </label>}
+          <Parameters id={op.id} values={values} change={(name, value) => setValues(v => ({ ...v, [name]: value }))} />
+          {!batch && <label className="flex items-center gap-2"><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} />Run in background</label>}
+          {(background || batch) && <label className="flex items-center gap-2"><input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} />Notify my configured webhook</label>}
+        </fieldset>
+        {error && <p role="alert" className="text-sm text-rose-700 mt-3">{error}</p>}
+        <p className="text-xs text-gray-500 my-3">{!billing ? 'Waiting for billing details' : rate
+          ? rate + ' credit' + (rate > 1 ? 's' : '') + ' per successful output · ' + billing.available + ' available'
+          : 'Live conversion · 1 monthly call per successful output'}</p>
+        <div className="flex gap-3">
+          <button disabled={!billing || !selected || !files.length || busy} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
+            {busy ? <Loader2 className="animate-spin" size={16} /> : <Play size={16} />} {busy ? 'Running…' : 'Run request'}
+          </button>
+          {busy && <button type="button" onClick={() => request.current?.abort()}>Cancel</button>}
+        </div>
+      </form>
+      <div className="min-w-0 space-y-4">
+        <Response result={result} />
+        <Snippet op={batch ? { ...op, id: endpoint, multi: true } : op} options={options} files={files} suffix={suffix} />
+      </div>
+    </div>
+  </section>
+}

@@ -1,12 +1,14 @@
 // Sidebar + top bar for the admin dashboard (responsive: sidebar becomes a slide-in menu on phones).
 import { Bell, FileText, Globe2, HeartPulse, LayoutDashboard, LineChart, LogOut, Menu, Moon, RefreshCw, ScrollText, Shield, Sun, Users, Wallet, X } from "lucide-react"
 import { useAdminData } from "./adminUi"
+import { KeyRound } from "lucide-react"
 
 export const NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "charts", label: "Analytics", icon: LineChart },
   { id: "sources", label: "Traffic sources", icon: Globe2 },
   { id: "revenue", label: "Revenue", icon: Wallet },
+  { id: "developer", label: "Developer API", icon: KeyRound },
   { id: "health", label: "Health & alerts", icon: HeartPulse, alert: true },
   { id: "users", label: "Users", icon: Users },
   { id: "logs", label: "Logs & IPs", icon: ScrollText },

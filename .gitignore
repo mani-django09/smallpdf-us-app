@@ -34,6 +34,7 @@ backend/converted/
 backend/unlocked/
 backend/downloads/
 backend/temp/
+backend/async-results/
 backend/lo-profiles/
 __pycache__/
 *.pyc

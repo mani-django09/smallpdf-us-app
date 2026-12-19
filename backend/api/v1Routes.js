@@ -15,7 +15,8 @@ const { execFile } = require('child_process')
 const execFileP = util.promisify(execFile)
 const { PDFDocument, degrees } = require('pdf-lib')
 const sharp = require('sharp')
-const { apiKeyAuth } = require('../middleware/apiKeyAuth')
+const { apiKeyAuth, apiJobAuth } = require('../middleware/apiKeyAuth')
+const jobs = require('./asyncJobs')
 const { virusScan } = require('../middleware/virusScan')
 const { buildSpec } = require('./openapiSpec')
 const { compressPdfToTarget, compressImageToTarget, compressImageQuality, parseTargetKb } = require('./targetCompress')
@@ -30,7 +31,16 @@ const storage = multer.diskStorage({
 const upload = multer({ storage, limits: { fileSize: 100 * 1024 * 1024 } })
 
 const router = express.Router()
-const conversionPost = require('../middleware/conversionQueue').conversionQueue.register(router)
+const submissions = new Map()
+const conversionPost = require('../middleware/conversionQueue').conversionQueue.register({
+  post(route, ...steps) {
+    const submit = steps.pop()
+    submissions.set(route, submit)
+    return router.post(route, ...steps, jobs.wrap(submit))
+  },
+})
+router.get('/jobs/:id', apiJobAuth, jobs.lookup(false))
+router.get('/jobs/:id/result', apiJobAuth, jobs.lookup(true))
 
 // Public OpenAPI spec — import this URL into RapidAPI / Postman / Swagger.
 router.get('/openapi.json', (req, res) => {
@@ -138,7 +148,8 @@ conversionPost('/protect', apiKeyAuth, upload.single('file'), virusScan, async (
     sendPdf(res, buf, 'protected.pdf')
   } catch (err) {
     cleanup([p, out])
-    console.error('[v1/protect]', err.message)
+    // execFile errors can include the full command, including the PDF password.
+    console.error('[v1/protect]', err.code || 'PROCESSING_ERROR')
     res.status(500).json({ error: 'Could not protect the PDF.', code: 'PROCESSING_ERROR' })
   }
 })
@@ -274,12 +285,7 @@ conversionPost('/compress-image', apiKeyAuth, upload.single('file'), virusScan, 
 // ── Shared helpers for the conversion endpoints ─────────────────────────────
 const archiver = require('archiver')
 
-function getGhostscriptPath() {
-  const c = ['/usr/bin/gs', '/usr/local/bin/gs', '/opt/homebrew/bin/gs',
-    'C:\\Program Files\\gs\\gs10.04.0\\bin\\gswin64c.exe']
-  for (const p of c) { try { if (fs.existsSync(p)) return p } catch (_) {} }
-  return 'gs'
-}
+const { getGhostscriptPath } = require('../services/pdf')
 function getLibreOfficePath() {
   const c = ['/usr/bin/soffice', '/usr/bin/libreoffice', '/Applications/LibreOffice.app/Contents/MacOS/soffice',
     'C:\\Program Files\\LibreOffice\\program\\soffice.exe']
@@ -303,7 +309,7 @@ function sendZip(res, dir, files, zipName) {
   } else {
     res.set('Content-Type', 'application/zip')
     res.set('Content-Disposition', `attachment; filename="${zipName}"`)
-    arch.on('error', () => { try { res.end() } catch (_) {} })
+    arch.on('error', () => res.destroy())
     arch.pipe(res)
   }
   for (const f of files) arch.file(path.join(dir, f), { name: f })
@@ -316,7 +322,11 @@ function parsePages(str, total) {
   for (const part of String(str).split(',')) {
     const s = part.trim(); if (!s) continue
     const m = s.match(/^(\d+)\s*-\s*(\d+)$/)
-    if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; for (let i = a; i <= b; i++) if (i >= 1 && i <= total) out.add(i) }
+    if (m) {
+      const a = Math.max(1, Math.min(+m[1], +m[2]))
+      const b = Math.min(total, Math.max(+m[1], +m[2]))
+      for (let i = a; i <= b; i++) out.add(i)
+    }
     else if (/^\d+$/.test(s)) { const n = +s; if (n >= 1 && n <= total) out.add(n) }
   }
   return [...out].sort((a, b) => a - b)
@@ -325,7 +335,7 @@ function parsePages(str, total) {
 // Run a LibreOffice headless conversion with a per-request profile (avoids
 // lock conflicts under concurrency). Output lands in outDir as <base>.<target>.
 async function runLO(input, target, outDir) {
-  const profile = 'file://' + path.join(outDir, 'lo_profile')
+  const profile = require('node:url').pathToFileURL(path.join(outDir, 'lo_profile')).href
   await execFileP(getLibreOfficePath(),
     ['--headless', `-env:UserInstallation=${profile}`, '--convert-to', target, '--outdir', outDir, input],
     { timeout: 180000, maxBuffer: 100 * 1024 * 1024 })
@@ -505,4 +515,5 @@ conversionPost('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, asy
   }
 })
 
+require('./batches').register(router, submissions, jobs)
 module.exports = { router }

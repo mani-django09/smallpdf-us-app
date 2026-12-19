@@ -12,8 +12,9 @@ const { openTestDb } = require('./fixtures/sqlite.cjs')
 const { PDFDocument } = require('pdf-lib')
 const copyBackend = require('./fixtures/copyBackend.cjs')
 
-async function startApi(t) {
+async function startApi(t, mockCallback = false, billing = false) {
   const secret = randomUUID()
+  const adminPassword = randomUUID()
   const root = path.resolve(__dirname, '..')
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'smallpdf-routes-'))
   let child
@@ -31,12 +32,15 @@ async function startApi(t) {
   const port = probe.address().port
   await new Promise(resolve => probe.close(resolve))
   const base = 'http://127.0.0.1:' + port
-  child = spawn(process.execPath, ['server.js'], {
+  const preload = mockCallback ? ['--require', path.join(__dirname, 'fixtures/callbackTransport.cjs')] : []
+  if (billing) preload.push("--require", path.join(__dirname, "fixtures/billingTransport.cjs"))
+  child = spawn(process.execPath, [...preload, 'server.js'], {
     cwd: dir, windowsHide: true,
     env: {
       PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: dir, TEMP: dir, TMP: dir,
       NODE_PATH: path.join(root, 'node_modules'), PORT: String(port), BIND_HOST: '127.0.0.1',
-      JWT_SECRET: secret, ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: randomUUID(),
+      ...(billing && { RAZORPAY_KEY_ID: 'rzp_test_local', RAZORPAY_KEY_SECRET: secret, RAZORPAY_WEBHOOK_SECRET: secret, API_CREDIT_CHECKOUT: 'test', API_SUBSCRIPTIONS: 'test' }),
+      JWT_SECRET: secret, ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: adminPassword,
     },
   })
   let logs = ''
@@ -51,7 +55,7 @@ async function startApi(t) {
   assert.equal(health?.status, 'ok', logs)
   assert.ok(health.conversions)
   assert.match(logs, /Database schema ready[\s\S]*Server running/)
-  return { base, dir, secret, output: () => logs }
+  return { base, dir, secret, adminPassword, output: () => logs }
 }
 
 async function mergeForm() {
@@ -66,6 +70,18 @@ async function mergeForm() {
 
 test('isolated API registers routes, merges PDFs in order and deletes the guest result', { timeout: 45000 }, async t => {
   const { base, dir, output } = await startApi(t)
+  let status
+  for (let i = 0; i < 50; i++) {
+    status = await (await fetch(base + '/api/status')).json()
+    if (status.checkedAt) break
+    await pause(100)
+  }
+  assert.equal(status.status, 'operational', JSON.stringify(status.services) + output())
+  assert.equal(status.daily.length, 30)
+  assert.equal(status.services.conversions, 'idle')
+  assert.equal(status.uptime, 100)
+  assert.equal((await fetch(base + '/api/status/ready')).status, 200)
+  assert.doesNotMatch(JSON.stringify(status), /key_id|user_id|email|filename|redis|workers/)
   const db = await openTestDb(path.join(dir, 'database.sqlite'), true)
   try {
     const tables = (await db.all("SELECT name FROM sqlite_master WHERE type='table'")).map(r => r.name)
@@ -98,6 +114,198 @@ test('isolated API registers routes, merges PDFs in order and deletes the guest 
   assert.equal(deleted.status, 200)
   assert.equal((await fetch(base + result.downloadUrl)).status, 404)
   assert.doesNotMatch(output(), /ExperimentalWarning|ERR_ERL_|ValidationError|SQLITE_ERROR|no such (table|column)|cleanup error|Skipping temp sweep/i)
+})
+
+test('batch admission, partial failure, grouped merge, retry, webhook and ownership', { timeout: 60000 }, async t => {
+  const { base, dir, secret, output } = await startApi(t, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['Batch', randomUUID() + '@example.invalid', 'unused', 'free'])
+    const auth = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret, { expiresIn: '5m' }) }
+    const account = base + '/api/keys'
+    const key = async () => ({ 'X-API-Key': (await (await fetch(account, { method: 'POST', headers: auth })).json()).key })
+    const headers = await key()
+    const other = await key()
+    const submit = (operation, body) => fetch(base + '/api/v1/batches/' + operation, { method: 'POST', headers, body })
+    async function wait(response) {
+      assert.equal(response.status, 202, output())
+      const batch = await response.json()
+      for (let n = 0; n < 100; n++) {
+        const info = await (await fetch(base + batch.status_url, { headers })).json()
+        if (info.finished_at) return info
+        await pause(100)
+      }
+      assert.fail(output())
+    }
+    const config = await fetch(account + '/webhook', { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: 'https://receiver.example.invalid/events' }) })
+    assert.equal(config.status, 200)
+    await db.run('UPDATE api_keys SET quota_override=1')
+    assert.equal((await submit('rotate', await mergeForm())).status, 429)
+    assert.equal((await db.all('SELECT * FROM api_jobs')).length, 0)
+    await db.run('UPDATE api_keys SET quota_override=5')
+    const form = await mergeForm()
+    form.append('files', new Blob(['not a PDF']), 'private.txt')
+    const batch = await wait(await submit('rotate?webhook=true', form))
+    assert.equal(batch.status, 'partial', JSON.stringify(batch) + output())
+    assert.equal(batch.progress, 100)
+    assert.deepEqual(batch.items.map(i => i.status), ['completed', 'completed', 'failed'])
+    assert.equal(batch.failed, 1)
+    assert.equal(batch.completed, 2)
+    assert.ok(!JSON.stringify(batch).includes('private.txt'))
+    for (const url of [batch.status_url, batch.zip_url, batch.csv_url, batch.items[0].download_url]) {
+      assert.equal((await fetch(base + url, { headers: other })).status, 404)
+    }
+    const csv = await (await fetch(base + batch.csv_url, { headers })).text()
+    assert.match(csv, /failed,BAD_INPUT/)
+    const zip = Buffer.from(await (await fetch(base + batch.zip_url, { headers })).arrayBuffer())
+    assert.ok(zip.includes('001-rotated.pdf') && zip.includes('002-rotated.pdf') && !zip.includes('003-'))
+    const retry = 'rotate?retry_of=' + batch.batch_id
+    assert.equal((await submit(retry, await mergeForm())).status, 409)
+    const fixed = new FormData()
+    fixed.append('files', (await mergeForm()).get('files'))
+    assert.equal((await wait(await submit(retry, fixed))).completed, 1)
+    const group = await mergeForm()
+    assert.equal((await submit('merge', group)).status, 400)
+    group.append('groups', '2')
+    const merged = await wait(await submit('merge', group))
+    const pdf = await fetch(base + merged.items[0].download_url, { headers })
+    assert.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(), 2)
+    const callback = path.join(dir, 'callback.json')
+    for (let i = 0; i < 80 && !fs.existsSync(callback); i++) await pause(100)
+    const event = JSON.parse(JSON.parse(fs.readFileSync(callback)).body)
+    assert.equal(event.event, 'batch.partial')
+    assert.equal(event.batch_id, batch.batch_id)
+    const usage = await (await fetch(account + '/analytics', { headers: auth })).json()
+    assert.equal(usage.usage.used, 4)
+    const dashboard = await (await fetch(account + '/jobs', { headers: auth })).json()
+    assert.equal(dashboard.batches.length, 3)
+    assert.equal(dashboard.jobs.length, 0)
+    await db.run('UPDATE api_batches SET expires_at=0')
+    assert.equal((await fetch(base + batch.zip_url, { headers })).status, 404)
+  } finally { await db.close() }
+})
+
+test('async conversions, account isolation, quota and result downloads', { timeout: 60000 }, async t => {
+  const { base, dir, secret, output } = await startApi(t, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['Async', randomUUID() + '@example.invalid', 'unused', 'free'])
+    const auth = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret, { expiresIn: '5m' }) }
+    const dashboard = base + '/api/keys'
+    async function key() {
+      return { 'X-API-Key': (await (await fetch(dashboard, { method: 'POST', headers: auth })).json()).key }
+    }
+    const headers = await key()
+    const other = await key()
+    const submit = (body, suffix = '') => fetch(base + '/api/v1/merge?async=true' + suffix, { method: 'POST', headers, body })
+    const wait = async response => {
+      assert.equal(response.status, 202, output())
+      const job = await response.json()
+      for (let i = 0; i < 80; i++) {
+        const current = await (await fetch(base + job.status_url, { headers })).json()
+        if (current.finished_at) return current
+        await pause(100)
+      }
+      assert.fail(output())
+    }
+    assert.equal((await submit(await mergeForm(), '&webhook=true')).status, 400)
+    const configure = url => fetch(dashboard + '/webhook', {
+      method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
+    })
+    assert.equal((await configure('https://localhost/events')).status, 400)
+    const hook = await (await configure('https://receiver.example.invalid/events')).json()
+    assert.ok(hook.secret)
+    const failed = await wait(await submit())
+    assert.equal(failed.status, 'failed')
+    assert.equal(failed.code, 'BAD_INPUT')
+    assert.equal((await fetch(base + failed.status_url + '/result', { headers })).status, 409)
+    await db.run('UPDATE api_keys SET quota_override=1')
+    const done = await wait(await submit(await mergeForm(), '&webhook=true'))
+    assert.equal(done.status, 'completed', JSON.stringify(done) + output())
+    assert.equal((await submit(await mergeForm())).status, 429)
+    assert.equal((await fetch(base + done.status_url, { headers: other })).status, 404)
+    assert.equal((await fetch(base + done.download_url, { headers: other })).status, 404)
+    assert.equal((await fetch(base + done.download_url)).status, 401)
+    const pdf = await fetch(base + done.download_url, { headers })
+    assert.equal(pdf.status, 200)
+    assert.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(), 2)
+    const callback = path.join(dir, 'callback.json')
+    for (let i = 0; i < 80 && !fs.existsSync(callback); i++) await pause(100)
+    const event = JSON.parse(fs.readFileSync(callback, 'utf8'))
+    assert.equal(JSON.parse(event.body).job_id, done.job_id)
+    const signature = require('node:crypto').createHmac('sha256', hook.secret)
+      .update(event.headers['X-SmallPDF-Timestamp'] + '.' + event.body).digest('hex')
+    assert.equal(event.headers['X-SmallPDF-Signature'], 'v1=' + signature)
+    const list = await (await fetch(dashboard + '/jobs', { headers: auth })).json()
+    assert.ok(!JSON.stringify(list).includes(hook.secret))
+    assert.equal(list.jobs.find(j => j.job_id === done.job_id).webhook, 'delivered')
+    assert.equal((await fetch(dashboard + '/webhook', { method: 'DELETE', headers: auth })).status, 204)
+    assert.equal(list.jobs.length, 2)
+    const report = await (await fetch(dashboard + '/analytics', { headers: auth })).json()
+    assert.equal(report.usage.used, 1)
+    assert.equal(report.ok, 1)
+    await db.run('UPDATE api_jobs SET expires_at=0')
+    assert.equal((await fetch(base + done.download_url, { headers })).status, 404)
+  } finally { await db.close() }
+})
+
+test('developer analytics isolates accounts and separates requests from monthly usage', { timeout: 60000 }, async t => {
+  const { base, dir, secret } = await startApi(t)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    async function account() {
+      const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+        ['Analytics', randomUUID() + '@example.invalid', 'unused', 'free'])
+      return { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret, { expiresIn: '5m' }) }
+    }
+    const headers = await account()
+    const url = base + '/api/keys'
+    const analytics = url + '/analytics'
+    assert.equal((await fetch(analytics)).status, 401)
+    assert.equal((await fetch(analytics + '?days=999', { headers })).status, 400)
+    const { key } = await (await fetch(url, { method: 'POST', headers })).json()
+    assert.ok(key)
+    const post = body => fetch(base + '/api/v1/merge?private=secret', {
+      method: 'POST', headers: { 'X-API-Key': key }, body
+    })
+    const result = await post(await mergeForm())
+    assert.equal(result.status, 200)
+    await result.arrayBuffer()
+    assert.equal((await post()).status, 400)
+    const data = await (await fetch(analytics + '?days=30', { headers })).json()
+    assert.equal(data.total, 2)
+    assert.equal(data.ok, 1)
+    assert.equal(data.usage.used, 1)
+    assert.equal(data.daily.length, 30)
+    assert.equal(data.daily.reduce((n, d) => n + d.total, 0), 2)
+    assert.deepEqual(data.recent.map(r => r.status), [400, 200])
+    assert.deepEqual(data.endpoints, [{ name: '/merge', total: 2, ok: 1 }])
+    assert.equal(data.keys[0].total, 2)
+    assert.ok(data.averageMs >= 0)
+    assert.doesNotMatch(JSON.stringify(data), /secret|sk_live_|320.pdf/)
+    const other = await (await fetch(analytics, { headers: await account() })).json()
+    assert.equal(other.total, 0)
+    assert.deepEqual(other.recent, [])
+    const id = data.keys[0].name
+    const playground = url + '/playground/' + id + '/merge'
+    const run = async auth => fetch(playground, { method: 'POST', headers: auth, body: await mergeForm() })
+    assert.equal((await run({ 'X-API-Key': key })).status, 401)
+    assert.equal((await run(await account())).status, 404)
+    const pdf = await run(headers)
+    assert.equal(pdf.status, 200)
+    assert.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(), 2)
+    await db.run('UPDATE api_keys SET quota_override=2 WHERE id=?', [id])
+    assert.equal((await run(headers)).status, 429)
+    const updated = await (await fetch(analytics, { headers })).json()
+    assert.equal(updated.usage.used, 2)
+    assert.equal(updated.total, 4)
+    assert.equal(updated.ok, 2)
+    assert.equal((await fetch(url + '/' + id, { method: 'DELETE', headers })).status, 200)
+    assert.equal((await run(headers)).status, 404)
+  } finally { await db.close() }
 })
 
 test('My Files account lifecycle with real merged PDFs', { timeout: 60000 }, async t => {
@@ -136,10 +344,10 @@ test('My Files account lifecycle with real merged PDFs', { timeout: 60000 }, asy
     ]) {
       await t.test((expired ? 'expired ' : '') + plan + ' retains output for ' + minutes + ' minutes', async () => {
         const owner = await user(plan, expired ? '2000-01-01T00:00:00Z' : null)
-        const start = Date.now()
+        const start = performance.now()
         const file = await merge(owner)
-        const created = file.expiresAt - minutes * 60000
-        assert.ok(created >= start && created <= Date.now(), String(file.expiresAt))
+        const ttl = minutes * 60000
+        assert.ok(file.expiresInMs <= ttl && file.expiresInMs >= ttl - (performance.now() - start) - 1000, String(file.expiresInMs))
       })
     }
     await t.test('only the owner can list, download and delete via My Files', async () => {
@@ -200,4 +408,250 @@ test('a failed schema migration stops the server before cleanup or listening', {
   assert.match(logs, /Backend startup failed:.*expires_at/)
   assert.doesNotMatch(logs, /Server running|Database schema ready/)
   assert.equal(fs.readFileSync(output, 'utf8'), 'preserve')
+})
+
+test('prepaid wallet, concurrent duplicate, partial batch, capture replay and refund', { timeout: 60000 }, async t => {
+  const { base, dir, secret, output } = await startApi(t, false, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    async function account() {
+      const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+        ['Customer', randomUUID() + '@example.invalid', 'unused', 'free'])
+      return { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret), 'Content-Type': 'application/json' }
+    }
+    const auth = await account()
+    const other = await account()
+    const url = base + '/api/keys'
+    const request = (path, data, headers = auth, method = 'POST') => fetch(url + '/billing' + path, { method, headers, body: JSON.stringify(data) })
+    const wallet = async () => (await fetch(url + '/billing', { headers: auth })).json()
+    const key = (await (await fetch(url, { method: 'POST', headers: auth })).json()).key
+    const convert = async (tag, body, path = 'merge') => fetch(base + '/api/v1/' + path, {
+      method: 'POST', headers: { 'X-API-Key': key, 'Idempotency-Key': tag }, body: body || await mergeForm(),
+    })
+    assert.deepEqual((await wallet()).prepaid, [], output())
+    assert.equal((await request('/keys/1', { prepaid: true }, other, 'PUT')).status, 404)
+    assert.equal((await request('/keys/1', { prepaid: true }, auth, 'PUT')).status, 200)
+    assert.equal((await convert('first')).status, 402)
+    const order = await (await request('/orders', { pack: 'small', amount: 1 })).json()
+    assert.equal(order.amount, 9900, output())
+    const sign = value => require('node:crypto').createHmac('sha256', secret).update(value).digest('hex')
+    const proof = { razorpay_order_id: order.order_id, razorpay_payment_id: 'pay_1', razorpay_signature: sign(order.order_id + '|pay_1') }
+    assert.equal((await request('/verify', proof, other)).status, 404)
+    assert.equal((await request('/verify', { ...proof, razorpay_signature: sign('wrong') })).status, 400)
+    assert.equal((await wallet()).balance, 0)
+    const webhook = async (refund = false) => {
+      const body = JSON.stringify({ event: refund ? 'refund.processed' : 'payment.captured', payload: refund
+        ? { refund: { entity: { payment_id: 'pay_1' } } }
+        : { payment: { entity: { order_id: order.order_id, id: 'pay_1' } } } })
+      return fetch(base + '/api/payments/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': sign(body) }, body })
+    }
+    for (const r of await Promise.all([webhook(), request('/verify', proof), request('/verify', proof)])) assert.equal(r.status, 200, output())
+    assert.equal((await wallet()).balance, 500)
+    const stale = await fetch(url + '/playground/1/merge?expected_cost=0', { method: 'POST',
+      headers: { Authorization: auth.Authorization }, body: await mergeForm() })
+    assert.equal(stale.status, 409)
+    const bad = new FormData()
+    bad.append('file', new Blob(['bad input']), 'bad.txt')
+    const failed = await convert('failed', bad, 'word-to-pdf?async=true')
+    assert.equal(failed.status, 202)
+    assert.equal(failed.headers.get('x-credit-cost'), '3')
+    for (let i = 0; i < 100 && (await wallet()).held; i++) await pause(100)
+    assert.equal((await wallet()).available, 500)
+    const results = await Promise.all([convert('first'), convert('first')])
+    assert.deepEqual(results.map(r => r.status).sort(), [200,409], output())
+    const form = await mergeForm()
+    form.append('files', new Blob(['broken']), 'private.txt')
+    const batch = await convert('batch', form, 'batches/rotate')
+    assert.equal(batch.status, 202, output())
+    for (let i = 0; i < 100 && (await wallet()).held; i++) await pause(100)
+    const after = await wallet()
+    assert.equal(after.spent, 3, JSON.stringify(after.ledger))
+    assert.equal(after.available, 497)
+    assert.equal((await db.all('SELECT * FROM api_usage')).length, 0)
+    fs.writeFileSync(path.join(dir, 'refund.txt'), '9820')
+    assert.equal((await webhook(true)).status, 200)
+    assert.equal((await wallet()).available, 1)
+    assert.equal((await convert('expensive', await mergeForm(), 'batches/rotate')).status, 402)
+    const last = await Promise.all([convert('a'), convert('b')])
+    assert.deepEqual(last.map(r => r.status).sort(), [200,402])
+    fs.writeFileSync(path.join(dir, 'refund.txt'), '9900')
+    await webhook(true)
+    await webhook(true)
+    assert.equal((await wallet()).balance, -4)
+    assert.equal((await wallet()).ledger.length, 7)
+  } finally { await db.close() }
+})
+
+test('admin API controls protect credits, keys, price snapshots, payment reports and audit history', { timeout: 60000 }, async t => {
+  const { base, dir, adminPassword, secret, output } = await startApi(t, false, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID: id } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['API customer', 'developer@example.invalid', 'unused', 'free'])
+    const json = { 'Content-Type': 'application/json' }
+    const owner = { ...json, Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id }, secret) }
+    const post = (path, headers, body) => fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body) })
+    const { key } = await (await post('/api/keys', owner, {})).json()
+    const login = await post('/api/admin/login', json, { username: 'test-admin', password: adminPassword })
+    assert.equal(login.status, 200, output())
+    const admin = { ...json, Authorization: 'Bearer ' + (await login.json()).token }
+    const prefix = '/api/admin/dash/developer/'
+    const get = async path => {
+      const response = await fetch(base + prefix + path, { headers: admin })
+      assert.equal(response.status, 200, output())
+      return response.json()
+    }
+    const change = (action, target, expected, value, requestId = randomUUID()) =>
+      post(prefix + 'changes', admin, { action, target, value, expected, reason: 'Support case 104', requestId })
+    assert.equal((await fetch(base + prefix + 'customers', { headers: owner })).status, 401)
+    assert.equal((await post(prefix + 'changes', owner, {})).status, 401)
+    assert.equal((await post(prefix + 'changes', admin, {})).status, 400)
+    assert.equal((await get('customers?q=example.invalid')).rows.length, 1)
+    const details = await get('customers/' + id)
+    assert.ok(!JSON.stringify(details).includes(key))
+    const keyId = details.keys[0].id
+    const toMerge = async () => fetch(base + '/api/v1/merge', { method: 'POST', headers: { 'X-API-Key': key }, body: await mergeForm() })
+    assert.equal((await change('block', keyId, 0, 1)).status, 200, output())
+    assert.equal((await toMerge()).status, 403)
+    assert.equal((await post('/api/keys/playground/' + keyId + '/merge', owner, {})).status, 403)
+    assert.equal((await change('block', keyId, 1, 0)).status, 200)
+    assert.equal((await change('limit', keyId, 0, 1)).status, 200)
+    assert.equal((await toMerge()).status, 200)
+    assert.equal((await toMerge()).status, 429)
+    assert.equal((await change('limit', keyId, 1, 0)).status, 200)
+    const ref = randomUUID()
+    const grant = () => change('credits', id, 0, 100, ref)
+    assert.deepEqual((await Promise.all([grant(), grant()])).map(r => r.status).sort(), [200,409])
+    await db.run("INSERT INTO api_holds(id,user_id,key_id,endpoint,period,cost,created_at) VALUES('test',?,?,'/merge','test',3,?)", [id,keyId,Date.now()])
+    assert.equal((await change('credits', id, 100, -98)).status, 409)
+    assert.equal((await change('credits', id, 100, -97)).status, 200)
+    assert.equal((await get('customers/' + id)).wallet.available, 0)
+    const buy = amount => post('/api/keys/billing/orders', owner, { pack: 'small', expectedAmount: amount })
+    assert.equal((await buy(9900)).status, 200)
+    assert.equal((await change('price', 'small', 9900, 10900)).status, 200)
+    assert.equal((await change('price', 'small', 9900, 11900)).status, 409)
+    assert.equal((await buy(9900)).status, 409)
+    assert.equal((await get('packs')).rows[0].amount, 10900)
+    assert.equal((await (await buy(10900)).json()).amount, 10900)
+    await db.run("UPDATE api_credit_orders SET payment_id='pay_1',paid_at=?,refunded=900,reversed=46 WHERE id='order_1'", [Date.now()])
+    const payments = await get('payments?filter=refunded')
+    assert.deepEqual(payments.totals, { paid: 1, gross: 9900, refunds: 900, net: 9000 })
+    assert.equal(payments.environment, 'test')
+    assert.equal(payments.rows.length, 1)
+    assert.equal((await get('payments?filter=pending')).rows.length, 1)
+    for (let n = 0; n < 10; n++) await db.run("INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at) VALUES(?,?,'/merge',429,1,?)", [id,keyId,Date.now()])
+    assert.equal((await get('review')).rows[0].id, keyId)
+    await db.run('UPDATE api_keys SET revoked=1')
+    assert.equal((await change('block', keyId, 0, 1)).status, 409)
+    const audit = (await get('audit')).rows
+    assert.equal(audit.length, 7)
+    assert.ok(audit.every(row => row.actor === 'test-admin' && row.reason === 'Support case 104'))
+  } finally { await db.close() }
+})
+
+test('API subscriptions isolate website plans, verify charges, roll over once and protect invoices', { timeout: 60000 }, async t => {
+  const { base, dir, adminPassword, secret, output } = await startApi(t, false, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const json = { 'Content-Type': 'application/json' }
+    const post = (path, headers, body, method = 'POST') => fetch(base + path, { method, headers, body: JSON.stringify(body) })
+    const user = async () => {
+      const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan,email_verified) VALUES(?,?,?,?,1)',
+        ['Tester', randomUUID() + '@example.invalid', 'unused', 'free'])
+      return { ...json, Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret) }
+    }
+    const owner = await user(), other = await user()
+    const login = await post('/api/admin/login', json, { username: 'test-admin', password: adminPassword })
+    const admin = { ...json, Authorization: 'Bearer ' + (await login.json()).token }
+    const root = '/api/keys/billing'
+    const plans = '/api/admin/dash/developer/plans'
+    const state = async () => (await fetch(base + root, { headers: owner })).json()
+    const manage = body => post(root + '/subscription', owner, body)
+    const publish = (id, provider, amount, credits) => post(plans, admin,
+      { id, provider, amount, credits, enabled: true, reason: 'Test offer' })
+    const catalog = async () => (await (await fetch(base + '/api/developer-plans')).json()).plans
+    assert.ok((await catalog()).every(p => !p.available))
+    assert.equal((await publish(1, 'plan_month', 400, 2000)).status, 409)
+    assert.equal((await publish(1, 'plan_month', 29900, 2000)).status, 200, output())
+    assert.equal((await publish(2, 'plan_year', 299000, 24000)).status, 200)
+    const enabled = (await catalog()).filter(p => p.available)
+    const create = { action: 'create', id: enabled[0].id, subscriptionId: null }
+    const start = await manage(create)
+    assert.equal(start.status, 200, output())
+    const { subscription_id: subscriptionId } = await start.json()
+    assert.equal((await manage(create)).status, 409)
+    const sign = value => require('node:crypto').createHmac('sha256', secret).update(value).digest('hex')
+    const proof = { razorpay_payment_id: 'pay_first', razorpay_subscription_id: subscriptionId, razorpay_signature: sign('pay_first|' + subscriptionId) }
+    assert.equal((await post(root + '/subscription/verify', other, proof)).status, 404)
+    assert.equal((await post(root + '/subscription/verify', owner, proof)).status, 200)
+    assert.equal((await state()).balance, 0)
+    const charge = (cycle, name, annual = false, amount = annual ? 299000 : 29900) => {
+      const body = JSON.stringify({ event: 'subscription.charged', payload: {
+        subscription: { entity: { id: subscriptionId, plan_id: annual ? 'plan_year' : 'plan_month', paid_count: cycle } },
+        payment: { entity: { id: 'pay_' + name, order_id: 'order_' + name, currency: 'INR', amount } },
+      } })
+      return fetch(base + '/api/payments/webhook', { method: 'POST', headers: { ...json, 'x-razorpay-signature': sign(body) }, body })
+    }
+    assert.equal((await charge(1, 'bad', false, 500)).status, 503)
+    for (const response of await Promise.all([charge(1, 'first'), charge(1, 'first')])) assert.equal(response.status, 200, output())
+    assert.equal((await state()).balance, 2000)
+    const settings = { reserve: 1000, step: 100, threshold: 999, notify: true, expectedReserve: 0 }
+    assert.equal((await post(root + '/preferences', owner, settings, 'PUT')).status, 200)
+    assert.equal((await state()).available, 1000)
+    const { key } = await (await post('/api/keys', owner, {})).json()
+    await post(root + '/keys/1', owner, { prepaid: true }, 'PUT')
+    assert.equal((await fetch(base + '/api/v1/merge', { method: 'POST', headers: { 'X-API-Key': key }, body: await mergeForm() })).status, 200)
+    const after = await state()
+    assert.equal(after.reserve, 900)
+    assert.equal(after.available, 1099)
+    const invoice = base + root + '/invoice/order_first'
+    assert.equal((await fetch(invoice, { headers: other })).status, 404)
+    const pdf = await PDFDocument.load(await (await fetch(invoice, { headers: owner })).arrayBuffer())
+    assert.equal(pdf.getPageCount(), 1)
+    assert.equal((await manage({ action: 'change', subscriptionId, id: enabled[1].id })).status, 200)
+    assert.equal((await state()).recurring.subscription.next.period, 'yearly')
+    fs.writeFileSync(path.join(dir, 'year.txt'), '1')
+    assert.equal((await charge(2, 'annual', true)).status, 200)
+    assert.equal((await charge(1, 'first')).status, 200)
+    assert.equal((await state()).balance, 25999)
+    assert.equal((await state()).recurring.subscription.plan.period, 'yearly')
+    assert.equal((await manage({ action: 'cancel', subscriptionId })).status, 200)
+    assert.equal((await state()).recurring.subscription.ending, true)
+    assert.equal((await db.get('SELECT plan FROM users WHERE id=1')).plan, 'free')
+  } finally { await db.close() }
+})
+
+test('organization invites, project permissions, shared spending and atomic monthly budget', { timeout: 60000 }, async t => {
+  const { base, dir, secret } = await startApi(t)
+  const db = await openTestDb(path.join(dir,'database.sqlite'))
+  try {
+    const account = async email => {
+      const { lastID } = await db.run("INSERT INTO users(name,email,password_hash,email_verified) VALUES(?,?,'unused',1)",[email,email])
+      return { 'Content-Type':'application/json', Authorization:'Bearer '+require('jsonwebtoken').sign({id:lastID},secret) }
+    }
+    const owner = await account('owner@example.invalid'), dev = await account('dev@example.invalid'), outsider = await account('other@example.invalid')
+    const post = (headers,action,params={}) => fetch(base+'/api/teams',{method:'POST',headers,body:JSON.stringify({action,org:1,...params})})
+    const get = async (headers,path='') => (await fetch(base+'/api/teams'+path,{headers})).json()
+    assert.equal((await post(owner,'create',{name:'Studio'})).status,200)
+    assert.equal((await post(owner,'project',{name:'Portal'})).status,200)
+    assert.equal((await post(owner,'invite',{email:'dev@example.invalid',role:'developer'})).status,200)
+    const invite = (await get(dev)).invitations[0]
+    assert.equal((await post(outsider,'accept',{target:invite.id})).status,404)
+    assert.equal((await post(dev,'accept',{target:invite.id})).status,200)
+    assert.equal((await post(dev,'project',{name:'Other'})).status,403)
+    assert.equal((await post(owner,'member',{target:2,role:'developer',cap:1})).status,200)
+    const {key} = await (await post(dev,'key',{target:1,name:'Dev'})).json()
+    await db.run("INSERT INTO api_credit_ledger(user_id,delta,kind,ref,created_at) VALUES(1,10,'adjustment','team-test',?)",[Date.now()])
+    const batch = await fetch(base+'/api/v1/batches/rotate',{method:'POST',headers:{'X-API-Key':key},body:await mergeForm()})
+    assert.equal(batch.status,429)
+    const convert = async () => fetch(base+'/api/v1/merge',{method:'POST',headers:{'X-API-Key':key},body:await mergeForm()})
+    assert.deepEqual((await Promise.all([convert(),convert()])).map(r=>r.status).sort(),[200,429])
+    const detail = await get(dev,'/1')
+    assert.equal(detail.projects[0].spent,1)
+    assert.equal(detail.available,9)
+    assert.ok(detail.events.some(e=>e.action==='key'))
+    assert.equal((await post(owner,'member',{target:2,role:'viewer',cap:null})).status,200)
+    assert.equal((await convert()).status,401)
+    assert.equal((await post(dev,'key',{target:1,name:'no'})).status,403)
+  } finally { await db.close() }
 })

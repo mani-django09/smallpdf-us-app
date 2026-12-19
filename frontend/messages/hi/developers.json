@@ -1,14 +1,14 @@
 {
   "pageTitle": "PDF API - PDF जोड़ें, बदलें, कंप्रेस और लॉक करें | SmallPDF.us",
-  "pageDescription": "PDF के लिए सरल, तेज़ REST API: जोड़ना, अलग करना, घुमाना, कंप्रेस, पासवर्ड से सुरक्षित करना, और PDF ⇄ Word, JPG, PNG में बदलना। मुफ़्त टियर, cURL, Node.js और Python में कोड नमूने।",
+  "pageDescription": "PDF के लिए सरल, तेज़ REST API: जोड़ना, अलग करना, घुमाना, कंप्रेस, पासवर्ड से सुरक्षित करना, और PDF ⇄ Word, JPG, PNG में बदलना। मुफ़्त टियर, cURL, Node.js, Python, PHP और Laravel में कोड नमूने।",
   "heroBadge": "डेवलपर API · v1",
   "heroTitle": "डेवलपर्स के लिए बनी PDF API",
-  "heroDesc": "हर काम के लिए एक सरल REST एंडपॉइंट। किसी भी भाषा से PDF जोड़ें, बदलें, कंप्रेस करें और सुरक्षित करें - न SDK, न सर्वर, न जूझने वाली PDF लाइब्रेरी।",
+  "heroDesc": "Python या Node.js SDK से PDF जोड़ें, बदलें, कंप्रेस करें और पासवर्ड लगाएँ। आप किसी भी भाषा से सीधे REST API भी इस्तेमाल कर सकते हैं।",
   "heroCtaPrimary": "अपनी मुफ़्त API कुंजी पाएँ",
   "heroCtaSecondary": "त्वरित शुरुआत",
   "heroCtaPostman": "Postman में चलाएँ",
   "trust": {
-    "endpoints": { "title": "11 एंडपॉइंट", "desc": "PDF, Word और इमेज" },
+    "endpoints": { "title": "12 एंडपॉइंट", "desc": "PDF, Word और इमेज" },
     "noSdk": { "title": "SDK नहीं", "desc": "सादा HTTP + multipart" },
     "private": { "title": "निजी", "desc": "स्कैन और अपने-आप हटती हैं" },
     "anyLang": { "title": "कोई भी भाषा", "desc": "cURL, Node, Python…" }

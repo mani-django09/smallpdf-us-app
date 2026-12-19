@@ -8,7 +8,7 @@
   "heroCtaSecondary": "Bắt đầu nhanh",
   "heroCtaPostman": "Chạy trong Postman",
   "trust": {
-    "endpoints": { "title": "11 điểm cuối", "desc": "PDF, Word & ảnh" },
+    "endpoints": { "title": "12 điểm cuối", "desc": "PDF, Word & ảnh" },
     "noSdk": { "title": "Không cần SDK", "desc": "HTTP thuần + multipart" },
     "private": { "title": "Riêng tư", "desc": "Được quét & tự động xóa" },
     "anyLang": { "title": "Mọi ngôn ngữ", "desc": "cURL, Node, Python…" }

@@ -83,7 +83,7 @@ export default function UserDrawer({ api, token, userId, onClose, onUnauthorized
 
               {(data.apiKeys.length || data.apiUsage.length) ? (
                 <Section title="API access">
-                  {data.apiKeys.map((k, i) => (<div key={i} className="flex items-center gap-2 text-sm py-1"><KeyRound className="w-3.5 h-3.5 text-slate-400" /><span className="font-mono text-xs">{k.key_prefix}…</span><span className="text-slate-500 truncate">{k.name}</span>{k.revoked ? <Badge tone="red">revoked</Badge> : <Badge tone="green">active</Badge>}<span className="ml-auto text-[11px] text-slate-400">{k.last_used_at ? timeAgo(k.last_used_at) : "never used"}</span></div>))}
+                  {data.apiKeys.map((k, i) => (<div key={i} className="flex items-center gap-2 text-sm py-1"><KeyRound className="w-3.5 h-3.5 text-slate-400" /><span className="font-mono text-xs">{k.key_prefix}…</span><span className="text-slate-500 truncate">{k.name}</span>{k.revoked ? <Badge tone="red">revoked</Badge> : k.blocked ? <Badge tone="amber">blocked</Badge> : <Badge tone="green">active</Badge>}<span className="ml-auto text-[11px] text-slate-400">{k.last_used_at ? timeAgo(k.last_used_at) : "never used"}</span></div>))}
                   {data.apiUsage.map((x, i) => (<div key={i} className="text-xs text-slate-500">{x.period}: {fmtNum(x.count)} calls</div>))}
                 </Section>
               ) : null}

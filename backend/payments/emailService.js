@@ -350,6 +350,7 @@ async function sendFreeUserNurtureEmail({ name, email, isIndia }) {
 }
 
 module.exports = {
+  createTransporter,
   sendPlanActivatedEmail,
   sendPlanRenewedEmail,
   sendCancellationScheduledEmail,

@@ -8,7 +8,7 @@
   "heroCtaSecondary": "Schnellstart",
   "heroCtaPostman": "In Postman ausführen",
   "trust": {
-    "endpoints": { "title": "11 Endpunkte", "desc": "PDF, Word & Bilder" },
+    "endpoints": { "title": "12 Endpunkte", "desc": "PDF, Word & Bilder" },
     "noSdk": { "title": "Kein SDK", "desc": "Einfaches HTTP + multipart" },
     "private": { "title": "Privat", "desc": "Gescannt & automatisch gelöscht" },
     "anyLang": { "title": "Jede Sprache", "desc": "cURL, Node, Python…" }

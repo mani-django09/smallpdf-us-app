@@ -6,6 +6,10 @@ import {
   KeyRound, Plus, Trash2, Copy, Check, Loader2, AlertCircle, Code2, Zap,
 } from "lucide-react"
 import Layout from "../../components/Layout"
+import ApiAnalytics from "../../components/ApiAnalytics"
+import ApiPlayground from "../../components/ApiPlayground"
+import ApiBilling from "../../components/ApiBilling"
+import ApiJobs from "../../components/ApiJobs"
 import { useAuth } from "../../context/AuthContext"
 import { useRouter } from "next/router"
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -20,7 +24,10 @@ export default function ApiDashboard() {
   const router = useRouter()
   const { user, authFetch, loading: authLoading } = useAuth()
   const [keys, setKeys] = useState([])
+  const [billing, setBilling] = useState(null)
   const [usage, setUsage] = useState(null)
+  const [revision, setRevision] = useState(0)
+  const [retry, setRetry] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [creating, setCreating] = useState(false)
@@ -67,7 +74,10 @@ export default function ApiDashboard() {
     try {
       setBusyId(id)
       const r = await authFetch(`${getApiUrl()}/api/keys/${id}`, { method: "DELETE" })
-      if (r.ok) setKeys((p) => p.filter((k) => k.id !== id))
+      if (r.ok) {
+        setKeys((p) => p.map(k => k.id === id ? { ...k, revoked: 1 } : k))
+        setNewKey(null)
+      } else setError("Could not revoke key")
     } catch { setError("Could not revoke key") }
     finally { setBusyId(null) }
   }
@@ -78,18 +88,28 @@ export default function ApiDashboard() {
   }
 
   if (!user) return null
+  const active = keys.filter(k => !k.revoked)
+  const usable = active.filter(k => !k.blocked)
   const pct = usage ? Math.min(100, Math.round((usage.used / usage.quota) * 100)) : 0
 
   return (
-    <Layout title="API Keys">
-      <Head><title>API Keys | SmallPDF.us</title></Head>
-      <div className="max-w-3xl mx-auto px-4 py-12">
+    <Layout title="Developer Dashboard">
+      <Head><title>Developer Dashboard | SmallPDF.us</title></Head>
+      <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
-              <KeyRound className="w-6 h-6 text-emerald-600" /> API Keys
+              Developer dashboard
             </h1>
-            <p className="text-gray-500 text-sm mt-1">Use the SmallPDF API in your own apps and scripts.</p>
+            <div className="flex flex-wrap gap-4 mt-1 text-emerald-700 text-sm font-medium">
+              <a href="#billing">Credits &amp; billing ↓</a>
+              <a href="#subscriptions">Subscriptions ↓</a>
+              <Link href="/account/teams">Teams &amp; projects →</Link>
+              <a href="#playground">Open playground ↓</a>
+              <a href="#jobs">Jobs &amp; webhooks ↓</a>
+              <Link href="/status">API status ↗</Link>
+              <a href="#keys">Manage API keys ↓</a>
+            </div>
           </div>
           <Link href="/developers" className="text-sm text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1">
             <Code2 className="w-4 h-4" /> Docs
@@ -101,7 +121,7 @@ export default function ApiDashboard() {
           <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-semibold text-gray-800">
-                Usage this month <span className="text-gray-400 font-normal">({usage.period})</span>
+                Plan usage this month <span className="text-gray-400 font-normal">({usage.period})</span>
               </span>
               <span className="text-sm text-gray-600">{usage.used.toLocaleString()} / {usage.quota.toLocaleString()} calls</span>
             </div>
@@ -109,7 +129,7 @@ export default function ApiDashboard() {
               <div className={`h-full rounded-full ${pct > 90 ? "bg-red-500" : pct > 70 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} />
             </div>
             <div className="flex items-center justify-between mt-2">
-              <span className="text-xs text-gray-500 capitalize">Plan: <strong>{usage.plan}</strong></span>
+              <span className="text-xs text-gray-500"><strong className="capitalize">{usage.plan}</strong> · {Math.max(0, usage.quota - usage.used).toLocaleString()} calls left in plan</span>
               {usage.plan === "free" && (
                 <Link href="/pricing" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1">
                   <Zap className="w-3 h-3" /> Upgrade for more
@@ -119,11 +139,20 @@ export default function ApiDashboard() {
           </div>
         )}
 
+        <ApiBilling key={'billing-' + user.id} keys={usable} revision={revision} data={billing} onData={setBilling} />
+        <ApiPlayground billing={billing} key={'play-' + user.id + (retry?.batch_id || '')} retry={retry} clearRetry={() => setRetry(null)}
+          keys={usable} onComplete={() => setRevision(r => r + 1)} />
+        <ApiJobs key={'jobs-' + user.id} revision={revision} onRetry={batch => {
+          setRetry(batch)
+          requestAnimationFrame(() => document.getElementById('playground')?.scrollIntoView())
+        }} />
+        <ApiAnalytics key={user.id} keys={keys} onUsage={setUsage} revision={revision} />
+        <h2 id="keys" className="font-bold text-lg text-gray-900 scroll-mt-24">API keys</h2>
         {/* New key reveal */}
         {newKey && (
           <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 mb-6">
             <p className="text-sm font-semibold text-emerald-900 mb-1">Your new API key</p>
-            <p className="text-xs text-emerald-700 mb-3">Copy it now - for security we won't show it again.</p>
+            <p className="text-xs text-emerald-700 mb-3">Copy this key now. It will only appear once.</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 bg-white border border-emerald-200 rounded-lg px-3 py-2 text-xs font-mono text-gray-800 break-all">{newKey}</code>
               <button onClick={copyKey} className="flex-shrink-0 inline-flex items-center gap-1 bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-medium hover:bg-emerald-700">
@@ -144,7 +173,7 @@ export default function ApiDashboard() {
 
         {loading ? (
           <div className="text-center py-12"><Loader2 className="w-7 h-7 text-emerald-600 animate-spin mx-auto" /></div>
-        ) : keys.length === 0 ? (
+        ) : active.length === 0 ? (
           <div className="text-center py-12 bg-gray-50 rounded-2xl border border-gray-200">
             <KeyRound className="w-10 h-10 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-700 font-semibold">No API keys yet</p>
@@ -152,7 +181,7 @@ export default function ApiDashboard() {
           </div>
         ) : (
           <div className="space-y-2">
-            {keys.map((k) => (
+            {active.map((k) => (
               <div key={k.id} className="flex items-center gap-3 bg-white border border-gray-200 rounded-xl p-3.5">
                 <div className="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <KeyRound className="w-4 h-4 text-emerald-600" />
@@ -160,6 +189,8 @@ export default function ApiDashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 truncate">{k.name || "Unnamed"}</p>
                   <p className="text-xs text-gray-500 font-mono">{k.key_prefix}</p>
+                  {!!k.blocked && <p className="text-xs font-semibold text-red-700">Blocked by administrator</p>}
+                  {k.quota_override > 0 && <p className="text-xs text-gray-600">Custom monthly plan limit · {k.quota_override.toLocaleString()} shared calls</p>}
                   <p className="text-xs text-gray-400 mt-0.5">Created {fmtDate(k.created_at)} · Last used {fmtDate(k.last_used_at)}</p>
                 </div>
                 <button onClick={() => revokeKey(k.id)} disabled={busyId === k.id} className="p-2 hover:bg-red-50 rounded-lg text-red-500 disabled:opacity-50" title="Revoke">

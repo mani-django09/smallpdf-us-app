@@ -400,14 +400,8 @@ async function webhookHandler(req, res) {
       .update(req.body) // req.body is raw Buffer here (express.raw middleware)
       .digest('hex')
 
-    if (expected !== signature) {
-      // Enhanced debug: log first 8 chars of each so we can tell if secret is totally
-      // wrong vs. a body-encoding issue. REMOVE these lines once the secret is fixed.
+    if (!safeHexEqual(expected, signature)) {
       console.error('❌ Razorpay webhook signature mismatch')
-      console.error('   received sig  :', signature?.slice(0, 8), '...')
-      console.error('   computed sig   :', expected?.slice(0, 8), '...')
-      console.error('   body type      :', Buffer.isBuffer(req.body) ? 'Buffer' : typeof req.body, '| len:', req.body?.length)
-      console.error('   secret len     :', webhookSecret?.length)
       return res.status(400).send('Invalid webhook signature')
     }
   }
@@ -422,6 +416,22 @@ async function webhookHandler(req, res) {
   console.log(`📨 Razorpay Webhook: ${event.event}`)
 
   try {
+    if (event.event?.startsWith('subscription.')) {
+      try {
+        if (await require('../api/subscriptions').handleEvent(event)) return res.json({ ok: true })
+      } catch (err) {
+        console.error('[API subscriptions] reconciliation failed', err.code || 'event mismatch')
+        return res.sendStatus(503)
+      }
+    }
+    if (['payment.captured', 'order.paid', 'refund.processed'].includes(event.event)) {
+      try {
+        await require('../api/billing').handleEvent(event)
+        return res.json({ ok: true })
+      } catch {
+        return res.sendStatus(503)
+      }
+    }
     switch (event.event) {
 
       // First successful payment — activate plan

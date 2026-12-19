@@ -1,0 +1,70 @@
+const { dbRun, dbAll } = require('../database')
+
+const DAY = 86400000
+
+async function initAnalytics() {
+  await dbRun(`CREATE TABLE IF NOT EXISTS api_requests (
+    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, key_id INTEGER NOT NULL,
+    endpoint TEXT NOT NULL, status INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL, finished_at INTEGER NOT NULL
+  )`)
+  await dbRun('CREATE INDEX IF NOT EXISTS api_requests_account ON api_requests(user_id, finished_at)')
+  await dbRun('CREATE INDEX IF NOT EXISTS api_requests_expiry ON api_requests(finished_at)')
+  const purge = () => dbRun('DELETE FROM api_requests WHERE finished_at < ?', [Date.now() - 90 * DAY])
+    .catch(err => console.error('[api analytics] cleanup', err.code))
+  await purge()
+  setInterval(purge, 3600000).unref()
+}
+
+// Attach on the HTTP server only. Never store raw URLs, headers, inputs or responses.
+function trackRequest(res, userId, keyId, endpoint, started) {
+  function save() {
+    res.off('finish', save)
+    res.off('close', save)
+    if (res.locals?.asyncAccepted) return
+    const status = res.writableFinished ? res.statusCode : 499
+    dbRun(`INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at)
+      VALUES (?,?,?,?,?,?)`, [userId, keyId, endpoint, status, Math.round(performance.now() - started), Date.now()])
+      .catch(err => console.error('[api analytics] write', err.code))
+  }
+  res.once('finish', save)
+  res.once('close', save)
+  if (res.destroyed) save()
+}
+
+async function report(userId, days) {
+  const now = Date.now()
+  const start = (Math.floor(now / DAY) - days + 1) * DAY
+  const params = [userId, start, now]
+  const where = 'WHERE user_id = ? AND finished_at BETWEEN ? AND ?'
+  const groups = await dbAll(`SELECT finished_at / ${DAY} AS day, key_id, endpoint,
+    COUNT(*) AS total, SUM(status BETWEEN 200 AND 299) AS ok, SUM(duration_ms) AS elapsed
+    FROM api_requests ${where} GROUP BY day, key_id, endpoint`, params)
+  const recent = await dbAll(`SELECT id, finished_at, key_id, endpoint, status, duration_ms
+    FROM api_requests ${where} ORDER BY finished_at DESC, id DESC LIMIT 50`, params)
+  const daily = Array.from({ length: days }, (_, i) => ({
+    date: new Date(start + i * DAY).toISOString().slice(0, 10), total: 0, ok: 0
+  }))
+  const endpoints = new Map()
+  const keys = new Map()
+  let total = 0, ok = 0, elapsed = 0
+  for (const row of groups) {
+    const day = daily[row.day - start / DAY]
+    day.total += row.total
+    day.ok += row.ok
+    total += row.total
+    ok += row.ok
+    elapsed += row.elapsed
+    for (const [map, name] of [[endpoints, row.endpoint], [keys, row.key_id]]) {
+      const item = map.get(name) || { name, total: 0, ok: 0 }
+      item.total += row.total
+      item.ok += row.ok
+      map.set(name, item)
+    }
+  }
+  const ranked = map => Array.from(map.values()).sort((a, b) => b.total - a.total)
+  return { now, daily, total, ok, averageMs: total ? Math.round(elapsed / total) : null,
+    endpoints: ranked(endpoints), keys: ranked(keys), recent }
+}
+
+module.exports = { initAnalytics, trackRequest, report }

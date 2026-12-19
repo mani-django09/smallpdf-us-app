@@ -8,7 +8,7 @@
   "heroCtaSecondary": "クイックスタート",
   "heroCtaPostman": "Postmanで実行",
   "trust": {
-    "endpoints": { "title": "11エンドポイント", "desc": "PDF・Word・画像" },
+    "endpoints": { "title": "12エンドポイント", "desc": "PDF・Word・画像" },
     "noSdk": { "title": "SDKなし", "desc": "シンプルなHTTP + multipart" },
     "private": { "title": "プライベート", "desc": "スキャン後自動削除" },
     "anyLang": { "title": "あらゆる言語", "desc": "cURL、Node、Python…" }

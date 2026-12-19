@@ -67,6 +67,8 @@ async function startServer() {
 
   await initMyFilesTable()
   await initApiTables()
+  const asyncJobs = require('./api/asyncJobs')
+  await asyncJobs.initJobs()
   console.log('Database schema ready')
 
   const app = express()
@@ -155,8 +157,30 @@ async function startServer() {
 
   // Developer API: key management (JWT dashboard) + versioned public endpoints
   // (X-API-Key auth, metered per plan quota).
+  app.use('/api/keys', asyncJobs.dashboard)
+  app.use(['/api/keys/billing/orders', '/api/keys/billing/verify', '/api/keys/billing/subscription', '/api/keys/billing/invoice'], rateLimit({
+    windowMs: 60000, max: 30, keyGenerator: authKey, store: new SQLiteRateStore('api-checkout'),
+  }))
+  const billing = require('./api/billing')
+  const subscriptions = require('./api/subscriptions')
+  subscriptions.register(billing.router)
+  app.use('/api/keys/billing', billing.router)
+  app.use('/api/teams', require('./api/teams'))
   app.use('/api/keys', apiKeysRouter)
+  const { requireAuth } = require('./middleware/authMiddleware')
+  app.use('/api/keys/playground/:keyId', requireAuth, (req, res, next) => {
+    if (req.method !== 'POST') return res.sendStatus(405)
+    if (!/^[1-9]\d{0,15}$/.test(req.params.keyId)) return res.sendStatus(400)
+    res.set('Cache-Control', 'private, no-store')
+    res.locals.playground = { userId: req.user.id, keyId: req.params.keyId }
+    next()
+  }, apiV1Router)
   app.use('/api/v1', apiV1Router)
+  // Cached public snapshots stay accessible even when SQLite is unavailable.
+  const { conversionQueue } = require('./middleware/conversionQueue')
+  const startStatus = !workerOnly && await require('./api/status').register({
+    app, db: { dbGet, dbAll, dbRun }, conversionQueue,
+  })
 // IP DETECTION MIDDLEWARE
 // ============================================
 function getClientIP(req) {
@@ -222,8 +246,10 @@ app.get('/api/tool-progress/:id', rateLimit({
   standardHeaders: true, legacyHeaders: false,
 }), streamProgress)
 app.use("/api/", apiLimiter)
+app.get('/api/developer-plans', billing.route(async (req, res) => {
+  res.set('Cache-Control', 'no-store').json(await subscriptions.catalog())
+}))
 app.use('/api', trackConversion)
-const { conversionQueue } = require('./middleware/conversionQueue')
 const guestDelete = require('./guestDelete').createGuestDelete(__dirname)
 app.delete('/api/guest-file', guestDelete.handle)
 const registerConversion = conversionQueue.register(app)
@@ -395,6 +421,7 @@ app.post("/api/subscribe", subscribeLimiter, async (req, res) => {
     try {
       const claims = adminJwt.verify(token, adminTokenKey(), { audience: ADMIN_TOKEN_AUD })
       if (claims.role !== "admin") throw new Error("not an admin token")
+      req.adminName = claims.sub
       next()
     } catch (error) {
       res.status(401).json({
@@ -426,6 +453,7 @@ app.post("/api/subscribe", subscribeLimiter, async (req, res) => {
     await conversionQueue.startWorker()
     return
   }
+  setInterval(() => subscriptions.alerts().catch(err => console.error('[API alerts]', err.code)), 60000).unref()
 
   // ── Scheduled plan-expiry cleanup ────────────────────────────────────────
   // Runs every hour to downgrade users whose plan_expires_at has passed AND
@@ -550,7 +578,8 @@ app.post("/api/subscribe", subscribeLimiter, async (req, res) => {
   // let anyone reach the API directly on http://<server-ip>:<PORT>, bypassing
   // Cloudflare and nginx (rate limits, bot rules, TLS). BIND_HOST overrides.
   const BIND_HOST = process.env.BIND_HOST || "127.0.0.1"
-  app.listen(PORT, BIND_HOST, () => {
+  const server = app.listen(PORT, BIND_HOST, () => {
+    startStatus(server)
     console.log(`✓ Server running on ${BIND_HOST}:${PORT}`)
     console.log(`✓ Health check: http://localhost:${PORT}/api/health`)
     console.log(`✓ Admin panel: Login at /api/admin/login`)

@@ -1,0 +1,169 @@
+import { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getApiUrl } from '../lib/getApiUrl'
+
+const base = () => getApiUrl() + '/api/keys'
+
+function BatchRow({ batch, download, onRetry }) {
+  const { authFetch } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [detail, setDetail] = useState(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    authFetch(base() + '/batches/' + batch.batch_id, { signal: controller.signal, cache: 'no-store' })
+      .then(res => { if (!res.ok) throw Error(); return res.json() })
+      .then(info => { if (!controller.signal.aborted) { setDetail(info); setError(false) } })
+      .catch(() => { if (!controller.signal.aborted) setError(true) })
+    return () => controller.abort()
+  }, [open, batch, authFetch])
+  return <article className="border rounded-xl p-4 space-y-2 text-sm">
+    <div className="flex flex-wrap items-center gap-2">
+      <strong>{batch.endpoint}</strong>
+      <span className="capitalize">{batch.status}</span>
+      <span className="ml-auto">{batch.progress}%</span>
+    </div>
+    <div className="h-1.5 flex overflow-hidden bg-gray-100 rounded-full">
+      <div className="bg-emerald-600" style={{ width: (100 * batch.completed / batch.total) + '%' }} />
+      <div className="bg-rose-500" style={{ width: (100 * batch.failed / batch.total) + '%' }} />
+    </div>
+    <p>{batch.total} items · {batch.completed} completed · {batch.failed} failed</p>
+    <p className="break-all text-xs text-gray-500">{batch.batch_id} · Expires {new Date(batch.expires_at).toLocaleTimeString()}
+      {batch.webhook && ' · Webhook ' + batch.webhook}</p>
+    <div className="flex flex-wrap gap-4 text-emerald-700 font-medium">
+      <button aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? 'Hide items' : 'View items'}</button>
+      {batch.zip_url && <button onClick={() => download(batch, 'zip')}>Download ZIP</button>}
+      <button onClick={() => download(batch, 'csv')}>CSV report</button>
+    </div>
+    {open && (error ? <p role="alert">Could not load batch details.</p> : !detail ? <p>Loading…</p> : <>
+      <ol className="max-h-60 overflow-auto divide-y">
+        {detail.items.map(item => <li key={item.job_id} className="py-2 flex flex-wrap gap-2">
+          <span>#{item.index} · {item.inputs} input(s)</span>
+          <span>{item.status} {item.code}</span>
+          {item.download_url && <button className="ml-auto text-emerald-700" onClick={() => download(item)}>Download #{item.index}</button>}
+        </li>)}
+      </ol>
+      {!!detail.finished_at && detail.failed > 0 && <button className="text-emerald-700 font-semibold" onClick={() => onRetry(detail)}>Retry failed items</button>}
+    </>)}
+  </article>
+}
+
+export default function ApiJobs({ revision, onRetry }) {
+  const { authFetch } = useAuth()
+  const [data, setData] = useState(null)
+  const [url, setUrl] = useState('')
+  const [secret, setSecret] = useState('')
+  const [error, setError] = useState('')
+  const [stale, setStale] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer, loading = false
+    async function load() {
+      if (loading || document.hidden) return
+      loading = true
+      clearTimeout(timer)
+      let delay = 15000
+      try {
+        const res = await authFetch(base() + '/jobs', { signal: controller.signal, cache: 'no-store' })
+        if (!res.ok) throw Error()
+        const report = await res.json()
+        if (controller.signal.aborted) return
+        setData(report)
+        setStale(false)
+        if ([...report.jobs, ...(report.batches || [])].some(j => !j.finished_at || j.webhook === 'pending')) delay = 2500
+      } catch {
+        if (!controller.signal.aborted) setStale(true)
+      } finally {
+        loading = false
+        if (!controller.signal.aborted) timer = setTimeout(load, delay)
+      }
+    }
+    load()
+    document.addEventListener('visibilitychange', load)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', load)
+    }
+  }, [authFetch, revision, refresh])
+
+  async function update(remove) {
+    if (data?.webhook && !confirm(remove ? 'Disable webhook deliveries?' : 'Replace this webhook and signing secret? Pending deliveries will be cancelled.')) return
+    setBusy(true)
+    setError('')
+    try {
+      const res = await authFetch(base() + '/webhook', remove ? { method: 'DELETE' } : {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
+      })
+      const result = remove ? {} : await res.json()
+      if (!res.ok) return setError(result.error || 'Could not update webhook.')
+      setSecret(result.secret || '')
+      setUrl('')
+      setData(prev => ({ ...prev, webhook: result.url || null }))
+      setRefresh(n => n + 1)
+    } catch { setError('Could not update webhook.') }
+    finally { setBusy(false) }
+  }
+
+  async function download(job, format) {
+    setError('')
+    try {
+      const url = format ? '/batches/' + job.batch_id + (format === 'csv' ? '/report.csv' : '/result') : '/jobs/' + job.job_id + '/result'
+      const res = await authFetch(base() + url)
+      if (!res.ok) throw Error()
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(await res.blob())
+      a.download = format ? 'batch-' + job.batch_id + '.' + format : job.filename
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+    } catch { setError('Could not download. The result may have expired.') }
+  }
+
+  return <section id="jobs" className="mb-8 scroll-mt-24 text-gray-900 bg-white border rounded-2xl p-5 space-y-4">
+    <div className="flex justify-between items-center">
+      <h2 className="font-bold text-lg">Async jobs</h2>
+      <button className="text-emerald-700 text-sm" onClick={() => setRefresh(n => n + 1)}>Refresh jobs</button>
+    </div>
+    <p className="text-sm text-gray-500">Latest 30 jobs · Results expire 55 minutes after processing.</p>
+    {stale && <p role="status">Could not refresh jobs. Retrying automatically.</p>}
+    {error && <p role="alert" className="text-rose-700">{error}</p>}
+    {data?.batches?.length > 0 && <div className="space-y-3">
+      <h3 className="font-semibold">Batches</h3>
+      <div className="space-y-3 max-h-[36rem] overflow-auto">
+        {data.batches.map(batch => <BatchRow key={batch.batch_id} batch={batch} download={download} onRetry={onRetry} />)}
+      </div>
+    </div>}
+    {data?.jobs.length === 0 && !data.batches?.length && <p className="text-sm">Choose “Run in background” or “Batch conversion” in the playground to start.</p>}
+    {data?.jobs.length > 0 && <div className="overflow-auto max-h-80">
+      <table className="w-full text-left text-sm whitespace-nowrap">
+        <thead><tr>{['Endpoint / Job ID', 'Status', 'Webhook', 'Expires', 'Result'].map(h => <th className="pr-4 py-2" key={h}>{h}</th>)}</tr></thead>
+        <tbody>{data.jobs.map(j => <tr key={j.job_id} className="border-t">
+          <td className="pr-4 py-2">{j.endpoint}<div className="font-mono text-xs text-gray-500">{j.job_id}</div></td>
+          <td className="pr-4">{j.status}{j.queue_position ? ' #' + j.queue_position : ''}{j.code && ' · ' + j.code}</td>
+          <td className="pr-4">{j.webhook || '—'}{j.attempts > 0 && ' (' + j.attempts + ')'}</td>
+          <td className="pr-4">{j.expires_at ? new Date(j.expires_at).toLocaleTimeString() : '—'}</td>
+          <td>{j.download_url && <button className="text-emerald-700" onClick={() => download(j)}>Download</button>}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+    <details className="border-t pt-3 text-sm">
+      <summary className="cursor-pointer font-semibold">Webhook settings · {data?.webhook ? 'Configured' : 'Off'}</summary>
+      <p className="mt-3 text-gray-600">Use a public HTTPS URL that accepts signed POST events. Only jobs submitted with webhook=true send events.</p>
+      {data?.webhook && <div className="mt-2 break-all">{data.webhook} <button disabled={busy} className="ml-2 text-rose-700" onClick={() => update(true)}>Disable</button></div>}
+      <form onSubmit={e => { e.preventDefault(); update(false) }} className="flex flex-wrap gap-2 mt-3">
+        <input aria-label="Webhook URL" type="url" required maxLength={1024} value={url} onChange={e => setUrl(e.target.value)}
+          className="border rounded-lg p-2 min-w-0 flex-auto" placeholder="https://example.com/hooks/smallpdf" />
+        <button disabled={!data || busy} className="rounded-lg bg-emerald-700 text-white px-3 py-2">{data?.webhook ? 'Replace webhook' : 'Save webhook'}</button>
+      </form>
+      {secret && <div className="bg-emerald-50 mt-3 p-3 rounded-xl">
+        Save this signing secret now. It is shown only once.
+        <code className="block my-2 break-all select-all">{secret}</code>
+        <button className="text-emerald-800 underline" onClick={() => setSecret('')}>Hide secret</button>
+      </div>}
+    </details>
+  </section>
+}

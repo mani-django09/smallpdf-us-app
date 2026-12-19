@@ -1,0 +1,70 @@
+interface Single { file: string; output?: string }
+interface Multiple { files: string[]; output?: string }
+interface Render extends Single { quality?: 'standard' | 'high' | 'maximum' }
+export interface Job {
+  job_id: string
+  status: 'queued' | 'processing' | 'completed' | 'failed'
+  status_url: string
+  download_url: string | null
+  expires_at: number | null
+  queue_position?: number | null
+  code?: string | null
+  webhook?: string | null
+}
+
+export interface Batch {
+  batch_id: string
+  status: 'queued' | 'processing' | 'completed' | 'partial' | 'failed'
+  endpoint: string
+  total: number
+  status_url: string
+  expires_at: number
+  retry_of: string | null
+}
+export interface BatchStatus extends Batch {
+  completed: number
+  failed: number
+  progress: number
+  zip_url: string | null
+  csv_url: string
+  webhook: string | null
+  items: (Job & { index: number; inputs: number })[]
+}
+export interface Result {
+  data?: Uint8Array
+  output?: string
+  size: number
+  contentType: string
+  headers: Record<string, string>
+  targetReached?: boolean
+}
+export class SmallPDFError extends Error {
+  code: string
+  status?: number
+  headers: Record<string, string>
+}
+export class SmallPDF {
+  batch(operation: Parameters<SmallPDF['submit']>[0], options: { files: string[]; groups?: number[]; retryOf?: string;
+    webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number }): Promise<Batch>
+  getBatch(id: string): Promise<BatchStatus>
+  downloadBatch(id: string, options?: { output?: string; report?: boolean }): Promise<Result>
+  submit(operation: 'merge' | 'rotate' | 'protect' | 'compress' | 'compress-image' | 'split' | 'pdf-to-jpg' |
+    'pdf-to-png' | 'pdf-to-word' | 'word-to-pdf' | 'jpg-to-pdf' | 'png-to-pdf',
+    options: ({ file: string } | { files: string[] }) & { webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number }): Promise<Job>
+  getJob(id: string): Promise<Job>
+  download(id: string, options?: { output?: string }): Promise<Result>
+  constructor(config?: { apiKey?: string; baseUrl?: string; timeoutMs?: number })
+  merge(opts: Multiple): Promise<Result>
+  split(opts: Single & { pages?: string }): Promise<Result>
+  rotate(opts: Single & { angle?: 90 | 180 | 270 }): Promise<Result>
+  protect(opts: Single & { password: string }): Promise<Result>
+  compress(opts: Single & { targetKb?: number }): Promise<Result>
+  compressImage(opts: Single & { targetKb?: number; quality?: number }): Promise<Result>
+  pdfToWord(opts: Single): Promise<Result>
+  wordToPdf(opts: Single): Promise<Result>
+  pdfToJpg(opts: Render): Promise<Result>
+  pdfToPng(opts: Render): Promise<Result>
+  jpgToPdf(opts: Multiple): Promise<Result>
+  pngToPdf(opts: Multiple): Promise<Result>
+}
+export default SmallPDF

@@ -1,0 +1,127 @@
+"""Install both published-format archives offline, then exercise a disposable API."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from zipfile import ZipFile
+
+import fitz
+from PIL import Image
+from real_files import Conversions, ROOT
+
+archives = ROOT.parent / 'frontend/public/sdks'
+cases = [
+    ('merge', ['one.pdf', 'two.pdf'], {}, 'pdf'),
+    ('rotate', 'one.pdf', {'angle': 180}, 'pdf'),
+    ('compress', 'one.pdf', {}, 'pdf'),
+    ('protect', 'one.pdf', {'password': 'sample-test'}, 'pdf'),
+    ('compress_image', 'photo.jpg', {'target_kb': 100}, 'jpg'),
+    ('jpg_to_pdf', ['photo.jpg'], {}, 'pdf'),
+    ('png_to_pdf', ['photo.png'], {}, 'pdf'),
+    ('split', 'pages.pdf', {}, 'zip'),
+    ('split', 'pages.pdf', {'pages': '1'}, 'pdf'),
+    ('pdf_to_jpg', 'one.pdf', {'quality': 'standard'}, 'zip'),
+    ('pdf_to_png', 'one.pdf', {}, 'zip'),
+    ('word_to_pdf', 'input.docx', {}, 'pdf'),
+    ('pdf_to_word', 'one.pdf', {}, 'docx'),
+]
+
+
+def check():
+    Conversions.setUpClass()
+    d, base, http = Conversions.d, Conversions.base, Conversions.http
+    auth = http.post(base + '/api/auth/login', json={'email': 'batch@example.invalid', 'password': 'Fixture-927'}, timeout=20)
+    headers = {'Authorization': 'Bearer ' + auth.json()['token']}
+    key = http.post(base + '/api/keys', headers=headers, json={'name': 'SDK tests'}, timeout=10).json()['key']
+    url = base + '/api/v1'
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--target', str(d / 'lib'),
+                    str(archives / 'smallpdf_us-0.3.0-py3-none-any.whl')], check=True, cwd=d)
+    npm = shutil.which('npm.cmd' if sys.platform == 'win32' else 'npm')
+    subprocess.run([npm, 'install', '--prefix', str(d), '--offline', '--ignore-scripts', '--no-fund', '--no-audit',
+                    str(archives / 'smallpdf-us-sdk-0.3.0.tgz')], check=True, cwd=d)
+    sys.path.insert(0, str(d / 'lib'))
+    from smallpdf_us import SmallPDF, SmallPDFError
+    client = SmallPDF(key, base_url=url)
+    assert client.rotate(d / 'one.pdf').data.startswith(b'%PDF')
+    for i, (name, files, params, ext) in enumerate(cases):
+        print('Python', name, flush=True)
+        inputs = [d / f for f in files] if isinstance(files, list) else d / files
+        path = d / f'python-{i}.{ext}'
+        result = getattr(client, name)(inputs, output=path, **params)
+        assert result.size == path.stat().st_size and result.data is None
+        if name == 'compress_image':
+            assert result.target_reached is not None
+        job = client.submit(name.replace('_', '-'), inputs, **params)
+        for _ in range(600):
+            info = client.get_job(job['job_id'])
+            if info['status'] in ('completed', 'failed'):
+                break
+            time.sleep(0.2)
+        assert info['status'] == 'completed', info
+        result = client.download(job['job_id'], output=d / f'async-python-{i}.{ext}')
+        assert result.size == info['size']
+        batch = client.batch(name.replace('_', '-'), inputs if isinstance(inputs, list) else [inputs],
+                             groups=[2] if name == 'merge' else None, **params)
+        for _ in range(600):
+            info = client.get_batch(batch['batch_id'])
+            if info['progress'] == 100:
+                break
+            time.sleep(0.2)
+        assert info['status'] == 'completed', info
+        archive = d / f'batch-python-{i}.zip'
+        client.download_batch(batch['batch_id'], output=archive)
+        assert b'completed' in client.download_batch(batch['batch_id'], report=True).data
+    saved = d / 'untouched.pdf'
+    saved.write_bytes(b'original')
+    try:
+        SmallPDF('invalid', base_url=url).rotate(d / 'one.pdf', output=saved)
+        raise AssertionError('Expected authentication error')
+    except SmallPDFError as error:
+        assert error.status == 401 and error.code == 'BAD_API_KEY'
+        assert saved.read_bytes() == b'original'
+
+    (d / 'cases.json').write_text(json.dumps(cases))
+    shutil.copyfile(Path(__file__).with_name('sdk_node.mjs'), d / 'check.mjs')
+    subprocess.run(['node', 'check.mjs'], cwd=d, check=True, timeout=300,
+                   env=dict(os.environ, SMALLPDF_API_KEY=key, TEST_API=url))
+    for sdk in ('batch-python', 'batch-node'):
+        for i, (_, _, _, ext) in enumerate(cases):
+            with ZipFile(d / f'{sdk}-{i}.zip') as archive:
+                assert len(archive.namelist()) == 1 and archive.testzip() is None
+                (d / f'{sdk}-{i}.{ext}.extracted').write_bytes(archive.read(archive.namelist()[0]))
+    for sdk in ('python', 'node', 'async-python', 'async-node', 'batch-python', 'batch-node'):
+        for i, (name, _, _, ext) in enumerate(cases):
+            path = d / (f'{sdk}-{i}.{ext}' + ('.extracted' if sdk.startswith('batch-') else ''))
+            if ext == 'pdf':
+                with fitz.open(path) as doc:
+                    if name == 'protect':
+                        assert doc.needs_pass and doc.authenticate('sample-test')
+                    assert len(doc) == (2 if name == 'merge' else 1)
+                    if name == 'rotate':
+                        assert doc[0].rotation == 180
+            elif ext in ('zip', 'docx'):
+                with ZipFile(path) as archive:
+                    assert archive.namelist() and archive.testzip() is None
+                    if ext == 'docx':
+                        assert 'word/document.xml' in archive.namelist()
+            else:
+                with Image.open(path) as image:
+                    image.verify()
+    usage = http.get(base + '/api/keys/analytics', headers=headers, timeout=10).json()
+    assert usage['usage']['used'] == usage['ok'] == 2 * (3 * len(cases) + 1)
+    assert len(usage['endpoints']) == 12
+    print('Installed SDK checks passed for all 12 endpoints')
+
+
+if __name__ == '__main__':
+    try:
+        check()
+    except Exception:
+        if hasattr(Conversions, 'log') and Conversions.log.exists():
+            print(Conversions.tail())
+        raise
+    finally:
+        Conversions.doClassCleanups()
