@@ -14,7 +14,7 @@ import HeroUpload from "../components/HeroUpload"
 import {
   FileText, Merge, Scissors, Gauge, FileImage, ArrowRight, ArrowUpRight, Check,
   Lock, Zap, Shield, Clock, Users, ChevronDown, Search,
-  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, EyeOff, PenLine
+  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, Hash, EyeOff, PenLine
 } from "lucide-react"
 
 const INK = "text-[#14130F]"
@@ -34,6 +34,7 @@ const TONE_BY_HREF = {
   "/jpg-to-pdf": "rose", "/png-to-pdf": "sand", "/pdf-to-png": "violet", "/compress-image": "green",
   "/compress-image-to-20kb": "blue", "/compress-image-to-50kb": "blue", "/compress-image-to-100kb": "blue",
   "/webp-to-png": "sand", "/png-to-webp": "sand", "/heic-to-jpg": "amber", "/heic-to-png": "amber", "/unlock-pdf": "amber",
+  "/pdf-to-text": "amber", "/add-page-numbers": "blue",
   "/rotate-pdf": "blue", "/protect-pdf": "green", "/redact-pdf": "ink", "/ocr-pdf": "violet", "/edit-pdf": "ink",
 }
 const FEATURED_STYLE = {
@@ -180,6 +181,7 @@ export default function HomePage() {
     { name: t('nav.splitPdf'), shortDesc: t('homepage.tools.split-pdf'), href: "/split-pdf", Icon: Scissors, gradient: "from-cyan-500 to-teal-500" },
     { name: t('nav.compressPdf'), shortDesc: t('homepage.tools.compress-pdf'), href: "/compress-pdf", Icon: Gauge, gradient: "from-emerald-500 to-green-500" },
     { name: t('nav.pdfToWord'), shortDesc: t('homepage.tools.pdf-to-word'), href: "/pdf-to-word", Icon: FileText, gradient: "from-blue-500 to-cyan-500" },
+    { name: t('nav.pdfToText'), shortDesc: t('homepage.tools.pdf-to-text'), href: "/pdf-to-text", Icon: FileText, gradient: "from-blue-500 to-cyan-500", isNew: true },
     { name: t('nav.wordToPdf'), shortDesc: t('homepage.tools.word-to-pdf'), href: "/word-to-pdf", Icon: FileText, gradient: "from-indigo-500 to-blue-500" },
     { name: t('nav.pdfToExcel'), shortDesc: t('homepage.tools.pdf-to-excel'), href: "/pdf-to-excel", Icon: Table, gradient: "from-green-500 to-emerald-500" },
     { name: t('nav.excelToPdf'), shortDesc: t('homepage.tools.excel-to-pdf'), href: "/excel-to-pdf", Icon: Table, gradient: "from-teal-500 to-green-500" },
@@ -199,6 +201,7 @@ export default function HomePage() {
     { name: t('nav.heicToPng'), shortDesc: t('homepage.tools.heic-to-png'), href: "/heic-to-png", Icon: FileImage, gradient: "from-teal-500 to-cyan-500" },
     { name: t('nav.unlockPdf'), shortDesc: t('homepage.tools.unlock-pdf'), href: "/unlock-pdf", Icon: Lock, gradient: "from-amber-500 to-orange-500" },
     { name: t('nav.rotatePdf'), shortDesc: t('homepage.tools.rotate-pdf'), href: "/rotate-pdf", Icon: RotateCw, gradient: "from-indigo-500 to-blue-500" },
+    { name: t('nav.addPageNumbers'), shortDesc: t('homepage.tools.add-page-numbers'), href: "/add-page-numbers", Icon: Hash, gradient: "from-indigo-500 to-blue-500", isNew: true },
     { name: t('nav.protectPdf'), shortDesc: t('homepage.tools.protect-pdf'), href: "/protect-pdf", Icon: Lock, gradient: "from-emerald-500 to-teal-500" },
     { name: t('nav.redactPdf'), shortDesc: t('homepage.tools.redact-pdf'), href: "/redact-pdf", Icon: EyeOff, gradient: "from-slate-600 to-slate-800", isNew: true },
     { name: t('nav.ocrPdf'), shortDesc: t('homepage.tools.ocr-pdf'), href: "/ocr-pdf", Icon: ScanText, gradient: "from-violet-500 to-purple-500", isNew: true },
@@ -240,9 +243,9 @@ export default function HomePage() {
   ].filter((x) => x && x.href)
   const GROUPS = [
     { title: t('homepage.groups.convert'),
-      hrefs: ['/pdf-to-word', '/word-to-pdf', '/pdf-to-excel', '/excel-to-pdf', '/pdf-to-ppt', '/ppt-to-pdf', '/pdf-to-jpg', '/pdf-to-png', '/jpg-to-pdf', '/png-to-pdf', '/ocr-pdf'] },
+      hrefs: ['/pdf-to-word', '/pdf-to-text', '/word-to-pdf', '/pdf-to-excel', '/excel-to-pdf', '/pdf-to-ppt', '/ppt-to-pdf', '/pdf-to-jpg', '/pdf-to-png', '/jpg-to-pdf', '/png-to-pdf', '/ocr-pdf'] },
     { title: t('homepage.groups.organize'),
-      hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/compress-pdf'] },
+      hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/add-page-numbers', '/compress-pdf'] },
     { title: t('homepage.groups.editSecure'),
       hrefs: ['/edit-pdf', '/sign-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
     { title: t('homepage.groups.images'),
