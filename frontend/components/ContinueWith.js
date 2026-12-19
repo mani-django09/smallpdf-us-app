@@ -27,7 +27,7 @@ export const CHAIN = {
   'compress-pdf':['merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'pdf-to-jpg', 'edit-pdf'],
   'split-pdf':   ['compress-pdf', 'merge-pdf', 'rotate-pdf', 'pdf-to-word', 'pdf-to-jpg', 'protect-pdf'],
   'rotate-pdf':  ['compress-pdf', 'merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'edit-pdf'],
-  'edit-pdf':    ['compress-pdf', 'protect-pdf', 'merge-pdf', 'redact-pdf', 'pdf-to-jpg', 'split-pdf'],
+  'edit-pdf':    ['sign-pdf', 'compress-pdf', 'protect-pdf', 'merge-pdf', 'redact-pdf', 'pdf-to-jpg', 'split-pdf'],
   'redact-pdf':  ['compress-pdf', 'protect-pdf', 'merge-pdf', 'pdf-to-jpg', 'split-pdf', 'edit-pdf'],
   'ocr-pdf':     ['pdf-to-word', 'pdf-to-excel', 'compress-pdf', 'redact-pdf', 'edit-pdf', 'merge-pdf'],
   'unlock-pdf':  ['edit-pdf', 'compress-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-word', 'redact-pdf'],

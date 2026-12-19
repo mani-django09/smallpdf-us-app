@@ -8,6 +8,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
 import PrivacyNotice from "../../components/PrivacyNotice"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import { useTranslations } from "../../lib/i18n"
@@ -123,6 +124,7 @@ export default function ProtectDownload() {
 
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
+              <ResultTools current="protect-pdf" blob={downloadedBlob} />
               <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
 
               {/* Upgrade upsell — free users only */}

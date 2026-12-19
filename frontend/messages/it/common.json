@@ -64,6 +64,7 @@
     "fast": "Veloce"
   },
   "nav": {
+    "signPdf": "Firma PDF",
     "pdfTools": "Strumenti PDF",
     "mergePdf": "Unisci PDF",
     "splitPdf": "Dividi PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Inserisci firma",
     "mergePdf": "Unisci più PDF in uno",
     "splitPdf": "Estrai o dividi pagine",
     "rotatePdf": "Raddrizza le pagine",
@@ -363,5 +365,22 @@
     "accept": "Accetta",
     "decline": "Rifiuta",
     "policy": "Privacy"
+  },
+  "resultTools": {
+    "workflow": "Passaggi suggeriti",
+    "question": "Il risultato è stato utile?",
+    "yes": "Sì",
+    "no": "No",
+    "why": "Cosa è andato storto?",
+    "quality": "Qualità scarsa",
+    "size": "File troppo grande",
+    "format": "Formato modificato",
+    "pages": "Pagine mancanti",
+    "download": "Download non riuscito",
+    "slow": "Troppo lento",
+    "thanks": "Grazie per il tuo parere!",
+    "preview": "Anteprima",
+    "share": "Condividi file",
+    "shareError": "Condivisione non riuscita. Scarica il file."
   }
 }

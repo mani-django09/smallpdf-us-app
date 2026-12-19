@@ -64,6 +64,7 @@
     "fast": "Nhanh"
   },
   "nav": {
+    "signPdf": "Ký PDF",
     "pdfTools": "Công cụ PDF",
     "mergePdf": "Gộp PDF",
     "splitPdf": "Tách PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Doanh nghiệp"
   },
   "navDesc": {
+    "signPdf": "Đặt chữ ký",
     "mergePdf": "Gộp nhiều PDF thành một",
     "splitPdf": "Trích xuất hoặc tách trang",
     "rotatePdf": "Xoay trang cho đúng chiều",
@@ -363,5 +365,22 @@
     "accept": "Chấp nhận",
     "decline": "Từ chối",
     "policy": "Quyền riêng tư"
+  },
+  "resultTools": {
+    "workflow": "Các bước gợi ý",
+    "question": "Kết quả này có hữu ích không?",
+    "yes": "Có",
+    "no": "Không",
+    "why": "Bạn gặp vấn đề gì?",
+    "quality": "Chất lượng kém",
+    "size": "Tệp quá lớn",
+    "format": "Định dạng bị thay đổi",
+    "pages": "Thiếu trang",
+    "download": "Tải xuống thất bại",
+    "slow": "Quá chậm",
+    "thanks": "Cảm ơn bạn đã góp ý!",
+    "preview": "Xem trước",
+    "share": "Chia sẻ tệp",
+    "shareError": "Không thể chia sẻ. Hãy tải tệp xuống."
   }
 }

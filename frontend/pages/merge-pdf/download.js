@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
@@ -414,6 +415,7 @@ export default function DownloadMergePDF() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <ResultTools current="merge-pdf" blob={downloadedBlob} />
                   <PrivacyNotice className="mt-4" result={mergeResult} onDeleted={clearResult} />
                   <ContinueWith current="merge-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"merged.pdf"} />
                   {/* ── Upgrade upsell ── */}

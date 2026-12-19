@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
@@ -413,6 +414,7 @@ export default function DownloadPDFtoPNG() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <ResultTools current="pdf-to-png" blob={downloadedBlob} />
                   <PrivacyNotice className="mt-4" result={downloadData} onDeleted={clearResult} />
                   <ContinueWith current="pdf-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${downloadData?.jobId}${pagesQuery}`} fileName={"page.png"} />
                   {/* ── Upgrade upsell ── */}

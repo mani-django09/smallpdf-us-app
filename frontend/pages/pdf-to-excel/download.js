@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
@@ -47,6 +48,7 @@ export default function DownloadPdfToExcel() {
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
+  const [resultFileName, setResultFileName] = useState("")
   const [downloadedBlob, setDownloadedBlob] = useState(null)
 
   // Upsell — auth + india detection
@@ -100,6 +102,7 @@ export default function DownloadPdfToExcel() {
 
       filename = filenameFromDisposition(contentDisposition, filename)
 
+      setResultFileName(filename)
       link.download = filename
       document.body.appendChild(link)
       link.click()
@@ -436,6 +439,7 @@ export default function DownloadPdfToExcel() {
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
+                  <ResultTools current="pdf-to-excel" blob={downloadedBlob} name={resultFileName} />
                   <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <UpgradeUpsell className="mt-4" />
 

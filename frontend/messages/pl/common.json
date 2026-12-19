@@ -64,6 +64,7 @@
     "fast": "Szybko"
   },
   "nav": {
+    "signPdf": "Podpisz PDF",
     "pdfTools": "Narzędzia PDF",
     "mergePdf": "Połącz PDF",
     "splitPdf": "Podziel PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Wstaw podpis",
     "mergePdf": "Złóż kilka PDF w jeden",
     "splitPdf": "Wyodrębnij lub podziel strony",
     "rotatePdf": "Ustaw strony prawidłowo",
@@ -363,5 +365,22 @@
     "accept": "Akceptuję",
     "decline": "Odrzucam",
     "policy": "Prywatność"
+  },
+  "resultTools": {
+    "workflow": "Sugerowane kroki",
+    "question": "Czy wynik był przydatny?",
+    "yes": "Tak",
+    "no": "Nie",
+    "why": "Co poszło nie tak?",
+    "quality": "Niska jakość",
+    "size": "Za duży plik",
+    "format": "Zmieniono formatowanie",
+    "pages": "Brakuje stron",
+    "download": "Błąd pobierania",
+    "slow": "Za wolno",
+    "thanks": "Dziękujemy za opinię!",
+    "preview": "Podgląd",
+    "share": "Udostępnij plik",
+    "shareError": "Nie udało się udostępnić pliku. Pobierz go."
   }
 }

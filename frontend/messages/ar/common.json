@@ -64,6 +64,7 @@
     "fast": "سريع"
   },
   "nav": {
+    "signPdf": "توقيع PDF",
     "pdfTools": "أدوات PDF",
     "mergePdf": "دمج PDF",
     "splitPdf": "تقسيم PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "إضافة التوقيع",
     "mergePdf": "اجمع عدة PDF في ملف واحد",
     "splitPdf": "استخرج الصفحات أو قسّم الملف",
     "rotatePdf": "اعدل اتجاه الصفحات",
@@ -363,5 +365,22 @@
     "accept": "موافق",
     "decline": "رفض",
     "policy": "الخصوصية"
+  },
+  "resultTools": {
+    "workflow": "خطوات مقترحة",
+    "question": "هل كانت النتيجة مفيدة؟",
+    "yes": "نعم",
+    "no": "لا",
+    "why": "ما المشكلة؟",
+    "quality": "جودة منخفضة",
+    "size": "الملف كبير جدًا",
+    "format": "تغيّر التنسيق",
+    "pages": "صفحات مفقودة",
+    "download": "فشل التنزيل",
+    "slow": "بطيء جدًا",
+    "thanks": "شكرًا لملاحظاتك!",
+    "preview": "معاينة",
+    "share": "مشاركة الملف",
+    "shareError": "تعذّرت المشاركة. حاول تنزيل الملف."
   }
 }

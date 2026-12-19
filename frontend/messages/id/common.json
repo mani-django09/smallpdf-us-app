@@ -64,6 +64,7 @@
     "fast": "Cepat"
   },
   "nav": {
+    "signPdf": "Tanda tangani PDF",
     "pdfTools": "Alat PDF",
     "mergePdf": "Gabung PDF",
     "splitPdf": "Pisah PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Bubuhkan tanda tangan",
     "mergePdf": "Gabung PDF jadi satu",
     "splitPdf": "Ekstrak atau pisah halaman",
     "rotatePdf": "Putar halaman dengan benar",
@@ -363,5 +365,22 @@
     "accept": "Terima",
     "decline": "Tolak",
     "policy": "Privasi"
+  },
+  "resultTools": {
+    "workflow": "Urutan yang disarankan",
+    "question": "Apakah hasil ini bermanfaat?",
+    "yes": "Ya",
+    "no": "Tidak",
+    "why": "Apa masalahnya?",
+    "quality": "Kualitas buruk",
+    "size": "File terlalu besar",
+    "format": "Format berubah",
+    "pages": "Halaman hilang",
+    "download": "Unduhan gagal",
+    "slow": "Terlalu lambat",
+    "thanks": "Terima kasih atas masukan Anda!",
+    "preview": "Pratinjau",
+    "share": "Bagikan file",
+    "shareError": "Gagal membagikan file. Coba unduh file."
   }
 }

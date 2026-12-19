@@ -5,6 +5,7 @@ import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
@@ -343,6 +344,7 @@ export default function OcrPdfDownload() {
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
+                <ResultTools current="ocr-pdf" blob={downloadedBlob} />
                 <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
                 <ContinueWith current="ocr-pdf" blob={downloadedBlob} getUrl={() => result?.pdfUrl} fileName={"ocr.pdf"} />
               </div>

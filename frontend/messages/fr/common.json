@@ -64,6 +64,7 @@
     "fast": "Rapide"
   },
   "nav": {
+    "signPdf": "Signer un PDF",
     "pdfTools": "Outils PDF",
     "mergePdf": "Fusionner PDF",
     "splitPdf": "Diviser PDF",
@@ -209,6 +210,7 @@
     ]
   },
   "navDesc": {
+    "signPdf": "Placer la signature",
     "mergePdf": "Fusionner des PDF en un",
     "splitPdf": "Extraire ou diviser des pages",
     "rotatePdf": "Redresser les pages",
@@ -363,5 +365,22 @@
     "accept": "Accepter",
     "decline": "Refuser",
     "policy": "Confidentialité"
+  },
+  "resultTools": {
+    "workflow": "Étapes suggérées",
+    "question": "Ce résultat vous a-t-il été utile ?",
+    "yes": "Oui",
+    "no": "Non",
+    "why": "Quel est le problème ?",
+    "quality": "Mauvaise qualité",
+    "size": "Fichier trop volumineux",
+    "format": "Mise en page modifiée",
+    "pages": "Pages manquantes",
+    "download": "Échec du téléchargement",
+    "slow": "Trop lent",
+    "thanks": "Merci pour votre avis !",
+    "preview": "Aperçu",
+    "share": "Partager le fichier",
+    "shareError": "Échec du partage. Téléchargez le fichier."
   }
 }

@@ -202,6 +202,7 @@ export default function HomePage() {
     { name: t('nav.protectPdf'), shortDesc: t('homepage.tools.protect-pdf'), href: "/protect-pdf", Icon: Lock, gradient: "from-emerald-500 to-teal-500" },
     { name: t('nav.redactPdf'), shortDesc: t('homepage.tools.redact-pdf'), href: "/redact-pdf", Icon: EyeOff, gradient: "from-slate-600 to-slate-800", isNew: true },
     { name: t('nav.ocrPdf'), shortDesc: t('homepage.tools.ocr-pdf'), href: "/ocr-pdf", Icon: ScanText, gradient: "from-violet-500 to-purple-500", isNew: true },
+    { name: t('nav.signPdf'), shortDesc: t('navDesc.signPdf'), href: "/sign-pdf", Icon: PenLine, gradient: "from-blue-600 to-indigo-700", isNew: true },
     { name: t('nav.editPdf'), shortDesc: t('homepage.tools.edit-pdf'), href: "/edit-pdf", Icon: PenLine, gradient: "from-blue-600 to-slate-900", isNew: true },
   ]
 
@@ -243,7 +244,7 @@ export default function HomePage() {
     { title: t('homepage.groups.organize'),
       hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/compress-pdf'] },
     { title: t('homepage.groups.editSecure'),
-      hrefs: ['/edit-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
+      hrefs: ['/edit-pdf', '/sign-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
     { title: t('homepage.groups.images'),
       hrefs: ['/compress-image', '/compress-image-to-20kb', '/compress-image-to-50kb', '/compress-image-to-100kb', '/webp-to-png', '/png-to-webp', '/heic-to-jpg', '/heic-to-png'] },
   ].map((g) => ({ ...g, items: g.hrefs.map(byHref).filter(Boolean) }))
@@ -352,7 +353,7 @@ export default function HomePage() {
                 </div>
 
                 <dl className="flex items-center gap-10 border-t border-[#14130F]/15 pt-6">
-                  {[{ v: "27", l: sections.statTools }, { v: "14", l: sections.statLang }, { v: t('common.free'), l: sections.statPlan }].map((s, i) => (
+                  {[{ v: String(tools.length), l: sections.statTools }, { v: "14", l: sections.statLang }, { v: t('common.free'), l: sections.statPlan }].map((s, i) => (
                     <div key={i}><dd className="text-2xl font-extrabold leading-none tracking-tight">{s.v}</dd><dt className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#14130F]/55">{s.l}</dt></div>
                   ))}
                 </dl>

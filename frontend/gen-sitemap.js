@@ -5,6 +5,7 @@ const SITE_URL = 'https://smallpdf.us'
 const today = new Date().toISOString().split('T')[0]
 
 const TOOLS = [
+  { en: 'sign-pdf', hi: 'sign-pdf', de: 'sign-pdf', es: 'sign-pdf', fr: 'sign-pdf', it: 'sign-pdf', pt: 'sign-pdf', id: 'sign-pdf', ja: 'sign-pdf', vi: 'sign-pdf', ar: 'sign-pdf', tr: 'sign-pdf', ru: 'sign-pdf', pl: 'sign-pdf' },
   { en: 'compress-pdf',   de: 'pdf-komprimieren',    fr: 'compresser-pdf',    es: 'comprimir-pdf',     it: 'comprimi-pdf',       id: 'kompres-pdf',     pt: 'comprimir-pdf', vi: 'nen-pdf', hi: 'compress-pdf', ar: 'compress-pdf', tr: 'compress-pdf', ru: 'compress-pdf', pl: 'kompresuj-pdf'    },
   { en: 'merge-pdf',      de: 'pdf-zusammenfuegen',  fr: 'fusionner-pdf',     es: 'combinar-pdf',      it: 'unisci-pdf',         id: 'gabung-pdf',      pt: 'unir-pdf', vi: 'gop-pdf', hi: 'merge-pdf', ar: 'merge-pdf', tr: 'merge-pdf', ru: 'merge-pdf', pl: 'polacz-pdf'         },
   { en: 'split-pdf',      de: 'pdf-teilen',          fr: 'diviser-pdf',       es: 'dividir-pdf',       it: 'dividi-pdf',         id: 'pisah-pdf',       pt: 'dividir-pdf', vi: 'tach-pdf', hi: 'split-pdf', ar: 'split-pdf', tr: 'split-pdf', ru: 'split-pdf', pl: 'podziel-pdf'      },

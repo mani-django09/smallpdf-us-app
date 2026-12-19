@@ -64,6 +64,7 @@
     "fast": "Fast"
   },
   "nav": {
+    "signPdf": "Sign PDF",
     "pdfTools": "PDF Tools",
     "mergePdf": "Merge PDF",
     "splitPdf": "Split PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Place signature",
     "mergePdf": "Combine PDFs into one",
     "splitPdf": "Extract or split pages",
     "rotatePdf": "Turn pages the right way",
@@ -363,5 +365,22 @@
     "accept": "Accept",
     "decline": "Decline",
     "policy": "Privacy Policy"
+  },
+  "resultTools": {
+    "workflow": "Suggested workflow",
+    "question": "Was this result useful?",
+    "yes": "Yes",
+    "no": "No",
+    "why": "What went wrong?",
+    "quality": "Poor quality",
+    "size": "File too large",
+    "format": "Formatting changed",
+    "pages": "Missing pages",
+    "download": "Download failed",
+    "slow": "Too slow",
+    "thanks": "Thanks for your feedback!",
+    "preview": "Preview",
+    "share": "Share file",
+    "shareError": "Could not share this file. Try downloading it."
   }
 }

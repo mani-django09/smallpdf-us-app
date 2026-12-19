@@ -64,6 +64,7 @@
     "fast": "Schnell"
   },
   "nav": {
+    "signPdf": "PDF unterschreiben",
     "pdfTools": "PDF-Tools",
     "mergePdf": "PDFs vereinen",
     "splitPdf": "PDF aufteilen",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Unterschrift einfügen",
     "mergePdf": "PDFs zu einer zusammenfügen",
     "splitPdf": "Seiten extrahieren oder teilen",
     "rotatePdf": "Seiten richtig drehen",
@@ -363,5 +365,22 @@
     "accept": "Akzeptieren",
     "decline": "Ablehnen",
     "policy": "Datenschutz"
+  },
+  "resultTools": {
+    "workflow": "Empfohlener Ablauf",
+    "question": "War das Ergebnis hilfreich?",
+    "yes": "Ja",
+    "no": "Nein",
+    "why": "Was ist schiefgelaufen?",
+    "quality": "Schlechte Qualität",
+    "size": "Datei zu groß",
+    "format": "Formatierung geändert",
+    "pages": "Seiten fehlen",
+    "download": "Download fehlgeschlagen",
+    "slow": "Zu langsam",
+    "thanks": "Danke für dein Feedback!",
+    "preview": "Vorschau",
+    "share": "Datei teilen",
+    "shareError": "Teilen fehlgeschlagen. Lade die Datei herunter."
   }
 }

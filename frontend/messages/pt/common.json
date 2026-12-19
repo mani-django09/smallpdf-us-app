@@ -64,6 +64,7 @@
     "fast": "Rápido"
   },
   "nav": {
+    "signPdf": "Assinar PDF",
     "pdfTools": "Ferramentas PDF",
     "mergePdf": "Juntar PDF",
     "splitPdf": "Dividir PDF",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "Inserir assinatura",
     "mergePdf": "Juntar PDFs em um só",
     "splitPdf": "Extrair ou dividir páginas",
     "rotatePdf": "Girar as páginas",
@@ -363,5 +365,22 @@
     "accept": "Aceitar",
     "decline": "Recusar",
     "policy": "Privacidade"
+  },
+  "resultTools": {
+    "workflow": "Etapas sugeridas",
+    "question": "O resultado foi útil?",
+    "yes": "Sim",
+    "no": "Não",
+    "why": "O que deu errado?",
+    "quality": "Qualidade baixa",
+    "size": "Arquivo muito grande",
+    "format": "Formatação alterada",
+    "pages": "Páginas faltando",
+    "download": "Falha no download",
+    "slow": "Muito lento",
+    "thanks": "Agradecemos sua opinião!",
+    "preview": "Prévia",
+    "share": "Compartilhar arquivo",
+    "shareError": "Não foi possível compartilhar. Baixe o arquivo."
   }
 }

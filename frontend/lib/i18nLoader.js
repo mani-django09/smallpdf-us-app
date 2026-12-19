@@ -79,6 +79,7 @@ const NAMESPACE_SOURCES = {
   unlockPdf: 'unlock-pdf.json',
   rotatePdf: 'rotate-pdf.json',
   redactPdf: 'redact-pdf.json',
+  signPdf: 'sign-pdf.json',
   editPdf: 'edit-pdf.json',
   protectPdf: 'protect-pdf.json',
   ocrPdf: 'ocr-pdf.json',

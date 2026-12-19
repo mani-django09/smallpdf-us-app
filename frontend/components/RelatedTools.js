@@ -10,6 +10,7 @@ import { useTranslations } from '../lib/i18n'
 import { localePath } from '../lib/route-translations'
 
 const ALL_TOOLS = {
+  'sign-pdf': { name: 'Sign PDF', desc: 'Place a signature on a PDF', href: '/sign-pdf' },
   'merge-pdf':      { name: 'Merge PDF',         desc: 'Combine PDFs into one',           href: '/merge-pdf' },
   'split-pdf':      { name: 'Split PDF',          desc: 'Extract pages from PDF',          href: '/split-pdf' },
   'compress-pdf':   { name: 'Compress PDF',       desc: 'Shrink PDF size by 90%',          href: '/compress-pdf' },
@@ -40,6 +41,7 @@ const ALL_TOOLS = {
 }
 
 const RELATED_MAP = {
+  'sign-pdf': ['edit-pdf', 'protect-pdf', 'compress-pdf', 'merge-pdf', 'rotate-pdf', 'redact-pdf'],
   'merge-pdf':      ['split-pdf', 'compress-pdf', 'pdf-to-word', 'pdf-to-jpg', 'rotate-pdf'],
   'split-pdf':      ['merge-pdf', 'compress-pdf', 'pdf-to-word', 'pdf-to-jpg', 'rotate-pdf'],
   'compress-pdf':   ['merge-pdf', 'split-pdf', 'pdf-to-word', 'compress-image', 'pdf-to-jpg'],
@@ -63,20 +65,81 @@ const RELATED_MAP = {
   'heic-to-png':    ['heic-to-jpg', 'compress-image', 'jpg-to-pdf', 'png-to-pdf', 'webp-to-png'],
   'unlock-pdf':     ['protect-pdf', 'redact-pdf', 'merge-pdf', 'split-pdf', 'compress-pdf'],
   'rotate-pdf':     ['merge-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-jpg', 'edit-pdf'],
-  'protect-pdf':    ['redact-pdf', 'unlock-pdf', 'edit-pdf', 'merge-pdf', 'compress-pdf'],
+  'protect-pdf':    ['sign-pdf', 'redact-pdf', 'unlock-pdf', 'edit-pdf', 'merge-pdf', 'compress-pdf'],
   'redact-pdf':     ['edit-pdf', 'protect-pdf', 'unlock-pdf', 'ocr-pdf', 'compress-pdf'],
   'ocr-pdf':        ['redact-pdf', 'edit-pdf', 'pdf-to-word', 'pdf-to-excel', 'compress-pdf'],
-  'edit-pdf':       ['redact-pdf', 'protect-pdf', 'unlock-pdf', 'merge-pdf', 'compress-pdf'],
+  'edit-pdf':       ['sign-pdf', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'merge-pdf', 'compress-pdf'],
 }
 
 // 'merge-pdf' -> 'mergePdf' (the nav.* / navDesc.* keys in common.json, present in all locales).
 // The target-size pages use shorter keys (nav.compressImage20kb, not compressImageTo20kb).
 const toKey = (slug) => slug.replace(/^compress-image-to-/, 'compress-image-').replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 
+// Each sequence describes compatible file formats. Links open the tool,
+// while ContinueWith on the result page transfers the actual file.
+const workflows = [
+  ['merge-pdf', 'compress-pdf', 'protect-pdf'],
+  ['rotate-pdf', 'ocr-pdf', 'pdf-to-word'],
+  ['split-pdf', 'ocr-pdf', 'pdf-to-excel'],
+  ['edit-pdf', 'redact-pdf', 'protect-pdf'],
+  ['unlock-pdf', 'edit-pdf', 'protect-pdf'],
+  ['edit-pdf', 'sign-pdf', 'protect-pdf'],
+  ['word-to-pdf', 'edit-pdf', 'compress-pdf'],
+  ['excel-to-pdf', 'merge-pdf', 'compress-pdf'],
+  ['ppt-to-pdf', 'split-pdf', 'pdf-to-png'],
+  ['split-pdf', 'pdf-to-ppt', 'ppt-to-pdf'],
+  ['heic-to-jpg', 'compress-image', 'jpg-to-pdf'],
+  ['heic-to-png', 'png-to-pdf', 'compress-pdf'],
+  ['pdf-to-jpg', 'compress-image', 'jpg-to-pdf'],
+  ['pdf-to-png', 'png-to-webp', 'compress-image'],
+  ['webp-to-png', 'png-to-pdf', 'merge-pdf'],
+  ...['20', '50', '100'].map(size => ['heic-to-jpg', 'compress-image-to-' + size + 'kb', 'jpg-to-pdf']),
+]
+
+function Workflow({ current, locale, tr }) {
+  const steps = workflows.find(sequence => sequence.includes(current))
+  if (!steps) return null
+  return (
+    <div className="mb-8">
+      <h2 className="mb-4 text-lg font-bold text-slate-900">{tr('resultTools.workflow', 'Suggested workflow')}</h2>
+      <ol className="grid gap-3 sm:grid-cols-3">
+        {steps.map((slug, index) => {
+          const active = slug === current
+          const tool = ALL_TOOLS[slug]
+          const body = (
+            <>
+              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{index + 1}</span>
+              <span className="min-w-0 break-words">
+                <span className="block text-sm font-bold">{tr('nav.' + toKey(slug), tool.name)}</span>
+                <span className="mt-1 block text-xs leading-5 text-slate-600">{tr('navDesc.' + toKey(slug), tool.desc)}</span>
+              </span>
+            </>
+          )
+          const base = 'flex h-full items-start gap-3 rounded-2xl border p-4 text-start'
+          return (
+            <li key={slug}>
+              {active ? (
+                <div aria-current="step" className={base + ' border-blue-500 bg-blue-50 text-blue-900'}>{body}</div>
+              ) : (
+                <Link href={localePath(tool.href, locale || 'en')} locale={false} prefetch={false}
+                  className={base + ' border-slate-200 bg-white text-slate-900 hover:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-600'}>
+                  {body}
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+
 export default function RelatedTools({ current, look = 'old' }) {
   const home = look === 'home'
   const { t, locale } = useTranslations()
-  const keys = RELATED_MAP[current] || []
+  const sequence = workflows.find(steps => steps.includes(current)) || []
+  const keys = (RELATED_MAP[current] || []).filter(key => !sequence.includes(key))
   if (keys.length === 0) return null
   // t() returns the key itself when a translation is missing — fall back to English then.
   const tr = (key, fallback) => { const v = t(key); return v === key ? fallback : v }
@@ -84,11 +147,12 @@ export default function RelatedTools({ current, look = 'old' }) {
   return (
     <section className={home ? 'bg-[#F7F5F0] border-t border-[#14130F]/10 py-12 px-4 sm:px-6' : 'bg-gray-50 border-t border-gray-200 py-10 px-4'}>
       <div className="max-w-4xl mx-auto">
+        <Workflow current={current} locale={locale} tr={tr} />
 
         <h2 className={home ? 'text-xl font-extrabold tracking-tight text-[#14130F] mb-4' : 'text-base font-bold text-gray-900 mb-4 uppercase tracking-wide'}>
           {tr('footer.moreFreeTools', 'More Free PDF Tools')}
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,145px),1fr))] gap-3">
           {keys.map(key => {
             const tool = ALL_TOOLS[key]
             return (

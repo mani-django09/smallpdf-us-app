@@ -64,6 +64,7 @@
     "fast": "Hızlı"
   },
   "nav": {
+    "signPdf": "PDF imzala",
     "pdfTools": "PDF Araçları",
     "mergePdf": "PDF Birleştir",
     "splitPdf": "PDF Böl",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Kurumsal"
   },
   "navDesc": {
+    "signPdf": "İmzayı yerleştir",
     "mergePdf": "PDF'leri tek dosyada birleştir",
     "splitPdf": "Sayfaları ayır veya böl",
     "rotatePdf": "Sayfaları doğru yöne çevir",
@@ -363,5 +365,22 @@
     "accept": "Kabul et",
     "decline": "Reddet",
     "policy": "Gizlilik"
+  },
+  "resultTools": {
+    "workflow": "Önerilen adımlar",
+    "question": "Bu sonuç yararlı oldu mu?",
+    "yes": "Evet",
+    "no": "Hayır",
+    "why": "Sorun neydi?",
+    "quality": "Düşük kalite",
+    "size": "Dosya çok büyük",
+    "format": "Biçim değişti",
+    "pages": "Eksik sayfalar",
+    "download": "İndirme başarısız",
+    "slow": "Çok yavaş",
+    "thanks": "Geri bildiriminiz için teşekkürler!",
+    "preview": "Önizle",
+    "share": "Dosyayı paylaş",
+    "shareError": "Paylaşım başarısız. Dosyayı indirin."
   }
 }

@@ -64,6 +64,7 @@
     "fast": "高速"
   },
   "nav": {
+    "signPdf": "PDFに署名",
     "pdfTools": "PDFツール",
     "mergePdf": "PDFを結合",
     "splitPdf": "PDFを分割",
@@ -209,6 +210,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "signPdf": "署名を配置",
     "mergePdf": "複数のPDFを1つに",
     "splitPdf": "ページを抽出・分割",
     "rotatePdf": "ページの向きを直す",
@@ -363,5 +365,22 @@
     "accept": "同意する",
     "decline": "拒否する",
     "policy": "プライバシーポリシー"
+  },
+  "resultTools": {
+    "workflow": "おすすめの手順",
+    "question": "この結果は役に立ちましたか？",
+    "yes": "はい",
+    "no": "いいえ",
+    "why": "問題点を教えてください",
+    "quality": "品質が低い",
+    "size": "ファイルが大きい",
+    "format": "書式が変わった",
+    "pages": "ページが抜けている",
+    "download": "ダウンロード失敗",
+    "slow": "時間がかかりすぎる",
+    "thanks": "ご意見ありがとうございます！",
+    "preview": "プレビュー",
+    "share": "ファイルを共有",
+    "shareError": "共有できませんでした。ダウンロードしてください。"
   }
 }

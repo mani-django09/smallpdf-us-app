@@ -11,6 +11,7 @@ export const PDF_ORGANIZE = [
   { href: "/split-pdf",    Icon: Scissors, labelKey: 'nav.splitPdf',    descKey: 'navDesc.splitPdf' },
   { href: "/rotate-pdf",   Icon: RotateCw, labelKey: 'nav.rotatePdf',   descKey: 'navDesc.rotatePdf' },
   { href: "/compress-pdf", Icon: Gauge,    labelKey: 'nav.compressPdf', descKey: 'navDesc.compressPdf' },
+  { href: "/sign-pdf", Icon: PenLine, labelKey: 'nav.signPdf', descKey: 'navDesc.signPdf', isNew: true },
   { href: "/edit-pdf",     Icon: PenLine,  labelKey: 'nav.editPdf',     descKey: 'navDesc.editPdf', isNew: true },
 ]
 export const PDF_SECURE = [

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "@/components/UpgradeUpsell"
 import EmailCapture from "@/components/EmailCapture"
 import SEOHead from "@/components/SEOHead"
@@ -421,6 +422,7 @@ export default function DownloadSplitPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <ResultTools current="split-pdf" blob={downloadedBlob} />
                   <PrivacyNotice className="mt-4" result={splitResult} onDeleted={clearResult} />
                   <ContinueWith current="split-pdf" blob={downloadedBlob} getUrl={() => `/api/download-split/${jobId}`} fileName={"split.pdf"} />
                   {/* ── Upgrade upsell ── */}
