@@ -49,9 +49,13 @@
     "label": "Reklama"
   },
   "fileActions": {
+    "deleteNow": "Usuń teraz",
+    "deleteServerConfirm": "Trwale usunąć z serwera wszystkie wyniki tej konwersji? Pobrane kopie pozostaną na urządzeniu.",
+    "deletedServer": "Wyniki usunięto z serwera.",
+    "deleteServerError": "Nie udało się potwierdzić usunięcia. Spróbuj ponownie.",
     "print": "Drukuj",
-    "delete": "Usuń",
-    "deleteConfirm": "Usunąć ten plik i zacząć od nowa?"
+    "delete": "Zacznij od nowa",
+    "deleteConfirm": "Usunąć wynik z tej karty? Kopie na serwerze zostaną usunięte zgodnie z zasadami przechowywania."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Więcej darmowych narzędzi",
-    "description": "27 narzędzi do PDF i obrazów. Zaczniesz za darmo, a pliki są automatycznie usuwane po godzinie.",
+    "description": "27 narzędzi do PDF i obrazów. Zaczniesz za darmo.",
     "pdfTools": "Narzędzia PDF",
     "convert": "Konwertuj",
     "company": "Firma",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Darmowe narzędzia PDF online: łącz, dziel, konwertuj | SmallPDF.us",
-      "description": "27 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund. Pliki są szyfrowane i usuwane po godzinie.",
+      "description": "27 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund.",
       "keywords": "darmowe narzędzia pdf, konwerter pdf, kompresja pdf, łączenie pdf, pdf na word, word na pdf, dzielenie pdf, edytor pdf online"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Typ pliku",
     "fileSize": "Rozmiar pliku",
     "securityNotice": "Informacja o bezpieczeństwie",
-    "securityText": "Dla Twojej prywatności i bezpieczeństwa ten plik zostanie automatycznie usunięty z naszych serwerów po godzinie.",
+    "securityText": "Automatyczne usuwanie",
     "errorHeading": "Błąd pobierania",
     "errorMessage": "Nie znaleziono pliku, który próbujesz pobrać, albo już wygasł.",
     "backHome": "Wróć na stronę główną",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Twoje pliki są wysyłane przez HTTPS i usuwane z naszych serwerów w ciągu godziny. Nigdy ich nie sprzedajemy ani nie używamy do reklam.",
-      "inline": "Usuwane w ciągu godziny"
+      "banner": "Zwykłe pliki są usuwane w ciągu godziny. W razie błędu oryginał może być przechowywany do 24 godzin w celu diagnostyki.",
+      "saved": "Wyniki w sekcji Moje pliki są przechowywane maksymalnie przez {duration}.",
+      "inline": "Automatyczne usuwanie"
     }
   },
   "phoneUpload": {

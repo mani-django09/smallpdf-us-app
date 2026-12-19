@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
@@ -18,13 +19,12 @@ import {
   ChevronRight,
   ArrowRight,
   Lock,
-  Timer,
   Scissors,
   Layers,
   FileOutput,
   FilePlus,
   Printer,
-  Trash2,
+  RotateCcw,
   Zap,
 } from "lucide-react"
 import Link from "next/link"
@@ -44,7 +44,6 @@ export default function DownloadSplitPdf() {
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -67,21 +66,6 @@ export default function DownloadSplitPdf() {
       routerRef.current.push("/split-pdf")
     }
   }, [jobId])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!jobId) return
@@ -189,8 +173,11 @@ export default function DownloadSplitPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("splitPdfFile")
     sessionStorage.removeItem("splitPdfResult")
     router.push("/split-pdf")
@@ -247,7 +234,6 @@ export default function DownloadSplitPdf() {
         .animate-bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
       `}</style>
 
-
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
@@ -297,10 +283,6 @@ export default function DownloadSplitPdf() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{t("splitPdf.downloadExpiresIn").replace("{time}", formatTime(countdown))}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("splitPdf.downloadEncrypted")}</span>
@@ -425,11 +407,11 @@ export default function DownloadSplitPdf() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -439,6 +421,7 @@ export default function DownloadSplitPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={splitResult} onDeleted={clearResult} />
                   <ContinueWith current="split-pdf" blob={downloadedBlob} getUrl={() => `/api/download-split/${jobId}`} fileName={"split.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

@@ -49,9 +49,13 @@
     "label": "Publicidade"
   },
   "fileActions": {
+    "deleteNow": "Excluir agora",
+    "deleteServerConfirm": "Excluir permanentemente do servidor todos os resultados desta conversão? As cópias baixadas permanecerão no dispositivo.",
+    "deletedServer": "Resultados excluídos do servidor.",
+    "deleteServerError": "Não foi possível confirmar a exclusão. Tente novamente.",
     "print": "Imprimir",
-    "delete": "Excluir",
-    "deleteConfirm": "Excluir este arquivo e começar de novo?"
+    "delete": "Recomeçar",
+    "deleteConfirm": "Remover o resultado desta aba? As cópias no servidor seguem a política de retenção."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Mais ferramentas gratuitas",
-    "description": "27 ferramentas de PDF e imagem. Comece de graça, com arquivos excluídos automaticamente após 1 hora.",
+    "description": "27 ferramentas de PDF e imagem. Comece de graça.",
     "pdfTools": "Ferramentas PDF",
     "convert": "Converter",
     "company": "Empresa",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Ferramentas PDF Grátis: Juntar, Dividir | SmallPDF.us",
-      "description": "27 ferramentas online grátis para PDF e imagens. Junte, divida, comprima, converta, edite e desbloqueie PDF em segundos. Arquivos criptografados e apagados após 1 hora.",
+      "description": "27 ferramentas online grátis para PDF e imagens. Junte, divida, comprima, converta, edite e desbloqueie PDF em segundos.",
       "keywords": "ferramentas pdf gratis, comprimir pdf, converter pdf, juntar pdf, dividir pdf, pdf para word, pdf para jpg, pdf online gratis"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Tipo do arquivo",
     "fileSize": "Tamanho do arquivo",
     "securityNotice": "Aviso de segurança",
-    "securityText": "Este arquivo será automaticamente excluído dos nossos servidores em 1 hora.",
+    "securityText": "Exclusão automática",
     "errorHeading": "Erro no download",
     "errorMessage": "O arquivo não foi encontrado ou expirou.",
     "backHome": "Voltar ao início",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Seus arquivos são enviados por HTTPS e excluídos dos nossos servidores em até 1 hora. Eles nunca são vendidos nem usados para anúncios.",
-      "inline": "Excluídos em até 1 hora"
+      "banner": "Arquivos comuns são excluídos em até 1 hora. Em caso de falha, o original pode ser mantido por até 24 horas para diagnóstico.",
+      "saved": "Resultados em Meus arquivos ficam por até {duration}.",
+      "inline": "Exclusão automática"
     }
   },
   "phoneUpload": {

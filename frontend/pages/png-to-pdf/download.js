@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -19,11 +20,10 @@ import {
   ChevronRight,
   Sparkles,
   Lock,
-  Timer,
   ArrowRight,
   AlertCircle,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -42,7 +42,6 @@ export default function DownloadPngToPdf() {
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
 
@@ -69,21 +68,6 @@ export default function DownloadPngToPdf() {
       routerRef.current.push("/png-to-pdf")
     }
   }, [file]) // ✅ Only re-run if 'file' query param changes
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!file) return
@@ -159,8 +143,11 @@ export default function DownloadPngToPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPngFiles")
     sessionStorage.removeItem("pdfSettings")
     sessionStorage.removeItem("pngToPdfResult")
@@ -268,10 +255,6 @@ export default function DownloadPngToPdf() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 bg-slate-700 rounded-lg px-3 py-2">
-                <Timer className="w-4 h-4 text-amber-400" />
-                <span className=" text-sm font-semibold text-[#14130F]">{formatTime(countdown)}</span>
-              </div>
               <div className="flex items-center gap-2 bg-slate-700 rounded-lg px-3 py-2">
                 <Lock className="w-4 h-4 text-[#0F8F4F]" />
                 <span className=" text-sm text-slate-600">{t('pngToPdf.downloadSecure') || "Secure"}</span>
@@ -391,11 +374,11 @@ export default function DownloadPngToPdf() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -405,6 +388,7 @@ export default function DownloadPngToPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-slate-700" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="png-to-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"images.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -418,7 +402,7 @@ export default function DownloadPngToPdf() {
                 {[
                   { icon: Sparkles, title: t('pngToPdf.downloadProfessional'), desc: t('pngToPdf.downloadProfessionalDesc'), color: "bg-slate-700" },
                   { icon: Zap, title: t('pngToPdf.downloadFast'), desc: t('pngToPdf.downloadFastDesc'), color: "bg-slate-600" },
-                  { icon: Shield, title: t('pngToPdf.downloadSecurePrivate'), desc: t('pngToPdf.downloadSecureDesc'), color: "bg-[#14130F]" },
+                  { icon: Shield, title: t('pngToPdf.downloadSecurePrivate'), desc: t('limits.privacy.inline'), color: "bg-[#14130F]" },
                   { icon: FileText, title: t('pngToPdf.downloadUniversal'), desc: t('pngToPdf.downloadUniversalDesc'), color: "bg-slate-700" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-xl border border-slate-200">

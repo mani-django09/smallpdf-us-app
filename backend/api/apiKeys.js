@@ -35,41 +35,38 @@ function hashKey(key) {
 }
 
 // ── Schema ────────────────────────────────────────────────────────────────
-function initApiTables() {
-  return new Promise((resolve) => {
-    dbRun(`
-      CREATE TABLE IF NOT EXISTS api_keys (
-        id          INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id     INTEGER NOT NULL,
-        name        TEXT,
-        key_hash    TEXT UNIQUE NOT NULL,
-        key_prefix  TEXT NOT NULL,
-        revoked     INTEGER DEFAULT 0,
-        created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
-        last_used_at DATETIME
-      )
-    `).then(() =>
-      dbRun(`
-        CREATE TABLE IF NOT EXISTS api_usage (
-          user_id INTEGER NOT NULL,
-          period  TEXT NOT NULL,
-          count   INTEGER NOT NULL DEFAULT 0,
-          PRIMARY KEY (user_id, period)
-        )
-      `)
-    ).then(() => {
-      dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)').catch(() => {})
-      dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash)').catch(() => {})
-      // Per-key monthly quota set by an admin (e.g. the key a marketplace such as
-      // Zyla uses for all its buyers). NULL = use the owner's plan quota.
-      dbRun('ALTER TABLE api_keys ADD COLUMN quota_override INTEGER').catch(() => {})
-      console.log('✓ API keys + usage tables ready')
-      resolve()
-    }).catch((err) => {
-      console.error('Error creating API tables:', err.message)
-      resolve()
-    })
-  })
+async function initApiTables() {
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS api_keys (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id     INTEGER NOT NULL,
+      name        TEXT,
+      key_hash    TEXT UNIQUE NOT NULL,
+      key_prefix  TEXT NOT NULL,
+      revoked     INTEGER DEFAULT 0,
+      created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+      last_used_at DATETIME,
+      quota_override INTEGER
+    )
+  `)
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS api_usage (
+      user_id INTEGER NOT NULL,
+      period  TEXT NOT NULL,
+      count   INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, period)
+    )
+  `)
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)')
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash)')
+  const columns = await dbAll('PRAGMA table_info(api_keys)')
+  if (!columns.some(column => column.name === 'quota_override')) {
+    try {
+      await dbRun('ALTER TABLE api_keys ADD COLUMN quota_override INTEGER')
+    } catch (err) {
+      if (!/duplicate column name/i.test(err.message)) throw err
+    }
+  }
 }
 
 // ── Usage helpers (used by apiKeyAuth) ──────────────────────────────────────

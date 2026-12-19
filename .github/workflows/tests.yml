@@ -1,0 +1,48 @@
+name: Conversion and account tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - name: Install Redis for the private queue test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends redis-server
+      - name: Run Node tests including the two-worker Redis test
+        run: npm --prefix backend test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install conversion tools and fixture dependencies
+        run: |
+          sudo apt-get install -y --no-install-recommends ghostscript qpdf poppler-utils fonts-liberation libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw
+          python -m pip install -r backend/tests/requirements.txt
+      - name: Verify conversions using generated documents and images
+        run: npm --prefix backend run test:tools
+      - name: Install frontend and Chromium
+        run: |
+          npm ci --prefix frontend --no-audit --no-fund
+          python -m pip install -r backend/tests/browser-requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Check guest uploads, downloads and deletion in Chromium
+        run: npm --prefix frontend run test:browser

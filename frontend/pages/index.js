@@ -266,7 +266,7 @@ export default function HomePage() {
   ]
   const secItems = [
     { Icon: Shield, tone: "green", title: sections.sec1t, desc: sections.sec1d },
-    { Icon: Clock, tone: "blue", title: sections.sec2t, desc: sections.sec2d },
+    { Icon: Clock, tone: "blue", title: t("limits.privacy.inline"), desc: sections.sec2d },
     { Icon: Lock, tone: "ink", title: sections.sec3t, desc: sections.sec3d },
     { Icon: Users, tone: "violet", title: sections.sec4t, desc: sections.sec4d },
   ]

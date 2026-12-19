@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef } from "react"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -22,9 +23,8 @@ import {
   Lock,
   FileCheck,
   Layers,
-  Timer,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -46,7 +46,6 @@ export default function DownloadMergePDF() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -73,21 +72,6 @@ export default function DownloadMergePDF() {
       routerRef.current.push("/merge-pdf")
     }
   }, [file]) // ✅ Only re-run if 'file' query param changes, not on every router render
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!file) return
@@ -175,8 +159,11 @@ export default function DownloadMergePDF() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPDFs")
     sessionStorage.removeItem("mergeResult")
     router.push("/merge-pdf")
@@ -303,10 +290,6 @@ export default function DownloadMergePDF() {
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('mergePdf.download.encrypted')}</span>
               </div>
@@ -418,11 +401,11 @@ export default function DownloadMergePDF() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -431,6 +414,7 @@ export default function DownloadMergePDF() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={mergeResult} onDeleted={clearResult} />
                   <ContinueWith current="merge-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"merged.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -462,7 +446,7 @@ export default function DownloadMergePDF() {
                     <Shield className="w-5 h-5 text-white" />
                   </div>
                   <h3 className=" font-semibold text-[#14130F] mb-1">{t('mergePdf.download.securePrivate')}</h3>
-                  <p className=" text-sm text-slate-600">{t('mergePdf.download.secureDesc')}</p>
+                  <p className=" text-sm text-slate-600">{t('limits.privacy.inline')}</p>
                 </div>
 
                 <div className="glass-card p-5 rounded-xl border border-slate-200/60">

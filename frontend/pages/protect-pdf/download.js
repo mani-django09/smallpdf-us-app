@@ -12,7 +12,7 @@ import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
-import { Download, CheckCircle, Lock, RefreshCw, KeyRound, Printer, Trash2 } from "lucide-react"
+import { Download, CheckCircle, Lock, RefreshCw, KeyRound, Printer, RotateCcw } from "lucide-react"
 import { printBlob, printFile } from "../../lib/fileActions"
 
 export default function ProtectDownload() {
@@ -64,8 +64,11 @@ export default function ProtectDownload() {
     finally { setPrinting(false) }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("protectResult")
     router.push("/protect-pdf")
   }
@@ -120,7 +123,7 @@ export default function ProtectDownload() {
 
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
-              <PrivacyNotice className="mt-4" />
+              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
 
               {/* Upgrade upsell — free users only */}
               <UpgradeUpsell className="mt-4" />
@@ -140,9 +143,9 @@ export default function ProtectDownload() {
                   className="py-2 px-4 rounded-xl text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center text-slate-700 disabled:opacity-60">
                   {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                 </button>}
-                <button onClick={handleDelete} title={t("fileActions.delete")}
+                <button onClick={handleReset} title={t("fileActions.delete")}
                   className="py-2 px-4 rounded-xl text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center text-[#D6293E]">
-                  <Trash2 className="w-4 h-4" />
+                  <RotateCcw className="w-4 h-4" />
                 </button>
               </div>
             </div>

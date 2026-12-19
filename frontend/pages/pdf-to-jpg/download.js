@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -13,13 +14,12 @@ import {
   ImageIcon,
   ArrowLeft,
   Shield,
-  Clock,
   FileImage,
   Share2,
   RefreshCw,
   AlertCircle,
   Printer,
-  Trash2,
+  RotateCcw,
   Zap,
   ArrowRight,
 } from "lucide-react"
@@ -145,8 +145,11 @@ export default function DownloadJPG() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("jpgConversionResult")
     sessionStorage.removeItem("uploadedPDFFile")
     router.push("/pdf-to-jpg")
@@ -383,11 +386,6 @@ export default function DownloadJPG() {
                   <Shield className="w-4 h-4 text-[#0F8F4F]" />
                   <span>{t('pdfToJpg.secureDownload')}</span>
                 </div>
-                <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#14130F]" />
-                  <span>{t('pdfToJpg.autoDelete')}</span>
-                </div>
               </div>
             </div>
           </div>
@@ -408,13 +406,14 @@ export default function DownloadJPG() {
               <span>{t("fileActions.print")}</span>
             </button>}
             <button
-              onClick={handleDelete}
+              onClick={handleReset}
               title={t("fileActions.delete")}
               className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
             >
-              <Trash2 className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4" />
             </button>
           </div>
+          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
           <ContinueWith current="pdf-to-jpg" blob={downloadedBlob} getUrl={() => result?.downloadUrl} fileName={"page.jpg"} />
 
           {/* Convert Another */}

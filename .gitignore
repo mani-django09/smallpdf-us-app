@@ -51,3 +51,4 @@ __pycache__/
 backend/data/
 
 frontend/.sitemap-lastmod.json
+frontend/.next-browser/

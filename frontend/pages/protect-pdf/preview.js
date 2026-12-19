@@ -87,7 +87,8 @@ export default function ProtectPreview() {
 
       setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
-      sessionStorage.setItem("protectResult", JSON.stringify({ downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: pageCount }))
+      sessionStorage.setItem("protectResult", JSON.stringify({
+          guestDeleteToken: data.guestDeleteToken, downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: pageCount }))
       setTimeout(() => goToDownload(router, "/protect-pdf/download"), 400)
     } catch (e) {
       setError(e.message || t("protectPdf.errorGeneric"))

@@ -1,0 +1,11 @@
+# Test file generation, independent output readers, and Python converters.
+requests
+PyMuPDF
+Pillow
+pillow-heif
+reportlab
+python-docx
+openpyxl
+pdfplumber
+pdf2docx
+pikepdf

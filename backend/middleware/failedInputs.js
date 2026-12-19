@@ -18,7 +18,8 @@ const crypto = require('crypto')
 
 const DIR = path.join(__dirname, '..', 'failed-inputs')
 const PENDING = path.join(DIR, '.pending')
-const MAX_AGE_MS = 24 * 60 * 60 * 1000
+// Leave room for the five-minute cleanup cycle.
+const MAX_AGE_MS = (24 * 60 - 5) * 60 * 1000
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024
 // Not conversion failures: auth, too large, rate/daily limits.
 const IGNORED_STATUS = new Set([401, 403, 413, 429])
@@ -154,7 +155,7 @@ function sweepFailedInputs() {
     if (fs.existsSync(PENDING)) {
       for (const f of fs.readdirSync(PENDING)) {
         const p = path.join(PENDING, f)
-        try { if (now - fs.statSync(p).mtimeMs > 60 * 60 * 1000) fs.unlinkSync(p) } catch (_) {}
+        try { if (now - fs.statSync(p).mtimeMs >= 55 * 60 * 1000) fs.unlinkSync(p) } catch (_) {}
       }
     }
     const entries = []
@@ -163,7 +164,7 @@ function sweepFailedInputs() {
       const p = path.join(DIR, e)
       try {
         const st = fs.statSync(p)
-        if (now - st.mtimeMs > MAX_AGE_MS) { fs.rmSync(p, { recursive: true, force: true }); removed++ }
+        if (now - st.mtimeMs >= MAX_AGE_MS) { fs.rmSync(p, { recursive: true, force: true }); removed++ }
         else entries.push({ p, mtime: st.mtimeMs, size: st.isDirectory() ? dirSize(p) : st.size })
       } catch (_) {}
     }

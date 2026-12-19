@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -23,9 +24,8 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -43,7 +43,6 @@ export default function DownloadJpgToPdf() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -71,21 +70,6 @@ export default function DownloadJpgToPdf() {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
   if (!convertResult?.jobId) return
@@ -178,8 +162,11 @@ export default function DownloadJpgToPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("jpgConvertResult")
     sessionStorage.removeItem("uploadedJpgFiles")
     router.push("/jpg-to-pdf")
@@ -296,10 +283,6 @@ export default function DownloadJpgToPdf() {
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("jpgToPdf.download.secure")}</span>
               </div>
@@ -406,11 +389,11 @@ export default function DownloadJpgToPdf() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -420,6 +403,7 @@ export default function DownloadJpgToPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="jpg-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-jpg-pdf/${convertResult?.jobId}`} fileName={"images.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -433,7 +417,7 @@ export default function DownloadJpgToPdf() {
                 {[
                   { icon: Sparkles, title: t("jpgToPdf.download.feat1Title"), desc: t("jpgToPdf.download.feat1Desc"), color: "bg-[#14130F]" },
                   { icon: Zap, title: t("jpgToPdf.download.feat2Title"), desc: t("jpgToPdf.download.feat2Desc"), color: "bg-amber-500" },
-                  { icon: Shield, title: t("jpgToPdf.download.feat3Title"), desc: t("jpgToPdf.download.feat3Desc"), color: "bg-slate-600" },
+                  { icon: Shield, title: t("jpgToPdf.download.feat3Title"), desc: t('limits.privacy.inline'), color: "bg-slate-600" },
                   { icon: FileText, title: t("jpgToPdf.download.feat4Title"), desc: t("jpgToPdf.download.feat4Desc"), color: "bg-[#14130F]" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">

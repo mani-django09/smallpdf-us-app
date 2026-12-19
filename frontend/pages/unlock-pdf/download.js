@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -16,7 +17,7 @@ import {
   ChevronRight,
   RefreshCw,
   Printer,
-  Trash2,
+  RotateCcw,
   Zap,
   ArrowRight,
 } from "lucide-react"
@@ -157,8 +158,11 @@ export default function DownloadUnlockPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("unlockPdfResult")
     router.push("/unlock-pdf")
   }
@@ -333,7 +337,7 @@ export default function DownloadUnlockPdf() {
                 <p className="text-sm text-slate-600">
                   {fileCount > 1
                     ? t("unlockPdf.downloadHintMultiple")
-                    : t("unlockPdf.downloadHintSingle")}
+                    : t('limits.privacy.inline')}
                 </p>
               </div>
             </div>
@@ -375,7 +379,7 @@ export default function DownloadUnlockPdf() {
                 </div>
                 <div>
                   <h3 className="font-bold text-[#14130F] mb-1">{t("unlockPdf.downloadFeature3Title")}</h3>
-                  <p className="text-sm text-slate-600">{t("unlockPdf.downloadFeature3Desc")}</p>
+                  <p className="text-sm text-slate-600">{t('limits.privacy.inline')}</p>
                 </div>
               </div>
             </div>
@@ -402,12 +406,12 @@ export default function DownloadUnlockPdf() {
             </button>
 
             <button
-              onClick={handleDelete}
+              onClick={handleReset}
               title={t("fileActions.delete")}
               className="flex-1 flex items-center justify-center gap-2 bg-[#FFDCDC] text-[#D6293E] border-2 border-[#D6293E]/30 px-6 py-3 rounded-xl font-bold hover:bg-[#FFDCDC] transition-all shadow-md hover:shadow-lg"
             >
-              <Trash2 className="w-5 h-5" />
-              <span>Delete</span>
+              <RotateCcw className="w-5 h-5" />
+              <span>{t("fileActions.delete")}</span>
             </button>
 
             <button
@@ -418,6 +422,7 @@ export default function DownloadUnlockPdf() {
               <span>{t("unlockPdf.downloadBackHomeBtn")}</span>
             </button>
           </div>
+          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
           <ContinueWith current="unlock-pdf" blob={downloadedBlob} getUrl={() => result?.fileCount === 1 ? result?.downloadUrl : `/api/download-unlocked/${result?.jobId}`} fileName={"unlocked.pdf"} />
 
           {/* Mid-content Ad */}

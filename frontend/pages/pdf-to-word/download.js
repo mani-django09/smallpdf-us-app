@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef } from "react"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import UpgradeUpsell from "@/components/UpgradeUpsell"
@@ -17,14 +18,13 @@ import {
   ChevronRight,
   ArrowRight,
   Lock,
-  Timer,
   FileCheck,
   Edit3,
   Layers,
   FilePlus,
   FileOutput,
   Printer,
-  Trash2,
+  RotateCcw,
   Zap,
 } from "lucide-react"
 import Link from "next/link"
@@ -34,7 +34,6 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
-
 
 // Get API URL from environment or default to relative path
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ""
@@ -53,9 +52,6 @@ export default function DownloadPdfToWord() {
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
-  // FIX #7: mounted guards the countdown display to prevent Next.js hydration mismatch.
-  // The server renders "60:00" and the client starts the real timer only after mount.
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -75,21 +71,6 @@ export default function DownloadPdfToWord() {
       routerRef.current.push("/pdf-to-word")
     }
   }, [jobId])
-
-  useEffect(() => {
-    if (!mounted) return
-    if (countdown <= 0) return
-    const timer = setInterval(() => {
-      setCountdown((prev) => prev - 1)
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [mounted, countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!jobId) return
@@ -196,8 +177,11 @@ export default function DownloadPdfToWord() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPdfFiles")
     sessionStorage.removeItem("pdfWordConvertResult")
     router.push("/pdf-to-word")
@@ -250,7 +234,6 @@ export default function DownloadPdfToWord() {
         .animate-bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
       `}</style>
 
-
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
@@ -302,13 +285,6 @@ export default function DownloadPdfToWord() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                {/* FIX #7: Use mounted to guard the live countdown — prevents hydration mismatch */}
-                <span>
-                  {t("pdfToWordDownload.expiresIn")} {mounted ? formatTime(countdown) : "60:00"}
-                </span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t("pdfToWordDownload.encrypted")}</span>
@@ -426,11 +402,11 @@ export default function DownloadPdfToWord() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -441,6 +417,7 @@ export default function DownloadPdfToWord() {
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <UpgradeUpsell className="mt-4" />
 
                   <EmailCapture className="mt-3" />

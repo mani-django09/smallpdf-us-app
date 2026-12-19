@@ -176,7 +176,7 @@ async function forward(job) {
   if (res.destroyed) { response.resume(); return }
   res.status(response.statusCode)
   for (const [key, value] of Object.entries(response.headers)) {
-    if (/^(content-type|content-disposition|content-length|access-control-expose-headers|x-(target-|image-|original-|compressed-|min-))/.test(key)) {
+    if (/^(cache-control|content-type|content-disposition|content-length|access-control-expose-headers|x-(target-|image-|original-|compressed-|min-))/.test(key)) {
       res.set(key, value)
     }
   }

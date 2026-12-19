@@ -564,6 +564,7 @@ function buildCompressImageTargetKbSubRewrites(slugsMap) {
 // DE now uses the generic buildLocaleRewrites/buildLocaleRedirects (see rewrites/redirects below)
 
 const nextConfig = {
+  distDir: process.env.BROWSER_TEST === '1' ? '.next-browser' : '.next',
   reactStrictMode: true,
   trailingSlash: true,
 

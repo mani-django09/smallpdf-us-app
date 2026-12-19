@@ -49,9 +49,13 @@
     "label": "Publicidad"
   },
   "fileActions": {
+    "deleteNow": "Eliminar ahora",
+    "deleteServerConfirm": "¿Eliminar definitivamente del servidor todos los resultados de esta conversión? Las descargas en tu dispositivo se conservarán.",
+    "deletedServer": "Resultados eliminados del servidor.",
+    "deleteServerError": "No se pudo confirmar el borrado. Inténtalo de nuevo.",
     "print": "Imprimir",
-    "delete": "Eliminar",
-    "deleteConfirm": "¿Eliminar este archivo y empezar de nuevo?"
+    "delete": "Empezar de nuevo",
+    "deleteConfirm": "¿Quitar el resultado de esta pestaña? Las copias del servidor se borrarán según la política de conservación."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Más herramientas gratuitas",
-    "description": "27 herramientas de PDF e imagen. Empieza gratis, con archivos que se eliminan automáticamente en 1 hora.",
+    "description": "27 herramientas de PDF e imagen. Empieza gratis.",
     "pdfTools": "Herramientas PDF",
     "convert": "Convertir",
     "company": "Empresa",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Herramientas PDF gratis: unir, dividir | SmallPDF.us",
-      "description": "27 herramientas gratuitas online para PDF e imágenes. Unir, dividir, comprimir, convertir, editar y desbloquear PDF en segundos. Archivos cifrados y borrados tras 1 hora.",
+      "description": "27 herramientas gratuitas online para PDF e imágenes. Unir, dividir, comprimir, convertir, editar y desbloquear PDF en segundos.",
       "keywords": "herramientas pdf gratis, comprimir pdf, convertir pdf, combinar pdf, dividir pdf, pdf a word, pdf a jpg, pdf en línea gratis"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Tipo de archivo",
     "fileSize": "Tamaño del archivo",
     "securityNotice": "Aviso de seguridad",
-    "securityText": "Este archivo se eliminará automáticamente de nuestros servidores en 1 hora.",
+    "securityText": "Borrado automático",
     "errorHeading": "Error de descarga",
     "errorMessage": "El archivo no se encontró o ha expirado.",
     "backHome": "Volver al inicio",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Tus archivos se envían por HTTPS y se eliminan de nuestros servidores en menos de 1 hora. Nunca se venden ni se usan para publicidad.",
-      "inline": "Eliminados en menos de 1 hora"
+      "banner": "Los archivos normales se borran en una hora. Si falla la conversión, el original puede guardarse hasta 24 horas para diagnóstico.",
+      "saved": "Los resultados en Mis archivos se guardan hasta {duration}.",
+      "inline": "Borrado automático"
     }
   },
   "phoneUpload": {

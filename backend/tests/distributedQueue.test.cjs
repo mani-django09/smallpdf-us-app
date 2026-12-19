@@ -28,12 +28,7 @@ test('Redis, two workers, web merge, API binary, outage and recovery', {
     RAPIDAPI_PROXY_SECRET: secret, JWT_SECRET: randomUUID(),
     ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: randomUUID(),
   }
-  for (const folder of ['.', 'middleware', 'api', 'admin', 'payments', 'auth']) {
-    fs.mkdirSync(path.join(dir, folder), { recursive: true })
-    for (const file of fs.readdirSync(path.join(root, folder))) {
-      if (file.endsWith('.js')) fs.copyFileSync(path.join(root, folder, file), path.join(dir, folder, file))
-    }
-  }
+  require('./fixtures/copyBackend.cjs')(root, dir)
   function launch(bin, args, extra) {
     const child = spawn(bin, args, { cwd: dir, env: { ...env, ...extra } })
     children.push(child)

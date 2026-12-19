@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useCallback } from "react"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
@@ -19,12 +20,11 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   FileText,
   Layers,
   Edit3,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -33,7 +33,6 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
-
 
 export default function DownloadPdfToPpt() {
   const router = useLocalizedRouter()
@@ -44,7 +43,6 @@ export default function DownloadPdfToPpt() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -76,21 +74,6 @@ export default function DownloadPdfToPpt() {
       redirectToUpload()
     }
   }, [jobId, redirectToUpload])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!convertResult?.jobId) return
@@ -192,8 +175,11 @@ export default function DownloadPdfToPpt() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPdfFilesForPpt")
     sessionStorage.removeItem("pdfToPptConvertResult")
     router.push("/pdf-to-ppt")
@@ -239,7 +225,6 @@ export default function DownloadPdfToPpt() {
         .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
-
 
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
@@ -288,10 +273,6 @@ export default function DownloadPdfToPpt() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('pdfToPpt.badgeSecure')}</span>
@@ -441,11 +422,11 @@ export default function DownloadPdfToPpt() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -455,6 +436,7 @@ export default function DownloadPdfToPpt() {
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <UpgradeUpsell className="mt-4" />
 
                   <EmailCapture className="mt-3" />
@@ -466,7 +448,7 @@ export default function DownloadPdfToPpt() {
                 {[
                   { icon: Edit3, title: t('pdfToPpt.dlFeature1Title'), desc: t('pdfToPpt.dlFeature1Desc'), color: "bg-[#14130F]" },
                   { icon: Layers, title: t('pdfToPpt.dlFeature2Title'), desc: t('pdfToPpt.dlFeature2Desc'), color: "bg-[#14130F]" },
-                  { icon: Shield, title: t('pdfToPpt.dlFeature3Title'), desc: t('pdfToPpt.dlFeature3Desc'), color: "bg-slate-600" },
+                  { icon: Shield, title: t('pdfToPpt.dlFeature3Title'), desc: t('limits.privacy.inline'), color: "bg-slate-600" },
                   { icon: Zap, title: t('pdfToPpt.dlFeature4Title'), desc: t('pdfToPpt.dlFeature4Desc'), color: "bg-amber-500" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-xl border border-[#14130F]/15">

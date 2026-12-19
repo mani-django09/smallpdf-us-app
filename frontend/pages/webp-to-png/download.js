@@ -10,6 +10,7 @@
  * 3. Minor: share title/text uses t() for i18n consistency.
  */
 
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -32,9 +33,8 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -43,7 +43,6 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
-
 
 // ── Module-level API URL helper (no more duplicate inline definitions) ─────
 function getApiUrl() {
@@ -67,7 +66,6 @@ export default function DownloadWebpToPng() {
 
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -95,18 +93,6 @@ export default function DownloadWebpToPng() {
       routerRef.current.push("/webp-to-png")
     }
   }, [jobId]) // ✅ Only re-run if jobId query param changes
-
-  useEffect(() => {
-    if (countdown <= 0) return
-    const timer = setInterval(() => setCountdown((prev) => prev - 1), 1000)
-    return () => clearInterval(timer)
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   // ✅ FIX: fileCount is now derived inside the handler where convertResult is
   // guaranteed to be in scope, instead of being referenced before it's defined.
@@ -204,8 +190,11 @@ export default function DownloadWebpToPng() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedWebpFiles")
     sessionStorage.removeItem("webpConvertResult")
     router.push("/webp-to-png")
@@ -245,7 +234,6 @@ export default function DownloadWebpToPng() {
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body    { font-family: 'DM Sans', sans-serif; }
       `}</style>
-
 
       {/* Header Ad */}
       <div className="bg-white px-4 pt-6">
@@ -351,11 +339,11 @@ export default function DownloadWebpToPng() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -365,6 +353,7 @@ export default function DownloadWebpToPng() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="webp-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${convertResult?.jobId}`} fileName={"image.png"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -443,7 +432,6 @@ export default function DownloadWebpToPng() {
               <div className="bg-white rounded-2xl border border-[#14130F]/15 p-3">
                 <PromoBanner slot={1} />
               </div>
-
 
             </div>
 

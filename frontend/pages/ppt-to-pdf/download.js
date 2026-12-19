@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef } from "react"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -20,12 +21,11 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   Presentation,
   Layers,
   Image,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -34,7 +34,6 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
-
 
 export default function DownloadPptToPdf() {
   const router = useLocalizedRouter()
@@ -45,7 +44,6 @@ export default function DownloadPptToPdf() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -76,21 +74,6 @@ export default function DownloadPptToPdf() {
       routerRef.current.push("/ppt-to-pdf")
     }
   }, [jobId]) // Only re-run if jobId query param changes
-
-  useEffect(() => {
-    if (!mounted) return
-    if (countdown <= 0) return
-    const timer = setInterval(() => {
-      setCountdown((prev) => prev - 1)
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [mounted, countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!convertResult?.jobId) return
@@ -201,8 +184,11 @@ export default function DownloadPptToPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPptFiles")
     sessionStorage.removeItem("pptConvertResult")
     router.push("/ppt-to-pdf")
@@ -247,7 +233,6 @@ export default function DownloadPptToPdf() {
         .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
-
 
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
@@ -296,10 +281,6 @@ export default function DownloadPptToPdf() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('pptToPdf.badgeSecure')}</span>
@@ -434,11 +415,11 @@ export default function DownloadPptToPdf() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -447,6 +428,7 @@ export default function DownloadPptToPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="ppt-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-ppt-pdf/${convertResult?.jobId}`} fileName={"converted.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

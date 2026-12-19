@@ -81,7 +81,6 @@ export default function SplitPdf() {
       }
       
       const result = await response.json()
-      if (process.env.NODE_ENV === "development") console.log("PDF analysis result:", result)
 
       setLoadingPages(false)
       return result
@@ -120,6 +119,7 @@ export default function SplitPdf() {
           size: newFile.size,
           pageCount: analysis.pageCount,
           jobId: analysis.jobId,
+          thumbnailToken: analysis.guestDeleteToken,
         })
         
         const pageObjects = analysis.thumbnails && analysis.thumbnails.length > 0
@@ -209,6 +209,7 @@ export default function SplitPdf() {
       // for the 100 MB files paid plans allow.
       splitPdfStore.fileData = {
         id: file.id,
+        thumbnailToken: file.thumbnailToken,
         name: file.name,
         size: file.size,
         type: file.file.type,

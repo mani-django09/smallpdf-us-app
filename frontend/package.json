@@ -7,6 +7,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
+    "test:browser": "python -X utf8 ../backend/tests/browser.py",
     "build": "next build",
     "postbuild": "node gen-sitemap.js",
     "start": "next start",

@@ -49,9 +49,13 @@
     "label": "Reklam"
   },
   "fileActions": {
+    "deleteNow": "Şimdi sil",
+    "deleteServerConfirm": "Bu dönüştürmenin tüm sonuçları sunucudan kalıcı olarak silinsin mi? İndirilen kopyalar cihazınızda kalır.",
+    "deletedServer": "Sonuçlar sunucudan silindi.",
+    "deleteServerError": "Silme doğrulanamadı. Tekrar deneyin.",
     "print": "Yazdır",
-    "delete": "Sil",
-    "deleteConfirm": "Bu dosya silinsin ve baştan başlansın mı?"
+    "delete": "Yeniden başla",
+    "deleteConfirm": "Sonuç bu sekmeden kaldırılsın mı? Sunucu kopyaları saklama süresine göre silinir."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Daha Fazla Ücretsiz Araç",
-    "description": "27 PDF ve görsel aracı. Ücretsiz başlayın, dosyalar 1 saat içinde otomatik silinir.",
+    "description": "27 PDF ve görsel aracı. Ücretsiz başlayın.",
     "pdfTools": "PDF Araçları",
     "convert": "Dönüştür",
     "company": "Şirket",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Ücretsiz PDF Araçları: Birleştir, Böl | SmallPDF.us",
-      "description": "PDF ve görseller için 27 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın. Dosyalar şifrelenir, 1 saat sonra silinir.",
+      "description": "PDF ve görseller için 27 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın.",
       "keywords": "ücretsiz pdf araçları, pdf dönüştürücü, pdf sıkıştır, pdf birleştir, pdf'den word'e, word'den pdf'e, pdf böl, online pdf düzenleyici"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Dosya Türü",
     "fileSize": "Dosya Boyutu",
     "securityNotice": "Güvenlik Bildirimi",
-    "securityText": "Gizliliğiniz ve güvenliğiniz için bu dosya 1 saat içinde sunucularımızdan otomatik olarak silinecek.",
+    "securityText": "Otomatik silme",
     "errorHeading": "İndirme Hatası",
     "errorMessage": "İndirmeye çalıştığınız dosya bulunamadı ya da süresi doldu.",
     "backHome": "Ana Sayfaya Dön",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Dosyalarınız HTTPS üzerinden gönderilir ve 1 saat içinde sunucularımızdan silinir. Asla satılmaz ya da reklam için kullanılmaz.",
-      "inline": "1 saat içinde silinir"
+      "banner": "Normal dosyalar 1 saat içinde silinir. Dönüştürme başarısız olursa asıl dosya inceleme için 24 saate kadar saklanabilir.",
+      "saved": "Dosyalarım bölümündeki sonuçlar en fazla {duration} saklanır.",
+      "inline": "Otomatik silme"
     }
   },
   "phoneUpload": {

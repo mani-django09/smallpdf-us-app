@@ -36,6 +36,93 @@ Run `npm run check:locales` from `frontend/` to check all translations against E
 
 Edit homepage copy in `frontend/messages/<locale>/homepage.json`, including the upload area and FAQs. Keep shared labels in `common.json`. Register page-specific namespaces in `frontend/lib/i18nLoader.js` and load them in the page's `getStaticProps`. Run `node frontend/scripts/check-locale.js hi` to compare Hindi keys, placeholders and HTML tags with English. Replace `hi` with the locale you edited.
 
+## Backend layout
+
+Start the API with `npm start` from `backend/`. The API and workers use the same
+working directory because several converters use relative upload paths.
+
+| Location | Responsibility |
+|---|---|
+| [server.js](backend/server.js) | Express setup, authentication, queue wiring, maintenance and process startup |
+| [routes/index.js](backend/routes/index.js) | Registers tool handlers in order for both the API and workers |
+| [routes/](backend/routes/) | Tool, download, admin, blog, health and contact endpoints |
+| [services/](backend/services/) | Shared file, PDF, image, OCR, Office and child process helpers |
+| [middleware/fileValidation.js](backend/middleware/fileValidation.js) | Upload validation before conversion |
+| [pdf_to_excel_converter.py](backend/pdf_to_excel_converter.py) | PDF table extraction and the scanned-document fallback using OCR word data |
+
+For a new web conversion, follow [mergePdf.js](backend/routes/mergePdf.js).
+Use `conversionPost` so queueing and guest deletion apply, and register the
+module in `routes/index.js`. Keep the conversion handler last. The distributed
+queue runs the preceding middleware in the API process and the handler in the
+worker. Check [guestDelete.js](backend/guestDelete.js) when adding a new output
+layout, including any archives and metadata created at download time.
+
+Run `node --test backend/tests/serverRoutes.test.cjs backend/tests/guestDelete.test.js backend/tests/fileRetention.test.js`
+from the repository root. The server test uses an isolated temporary copy,
+generates PDFs, checks the merged page order and verifies guest deletion.
+It also checks My Files ownership, downloads, deletion and expiry timestamps
+for all five plans and a lapsed Pro subscription. The failed-input tests
+run against disposable copies of the diagnostic storage middleware.
+
+The [GitHub Actions workflow](.github/workflows/tests.yml) runs the Node and
+real-file suites on Ubuntu for pushes, pull requests and manual runs. The
+Linux queue test launches its own Redis process on a private Unix socket.
+No production database, Redis credentials or account secrets are needed.
+
+## Playwright browser tests
+
+Install the backend and frontend dependencies and the conversion tools listed
+below. From the repository root, run
+
+```sh
+python -m pip install -r backend/tests/browser-requirements.txt
+python -m playwright install chromium
+npm --prefix frontend run test:browser
+```
+
+To run individual tools, append their page names, for example
+`npm --prefix frontend run test:browser -- merge-pdf rotate-pdf`.
+Set `PW_CHANNEL=chrome` to use an installed Chrome instead of Playwright
+Chromium. Use a single run at a time. The test uses the first available
+localhost port among 3006, 3002, 3001 and 3000 and an isolated Next.js
+build directory. PDF previews use the site's PDF.js scripts from cdnjs.
+
+The [browser suite](backend/tests/browser.py) discovers tool download pages
+and the image compression presets. It starts a disposable backend, generates
+sample documents and opens a fresh guest context per tool. It checks the
+downloaded file, confirms Delete Now and verifies the API response and disk
+cleanup. Add the appropriate sample and interaction for any new tool.
+
+## Testing real files
+
+Use Node 22.20 or later, a Python 3 environment with the `python` command,
+LibreOffice (`soffice`), Ghostscript and qpdf. Install the backend and frontend
+dependencies first. From the repository root, run
+
+```sh
+python -m pip install -r backend/tests/requirements.txt
+npm --prefix backend run test:all
+```
+
+- `npm --prefix backend test` runs the Node tests. The BullMQ integration test
+  requires Linux and Redis as described in [queue operations](backend/deploy/README.md).
+- `npm --prefix backend run test:tools` runs the [real-file suite](backend/tests/real_files.py).
+  A full run compares the successfully exercised routes with the web conversion
+  endpoints in `backend/routes/`. Add a test when registering a new tool.
+- For one case, run `python backend/tests/real_files.py Conversions.test_pdf_to_excel`.
+
+The suite starts a loopback API on a temporary port with an isolated SQLite
+database, uploads and OCR data. It generates sample files locally and uses the
+actual converters. It resets only the temporary guest conversion counter between
+requests. Batch tests check the guest limit and log in to a disposable Pro
+account to verify ZIP output and My Files deletion. Other cases check guest
+deletion after download. The input files and server logs are temporary.
+
+Checks include PDF text and page order, rotation, redaction, password handling,
+OCR search text, image formats and size targets, spreadsheet cells, Word text,
+PowerPoint slide order and multi-page archives. This suite tests the HTTP API.
+Browser rendering and production worker deployment require separate checks.
+
 ## Conversion queue
 
 Production runs BullMQ with a dedicated Redis instance and two independent worker services on the same Linux VPS. See [queue operations](backend/deploy/README.md) for installation, testing and rollback. With `CONVERSION_ENGINE` unset, local development uses the in-process queue without Redis.

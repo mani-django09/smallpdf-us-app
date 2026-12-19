@@ -302,6 +302,7 @@ export default function RedactPreview() {
       setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("redactResult", JSON.stringify({
+          guestDeleteToken: data.guestDeleteToken,
         downloadUrl: absoluteUrl, convertedName: data.convertedName,
         pageCount: data.pageCount || pages.length, redactedPages: data.redactedPages || 0, boxCount: boxes.length,
       }))

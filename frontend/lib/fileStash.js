@@ -45,7 +45,11 @@ export async function stashFiles(jobId, files) {
 export async function loadStash(jobId) {
   try {
     const rec = await run('readonly', (s) => s.get(jobId))
-    if (!rec || Date.now() - rec.at > TTL_MS) return null
+    if (!rec) return null
+    if (Date.now() - rec.at >= TTL_MS) {
+      await sweepStash()
+      return null
+    }
     return rec.rows.map((r) => new File([r.blob], r.name, { type: r.type }))
   } catch (_) { return null }
 }
@@ -56,6 +60,8 @@ export async function clearStash(jobId) {
 
 export async function sweepStash() {
   try {
+    if (typeof indexedDB === 'undefined') return
+    if (indexedDB.databases && !(await indexedDB.databases()).some((d) => d.name === DB)) return
     const db = await open()
     await new Promise((resolve) => {
       const tx = db.transaction(STORE, 'readwrite')
@@ -64,7 +70,7 @@ export async function sweepStash() {
       cur.onsuccess = () => {
         const c = cur.result
         if (!c) return
-        if (Date.now() - c.value.at > TTL_MS) c.delete()
+        if (Date.now() - c.value.at >= TTL_MS) c.delete()
         c.continue()
       }
       tx.oncomplete = () => { db.close(); resolve() }

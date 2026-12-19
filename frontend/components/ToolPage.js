@@ -422,7 +422,7 @@ export default function ToolPage({
                 <div>
                   <p className="font-semibold text-gray-900 text-sm mb-1">100% Secure</p>
                   <p className="text-xs text-gray-600 leading-relaxed">
-                    256-bit SSL encryption. Files auto-deleted after 1 hour.
+                    Standard files are removed within an hour. Saved results and failed conversions have separate retention periods.
                   </p>
                 </div>
               </div>
@@ -481,7 +481,7 @@ export default function ToolPage({
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />
-                <span>Files auto-deleted (free: ~1 hour)</span>
+                <span>Automatic file cleanup</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />

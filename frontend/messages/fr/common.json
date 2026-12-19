@@ -49,9 +49,13 @@
     "label": "Publicité"
   },
   "fileActions": {
+    "deleteNow": "Supprimer maintenant",
+    "deleteServerConfirm": "Supprimer définitivement du serveur tous les résultats de cette conversion ? Les copies téléchargées resteront sur votre appareil.",
+    "deletedServer": "Résultats supprimés du serveur.",
+    "deleteServerError": "Suppression non confirmée. Réessayez.",
     "print": "Imprimer",
-    "delete": "Supprimer",
-    "deleteConfirm": "Supprimer ce fichier et recommencer ?"
+    "delete": "Recommencer",
+    "deleteConfirm": "Effacer le résultat de cet onglet ? Les copies sur le serveur suivront la durée de conservation prévue."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Plus d'outils gratuits",
-    "description": "27 outils PDF et image. Gratuit pour commencer, avec des fichiers supprimés automatiquement après 1 heure.",
+    "description": "27 outils PDF et image. Gratuit pour commencer.",
     "pdfTools": "Outils PDF",
     "convert": "Convertir",
     "company": "Entreprise",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Outils PDF gratuits : fusionner, diviser | SmallPDF.us",
-      "description": "27 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF. Fichiers supprimés après 1 heure.",
+      "description": "27 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF.",
       "keywords": "outils pdf gratuits, compresser pdf, convertir pdf, fusionner pdf, diviser pdf, pdf en word, pdf en jpg, pdf en ligne gratuit"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Type de fichier",
     "fileSize": "Taille du fichier",
     "securityNotice": "Avis de sécurité",
-    "securityText": "Ce fichier sera automatiquement supprimé de nos serveurs dans 1 heure.",
+    "securityText": "Suppression automatique",
     "errorHeading": "Erreur de téléchargement",
     "errorMessage": "Le fichier est introuvable ou a expiré.",
     "backHome": "Retour à l'accueil",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Vos fichiers sont envoyés via HTTPS et supprimés de nos serveurs en moins d'1 heure. Ils ne sont jamais vendus ni utilisés pour la publicité.",
-      "inline": "Supprimés en moins d'1 heure"
+      "banner": "Les fichiers ordinaires sont supprimés sous une heure. En cas d’échec, l’original peut être conservé 24 heures pour diagnostic.",
+      "saved": "Les résultats dans Mes fichiers sont conservés jusqu’à {duration}.",
+      "inline": "Suppression automatique"
     }
   },
   "phoneUpload": {

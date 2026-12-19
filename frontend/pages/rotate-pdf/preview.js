@@ -87,6 +87,7 @@ export default function RotatePreview() {
       setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("rotateResult", JSON.stringify({
+          guestDeleteToken: data.guestDeleteToken,
         downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: data.pageCount || pageCount, angle: rotation,
       }))
       setTimeout(() => goToDownload(router, "/rotate-pdf/download"), 400)

@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -15,11 +16,10 @@ import {
   Shield,
   Zap,
   Sparkles,
-  Timer,
   ChevronRight,
   ArrowRight,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import HeaderAd from "../../components/HeaderAd"
@@ -47,7 +47,6 @@ export default function DownloadHeicToJpg() {
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [downloadError, setDownloadError] = useState("")
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
 
@@ -74,19 +73,6 @@ export default function DownloadHeicToJpg() {
       routerRef.current.push("/heic-to-jpg")
     }
   }, [jobId])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => setCountdown((prev) => prev - 1), 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const fileCount = convertResult?.fileCount || 1
 
@@ -147,8 +133,11 @@ export default function DownloadHeicToJpg() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedHeicFiles")
     sessionStorage.removeItem("heicConvertResult")
     router.push("/heic-to-jpg")
@@ -192,7 +181,6 @@ export default function DownloadHeicToJpg() {
         .animate-fade-up { animation: fade-up 0.5s ease-out forwards; }
       `}</style>
 
-
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
         <div className="max-w-6xl mx-auto">
@@ -220,10 +208,6 @@ export default function DownloadHeicToJpg() {
                   {fileCount} {fileCount === 1 ? t("heicToJpg.downloadImages") : t("heicToJpg.downloadImages")} · JPG
                 </p>
               </div>
-            </div>
-            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
-              <Timer className="w-4 h-4 text-slate-600" />
-              <span className=" text-sm font-semibold text-[#14130F]">{formatTime(countdown)}</span>
             </div>
           </div>
         </div>
@@ -315,11 +299,12 @@ export default function DownloadHeicToJpg() {
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center text-[#14130F] disabled:opacity-60">
                       {printing ? <div className="w-4 h-4 border-2 border-[#14130F] border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>}
-                    <button onClick={handleDelete} title={t("fileActions.delete")}
+                    <button onClick={handleReset} title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center text-[#D6293E]">
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="heic-to-jpg" blob={downloadedBlob} getUrl={() => `/api/download-heic-jpg/${jobId || convertResult?.jobId}`} fileName={"photo.jpg"} />
 
                   {/* ── Upgrade upsell ── */}

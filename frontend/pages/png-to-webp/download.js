@@ -1,4 +1,6 @@
-﻿import { useState, useEffect, useRef } from "react"
+import { getApiUrl } from "../../lib/getApiUrl"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -20,9 +22,8 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -31,7 +32,6 @@ import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileAct
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
-
 
 export default function DownloadPngToWebp() {
   const router = useLocalizedRouter()
@@ -42,7 +42,6 @@ export default function DownloadPngToWebp() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -70,35 +69,11 @@ export default function DownloadPngToWebp() {
     }
   }, [jobId]) // ✅ Only re-run if 'jobId' query param changes, not on every router render
 
-  useEffect(() => {
-    if (!mounted) return
-    if (countdown <= 0) return
-    const timer = setInterval(() => {
-      setCountdown((prev) => prev - 1)
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [mounted, countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
-
   const handleDownload = async () => {
     if (!jobId) return
     setDownloading(true)
 
     try {
-      function getApiUrl() {
-        if (typeof window === 'undefined') return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
-        const { hostname, protocol } = window.location
-        if (hostname === 'localhost' || hostname === '127.0.0.1') {
-          return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
-        }
-        return `${protocol}//${hostname}`
-      }
-
       const API_URL = getApiUrl()
       const downloadUrl = `${API_URL}/api/download-webp-converted/${jobId}`
       const response = await fetch(downloadUrl)
@@ -188,8 +163,11 @@ export default function DownloadPngToWebp() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPngFiles")
     sessionStorage.removeItem("pngConvertResult")
     router.push("/png-to-webp")
@@ -232,7 +210,6 @@ export default function DownloadPngToWebp() {
         .animate-fade-up-delay-2 { animation: fade-up 0.5s ease-out 0.2s forwards; opacity: 0; }
         .btn-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
       `}</style>
-
 
       {/* Header Ad */}
       <div className="bg-[#F7F5F0] px-4 pt-6">
@@ -281,10 +258,6 @@ export default function DownloadPngToWebp() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('pngToWebp.secure')}</span>
@@ -393,11 +366,11 @@ export default function DownloadPngToWebp() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -406,6 +379,7 @@ export default function DownloadPngToWebp() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="png-to-webp" blob={downloadedBlob} getUrl={() => `/api/download-webp-converted/${convertResult?.jobId}`} fileName={"image.webp"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -424,7 +398,7 @@ export default function DownloadPngToWebp() {
                     color: "bg-[#14130F]",
                   },
                   { icon: Zap, title: t('pngToWebp.fastProcessing'), desc: t('pngToWebp.convertedInSeconds'), color: "bg-amber-500" },
-                  { icon: Shield, title: t('pngToWebp.secureAndPrivate'), desc: t('pngToWebp.autoDeletedInHour'), color: "bg-slate-600" },
+                  { icon: Shield, title: t('pngToWebp.secureAndPrivate'), desc: t('limits.privacy.inline'), color: "bg-slate-600" },
                   { icon: FileImage, title: t('pngToWebp.modernFormat'), desc: t('pngToWebp.browserSupport'), color: "bg-[#14130F]" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-xl border border-slate-200">

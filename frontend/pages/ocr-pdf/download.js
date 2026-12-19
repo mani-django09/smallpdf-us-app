@@ -1,6 +1,7 @@
 // pages/ocr-pdf/download.js
 // Download page for OCR PDF — reads result from sessionStorage
 
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -11,8 +12,8 @@ import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import {
-  Download, CheckCircle2, FileText, ArrowLeft, Shield, Clock,
-  Crown, ArrowRight, RefreshCw, AlertCircle, Printer, Trash2, Zap,
+  Download, CheckCircle2, FileText, ArrowLeft, Shield,
+  Crown, ArrowRight, RefreshCw, AlertCircle, Printer, RotateCcw, Zap,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -116,8 +117,11 @@ export default function OcrPdfDownload() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("ocrPdfResult")
     router.push("/ocr-pdf")
   }
@@ -318,8 +322,6 @@ export default function OcrPdfDownload() {
 
                 <div className="pt-2 flex items-center justify-center gap-4 text-xs text-slate-500">
                   <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-[#0F8F4F]" /> {t("ocrPdf.download.secureDownload")}</span>
-                  <span className="w-1 h-1 bg-slate-300 rounded-full" />
-                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#14130F]" /> {t("ocrPdf.download.autoDeleted")}</span>
                 </div>
 
                 {/* Print + Delete actions */}
@@ -334,13 +336,14 @@ export default function OcrPdfDownload() {
                     <span>Print</span>
                   </button>
                   <button
-                    onClick={handleDelete}
+                    onClick={handleReset}
                     title={t("fileActions.delete")}
                     className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
+                <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
                 <ContinueWith current="ocr-pdf" blob={downloadedBlob} getUrl={() => result?.pdfUrl} fileName={"ocr.pdf"} />
               </div>
             </div>

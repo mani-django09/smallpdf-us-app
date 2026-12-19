@@ -49,9 +49,13 @@
     "label": "Pubblicità"
   },
   "fileActions": {
+    "deleteNow": "Elimina ora",
+    "deleteServerConfirm": "Eliminare definitivamente dal server tutti i risultati di questa conversione? I file scaricati resteranno sul dispositivo.",
+    "deletedServer": "Risultati eliminati dal server.",
+    "deleteServerError": "Eliminazione non confermata. Riprova.",
     "print": "Stampa",
-    "delete": "Elimina",
-    "deleteConfirm": "Eliminare questo file e ricominciare?"
+    "delete": "Ricomincia",
+    "deleteConfirm": "Rimuovere il risultato da questa scheda? Le copie sul server seguono i tempi di conservazione."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Altri strumenti gratuiti",
-    "description": "27 strumenti per PDF e immagini. Gratis per iniziare, con file eliminati automaticamente dopo 1 ora.",
+    "description": "27 strumenti per PDF e immagini. Gratis per iniziare.",
     "pdfTools": "Strumenti PDF",
     "convert": "Converti",
     "company": "Azienda",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Strumenti PDF gratis: unire, dividere | SmallPDF.us",
-      "description": "27 strumenti online gratuiti per PDF e immagini. Unisci, dividi, comprimi, converti, modifica e sblocca PDF in pochi secondi. File cifrati ed eliminati dopo 1 ora.",
+      "description": "27 strumenti online gratuiti per PDF e immagini. Unisci, dividi, comprimi, converti, modifica e sblocca PDF in pochi secondi.",
       "keywords": "strumenti pdf gratuiti, comprimere pdf, convertire pdf, unire pdf, dividere pdf, pdf in word, pdf in jpg, pdf online gratis"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Tipo file",
     "fileSize": "Dimensione file",
     "securityNotice": "Avviso di sicurezza",
-    "securityText": "Questo file verrà eliminato automaticamente dai nostri server tra 1 ora.",
+    "securityText": "Eliminazione automatica",
     "errorHeading": "Errore di download",
     "errorMessage": "Il file non è stato trovato o è scaduto.",
     "backHome": "Torna alla home",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "I tuoi file vengono inviati tramite HTTPS ed eliminati dai nostri server entro 1 ora. Non vengono mai venduti né usati per la pubblicità.",
-      "inline": "Eliminati entro 1 ora"
+      "banner": "I file normali vengono eliminati entro un’ora. In caso di errore, l’originale può essere conservato fino a 24 ore per la diagnosi.",
+      "saved": "I risultati in I miei file restano fino a {duration}.",
+      "inline": "Eliminazione automatica"
     }
   },
   "phoneUpload": {

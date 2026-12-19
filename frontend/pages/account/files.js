@@ -24,7 +24,7 @@ function fmtSize(bytes) {
 
 function fmtCountdown(ms, t) {
   if (ms <= 0) return t('account.files.expired')
-  const mins = Math.floor(ms / 60000)
+  const mins = Math.ceil(ms / 60000)
   if (mins >= 60) return t('account.files.leftHours', { h: Math.floor(mins / 60), m: mins % 60 })
   return t('account.files.leftMinutes', { m: mins })
 }
@@ -112,9 +112,9 @@ export default function MyFilesPage() {
     try {
       setBusyId(file.id)
       const resp = await authFetch(`${getApiUrl()}/api/my-files/${file.id}`, { method: 'DELETE' })
-      if (resp.ok) {
-        setFiles((prev) => prev.filter((f) => f.id !== file.id))
-      }
+      if (!resp.ok) throw new Error('Delete failed')
+      setError('')
+      setFiles((prev) => prev.filter((f) => f.id !== file.id))
     } catch (e) {
       setError(t('account.files.errorDelete'))
     } finally {
@@ -216,7 +216,7 @@ export default function MyFilesPage() {
                   </div>
                   <button
                     onClick={() => handleDownload(file)}
-                    disabled={busyId === file.id}
+                    disabled={busyId === file.id || remaining <= 0}
                     className="p-2 hover:bg-indigo-50 rounded-lg text-indigo-600 disabled:opacity-50"
                     title={t('account.files.download')}
                   >

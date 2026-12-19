@@ -7,240 +7,177 @@ const path = require('path');
 // Database file path
 const DB_PATH = path.join(__dirname, 'database.sqlite');
 
-// Initialize database
-const db = new sqlite3.Database(DB_PATH, (err) => {
-  if (err) {
-    console.error('Error opening database:', err.message);
-  } else {
-    console.log('✓ Connected to SQLite database');
-    // WAL mode lets reads and writes happen concurrently instead of the
-    // default rollback-journal mode, which locks the whole file per write —
-    // every conversion/download logs a row, so this matters under concurrent load.
-    db.run('PRAGMA journal_mode = WAL', (walErr) => {
-      if (walErr) console.error('Error enabling WAL mode:', walErr.message);
-      else console.log('✓ WAL mode enabled');
-    });
-    // NORMAL is the standard pairing with WAL — still safe (no corruption risk
-    // from app/OS crashes, only from an actual power loss), and faster than
-    // the default FULL because it skips an fsync on every transaction commit.
-    db.run('PRAGMA synchronous = NORMAL', (syncErr) => {
-      if (syncErr) console.error('Error setting synchronous mode:', syncErr.message);
-      else console.log('✓ synchronous = NORMAL');
-    });
-    initializeDatabase();
-  }
-});
+const { initUsersTable } = require('./auth/userSchema');
+let db;
+const databaseReady = new Promise((resolve, reject) => {
+  db = new sqlite3.Database(DB_PATH, err => err ? reject(err) : resolve());
+}).then(initializeDatabase);
 
-// Initialize database tables
-function initializeDatabase() {
-  db.serialize(() => {
-    // Blog posts table
-    db.run(`
-      CREATE TABLE IF NOT EXISTS blog_posts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        slug TEXT UNIQUE NOT NULL,
-        excerpt TEXT,
-        content TEXT NOT NULL,
-        featured_image TEXT,
-        author TEXT DEFAULT 'Admin',
-        category TEXT DEFAULT 'General',
-        status TEXT DEFAULT 'published',
-        views INTEGER DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating blog_posts table:', err.message);
-      } else {
-        console.log('✓ Blog posts table ready');
-      }
-    });
+// Await actual SQLite completion, including indexes. Failure must reach the
+// startup caller before any worker, scheduled task or HTTP listener starts.
+async function initializeDatabase() {
+  db.configure('busyTimeout', 5000);
+  await dbRun('PRAGMA journal_mode = WAL');
+  await dbRun('PRAGMA synchronous = NORMAL');
+  await initUsersTable(dbRun, dbAll);
 
-    // Blog tags table
-    db.run(`
-      CREATE TABLE IF NOT EXISTS blog_tags (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT UNIQUE NOT NULL
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating blog_tags table:', err.message);
-      } else {
-        console.log('✓ Blog tags table ready');
-      }
-    });
+  // Blog posts table
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS blog_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      slug TEXT UNIQUE NOT NULL,
+      excerpt TEXT,
+      content TEXT NOT NULL,
+      featured_image TEXT,
+      author TEXT DEFAULT 'Admin',
+      category TEXT DEFAULT 'General',
+      status TEXT DEFAULT 'published',
+      views INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-    // Post-tags junction table
-    db.run(`
-      CREATE TABLE IF NOT EXISTS post_tags (
-        post_id INTEGER,
-        tag_id INTEGER,
-        FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
-        FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE CASCADE,
-        PRIMARY KEY (post_id, tag_id)
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating post_tags table:', err.message);
-      } else {
-        console.log('✓ Post tags junction table ready');
-      }
-    });
+  // Blog tags table
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS blog_tags (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL
+    )
+  `);
 
-    // ENHANCED Activity logs table with detailed tracking
-    db.run(`
-      CREATE TABLE IF NOT EXISTS activity_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        type TEXT NOT NULL,
-        action TEXT NOT NULL,
-        tool TEXT,
-        filename TEXT,
-        file_size INTEGER,
-        conversion_type TEXT,
-        page_count INTEGER,
-        job_id TEXT,
-        
-        -- User tracking
-        ip_address TEXT,
-        user_agent TEXT,
-        browser TEXT,
-        os TEXT,
-        device TEXT,
-        country TEXT,
-        city TEXT,
-        
-        -- Performance metrics
-        processing_time INTEGER,
-        queue_time INTEGER,
-        
-        -- Additional metadata
-        metadata TEXT,
-        error_message TEXT,
-        error_stack TEXT,
-        status TEXT DEFAULT 'success',
-        
-        -- Timestamps
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        completed_at DATETIME
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating activity_logs table:', err.message);
-      } else {
-        console.log('✓ Activity logs table ready');
-      }
-    });
+  // Post-tags junction table
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS post_tags (
+      post_id INTEGER,
+      tag_id INTEGER,
+      FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
+      FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE CASCADE,
+      PRIMARY KEY (post_id, tag_id)
+    )
+  `);
 
-    // IP tracking table for analytics
-    db.run(`
-      CREATE TABLE IF NOT EXISTS ip_analytics (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        ip_address TEXT UNIQUE NOT NULL,
-        country TEXT,
-        city TEXT,
-        first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
-        last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
-        total_requests INTEGER DEFAULT 1,
-        total_conversions INTEGER DEFAULT 0,
-        total_downloads INTEGER DEFAULT 0,
-        blocked BOOLEAN DEFAULT 0
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating ip_analytics table:', err.message);
-      } else {
-        console.log('✓ IP analytics table ready');
-      }
-    });
+  // ENHANCED Activity logs table with detailed tracking
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS activity_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL,
+      action TEXT NOT NULL,
+      tool TEXT,
+      filename TEXT,
+      file_size INTEGER,
+      conversion_type TEXT,
+      page_count INTEGER,
+      job_id TEXT,
 
-    // Subscriptions table — records every gateway subscription (Lemon Squeezy,
-    // Razorpay, PayPal) so subscription history is not lost and cancel/status
-    // lookups work. Required by lemonSqueezyRoutes.js upsertSub().
-    db.run(`
-      CREATE TABLE IF NOT EXISTS subscriptions (
-        id                     INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id                INTEGER NOT NULL,
-        gateway                TEXT NOT NULL,
-        gateway_subscription_id TEXT NOT NULL,
-        plan                   TEXT NOT NULL,
-        status                 TEXT NOT NULL DEFAULT 'active',
-        current_period_end     DATETIME,
-        cancel_at_period_end   INTEGER DEFAULT 0,
-        created_at             DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at             DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating subscriptions table:', err.message);
-      } else {
-        console.log('✓ Subscriptions table ready');
-      }
-    });
-    db.run('CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_subscriptions_gateway_sub ON subscriptions(gateway_subscription_id)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)');
+      -- User tracking
+      ip_address TEXT,
+      user_agent TEXT,
+      browser TEXT,
+      os TEXT,
+      device TEXT,
+      country TEXT,
+      city TEXT,
 
-    // Persistent rate-limit / quota store — survives restarts and is shared across
-    // instances (replaces in-memory Maps). One row per (bucket, identifier).
-    //   bucket      : limiter name, e.g. 'api', 'admin-login', 'ocr-daily'
-    //   ident       : client identifier (usually IP)
-    //   count       : hits in the current window
-    //   expires_at  : epoch ms when the window resets
-    db.run(`
-      CREATE TABLE IF NOT EXISTS rate_limits (
-        bucket TEXT NOT NULL,
-        ident TEXT NOT NULL,
-        count INTEGER NOT NULL DEFAULT 0,
-        expires_at INTEGER NOT NULL,
-        PRIMARY KEY (bucket, ident)
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating rate_limits table:', err.message);
-      } else {
-        console.log('✓ Rate limits table ready');
-      }
-    });
-    db.run('CREATE INDEX IF NOT EXISTS idx_rate_limits_expires ON rate_limits(expires_at)');
+      -- Performance metrics
+      processing_time INTEGER,
+      queue_time INTEGER,
 
-    // Email subscribers — simple opt-in capture (download pages: "notify me about
-    // new tools"). No email service wired up yet; stored here for later export/use.
-    db.run(`
-      CREATE TABLE IF NOT EXISTS email_subscribers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT UNIQUE NOT NULL,
-        source_page TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating email_subscribers table:', err.message);
-      } else {
-        console.log('✓ Email subscribers table ready');
-      }
-    });
-    db.run('CREATE INDEX IF NOT EXISTS idx_email_subscribers_email ON email_subscribers(email)');
+      -- Additional metadata
+      metadata TEXT,
+      error_message TEXT,
+      error_stack TEXT,
+      status TEXT DEFAULT 'success',
 
-    // Create indexes for better performance
-    db.run('CREATE INDEX IF NOT EXISTS idx_blog_posts_slug ON blog_posts(slug)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_blog_posts_status ON blog_posts(status)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_blog_posts_category ON blog_posts(category)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_blog_posts_created ON blog_posts(created_at)');
-    
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_type ON activity_logs(type)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_action ON activity_logs(action)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_tool ON activity_logs(tool)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_status ON activity_logs(status)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs(created_at)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_activity_logs_ip ON activity_logs(ip_address)');
-    
-    db.run('CREATE INDEX IF NOT EXISTS idx_ip_analytics_ip ON ip_analytics(ip_address)');
-    db.run('CREATE INDEX IF NOT EXISTS idx_ip_analytics_last_seen ON ip_analytics(last_seen)');
-    
-    console.log('✓ Database indexes created');
-  });
+      -- Timestamps
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      completed_at DATETIME
+    )
+  `);
+
+  // IP tracking table for analytics
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS ip_analytics (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ip_address TEXT UNIQUE NOT NULL,
+      country TEXT,
+      city TEXT,
+      first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+      last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+      total_requests INTEGER DEFAULT 1,
+      total_conversions INTEGER DEFAULT 0,
+      total_downloads INTEGER DEFAULT 0,
+      blocked BOOLEAN DEFAULT 0
+    )
+  `);
+
+  // Subscriptions table — records every gateway subscription (Lemon Squeezy,
+  // Razorpay, PayPal) so subscription history is not lost and cancel/status
+  // lookups work. Required by lemonSqueezyRoutes.js upsertSub().
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS subscriptions (
+      id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id                INTEGER NOT NULL,
+      gateway                TEXT NOT NULL,
+      gateway_subscription_id TEXT NOT NULL,
+      plan                   TEXT NOT NULL,
+      status                 TEXT NOT NULL DEFAULT 'active',
+      current_period_end     DATETIME,
+      cancel_at_period_end   INTEGER DEFAULT 0,
+      created_at             DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at             DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_subscriptions_gateway_sub ON subscriptions(gateway_subscription_id)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)');
+
+  // Persistent rate-limit / quota store — survives restarts and is shared across
+  // instances (replaces in-memory Maps). One row per (bucket, identifier).
+  //   bucket      : limiter name, e.g. 'api', 'admin-login', 'ocr-daily'
+  //   ident       : client identifier (usually IP)
+  //   count       : hits in the current window
+  //   expires_at  : epoch ms when the window resets
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      bucket TEXT NOT NULL,
+      ident TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0,
+      expires_at INTEGER NOT NULL,
+      PRIMARY KEY (bucket, ident)
+    )
+  `);
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_rate_limits_expires ON rate_limits(expires_at)');
+
+  // Email subscribers — simple opt-in capture (download pages: "notify me about
+  // new tools"). No email service wired up yet; stored here for later export/use.
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS email_subscribers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE NOT NULL,
+      source_page TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_email_subscribers_email ON email_subscribers(email)');
+
+  // Create indexes for better performance
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_blog_posts_slug ON blog_posts(slug)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_blog_posts_status ON blog_posts(status)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_blog_posts_category ON blog_posts(category)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_blog_posts_created ON blog_posts(created_at)');
+
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_type ON activity_logs(type)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_action ON activity_logs(action)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_tool ON activity_logs(tool)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_status ON activity_logs(status)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs(created_at)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_activity_logs_ip ON activity_logs(ip_address)');
+
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_ip_analytics_ip ON ip_analytics(ip_address)');
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_ip_analytics_last_seen ON ip_analytics(last_seen)');
+
 }
 
 // Helper function to run queries with promises
@@ -751,6 +688,7 @@ async function cleanupOldAnalyticsData(retentionDays = 90) {
 
 // Export database and helper functions
 module.exports = {
+  databaseReady,
   db,
   dbRun,
   dbGet,

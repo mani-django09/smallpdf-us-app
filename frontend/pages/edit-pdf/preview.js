@@ -771,6 +771,7 @@ export default function EditPreview() {
       setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("editResult", JSON.stringify({
+          guestDeleteToken: data.guestDeleteToken,
         downloadUrl: absoluteUrl, convertedName: data.convertedName,
         pageCount: data.pageCount || pages.length,
         editedPages: data.editedPages || 0,

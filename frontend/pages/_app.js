@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import { sweepStash } from '../lib/fileStash'
 import { pageview } from '../lib/analytics'
 import { afterInteraction } from '../lib/afterInteraction'
 import { getApiUrl } from '../lib/getApiUrl'
@@ -21,6 +22,19 @@ const isDownloadPage = (pathname) => pathname.endsWith('/download')
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter()
+
+  // IndexedDB survives tab closure. Clean old originals on return, even if
+  // the visitor never starts another compression.
+  useEffect(() => {
+    const clean = () => { if (!document.hidden) sweepStash() }
+    clean()
+    const timer = setInterval(clean, 60_000)
+    document.addEventListener('visibilitychange', clean)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', clean)
+    }
+  }, [])
 
   // ── Google Ad Manager (AdX): load GPT once. The header banner (components/HeaderAd.js) defines
   // its own slot through the googletag.cmd queue; the out-of-page Interstitial + sticky bottom

@@ -1,0 +1,410 @@
+"""Real conversion and download checks against a disposable copy of the backend."""
+import gzip
+import io
+import json
+import mimetypes
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from contextlib import closing
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+import docx
+import fitz
+import openpyxl
+import pillow_heif
+import requests
+from PIL import Image, ImageDraw
+from reportlab.lib import colors
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Table, TableStyle
+
+ROOT = Path(__file__).resolve().parents[1]
+PASSWORD = 'Fixture-927'
+BOX = dict(page=1, canvasWidth=600, canvasHeight=800, x=42, y=45, width=280, height=55)
+DOWNLOAD = {
+    'compress-pdf-batch': 'compressed', 'compress-image': 'compressed',
+    'pdf-to-word': 'word', 'pdf-to-ppt': 'ppt', 'pdf-to-excel': 'excel',
+    'ppt-to-pdf': 'ppt-pdf', 'heic-to-jpg': 'heic-jpg', 'heic-to-png': 'heic-png',
+    'png-to-webp': 'webp-converted', 'jpg-to-pdf': 'jpg-pdf', 'split-pdf': 'split',
+    'webp-to-png': '', 'pdf-to-png': '',
+}
+
+
+def samples(d):
+    for name, labels in [('one', ['ALPHA']), ('two', ['BETA']), ('pages', ['ALPHA', 'BETA'])]:
+        c = canvas.Canvas(str(d / (name + '.pdf')), pagesize=(600, 800))
+        for label in labels:
+            c.setFont('Helvetica', 24)
+            c.drawString(50, 720, label + ' 927')
+            c.drawString(50, 580, 'PUBLIC DOCUMENT')
+            c.showPage()
+        c.save()
+    with fitz.open(d / 'one.pdf') as pdf:
+        pdf.save(d / 'locked.pdf', encryption=fitz.PDF_ENCRYPT_AES_256,
+                 owner_pw=PASSWORD, user_pw=PASSWORD)
+        pix = pdf[0].get_pixmap(matrix=fitz.Matrix(2, 2))
+        pix.save(str(d / 'page.png'))
+    c = canvas.Canvas(str(d / 'scan.pdf'), pagesize=(600, 800))
+    c.drawImage(str(d / 'page.png'), 0, 0, 600, 800)
+    c.save()
+    c = canvas.Canvas(str(d / 'table.pdf'))
+    table = Table([['Item', 'Qty'], ['Books', '7'], ['Pens', '3']], [130, 80], [25] * 3)
+    table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+    table.wrapOn(c, 450, 700)
+    table.drawOn(c, 40, 620)
+    c.save()
+
+    image = Image.effect_noise((960, 640), 30).convert('RGB')
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((100, 100, 350, 350), fill='red')
+    image.save(d / 'photo.png')
+    image.save(d / 'photo.jpg', quality=99)
+    image.save(d / 'photo.webp')
+    pillow_heif.from_pillow(image).save(str(d / 'photo.heic'))
+    c = canvas.Canvas(str(d / 'large.pdf'), pagesize=(600, 800))
+    c.drawImage(str(d / 'photo.png'), 0, 0, 600, 400)
+    c.drawString(40, 600, 'ALPHA 927')
+    c.save()
+    word = docx.Document()
+    word.add_paragraph('ALPHA 927')
+    word.save(d / 'input.docx')
+    book = openpyxl.Workbook()
+    book.active.append(['ALPHA', 927])
+    book.save(d / 'input.xlsx')
+    book.close()
+
+
+def slides(d):
+    # Generate a standalone presentation without network access or extra packages.
+    (d / 'slides.fodp').write_text('''<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+ xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+ office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.presentation">
+ <office:body><office:presentation><draw:page draw:name="Slide1">
+ <draw:frame svg:x="2cm" svg:y="2cm" svg:width="18cm" svg:height="4cm">
+ <draw:text-box><text:p>ALPHA 927</text:p></draw:text-box></draw:frame>
+ </draw:page></office:presentation></office:body></office:document>''', encoding='utf8')
+    subprocess.run([shutil.which('soffice') or 'soffice', '--headless',
+                    '-env:UserInstallation=' + (d / 'fixture-profile').as_uri(),
+                    '--convert-to', 'pptx', '--outdir', str(d), str(d / 'slides.fodp')],
+                   timeout=60, check=True, capture_output=True)
+    with ZipFile(d / 'slides.pptx') as z:
+        if b'ALPHA' not in z.read('ppt/slides/slide1.xml'):
+            raise ValueError('LibreOffice did not create the expected fixture slide')
+
+
+class Conversions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory(prefix='smallpdf-tools-')
+        cls.addClassCleanup(tmp.cleanup)
+        d = cls.d = Path(tmp.name)
+        for sub in ['.', 'middleware', 'routes', 'services', 'api', 'admin', 'auth', 'payments']:
+            (d / sub).mkdir(exist_ok=True)
+            for p in (ROOT / sub).iterdir():
+                if p.suffix in ('.js', '.py') and p.is_file():
+                    shutil.copyfile(p, d / sub / p.name)
+        model = ROOT / 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
+        (d / 'eng.traineddata').write_bytes(gzip.decompress(model.read_bytes()))
+        samples(d)
+        cls.covered = set()
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        cls.base = f'http://127.0.0.1:{port}'
+        cls.http = requests.Session()
+        cls.http.trust_env = False
+        cls.addClassCleanup(cls.http.close)
+        env = {k: os.environ[k] for k in ['PATH', 'SystemRoot', 'WINDIR', 'COMSPEC', 'PATHEXT',
+                                           'USERPROFILE', 'APPDATA', 'LOCALAPPDATA'] if k in os.environ}
+        env.update(PORT=str(port), BIND_HOST='127.0.0.1', ALLOW_LOCALHOST_ORIGINS='1', JWT_SECRET=secrets.token_hex(32),
+                   NODE_PATH=str(ROOT / 'node_modules'), HOME=str(d), TEMP=str(d), TMP=str(d),
+                   PYTHON_BIN=sys.executable, PYTHONUTF8='1')
+        subprocess.run(['node', 'auth/addUsersTables.js'], cwd=d, env=env, check=True,
+                       timeout=20, capture_output=True)
+        password_hash = subprocess.check_output(
+            ['node', '-p', "require('bcryptjs').hashSync('Fixture-927', 4)"],
+            cwd=d, env=env, timeout=20, text=True).strip()
+        with closing(sqlite3.connect(d / 'database.sqlite')) as db:
+            db.execute("INSERT INTO users(name,email,password_hash,email_verified,plan) "
+                       "VALUES('Test','batch@example.invalid',?,1,'pro')", (password_hash,))
+            db.commit()
+        cls.log = d / 'test.log'
+        with cls.log.open('wb') as log:
+            cls.server = subprocess.Popen(['node', 'server.js'], cwd=d, env=env,
+                                          stdout=log, stderr=subprocess.STDOUT)
+        cls.addClassCleanup(cls.stop_server)
+        for _ in range(150):
+            if cls.server.poll() is not None:
+                break
+            try:
+                if cls.http.get(cls.base + '/api/health', timeout=2).json()['status'] == 'ok':
+                    return
+            except requests.ConnectionError:
+                pass
+            time.sleep(.2)
+        raise RuntimeError(cls.tail())
+
+    @classmethod
+    def stop_server(cls):
+        cls.server.terminate()
+        cls.server.wait(timeout=10)
+
+    @classmethod
+    def tail(cls):
+        return cls.log.read_text(encoding='utf8', errors='replace')[-1300:]
+
+    @classmethod
+    def tearDownClass(cls):
+        logs = cls.log.read_text(encoding='utf8', errors='replace')
+        warning = re.search(r'ERR_ERL_\w+|no such (?:table|column): [^\n]+|Skipping temp sweep', logs)
+        if warning:
+            raise AssertionError(warning.group())
+        # A new conversion endpoint must get a successful end-to-end case.
+        if len(sys.argv) == 1:
+            routes = set()
+            for path in (ROOT / 'routes').glob('*.js'):
+                routes.update(re.findall(r"""conversionPost\(\s*["']/api/([\w-]+)""",
+                                         path.read_text(encoding='utf8')))
+            if not routes or routes != cls.covered:
+                raise AssertionError(f'Route coverage mismatch: {routes ^ cls.covered}')
+            print(f'Checked all {len(routes)} web conversion endpoints.')
+
+    def convert(self, tool, names, expected_status=200, **fields):
+        # Each case represents a fresh guest in this temporary test database.
+        with closing(sqlite3.connect(self.d / 'database.sqlite')) as db:
+            db.execute("DELETE FROM rate_limits WHERE bucket='conv-daily'")
+            db.commit()
+        if isinstance(names, str):
+            names = [names]
+        key = 'files' if tool in {
+            'merge-pdf', 'jpg-to-pdf', 'png-to-pdf', 'png-to-webp', 'webp-to-png',
+            'heic-to-jpg', 'heic-to-png', 'compress-image', 'compress-pdf-batch',
+            'unlock-pdf', 'rotate-pdf-batch', 'protect-pdf-batch',
+            'pdf-to-word', 'pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf',
+        } else ('pdf' if tool == 'pdf-to-png' else 'file')
+        files = [(key, (n, (self.d / n).read_bytes(), mimetypes.guess_type(n)[0] or 'application/octet-stream')) for n in names]
+        batch = tool in ('rotate-pdf-batch', 'protect-pdf-batch')
+        endpoint = self.base + '/api/' + tool
+        headers = {}
+        if batch:
+            guest = self.http.post(endpoint, files=files, data=fields, timeout=30)
+            self.assertEqual(guest.status_code, 429)
+            self.assertEqual(guest.json()['error'], 'BATCH_LIMIT_EXCEEDED')
+            headers = self.pro_headers
+        response = self.http.post(endpoint, files=files, data=fields, headers=headers, timeout=240)
+        if expected_status != 200:
+            self.assertEqual(response.status_code, expected_status, response.text[:120])
+            self.assertNotIn('guestDeleteToken', response.json())
+            return response.json()
+        if response.status_code != 200:
+            self.fail(f'{tool} {response.status_code} {response.text[:240]}\n{self.tail()}')
+        data = response.json()
+        if batch:
+            self.assertNotIn('guestDeleteToken', data)
+            self.assertEqual(data['fileCount'], 2)
+        else:
+            self.assertIn('guestDeleteToken', data, tool)
+        self.covered.add(tool)
+        if tool == 'analyze-pdf':
+            return data
+        if tool in DOWNLOAD:
+            suffix = DOWNLOAD[tool]
+            url = '/api/download' + ('-' + suffix if suffix else '') + '/' + data['jobId']
+        else:
+            url = data.get('downloadUrl') or data['pdfUrl']
+        self.assertTrue(url.startswith(('/api/', '/uploads/')))
+        download = self.http.get(self.base + url, timeout=60)
+        self.assertEqual(download.status_code, 200, self.tail())
+        self.assertTrue(download.content)
+        if batch:
+            account = self.base + '/api/my-files'
+            saved = self.http.get(account, headers=headers, timeout=15).json()['files']
+            entry, = [f for f in saved if f['downloadUrl'] == url]
+            removed = self.http.delete(account + '/' + str(entry['id']), headers=headers, timeout=30)
+        else:
+            removed = self.http.delete(self.base + '/api/guest-file',
+                                       json={'token': data['guestDeleteToken']}, timeout=30)
+        self.assertEqual(removed.status_code, 200, self.tail())
+        self.assertEqual(self.http.get(self.base + url, timeout=30).status_code, 404, tool)
+        return download.content
+
+    def pdf(self, data, pages=1, text=None):
+        pdf = fitz.open(stream=data, filetype='pdf')
+        self.addCleanup(pdf.close)
+        self.assertEqual(len(pdf), pages)
+        if text:
+            self.assertIn(text, pdf[0].get_text())
+        return pdf
+
+    def test_invalid_inputs(self):
+        self.convert('merge-pdf', 'one.pdf', expected_status=400)
+        self.convert('unlock-pdf', 'locked.pdf', expected_status=422)
+        bad_angle = self.convert('rotate-pdf', 'one.pdf', angle='45', expected_status=400)
+        self.assertEqual(bad_angle['error'], 'INVALID_ANGLE')
+        bad_size = self.convert('compress-pdf-batch', 'one.pdf', targetSizeKB='1', expected_status=400)
+        self.assertEqual(bad_size['error'], 'INVALID_TARGET_SIZE')
+
+    def test_multi_page_exports(self):
+        for tool, fmt in [('pdf-to-png', 'PNG'), ('pdf-to-jpg', 'JPEG')]:
+            with self.subTest(tool=tool):
+                data = self.convert(tool, 'pages.pdf')
+                with ZipFile(io.BytesIO(data)) as archive:
+                    self.assertEqual(len(archive.namelist()), 2)
+                    for name in archive.namelist():
+                        with Image.open(io.BytesIO(archive.read(name))) as image:
+                            image.load()
+                            self.assertEqual(image.format, fmt)
+
+    def test_merge(self):
+        pdf = self.pdf(self.convert('merge-pdf', ['one.pdf', 'two.pdf']), 2, 'ALPHA')
+        self.assertIn('BETA', pdf[1].get_text())
+
+    def test_split(self):
+        meta = self.convert('analyze-pdf', 'pages.pdf')
+        self.assertEqual(meta['pageCount'], 2)
+        self.assertEqual(len(meta['thumbnails']), 2)
+        thumb = meta['thumbnails'][0]['url']
+        Image.open(io.BytesIO(self.http.get(self.base + thumb, timeout=10).content)).load()
+        data = self.convert('split-pdf', 'pages.pdf', pages='[2]', thumbnailToken=meta['guestDeleteToken'])
+        self.pdf(data, text='BETA')
+        self.assertEqual(self.http.get(self.base + thumb, timeout=10).status_code, 404)
+
+    def test_rotate(self):
+        pdf = self.pdf(self.convert('rotate-pdf', 'pages.pdf', pages='[2]', angle='90'), 2)
+        self.assertEqual([p.rotation for p in pdf], [0, 90])
+
+    def test_edit(self):
+        edit = dict(BOX, text='ADDED', fontSize=22, baselineY=77)
+        self.pdf(self.convert('edit-pdf', 'one.pdf', edits=json.dumps([edit])), text='ADDED')
+
+    def test_redact(self):
+        pdf = self.pdf(self.convert('redact-pdf', 'pages.pdf', boxes=json.dumps([BOX])), 2)
+        self.assertNotIn('ALPHA', pdf[0].get_text())
+        self.assertLess(max(pdf[0].get_pixmap().pixel(75, 70)), 30)
+        self.assertIn('BETA', pdf[1].get_text())
+
+    def check_password(self, data):
+        pdf = self.pdf(data)
+        self.assertTrue(pdf.needs_pass)
+        self.assertFalse(pdf.authenticate('incorrect'))
+        self.assertTrue(pdf.authenticate(PASSWORD))
+
+    def test_protect(self):
+        self.check_password(self.convert('protect-pdf', 'one.pdf', password=PASSWORD))
+
+    def test_unlock(self):
+        data = self.convert('unlock-pdf', 'locked.pdf', passwords=json.dumps({'locked.pdf': PASSWORD}))
+        self.assertFalse(self.pdf(data, text='ALPHA').needs_pass)
+
+    def test_batches(self):
+        login = self.http.post(self.base + '/api/auth/login', timeout=15,
+                               json={'email': 'batch@example.invalid', 'password': PASSWORD})
+        self.assertEqual(login.status_code, 200, login.text[:80] if not login.ok else '')
+        self.pro_headers = {'Authorization': 'Bearer ' + login.json()['token']}
+        for tool in ('rotate-pdf-batch', 'protect-pdf-batch'):
+            with self.subTest(tool=tool):
+                data = self.convert(tool, ['one.pdf', 'two.pdf'], angle='90', password=PASSWORD)
+                with ZipFile(io.BytesIO(data)) as z:
+                    self.assertEqual(len(z.namelist()), 2)
+                    for name in z.namelist():
+                        if tool.startswith('rotate'):
+                            self.assertEqual(self.pdf(z.read(name))[0].rotation, 90)
+                        else:
+                            self.check_password(z.read(name))
+
+    def test_compress_pdf(self):
+        data = self.convert('compress-pdf-batch', 'large.pdf', level='medium')
+        self.assertLess(len(data), (self.d / 'large.pdf').stat().st_size)
+        self.pdf(data, text='ALPHA')
+
+    def test_ocr(self):
+        self.pdf(self.convert('ocr-pdf', 'scan.pdf', language='eng'), text='ALPHA')
+
+    def test_image_presets(self):
+        for kb in (20, 50, 100):
+            with self.subTest(kb=kb):
+                data = self.convert('compress-image', 'photo.jpg', targetSizeKB=str(kb))
+                self.assertLessEqual(len(data), kb * 1024)
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+                    self.assertEqual(image.format, 'JPEG')
+                    self.assertAlmostEqual(image.width / image.height, 1.5, delta=.02)
+
+    def test_pdf_target(self):
+        data = self.convert('compress-pdf-batch', 'large.pdf', targetSizeKB='200')
+        self.assertLessEqual(len(data), 200 * 1024)
+        self.pdf(data, text='ALPHA')
+
+    def test_images(self):
+        for tool, source, fmt in [('png-to-webp', 'png', 'WEBP'), ('webp-to-png', 'webp', 'PNG'),
+                                  ('heic-to-jpg', 'heic', 'JPEG'), ('heic-to-png', 'heic', 'PNG'),
+                                  ('compress-image', 'jpg', 'JPEG')]:
+            with self.subTest(tool=tool):
+                data = self.convert(tool, 'photo.' + source, quality='70')
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+                    self.assertEqual(image.format, fmt)
+                    self.assertEqual(image.size, (960, 640))
+                    self.assertGreater(image.convert('RGB').getpixel((150, 150))[0], 200)
+                if tool == 'compress-image':
+                    self.assertLess(len(data), (self.d / 'photo.jpg').stat().st_size)
+
+    def test_image_to_pdf(self):
+        for ext in ['jpg', 'png']:
+            with self.subTest(ext=ext):
+                pdf = self.pdf(self.convert(ext + '-to-pdf', 'photo.' + ext))
+                self.assertTrue(pdf[0].get_images())
+
+    def test_pdf_to_image(self):
+        for ext, fmt in [('jpg', 'JPEG'), ('png', 'PNG')]:
+            with self.subTest(ext=ext):
+                with Image.open(io.BytesIO(self.convert('pdf-to-' + ext, 'one.pdf'))) as image:
+                    image.load()
+                    self.assertEqual(image.format, fmt)
+                    self.assertAlmostEqual(image.width / image.height, .75, places=2)
+                    self.assertLess(image.convert('L').getextrema()[0], 100)
+
+    def test_word_to_pdf(self):
+        self.pdf(self.convert('word-to-pdf', 'input.docx'), text='ALPHA')
+
+    def test_excel_to_pdf(self):
+        self.pdf(self.convert('excel-to-pdf', 'input.xlsx'), text='ALPHA')
+
+    def test_ppt_to_pdf(self):
+        slides(self.d)
+        self.pdf(self.convert('ppt-to-pdf', 'slides.pptx'), text='ALPHA')
+
+    def test_pdf_to_word(self):
+        document = docx.Document(io.BytesIO(self.convert('pdf-to-word', 'one.pdf')))
+        self.assertIn('ALPHA', ' '.join(p.text for p in document.paragraphs))
+
+    def test_pdf_to_excel(self):
+        book = openpyxl.load_workbook(io.BytesIO(self.convert('pdf-to-excel', 'table.pdf')))
+        self.addCleanup(book.close)
+        self.assertEqual(list(book.active.values), [('Item', 'Qty'), ('Books', 7), ('Pens', 3)])
+
+    def test_pdf_to_ppt(self):
+        with ZipFile(io.BytesIO(self.convert('pdf-to-ppt', 'pages.pdf'))) as z:
+            self.assertIsNone(z.testzip())
+            files = sorted(n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n))
+            self.assertEqual(len(files), 2)
+            for name, label in zip(files, ('ALPHA', 'BETA')):
+                self.assertIn(label, ''.join(ElementTree.fromstring(z.read(name)).itertext()))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

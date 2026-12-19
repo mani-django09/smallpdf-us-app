@@ -49,9 +49,13 @@
     "label": "Anzeige"
   },
   "fileActions": {
+    "deleteNow": "Jetzt löschen",
+    "deleteServerConfirm": "Alle Ergebnisse dieser Konvertierung endgültig vom Server löschen? Lokale Downloads bleiben erhalten.",
+    "deletedServer": "Ergebnisse vom Server gelöscht.",
+    "deleteServerError": "Löschung nicht bestätigt. Bitte erneut versuchen.",
     "print": "Drucken",
-    "delete": "Löschen",
-    "deleteConfirm": "Diese Datei löschen und neu beginnen?"
+    "delete": "Neu starten",
+    "deleteConfirm": "Ergebnis aus diesem Tab entfernen? Serverkopien bleiben bis zur automatischen Löschung."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Weitere kostenlose Tools",
-    "description": "27 PDF- und Bildtools. Der Einstieg ist kostenlos, Dateien werden nach 1 Stunde automatisch gelöscht.",
+    "description": "27 PDF- und Bildtools. Der Einstieg ist kostenlos.",
     "pdfTools": "PDF-Tools",
     "convert": "Konvertieren",
     "company": "Unternehmen",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Kostenlose PDF-Tools: Zusammenfügen, Teilen | SmallPDF.us",
-      "description": "27 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten. Dateien werden nach 1 Stunde gelöscht.",
+      "description": "27 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten.",
       "keywords": "kostenlose PDF-Tools, PDF konvertieren, PDF zusammenführen, PDF komprimieren, PDF teilen, PDF zu Word, Word zu PDF, kostenlos online"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Dateityp",
     "fileSize": "Dateigröße",
     "securityNotice": "Sicherheitshinweis",
-    "securityText": "Diese Datei wird in 1 Stunde automatisch von unseren Servern gelöscht.",
+    "securityText": "Automatische Löschung",
     "errorHeading": "Download-Fehler",
     "errorMessage": "Die Datei konnte nicht gefunden werden oder ist abgelaufen.",
     "backHome": "Zurück zur Startseite",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Deine Dateien werden per HTTPS übertragen und innerhalb von 1 Stunde von unseren Servern gelöscht. Sie werden nie verkauft oder für Werbung genutzt.",
-      "inline": "Innerhalb von 1 Stunde gelöscht"
+      "banner": "Normale Dateien werden innerhalb einer Stunde gelöscht. Bei Fehlern können Eingaben zur Diagnose bis zu 24 Stunden bleiben.",
+      "saved": "Ergebnisse in „Meine Dateien“ bleiben bis zu {duration}.",
+      "inline": "Automatische Löschung"
     }
   },
   "phoneUpload": {

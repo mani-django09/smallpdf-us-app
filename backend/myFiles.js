@@ -28,31 +28,23 @@ const RETENTION_MS = {
 }
 
 // ── Schema ──────────────────────────────────────────────────────────────────
-function initMyFilesTable() {
-  return new Promise((resolve) => {
-    dbRun(`
-      CREATE TABLE IF NOT EXISTS user_files (
-        id            INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id       INTEGER NOT NULL,
-        tool          TEXT,
-        original_name TEXT,
-        job_id        TEXT,
-        stored_path   TEXT NOT NULL,
-        download_url  TEXT,
-        file_size     INTEGER,
-        created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
-        expires_at    INTEGER NOT NULL
-      )
-    `).then(() => {
-      dbRun('CREATE INDEX IF NOT EXISTS idx_user_files_user ON user_files(user_id)').catch(() => {})
-      dbRun('CREATE INDEX IF NOT EXISTS idx_user_files_expires ON user_files(expires_at)').catch(() => {})
-      console.log('✓ user_files table ready')
-      resolve()
-    }).catch((err) => {
-      console.error('Error creating user_files table:', err.message)
-      resolve()
-    })
-  })
+async function initMyFilesTable() {
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS user_files (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id       INTEGER NOT NULL,
+      tool          TEXT,
+      original_name TEXT,
+      job_id        TEXT,
+      stored_path   TEXT NOT NULL,
+      download_url  TEXT,
+      file_size     INTEGER,
+      created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+      expires_at    INTEGER NOT NULL
+    )
+  `)
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_user_files_user ON user_files(user_id)')
+  await dbRun('CREATE INDEX IF NOT EXISTS idx_user_files_expires ON user_files(expires_at)')
 }
 
 // ── Recording ────────────────────────────────────────────────────────────────
@@ -75,35 +67,12 @@ async function recordUserFile({ userId, plan, tool, originalName, jobId, storedP
 }
 
 // ── Retention sweep ──────────────────────────────────────────────────────────
-async function sweepExpiredFiles() {
-  try {
-    const now = Date.now()
-    const expired = await dbAll('SELECT id, stored_path FROM user_files WHERE expires_at <= ?', [now])
-    for (const row of expired) {
-      try {
-        if (row.stored_path && fs.existsSync(row.stored_path)) {
-          fs.unlinkSync(row.stored_path)
-          // Clean up the job folder if it's now empty (compressed/<jobId>/ etc.)
-          const dir = path.dirname(row.stored_path)
-          if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) {
-            fs.rmdirSync(dir)
-          }
-        }
-      } catch (_) { /* ignore individual file errors */ }
-    }
-    if (expired.length > 0) {
-      await dbRun('DELETE FROM user_files WHERE expires_at <= ?', [now])
-      console.log(`🧹 [myFiles] swept ${expired.length} expired file(s)`)
-    }
-  } catch (err) {
-    console.error('[myFiles] sweep error:', err.message)
-  }
-}
+const { removeRecordedFile, sweepExpiredFiles } = require('./fileRetention')({ dbAll, dbRun })
 
-function startFileRetentionSweep(intervalMs = 10 * 60 * 1000) {
-  sweepExpiredFiles() // run once on boot
+function startFileRetentionSweep(intervalMs = 60 * 1000) {
+  sweepExpiredFiles()
   const timer = setInterval(sweepExpiredFiles, intervalMs)
-  if (timer.unref) timer.unref()
+  timer.unref?.()
   return timer
 }
 
@@ -168,14 +137,10 @@ router.delete('/:id', requireAuth, async (req, res) => {
     )
     if (!row) return res.status(404).json({ success: false, error: 'File not found' })
 
-    try {
-      if (row.stored_path && fs.existsSync(row.stored_path)) fs.unlinkSync(row.stored_path)
-    } catch (_) { /* ignore */ }
-
-    await dbRun('DELETE FROM user_files WHERE id = ?', [row.id])
+    await removeRecordedFile(row)
     res.json({ success: true })
   } catch (err) {
-    console.error('[myFiles] delete error:', err.message)
+    console.error('[myFiles] delete error:', err.code || 'unknown')
     res.status(500).json({ success: false, error: 'Delete failed' })
   }
 })

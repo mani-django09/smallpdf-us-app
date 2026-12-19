@@ -49,9 +49,13 @@
     "label": "Quảng cáo"
   },
   "fileActions": {
+    "deleteNow": "Xóa ngay",
+    "deleteServerConfirm": "Xóa vĩnh viễn mọi kết quả chuyển đổi này khỏi máy chủ? Bản tải xuống vẫn còn trên thiết bị.",
+    "deletedServer": "Đã xóa kết quả khỏi máy chủ.",
+    "deleteServerError": "Không thể xác nhận việc xóa. Vui lòng thử lại.",
     "print": "In",
-    "delete": "Xóa",
-    "deleteConfirm": "Xóa tệp này và bắt đầu lại?"
+    "delete": "Bắt đầu lại",
+    "deleteConfirm": "Xóa kết quả khỏi thẻ này? Bản sao trên máy chủ vẫn theo thời hạn lưu trữ."
   },
   "common": {
     "siteName": "SmallPDF.us",
@@ -106,7 +110,7 @@
   },
   "footer": {
     "moreFreeTools": "Thêm công cụ miễn phí",
-    "description": "27 công cụ PDF và ảnh. Miễn phí để bắt đầu, tệp được tự động xóa sau 1 giờ.",
+    "description": "27 công cụ PDF và ảnh. Miễn phí để bắt đầu.",
     "pdfTools": "Công cụ PDF",
     "convert": "Chuyển đổi",
     "company": "Công ty",
@@ -122,7 +126,7 @@
   "seo": {
     "home": {
       "title": "Công cụ PDF miễn phí: Gộp, Tách, Nén | SmallPDF.us",
-      "description": "27 công cụ online miễn phí cho PDF và hình ảnh. Gộp, tách, nén, chuyển đổi, chỉnh sửa và mở khóa PDF trong vài giây. Tệp được mã hóa và xóa sau 1 giờ.",
+      "description": "27 công cụ online miễn phí cho PDF và hình ảnh. Gộp, tách, nén, chuyển đổi, chỉnh sửa và mở khóa PDF trong vài giây.",
       "keywords": "công cụ pdf miễn phí, chuyển đổi pdf, nén pdf, gộp pdf, pdf sang word, word sang pdf, tách pdf, chỉnh sửa pdf online"
     }
   },
@@ -139,7 +143,7 @@
     "fileType": "Loại tệp",
     "fileSize": "Dung lượng",
     "securityNotice": "Lưu ý bảo mật",
-    "securityText": "Tệp này sẽ tự động bị xóa khỏi máy chủ của chúng tôi sau 1 giờ để bảo vệ quyền riêng tư và an toàn của bạn.",
+    "securityText": "Tự động xóa",
     "errorHeading": "Lỗi tải xuống",
     "errorMessage": "Không tìm thấy tệp bạn đang cố tải xuống hoặc tệp đã hết hạn.",
     "backHome": "Về trang chủ",
@@ -297,8 +301,9 @@
       ]
     },
     "privacy": {
-      "banner": "Tệp của bạn được gửi qua HTTPS và bị xóa khỏi máy chủ của chúng tôi trong vòng 1 giờ. Chúng không bao giờ bị bán hay dùng cho quảng cáo.",
-      "inline": "Xóa trong vòng 1 giờ"
+      "banner": "Tệp thông thường được xóa trong 1 giờ. Nếu chuyển đổi thất bại, tệp gốc có thể được giữ tối đa 24 giờ để tìm lỗi.",
+      "saved": "Kết quả trong Tệp của tôi được giữ tối đa {duration}.",
+      "inline": "Tự động xóa"
     }
   },
   "phoneUpload": {

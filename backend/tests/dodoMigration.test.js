@@ -1,24 +1,28 @@
 // Run with node --test in an isolated worker. No app database or external calls.
-const { test } = require('node:test')
+const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
-const { DatabaseSync } = require('node:sqlite')
-const db = new DatabaseSync(':memory:')
-db.exec(`
+const { openTestDb } = require('./fixtures/sqlite.cjs')
+let db
+before(async () => {
+  db = await openTestDb()
+  await db.exec(`
   CREATE TABLE users(id INTEGER PRIMARY KEY, plan TEXT, plan_expires_at TEXT, name TEXT, email TEXT);
   CREATE TABLE subscriptions(id INTEGER PRIMARY KEY, user_id INTEGER, gateway TEXT,
     gateway_subscription_id TEXT, plan TEXT, status TEXT, current_period_end TEXT,
     cancel_at_period_end INTEGER, created_at TEXT, updated_at TEXT);
   INSERT INTO users VALUES(1,'pro','2090-01-01',NULL,NULL),(2,'free',NULL,NULL,NULL);
   INSERT INTO subscriptions VALUES(1,1,'lemonsqueezy','old','pro','active','2090-01-01',0,NULL,NULL);
-`)
+  `)
+})
+after(() => db?.close())
 function stub(path, exports) {
   const id = require.resolve(path)
   require.cache[id] = { id, loaded: true, exports }
 }
 stub('../database', {
-  dbGet: async (sql, args) => db.prepare(sql).get(...args),
-  dbRun: async (sql, args) => db.prepare(sql).run(...args),
+  dbGet: (sql, args) => db.get(sql, args || []),
+  dbRun: (sql, args) => db.run(sql, args),
 })
 stub('../middleware/authMiddleware', { requireAuth: () => {} })
 stub('../admin/paymentLog', { recordPayment: () => {} })
@@ -64,7 +68,7 @@ const regionalProducts = products.map(([plan, interval]) => {
 delete require.cache[require.resolve('../payments/dodoRoutes')]
 const regional = require('../payments/dodoRoutes')
 const lemon = require('../payments/lemonSqueezyRoutes')
-const user = id => db.prepare('SELECT * FROM users WHERE id=?').get(id)
+const user = id => db.get('SELECT * FROM users WHERE id=?', [id])
 function response() {
   return { code: 200, status(n) { this.code = n; return this }, json() {}, sendStatus(n) { this.code = n } }
 }
@@ -126,43 +130,43 @@ test('regional readiness and duplicate purchase guard', async () => {
   assert.equal(res.code, 409)
 })
 test('Dodo events leave a legacy Pro account intact and its invoice still renews Pro', async () => {
-  const before = user(1)
+  const before = await user(1)
   for (const event of ['failed', 'active', 'cancelled', 'expired']) {
     await deliver(event, 1, '2089-01-01', products[0][2])
-    assert.deepEqual(user(1), before)
+    assert.deepEqual(await user(1), before)
   }
   await legacy('subscription_payment_success', 1, 'invoice', { subscription_id: 'old', renews_at: '2091-01-01' })
-  assert.equal(user(1).plan, 'pro')
-  assert.equal(user(1).plan_expires_at, '2091-01-01')
+  assert.equal((await user(1)).plan, 'pro')
+  assert.equal((await user(1)).plan_expires_at, '2091-01-01')
 })
 test('Dodo activation, renewal, stale events and paid-through cancellation', async () => {
   await deliver('active', 2, '2090-01-01', 'unknown', 422)
-  assert.equal(user(2).plan, 'free')
+  assert.equal((await user(2)).plan, 'free')
   await deliver('renewed', 2, '2090-01-01')
   await deliver('active', 2, '2090-01-01')
-  assert.equal(user(2).plan, 'pro')
+  assert.equal((await user(2)).plan, 'pro')
   await deliver('renewed', 2, '2091-01-01')
   await deliver('active', 2, '2090-01-01')
   await deliver('cancelled', 2, '2091-01-01')
   await legacy('subscription_expired', 2, 'former', { ends_at: '2020-01-01' })
-  assert.equal(user(2).plan, 'pro')
-  assert.equal(user(2).plan_expires_at, '2091-01-01')
+  assert.equal((await user(2)).plan, 'pro')
+  assert.equal((await user(2)).plan_expires_at, '2091-01-01')
 })
 
 test('first Pro monthly and yearly activations reach the refreshed account and token', async () => {
-  db.exec('ALTER TABLE users ADD COLUMN avatar TEXT; ALTER TABLE users ADD COLUMN created_at TEXT; ALTER TABLE users ADD COLUMN last_login_at TEXT')
+  await db.exec('ALTER TABLE users ADD COLUMN avatar TEXT; ALTER TABLE users ADD COLUMN created_at TEXT; ALTER TABLE users ADD COLUMN last_login_at TEXT')
   process.env.JWT_SECRET = crypto.randomUUID()
   const { router } = require('../auth/authRoutes')
   const refresh = router.stack.find(layer => layer.route?.path === '/refresh-token').route.stack.at(-1).handle
   for (const [id, product, months] of [[3, products[2][2], 1], [4, products[3][2], 12]]) {
-    db.prepare("INSERT INTO users(id,plan) VALUES(?, 'free')").run(id)
+    await db.run("INSERT INTO users(id,plan) VALUES(?, 'free')", [id])
     const end = new Date()
     end.setUTCMonth(end.getUTCMonth() + months)
     const expiry = end.toISOString()
     await deliver('active', id, expiry, product)
-    assert.equal(user(id).plan, 'pro')
-    assert.equal(user(id).plan_expires_at, expiry)
-    const sub = db.prepare("SELECT status, plan FROM subscriptions WHERE gateway='dodo' AND user_id=?").get(id)
+    assert.equal((await user(id)).plan, 'pro')
+    assert.equal((await user(id)).plan_expires_at, expiry)
+    const sub = await db.get("SELECT status, plan FROM subscriptions WHERE gateway='dodo' AND user_id=?", [id])
     assert.equal(sub.status, 'active')
     assert.equal(sub.plan, 'pro')
     const res = response()
@@ -181,10 +185,10 @@ test('Indonesia Starter and Pro activate from the regional subscription IDs', as
   assert.equal(regional.liveReady('id'), true)
   for (const [index, [plan, interval, product]] of regionalProducts.entries()) {
     const id = 10 + index
-    db.prepare("INSERT INTO users(id,plan) VALUES(?, 'free')").run(id)
+    await db.run("INSERT INTO users(id,plan) VALUES(?, 'free')", [id])
     const end = interval === 'monthly' ? '2090-02-01' : '2091-01-01'
     await deliver('active', id, end, product, 200, regional)
-    assert.equal(user(id).plan, plan)
-    assert.equal(user(id).plan_expires_at, end)
+    assert.equal((await user(id)).plan, plan)
+    assert.equal((await user(id)).plan_expires_at, end)
   }
 })

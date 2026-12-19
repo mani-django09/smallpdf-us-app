@@ -3,6 +3,7 @@
 // size limit, file count, page limit (OCR) and how long files are kept, for the
 // visitor's current plan. Numbers come from lib/planLimits.js, the same table the
 // size/batch guards and the pricing page use, so they cannot drift apart.
+import { RetentionDetails } from './PrivacyNotice'
 import Link from 'next/link'
 import { useAuth } from '../context/AuthContext'
 import { useTranslations } from '../lib/i18n'
@@ -20,7 +21,6 @@ export default function PlanLimitsNote({ tool, className = '' }) {
   if (d.maxFiles != null) parts.push(d.unlimitedFiles ? t('planNote.any') : d.maxFiles === 1 ? t('planNote.one') : t('planNote.files', { n: d.maxFiles }))
   if (d.ocrMaxPages) parts.push(t('planNote.pages', { n: d.ocrMaxPages }))
   if (d.dailyConversions) parts.push(t('planNote.daily', { n: d.dailyConversions }))
-  parts.push(t('planNote.keep', { n: d.retentionHours }))
 
   return (
     <p
@@ -32,6 +32,7 @@ export default function PlanLimitsNote({ tool, className = '' }) {
       <Link href={locale && locale !== 'en' ? `/${locale}/pricing` : '/pricing'} className="underline hover:text-slate-700">
         {t('planNote.more')}
       </Link>
+      <span className="block mt-1 text-xs leading-relaxed"><RetentionDetails /></span>
     </p>
   )
 }

@@ -2,6 +2,24 @@
 
 ## Runtime
 
+Deploy the complete backend source tree to the API and both workers together.
+Include `routes/`, `services/`, `middleware/`, `guestDelete.js`, `fileRetention.js`
+and `pdf_to_excel_converter.py` alongside `server.js`. Keep the backend directory
+as the working directory. The API and workers need shared write access to
+`data/guest-delete/` for temporary deletion tickets. Keep this directory outside
+public static file mappings.
+
+On startup, the API and workers wait for the SQLite schema, indexes, My Files
+and API key tables. The users table is created automatically on a fresh
+database. Existing user rows are preserved when adding the plan expiry and
+Razorpay subscription columns. Only the API starts cleanup and reminder tasks.
+Look for `Database schema ready` before the listener starts. A schema error
+exits with status 1 before any cleanup runs.
+
+Rate limiting groups IPv6 clients by /64. After deploying the normalized key
+format, existing IPv6 counters under the old key format expire on their usual
+schedule. IPv4 keys are unchanged.
+
 One API process accepts uploads, checks permissions and limits, and enqueues a random ticket in BullMQ. Two systemd workers each handle one ticket at a time. Redis runs with AOF, a 64 MB data limit, no eviction and a private Unix socket. It does not listen on a TCP port. The host's general Redis instance is independent.
 
 Workers share the backend's local upload paths and SQLite database. A private, single-use Unix socket carries the pending request data and HTTP response. Redis holds only scheduling metadata, deadlines and progress. The API keeps open requests in memory and sends SSE updates. Multiple physical hosts would require a different file store, database and transport.

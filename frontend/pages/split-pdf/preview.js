@@ -44,6 +44,7 @@ export default function PreviewSplitPdf() {
     try {
       const formData = new FormData()
       formData.append("file", fileData.file, fileData.name)
+      if (fileData.thumbnailToken) formData.append("thumbnailToken", fileData.thumbnailToken)
       formData.append("pages", JSON.stringify(fileData.selectedPages))
 
       // Dev: NEXT_PUBLIC_API_URL=http://localhost:5011 | Prod: same-origin

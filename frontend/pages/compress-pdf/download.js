@@ -1,3 +1,4 @@
+import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -19,11 +20,10 @@ import {
   ChevronRight,
   ArrowRight,
   Lock,
-  Timer,
   Minimize2,
   TrendingDown,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -47,7 +47,6 @@ export default function DownloadCompressPdf() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -97,34 +96,12 @@ export default function DownloadCompressPdf() {
     }
   }, [jobId, router.isReady]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Files are deleted 1 h after the job was created (jobId starts with its
-  // timestamp) — not 1 h after this page was opened or reloaded.
-  useEffect(() => {
-    const ts = parseInt(String(jobId || "").split("-")[0], 10)
-    if (ts > 1e12) setCountdown(Math.max(0, Math.floor(3600 - (Date.now() - ts) / 1000)))
-  }, [jobId])
-
   useEffect(() => {
     if (!jobId) return
     let dead = false
     loadStash(String(jobId)).then((f) => { if (!dead) { setOriginals(f); setOriginalsChecked(true) } })
     return () => { dead = true }
   }, [jobId])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const formatFileSize = (bytes) => {
     if (bytes >= 1024 * 1024) {
@@ -231,8 +208,11 @@ export default function DownloadCompressPdf() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t("fileActions.deleteConfirm"))) return
+  const handleReset = () => {
+    if (window.confirm(t("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     if (jobId) clearStash(String(jobId))
     sessionStorage.removeItem("uploadedPdfFiles")
     sessionStorage.removeItem("pdfCompressResult")
@@ -298,7 +278,6 @@ export default function DownloadCompressPdf() {
       {/* Homepage look (cream / ink), same as the compress-pdf upload page. 2026-12-15 */}
       <div className="bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
 
-
       {/* Header Ad */}
       <div className="px-4 pt-6">
         <div className="max-w-6xl mx-auto">
@@ -336,10 +315,6 @@ export default function DownloadCompressPdf() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-[#14130F]/15 px-3 py-1.5 rounded-full text-xs font-semibold">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-[#14130F]/15 px-3 py-1.5 rounded-full text-xs font-semibold">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('compressPdf.download.secure')}</span>
@@ -490,12 +465,12 @@ export default function DownloadCompressPdf() {
                       {printing ? <div className="w-4 h-4 border-2 border-[#14130F]/40 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
+                      onClick={handleReset}
                       title={t("fileActions.delete")}
                       aria-label={t("fileActions.delete")}
                       className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#D6293E] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -504,6 +479,7 @@ export default function DownloadCompressPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
+                  <PrivacyNotice className="mt-4" result={compressResult} onDeleted={clearResult} />
                   <ContinueWith current="compress-pdf" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${compressResult?.jobId}`} fileName={"compressed.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
@@ -522,7 +498,7 @@ export default function DownloadCompressPdf() {
                     color: "",
                   },
                   { icon: Zap,       title: t('compressPdf.download.fastProcessing'),  desc: t('compressPdf.download.fastProcessingDesc'),    color: "" },
-                  { icon: Shield,    title: t('compressPdf.download.securePrivate'),    desc: t('compressPdf.download.securePrivateDesc'),     color: "" },
+                  { icon: Shield,    title: t('compressPdf.download.securePrivate'),    desc: t('limits.privacy.inline'),     color: "" },
                   { icon: FileText,  title: t('compressPdf.download.fullyFunctional'), desc: t('compressPdf.download.fullyFunctionalDesc'),   color: "" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white p-5 rounded-[24px] border-2 border-[#14130F]/10">

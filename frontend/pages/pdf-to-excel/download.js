@@ -1,10 +1,11 @@
-﻿import { useState, useEffect, useRef } from "react"
+﻿import PrivacyNotice from "../../components/PrivacyNotice"
+import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
-import { useNamespaceMessages } from "../../lib/i18n"
+import { useNamespaceMessages, useTranslations } from "../../lib/i18n"
 import { getPageMessages } from "../../lib/i18nLoader"
 import {
   Download,
@@ -19,11 +20,10 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Timer,
   FileText,
   Table,
   Printer,
-  Trash2,
+  RotateCcw,
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "../../context/AuthContext"
@@ -35,6 +35,7 @@ import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPdfToExcel() {
   const router = useLocalizedRouter()
+  const { t: common } = useTranslations()
   const t = useNamespaceMessages("pdfToExcel")
 
   const { jobId } = router.query
@@ -43,7 +44,6 @@ export default function DownloadPdfToExcel() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [countdown, setCountdown] = useState(3600)
   const [mounted, setMounted] = useState(false)
   const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
@@ -74,21 +74,6 @@ export default function DownloadPdfToExcel() {
       routerRef.current.push("/pdf-to-excel")
     }
   }, [jobId])
-
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    }
-  }, [countdown])
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
 
   const handleDownload = async () => {
     if (!convertResult?.jobId) return
@@ -188,8 +173,11 @@ export default function DownloadPdfToExcel() {
     }
   }
 
-  const handleDelete = () => {
-    if (!window.confirm(t.deleteConfirm)) return
+  const handleReset = () => {
+    if (window.confirm(common("fileActions.deleteConfirm"))) clearResult()
+  }
+
+  const clearResult = () => {
     sessionStorage.removeItem("uploadedPdfFilesForExcel")
     sessionStorage.removeItem("pdfToExcelConvertResult")
     router.push("/pdf-to-excel")
@@ -285,10 +273,6 @@ export default function DownloadPdfToExcel() {
             </div>
 
             <div className={`flex items-center gap-2 ${mounted ? "animate-fade-up-delay-2" : "opacity-0"}`}>
-              <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
-                <Timer className="w-3.5 h-3.5" />
-                <span>{formatTime(countdown)}</span>
-              </div>
               <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-[#14130F]">
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t.secureLabel}</span>
@@ -438,11 +422,11 @@ export default function DownloadPdfToExcel() {
                       {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
                     </button>
                     <button
-                      onClick={handleDelete}
-                      title={t.deleteLabel}
+                      onClick={handleReset}
+                      title={common("fileActions.delete")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#FFDCDC] hover:bg-[#FFDCDC] transition-colors flex items-center justify-center gap-2 text-[#D6293E]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <RotateCcw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -452,6 +436,7 @@ export default function DownloadPdfToExcel() {
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <UpgradeUpsell className="mt-4" />
 
                   <EmailCapture className="mt-3" />
