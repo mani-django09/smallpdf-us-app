@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 import fitz
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from real_files import Conversions, ROOT, PASSWORD, slides
 
 FRONT = ROOT.parent / 'frontend'
@@ -119,7 +119,19 @@ def journey(page, url, tool):
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
     if tool.startswith('compress-image'):
         button('^Compress (1|to)').click()
-    elif tool in ('pdf-to-word', 'pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf'):
+    elif tool == 'pdf-to-word':
+        # The selected-file card replaces the drop zone after thumbnail generation.
+        # Wait for the actual file and stable layout before clicking its action.
+        main = page.locator('#main-content')
+        expect(main.get_by_text(names[0], exact=True)).to_be_visible(timeout=60000)
+        submit = main.get_by_role('button', name='Convert 1 PDF to Word', exact=True)
+        page.evaluate('() => document.fonts.ready.then(() => true)')
+        submit.scroll_into_view_if_needed()
+        submit.click()
+        # The click immediately replaces the button with the preparing state.
+        # Report a missed click here, separately from a slow Next.js navigation.
+        expect(submit).to_be_hidden(timeout=5000)
+    elif tool in ('pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf'):
         button('^Convert ').click()
     elif tool == 'split-pdf':
         button('^Select All$').click()
