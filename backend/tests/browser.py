@@ -29,6 +29,7 @@ TOOLS = sorted({p.parent.name for p in (FRONT / 'pages').glob('*/download.js')} 
                {p.stem for p in (FRONT / 'pages').glob('compress-image-to-*kb.js')})
 ACTION = {
     'merge-pdf': r'^Merge 2 PDF Files', 'split-pdf': '^Split PDF & Extract',
+    'pdf-to-text': '^Extract Text', 'add-page-numbers': '^Add Page Numbers',
     'rotate-pdf': '^Rotate PDF', 'protect-pdf': '^Protect PDF',
     'unlock-pdf': '^Unlock 1 PDF', 'ocr-pdf': '^Run OCR',
     'redact-pdf': '^Redact & Download', 'edit-pdf': '^Save & Download',
@@ -75,7 +76,9 @@ def outputs():
 
 
 def check_download(path, tool):
-    if tool in ('pdf-to-word', 'pdf-to-ppt', 'pdf-to-excel'):
+    if tool == 'pdf-to-text':
+        assert 'ALPHA' in path.read_text(encoding='utf8')
+    elif tool in ('pdf-to-word', 'pdf-to-ppt', 'pdf-to-excel'):
         part = {'pdf-to-word': 'word/document.xml', 'pdf-to-ppt': 'ppt/presentation.xml',
                 'pdf-to-excel': 'xl/workbook.xml'}[tool]
         with ZipFile(path) as archive:
@@ -91,6 +94,8 @@ def check_download(path, tool):
             assert not pdf.is_encrypted and len(pdf) > 0
             if tool == 'merge-pdf':
                 assert len(pdf) == 2 and 'BETA' in pdf[1].get_text()
+            if tool == 'add-page-numbers':
+                assert 'Page 7' in pdf[0].get_text() and 'ALPHA' in pdf[0].get_text()
             if tool == 'rotate-pdf':
                 assert pdf[0].rotation == 90
             if tool == 'edit-pdf':
@@ -149,6 +154,9 @@ def journey(page, url, tool):
         page.locator('input[type=password]').first.fill(PASSWORD)
         if tool == 'protect-pdf':
             page.locator('input[type=password]').nth(1).fill(PASSWORD)
+    if tool == 'add-page-numbers':
+        page.get_by_label('Starting number').fill('7')
+        page.get_by_role('combobox', name='Format').select_option('page')
     if tool == 'rotate-pdf':
         button('^Right$').click()
     if tool == 'edit-pdf':

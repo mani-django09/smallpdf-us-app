@@ -113,11 +113,13 @@ export default function Layout({ children, title, description }) {
                     { href: "/split-pdf",    label: t('nav.splitPdf') },
                     { href: "/compress-pdf", label: t('nav.compressPdf') },
                     { href: "/pdf-to-word",  label: t('nav.pdfToWord') },
+                    { href: "/pdf-to-text",  label: t('nav.pdfToText') },
                     { href: "/word-to-pdf",  label: t('nav.wordToPdf') },
                     { href: "/unlock-pdf",   label: t('nav.unlockPdf') },
                     { href: "/protect-pdf",  label: t('nav.protectPdf') },
                     { href: "/redact-pdf",   label: t('nav.redactPdf') },
                     { href: "/rotate-pdf",   label: t('nav.rotatePdf') },
+                    { href: "/add-page-numbers",   label: t('nav.addPageNumbers') },
                     { href: "/ocr-pdf",      label: t('nav.ocrPdf') },
                     { href: "/edit-pdf",     label: t('nav.editPdf') },
                   ].map(({ href, label }) => (

@@ -21,6 +21,8 @@ const TOOL_LABELS = {
   'split-pdf':      'Split PDF',
   'compress-pdf':   'Compress PDF',
   'unlock-pdf':     'Unlock PDF',
+  'pdf-to-text': 'PDF to Text',
+  'add-page-numbers': 'Add Page Numbers',
   'rotate-pdf':     'Rotate PDF',
   'word-to-pdf':    'Word to PDF',
   'ppt-to-pdf':     'PowerPoint to PDF',

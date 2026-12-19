@@ -77,6 +77,8 @@ const NAMESPACE_SOURCES = {
   compressImage20kb: 'compress-image-to-20kb.json',
   webpToPng: 'webp-to-png.json',
   unlockPdf: 'unlock-pdf.json',
+  pdfToText: 'pdf-to-text.json',
+  addPageNumbers: 'add-page-numbers.json',
   rotatePdf: 'rotate-pdf.json',
   redactPdf: 'redact-pdf.json',
   signPdf: 'sign-pdf.json',

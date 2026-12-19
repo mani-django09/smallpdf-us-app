@@ -24,6 +24,8 @@ const FREE_LIMITS = {
   'split-pdf':       10 * 1024 * 1024,   //  10 MB
   'compress-pdf':    20 * 1024 * 1024,   //  20 MB
   'unlock-pdf':      10 * 1024 * 1024,   //  10 MB
+  'pdf-to-text':      10 * 1024 * 1024,   //  10 MB
+  'add-page-numbers':      10 * 1024 * 1024,   //  10 MB
   'rotate-pdf':      10 * 1024 * 1024,   //  10 MB
   'protect-pdf':     10 * 1024 * 1024,   //  10 MB
   'redact-pdf':      10 * 1024 * 1024,   //  10 MB
@@ -61,6 +63,8 @@ const STARTER_LIMITS = {
   'split-pdf':       100 * 1024 * 1024,  // 100 MB
   'compress-pdf':    100 * 1024 * 1024,  // 100 MB
   'unlock-pdf':      100 * 1024 * 1024,  // 100 MB
+  'pdf-to-text':      100 * 1024 * 1024,  // 100 MB
+  'add-page-numbers':      100 * 1024 * 1024,  // 100 MB
   'rotate-pdf':      100 * 1024 * 1024,  // 100 MB
   'protect-pdf':     100 * 1024 * 1024,  // 100 MB
   'redact-pdf':      100 * 1024 * 1024,  // 100 MB

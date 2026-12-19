@@ -5,9 +5,9 @@ const { FAILED_INPUTS_DIR } = require('./failedInputs')
 
 const fields = new Map()
 for (const [field, tools] of Object.entries({
-  file: 'word-to-pdf excel-to-pdf rotate-pdf pdf-to-jpg analyze-pdf split-pdf ppt-to-pdf ocr-pdf',
+  file: 'word-to-pdf excel-to-pdf rotate-pdf pdf-to-text add-page-numbers pdf-to-jpg analyze-pdf split-pdf ppt-to-pdf ocr-pdf',
   pdf: 'pdf-to-png',
-  files: 'merge-pdf png-to-pdf png-to-webp compress-image rotate-pdf-batch compress-pdf-batch heic-to-jpg heic-to-png webp-to-png pdf-to-word jpg-to-pdf pdf-to-excel pdf-to-ppt',
+  files: 'merge-pdf png-to-pdf png-to-webp compress-image rotate-pdf-batch pdf-to-text-batch add-page-numbers-batch compress-pdf-batch heic-to-jpg heic-to-png webp-to-png pdf-to-word jpg-to-pdf pdf-to-excel pdf-to-ppt',
 })) for (const tool of tools.split(' ')) fields.set(tool, field)
 
 // Never store arbitrary form data, password headers, edit text or credentials.

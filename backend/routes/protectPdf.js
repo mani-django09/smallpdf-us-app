@@ -1,7 +1,7 @@
 const util = require('util')
 const fs = require('fs')
 const path = require('path')
-const archiver = require('archiver')
+const zipOutputs = require('../services/zipOutputs')
 const { genJobId, safeUnlink } = require('../services/files')
 const { loadPdfForEditing } = require('../services/pdf')
 
@@ -125,28 +125,6 @@ module.exports = function registerProtectPdf({
   // Same work as the single-file routes above, for several PDFs at once; the
   // results come back as one ZIP. batchLimiter caps the file count per plan
   // (free = 1, so free users keep using the single-file routes).
-  async function zipOutputs(outputs, zipName) {
-    const storedZip = `${genJobId()}-${zipName}`
-    const zipPath = path.join("./uploads", storedZip)
-    await new Promise((resolve, reject) => {
-      const out = fs.createWriteStream(zipPath)
-      const archive = archiver("zip", { zlib: { level: 6 } })
-      out.on("close", resolve)
-      archive.on("error", reject)
-      archive.pipe(out)
-      const used = new Set()
-      for (const o of outputs) {
-        let name = o.name, n = 2
-        while (used.has(name.toLowerCase())) name = o.name.replace(/\.pdf$/i, `-${n++}.pdf`)
-        used.add(name.toLowerCase())
-        archive.file(o.path, { name })
-      }
-      archive.finalize()
-    })
-    for (const o of outputs) await safeUnlink(o.path)
-    return { storedZip, zipPath }
-  }
-
   async function finishBatch(req, res, tool, outputs, zipName) {
     const { storedZip, zipPath } = await zipOutputs(outputs, zipName)
     const size = fs.statSync(zipPath).size

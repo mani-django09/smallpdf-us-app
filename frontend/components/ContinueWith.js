@@ -23,13 +23,14 @@ const JPG_NEXT = ['compress-image', 'compress-image-to-50kb', 'jpg-to-pdf']
 const PNG_NEXT = ['compress-image', 'png-to-webp', 'png-to-pdf']
 
 export const CHAIN = {
-  'merge-pdf':   ['compress-pdf', 'split-pdf', 'rotate-pdf', 'protect-pdf', 'edit-pdf', 'pdf-to-word'],
+  'add-page-numbers': PDF_NEXT,
+  'merge-pdf':   ['add-page-numbers', 'compress-pdf', 'split-pdf', 'rotate-pdf', 'protect-pdf', 'edit-pdf', 'pdf-to-word'],
   'compress-pdf':['merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'pdf-to-jpg', 'edit-pdf'],
   'split-pdf':   ['compress-pdf', 'merge-pdf', 'rotate-pdf', 'pdf-to-word', 'pdf-to-jpg', 'protect-pdf'],
   'rotate-pdf':  ['compress-pdf', 'merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'edit-pdf'],
   'edit-pdf':    ['sign-pdf', 'compress-pdf', 'protect-pdf', 'merge-pdf', 'redact-pdf', 'pdf-to-jpg', 'split-pdf'],
   'redact-pdf':  ['compress-pdf', 'protect-pdf', 'merge-pdf', 'pdf-to-jpg', 'split-pdf', 'edit-pdf'],
-  'ocr-pdf':     ['pdf-to-word', 'pdf-to-excel', 'compress-pdf', 'redact-pdf', 'edit-pdf', 'merge-pdf'],
+  'ocr-pdf':     ['pdf-to-text', 'pdf-to-word', 'pdf-to-excel', 'compress-pdf', 'redact-pdf', 'edit-pdf', 'merge-pdf'],
   'unlock-pdf':  ['edit-pdf', 'compress-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-word', 'redact-pdf'],
   'word-to-pdf': PDF_NEXT, 'excel-to-pdf': PDF_NEXT, 'ppt-to-pdf': PDF_NEXT,
   'jpg-to-pdf':  PDF_NEXT, 'png-to-pdf': PDF_NEXT,

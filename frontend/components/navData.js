@@ -1,6 +1,6 @@
 // Nav data: ONE config drives the desktop bar, mega menus and mobile drawer (see DynamicHeader.jsx).
 import {
-  Merge, Scissors, Gauge, Unlock, Lock, RotateCw, EyeOff, ScanText, PenLine,
+  Merge, Scissors, Gauge, Unlock, Lock, RotateCw, Hash, EyeOff, ScanText, PenLine,
   FileText, FileImage, Image as ImageIcon, Table, Presentation, Sparkles,
 } from "lucide-react"
 
@@ -10,6 +10,7 @@ export const PDF_ORGANIZE = [
   { href: "/merge-pdf",    Icon: Merge,    labelKey: 'nav.mergePdf',    descKey: 'navDesc.mergePdf' },
   { href: "/split-pdf",    Icon: Scissors, labelKey: 'nav.splitPdf',    descKey: 'navDesc.splitPdf' },
   { href: "/rotate-pdf",   Icon: RotateCw, labelKey: 'nav.rotatePdf',   descKey: 'navDesc.rotatePdf' },
+  { href: "/add-page-numbers",   Icon: Hash, labelKey: 'nav.addPageNumbers',   descKey: 'navDesc.addPageNumbers', isNew: true },
   { href: "/compress-pdf", Icon: Gauge,    labelKey: 'nav.compressPdf', descKey: 'navDesc.compressPdf' },
   { href: "/sign-pdf", Icon: PenLine, labelKey: 'nav.signPdf', descKey: 'navDesc.signPdf', isNew: true },
   { href: "/edit-pdf",     Icon: PenLine,  labelKey: 'nav.editPdf',     descKey: 'navDesc.editPdf', isNew: true },
@@ -29,6 +30,7 @@ export const CONVERT_TO_PDF = [
 ]
 export const CONVERT_FROM_PDF = [
   { href: "/pdf-to-word",  Icon: FileText,     labelKey: 'nav.pdfToWord',  descKey: 'navDesc.pdfToWord' },
+  { href: "/pdf-to-text",  Icon: FileText,     labelKey: 'nav.pdfToText',  descKey: 'navDesc.pdfToText', isNew: true },
   { href: "/pdf-to-excel", Icon: Table,        labelKey: 'nav.pdfToExcel', descKey: 'navDesc.pdfToExcel' },
   { href: "/pdf-to-ppt",   Icon: Presentation, labelKey: 'nav.pdfToPpt',   descKey: 'navDesc.pdfToPpt' },
   { href: "/pdf-to-jpg",   Icon: FileImage,    labelKey: 'nav.pdfToJpg',   descKey: 'navDesc.pdfToJpg' },

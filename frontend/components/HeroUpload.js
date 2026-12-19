@@ -11,7 +11,8 @@ import { openToolWithFiles } from '../lib/pendingUpload'
 // First tool in each list is the most common intent for that file type.
 const TOOLS_BY_KIND = {
   pdf:   [['/compress-pdf', 'nav.compressPdf'], ['/pdf-to-word', 'nav.pdfToWord'], ['/merge-pdf', 'nav.mergePdf'],
-          ['/split-pdf', 'nav.splitPdf'], ['/pdf-to-jpg', 'nav.pdfToJpg'], ['/edit-pdf', 'nav.editPdf'], ['/sign-pdf', 'nav.signPdf']],
+          ['/split-pdf', 'nav.splitPdf'], ['/pdf-to-jpg', 'nav.pdfToJpg'], ['/edit-pdf', 'nav.editPdf'], ['/sign-pdf', 'nav.signPdf'],
+          ['/pdf-to-text', 'nav.pdfToText'], ['/add-page-numbers', 'nav.addPageNumbers']],
   word:  [['/word-to-pdf', 'nav.wordToPdf']],
   excel: [['/excel-to-pdf', 'nav.excelToPdf']],
   ppt:   [['/ppt-to-pdf', 'nav.pptToPdf']],

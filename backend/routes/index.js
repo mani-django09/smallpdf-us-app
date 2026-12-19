@@ -7,6 +7,7 @@ module.exports = function registerToolRoutes(context, limits) {
   require('./compressImage')(context)
   require('./wordDownload')(context)
   require('./mergePdf')(context)
+  require('./pdfUtilities')(context)
   require('./rotatePdf')(context)
   require('./redactPdf')(context)
   require('./editPdf')(context)

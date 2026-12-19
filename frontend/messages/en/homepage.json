@@ -30,6 +30,8 @@
     "heic-to-jpg": "Convert iPhone photos",
     "heic-to-png": "Lossless HEIC conversion",
     "unlock-pdf": "Remove password protection",
+    "pdf-to-text": "Extract selectable text as TXT",
+    "add-page-numbers": "Number pages and skip the cover",
     "rotate-pdf": "Rotate PDF pages",
     "protect-pdf": "Password-protect PDF",
     "redact-pdf": "Permanently black out content",

@@ -33,6 +33,8 @@ const ALL_TOOLS = {
   'heic-to-jpg':    { name: 'HEIC to JPG',        desc: 'Convert iPhone photos to JPG',    href: '/heic-to-jpg' },
   'heic-to-png':    { name: 'HEIC to PNG',        desc: 'Convert iPhone photos to PNG',    href: '/heic-to-png' },
   'unlock-pdf':     { name: 'Unlock PDF',         desc: 'Remove PDF password instantly',   href: '/unlock-pdf' },
+  'pdf-to-text': { name: 'PDF to Text', desc: 'Extract selectable text as TXT', href: '/pdf-to-text' },
+  'add-page-numbers': { name: 'Add Page Numbers', desc: 'Number pages and skip the cover', href: '/add-page-numbers' },
   'rotate-pdf':     { name: 'Rotate PDF',         desc: 'Rotate PDF pages & save',         href: '/rotate-pdf' },
   'protect-pdf':    { name: 'Protect PDF',        desc: 'Password-protect a PDF',          href: '/protect-pdf' },
   'redact-pdf':     { name: 'Redact PDF',         desc: 'Permanently black out content',   href: '/redact-pdf' },
@@ -64,6 +66,8 @@ const RELATED_MAP = {
   'heic-to-jpg':    ['heic-to-png', 'jpg-to-pdf', 'compress-image', 'png-to-pdf', 'pdf-to-jpg'],
   'heic-to-png':    ['heic-to-jpg', 'compress-image', 'jpg-to-pdf', 'png-to-pdf', 'webp-to-png'],
   'unlock-pdf':     ['protect-pdf', 'redact-pdf', 'merge-pdf', 'split-pdf', 'compress-pdf'],
+  'pdf-to-text': ['ocr-pdf', 'pdf-to-word', 'pdf-to-excel', 'split-pdf', 'edit-pdf'],
+  'add-page-numbers': ['merge-pdf', 'split-pdf', 'rotate-pdf', 'compress-pdf', 'edit-pdf'],
   'rotate-pdf':     ['merge-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-jpg', 'edit-pdf'],
   'protect-pdf':    ['sign-pdf', 'redact-pdf', 'unlock-pdf', 'edit-pdf', 'merge-pdf', 'compress-pdf'],
   'redact-pdf':     ['edit-pdf', 'protect-pdf', 'unlock-pdf', 'ocr-pdf', 'compress-pdf'],
@@ -78,6 +82,8 @@ const toKey = (slug) => slug.replace(/^compress-image-to-/, 'compress-image-').r
 // Each sequence describes compatible file formats. Links open the tool,
 // while ContinueWith on the result page transfers the actual file.
 const workflows = [
+  ['merge-pdf', 'add-page-numbers', 'compress-pdf'],
+  ['split-pdf', 'ocr-pdf', 'pdf-to-text'],
   ['merge-pdf', 'compress-pdf', 'protect-pdf'],
   ['rotate-pdf', 'ocr-pdf', 'pdf-to-word'],
   ['split-pdf', 'ocr-pdf', 'pdf-to-excel'],

@@ -109,7 +109,10 @@ def slides(d):
 class Conversions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        tmp = tempfile.TemporaryDirectory(prefix='smallpdf-tools-')
+        # Resolve the project's node_modules first. An ancestor of the system
+        # temp folder can otherwise shadow NODE_PATH with unrelated versions.
+        (ROOT / 'temp').mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(prefix='smallpdf-tools-', dir=ROOT / 'temp')
         cls.addClassCleanup(tmp.cleanup)
         d = cls.d = Path(tmp.name)
         for sub in ['.', 'middleware', 'routes', 'services', 'api', 'admin', 'auth', 'payments']:
@@ -193,11 +196,11 @@ class Conversions(unittest.TestCase):
         key = 'files' if tool in {
             'merge-pdf', 'jpg-to-pdf', 'png-to-pdf', 'png-to-webp', 'webp-to-png',
             'heic-to-jpg', 'heic-to-png', 'compress-image', 'compress-pdf-batch',
-            'unlock-pdf', 'rotate-pdf-batch', 'protect-pdf-batch',
+            'unlock-pdf', 'rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch',
             'pdf-to-word', 'pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf',
         } else ('pdf' if tool == 'pdf-to-png' else 'file')
         files = [(key, (n, (self.d / n).read_bytes(), mimetypes.guess_type(n)[0] or 'application/octet-stream')) for n in names]
-        batch = tool in ('rotate-pdf-batch', 'protect-pdf-batch')
+        batch = tool in ('rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch')
         endpoint = self.base + '/api/' + tool
         headers = {}
         if batch:
@@ -249,6 +252,31 @@ class Conversions(unittest.TestCase):
         if text:
             self.assertIn(text, pdf[0].get_text())
         return pdf
+
+    def test_pdf_utilities(self):
+        txt = self.convert('pdf-to-text', 'pages.pdf', labels='true').decode('utf8')
+        self.assertRegex(txt, r'(?s)--- Page 1 ---.*ALPHA.*--- Page 2 ---.*BETA')
+        for name, code in [('scan.pdf', 'NO_TEXT'), ('locked.pdf', 'PASSWORD_PROTECTED')]:
+            self.assertEqual(self.convert('pdf-to-text', name, expected_status=422)['error'], code)
+        self.convert('add-page-numbers', 'one.pdf', expected_status=422, skip='true')
+        self.convert('add-page-numbers', 'one.pdf', expected_status=422, start='0')
+        with fitz.open() as doc:
+            for angle in [0, 0, 90, 180, 270]:
+                page = doc.new_page(width=600, height=800)
+                page.set_cropbox(fitz.Rect(20, 20, 580, 780))
+                page.set_rotation(angle)
+            doc.save(self.d / 'angles.pdf')
+        output = self.convert('add-page-numbers', 'angles.pdf', skip='true', start='7',
+                              position='top-right', format='total')
+        pdf = self.pdf(output, 5)
+        self.assertFalse(pdf[0].get_text().strip())
+        for i in range(1, 5):
+            page = pdf[i]
+            label = f'Page {6+i} of 10'
+            rect, = page.search_for(label)
+            visible = rect * page.rotation_matrix
+            self.assertAlmostEqual(page.rect.width - visible.x1, 24, delta=1)
+            self.assertAlmostEqual(visible.y0, 24, delta=2)
 
     def test_invalid_inputs(self):
         self.convert('merge-pdf', 'one.pdf', expected_status=400)
@@ -315,13 +343,17 @@ class Conversions(unittest.TestCase):
                                json={'email': 'batch@example.invalid', 'password': PASSWORD})
         self.assertEqual(login.status_code, 200, login.text[:80] if not login.ok else '')
         self.pro_headers = {'Authorization': 'Bearer ' + login.json()['token']}
-        for tool in ('rotate-pdf-batch', 'protect-pdf-batch'):
+        for tool in ('rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch'):
             with self.subTest(tool=tool):
                 data = self.convert(tool, ['one.pdf', 'two.pdf'], angle='90', password=PASSWORD)
                 with ZipFile(io.BytesIO(data)) as z:
                     self.assertEqual(len(z.namelist()), 2)
                     for name in z.namelist():
-                        if tool.startswith('rotate'):
+                        if tool.startswith('pdf-to-text'):
+                            self.assertIn('927', z.read(name).decode('utf8'))
+                        elif tool.startswith('add-page'):
+                            self.assertIn('1', self.pdf(z.read(name))[0].get_text().splitlines())
+                        elif tool.startswith('rotate'):
                             self.assertEqual(self.pdf(z.read(name))[0].rotation, 90)
                         else:
                             self.check_password(z.read(name))

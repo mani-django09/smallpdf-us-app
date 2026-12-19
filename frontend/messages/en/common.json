@@ -70,6 +70,8 @@
     "splitPdf": "Split PDF",
     "compressPdf": "Compress PDF",
     "unlockPdf": "Unlock PDF",
+    "pdfToText": "PDF to Text",
+    "addPageNumbers": "Add Page Numbers",
     "rotatePdf": "Rotate PDF",
     "redactPdf": "Redact PDF",
     "editPdf": "Edit PDF",
@@ -111,7 +113,7 @@
   },
   "footer": {
     "moreFreeTools": "More Free Tools",
-    "description": "27 PDF and image tools. Free to start.",
+    "description": "30 PDF and image tools. Free to start.",
     "pdfTools": "PDF Tools",
     "convert": "Convert",
     "company": "Company",
@@ -127,7 +129,7 @@
   "seo": {
     "home": {
       "title": "Free Online PDF Tools: Merge, Split, Convert | SmallPDF.us",
-      "description": "27 free online PDF and image tools. Merge, split, compress, convert, edit and unlock PDFs in seconds.",
+      "description": "30 free online PDF and image tools. Merge, split, compress, convert, edit and unlock PDFs in seconds.",
       "keywords": "free pdf tools, pdf converter, compress pdf, merge pdf, pdf to word, word to pdf, split pdf, pdf editor online"
     }
   },
@@ -213,6 +215,8 @@
     "signPdf": "Place signature",
     "mergePdf": "Combine PDFs into one",
     "splitPdf": "Extract or split pages",
+    "pdfToText": "Extract selectable text as TXT",
+    "addPageNumbers": "Number pages and skip the cover",
     "rotatePdf": "Turn pages the right way",
     "compressPdf": "Reduce PDF file size",
     "protectPdf": "Add a password",
