@@ -48,4 +48,4 @@ for (const f of files) {
   else { ok++; console.log(`ok       ${f}`) }
 }
 console.log(`\n${ok} ok, ${missingFiles} missing, ${problems} problem(s)`)
-process.exit(problems ? 1 : 0)
+process.exit(problems || missingFiles ? 1 : 0)

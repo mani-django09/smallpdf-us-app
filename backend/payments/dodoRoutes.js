@@ -1,13 +1,6 @@
 // payments/dodoRoutes.js — Dodo Payments subscriptions (Merchant of Record)
 //
-// Replacement for Lemon Squeezy (LS stops taking payments 2027-03-31).
-// Built to run SIDE BY SIDE with LS:
-//   - Lemon Squeezy routes/webhook are untouched, so existing LS subscribers
-//     keep renewing and cancelling through LS until they move.
-//   - New checkouts only reach Dodo when the frontend is built with
-//     NEXT_PUBLIC_INTL_GATEWAY=dodo. Default is still Lemon Squeezy.
-//   - With no DODO_API_KEY set, every route answers 503 and nothing else changes.
-//
+// New international checkouts switch independently of legacy billing.
 // Flow:
 //   1. Frontend POST /api/dodo/create-checkout  → gets checkoutUrl
 //   2. Frontend redirects to the Dodo hosted checkout
@@ -21,7 +14,7 @@
 // Optional:
 //   DODO_MODE=test|live          default: taken from the key prefix
 //   DODO_PRODUCT_AGENCY_MONTHLY / AGENCY_YEARLY
-//   DODO_PRODUCT_*_IDN           Indonesia-discounted products (fall back to standard)
+//   DODO_PRODUCT_*_IDN           Indonesia-discounted products
 
 const express = require('express')
 const https   = require('https')
@@ -45,6 +38,7 @@ const WH_SECRET    = process.env.DODO_WEBHOOK_SECRET || ''
 const MODE         = process.env.DODO_MODE || (API_KEY.startsWith('dodo_live_') ? 'live' : 'test')
 const API_HOST     = MODE === 'live' ? 'live.dodopayments.com' : 'test.dodopayments.com'
 const ENABLED      = !!API_KEY
+const localTest = MODE === 'test' && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(FRONTEND_URL)
 
 const PRODUCT_IDS = {
   starter: {
@@ -63,13 +57,22 @@ const PRODUCT_IDS = {
 }
 const PRODUCT_IDS_IDN = {
   starter: {
-    monthly: process.env.DODO_PRODUCT_STARTER_MONTHLY_IDN || PRODUCT_IDS.starter.monthly,
-    yearly:  process.env.DODO_PRODUCT_STARTER_YEARLY_IDN  || PRODUCT_IDS.starter.yearly,
+    monthly: process.env.DODO_PRODUCT_STARTER_MONTHLY_IDN,
+    yearly:  process.env.DODO_PRODUCT_STARTER_YEARLY_IDN,
   },
   pro: {
-    monthly: process.env.DODO_PRODUCT_PRO_MONTHLY_IDN || PRODUCT_IDS.pro.monthly,
-    yearly:  process.env.DODO_PRODUCT_PRO_YEARLY_IDN  || PRODUCT_IDS.pro.yearly,
+    monthly: process.env.DODO_PRODUCT_PRO_MONTHLY_IDN,
+    yearly:  process.env.DODO_PRODUCT_PRO_YEARLY_IDN,
   },
+}
+
+// Keep the previous checkout until all advertised products for the region exist.
+function liveReady(region) {
+  const products = region === 'id' ? PRODUCT_IDS_IDN : PRODUCT_IDS
+  const ids = [...Object.values(products.starter), ...Object.values(products.pro)]
+  return MODE === 'live' && ENABLED && !API_KEY.startsWith('dodo_test_') &&
+    !!WH_SECRET && ids.every(Boolean) && new Set(ids).size === ids.length &&
+    (region !== 'id' || ids.every(id => !Object.values(PRODUCT_IDS).some(p => Object.values(p).includes(id))))
 }
 
 function getPlanFromProduct(productId) {
@@ -119,19 +122,25 @@ function notConfigured(res) {
 
 // ── GET /api/dodo/config  (public) ────────────────────────────────────────────
 router.get('/config', (_req, res) => {
-  res.json({ enabled: ENABLED, mode: MODE })
+  res.set('Cache-Control', 'no-store').json({ enabled: ENABLED, mode: MODE, liveReady: liveReady(), indonesiaReady: liveReady('id') })
 })
 
 // ── POST /api/dodo/create-checkout  (auth required) ───────────────────────────
-router.post('/create-checkout', requireAuth, async (req, res) => {
+router.post('/create-checkout', requireAuth, createCheckout)
+async function createCheckout(req, res) {
   if (!ENABLED) return notConfigured(res)
   try {
     const { plan, interval = 'monthly', region } = req.body || {}
-    if (!plan) return res.status(400).json({ error: 'plan is required' })
+    if (!WH_SECRET || (!liveReady(region) && !localTest)) return notConfigured(res)
+    if (!['starter', 'pro', 'agency'].includes(plan) || !['monthly', 'yearly'].includes(interval)) {
+      return res.status(400).json({ error: 'Invalid plan or interval' })
+    }
     const productId = (region === 'id' ? PRODUCT_IDS_IDN : PRODUCT_IDS)[plan]?.[interval]
     if (!productId) return res.status(400).json({ error: 'Invalid plan or interval' })
 
     const user = req.user
+    const current = await dbGet("SELECT plan FROM users WHERE id=? AND plan!='free' AND (plan_expires_at IS NULL OR datetime(plan_expires_at)>datetime('now'))", [user.id])
+    if (current) return res.status(409).json({ error: 'You already have a paid plan. Manage it under Account → Subscription.' })
     const body = {
       product_cart: [{ product_id: String(productId), quantity: 1 }],
       customer:     { email: user.email, name: user.name || user.email },
@@ -139,7 +148,6 @@ router.post('/create-checkout', requireAuth, async (req, res) => {
       return_url:   `${FRONTEND_URL}/payment/success?gateway=dodo&plan=${plan}&interval=${interval}`,
       cancel_url:   `${FRONTEND_URL}/pricing?cancelled=1`,
       // Copied onto the subscription; the webhook reads user_id from it.
-      // (Email lookup is the fallback if it ever isn't.)
       metadata:     { user_id: String(user.id), plan, interval },
     }
 
@@ -153,7 +161,7 @@ router.post('/create-checkout', requireAuth, async (req, res) => {
     console.error('[Dodo] create-checkout exception:', err.message)
     res.status(500).json({ error: 'Failed to create checkout' })
   }
-})
+}
 
 // ── GET /api/dodo/subscription-status  (auth required) ────────────────────────
 // Same shape as the Razorpay / Lemon Squeezy status endpoints.
@@ -161,7 +169,7 @@ router.get('/subscription-status', requireAuth, async (req, res) => {
   try {
     const user = await dbGet('SELECT plan, plan_expires_at FROM users WHERE id = ?', [req.user.id])
     const row = await dbGet(
-      'SELECT * FROM subscriptions WHERE user_id = ? AND gateway = ? ORDER BY created_at DESC LIMIT 1',
+      'SELECT * FROM subscriptions WHERE user_id = ? AND gateway = ? ORDER BY (status=\'active\') DESC, created_at DESC, id DESC LIMIT 1',
       [req.user.id, GATEWAY]
     ).catch(() => null)
     if (!row) return res.json({ plan: user?.plan || 'free', subscription: null, invoices: [] })
@@ -274,6 +282,7 @@ function alreadySeen(id) {
 
 // ── POST /api/dodo/webhook  (raw body — wired in server.js) ───────────────────
 async function webhookHandler(req, res) {
+  if (MODE !== 'live' && !localTest) return notConfigured(res)
   const rawBody = req.body // Buffer
   if (!Buffer.isBuffer(rawBody) || !verifySignature(req.headers, rawBody)) {
     console.warn('[Dodo webhook] invalid signature')
@@ -290,31 +299,33 @@ async function webhookHandler(req, res) {
     // Payment events carry subscription_id; subscription events carry it too.
     const subId     = String(data.subscription_id || '')
     const planInfo  = getPlanFromProduct(data.product_id)
-    const planName  = planInfo?.plan || meta.plan || 'starter'
-    let   periodEnd = data.next_billing_date || null
+    const periodEnd = data.next_billing_date || null
 
     console.log('[Dodo webhook]', type, '| sub:', subId || '-', '| delivery:', deliveryId)
 
-    // user: metadata first, then the customer's email
-    let userId = meta.user_id ? parseInt(meta.user_id, 10) : null
+    // A billing email can differ from the signed-in account. Never transfer
+    // ownership on the basis of a mutable billing email.
+    const existingSub = subId && await dbGet(
+      'SELECT * FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
+    )
+    const planName = planInfo?.plan || existingSub?.plan || meta.plan
+    const userId = existingSub?.user_id || Number(meta.user_id) || null
     const custEmail = data.customer?.email
-    if (!userId && custEmail) {
-      const u = await dbGet('SELECT id FROM users WHERE lower(email) = lower(?)', [custEmail]).catch(() => null)
-      userId = u?.id || null
+    if (type.startsWith('subscription.')) {
+      if (!subId || !Number.isSafeInteger(userId) || userId <= 0) return res.sendStatus(422)
+      if (!planInfo && (!existingSub || data.product_id || type === 'subscription.plan_changed')) {
+        return res.status(422).json({ error: 'Unrecognized subscription product' })
+      }
+      if (existingSub?.current_period_end && periodEnd && Date.parse(periodEnd) < Date.parse(existingSub.current_period_end)) {
+        return res.json({ received: true, stale: true })
+      }
     }
-    if (!userId && subId) {
-      const r = await dbGet('SELECT user_id FROM subscriptions WHERE gateway = ? AND gateway_subscription_id = ?', [GATEWAY, subId]).catch(() => null)
-      userId = r?.user_id || null
-    }
-    if (!userId) console.warn('[Dodo webhook] no user found for', type, subId, custEmail || '')
 
     if (alreadySeen(deliveryId)) return res.status(200).json({ received: true, duplicate: true })
 
     async function upsertSub(newStatus, cancelAtEnd) {
       if (!userId || !subId) return
-      const existing = await dbGet(
-        'SELECT id FROM subscriptions WHERE gateway_subscription_id = ? AND gateway = ?', [subId, GATEWAY]
-      ).catch(() => null)
+      const existing = existingSub
       const cae = cancelAtEnd === undefined ? null : (cancelAtEnd ? 1 : 0)
       if (existing) {
         await dbRun(
@@ -331,27 +342,25 @@ async function webhookHandler(req, res) {
     // users table has NO updated_at column — do not add it here (see LS file).
     async function activateUser(plan) {
       if (!userId) return
-      await dbRun('UPDATE users SET plan=?, plan_expires_at=COALESCE(?, plan_expires_at) WHERE id=?', [plan, periodEnd, userId])
-      console.log(`[Dodo webhook] ✅ activated user=${userId} plan=${plan} expires=${periodEnd || '(kept existing)'}`)
+      if (!periodEnd || !Number.isFinite(Date.parse(periodEnd))) throw new Error('Missing billing date')
+      // A late event must never shorten paid access or overwrite a legacy
+      // subscription. An existing Dodo subscriber can still renew/change plans.
+      const result = await dbRun(`UPDATE users SET plan=?, plan_expires_at=?
+        WHERE id=? AND datetime(?) > datetime('now')
+        AND (plan='free' OR datetime(plan_expires_at)<=datetime('now') OR
+          (plan_expires_at=? AND plan=? AND datetime(plan_expires_at)<=datetime(?)))
+        AND NOT EXISTS (SELECT 1 FROM subscriptions WHERE user_id=users.id
+          AND gateway!='dodo' AND status IN ('active','cancelled')
+          AND datetime(current_period_end)>datetime('now'))`,
+        [plan, periodEnd, userId, periodEnd, existingSub?.current_period_end || null, existingSub?.plan || null, periodEnd])
+      return result.changes > 0
     }
-    // Returns true only if the user was actually moved to free.
     async function deactivateUser() {
-      if (!userId) return false
-      // Never downgrade someone who still pays through another subscription
-      // (e.g. an old Lemon Squeezy one during the move).
-      const other = await dbGet(
-        "SELECT id FROM subscriptions WHERE user_id=? AND status='active' AND NOT (gateway=? AND gateway_subscription_id=?)",
-        [userId, GATEWAY, subId]
-      ).catch(() => null)
-      if (other) { console.log(`[Dodo webhook] skip deactivate user=${userId} - other active sub row ${other.id}`); return false }
-      // Razorpay/PayPal subscriptions live on the users row, not in subscriptions.
-      const u = await dbGet('SELECT * FROM users WHERE id=?', [userId]).catch(() => null)
-      if (u && (u.razorpay_subscription_id || u.paypal_subscription_id)) {
-        console.log(`[Dodo webhook] skip deactivate user=${userId} - has Razorpay/PayPal subscription`); return false
-      }
-      await dbRun("UPDATE users SET plan='free', plan_expires_at=NULL WHERE id=?", [userId])
-      console.log(`[Dodo webhook] ⬇ deactivated user=${userId} → free`)
-      return true
+      if (!existingSub?.current_period_end) return false
+      const result = await dbRun(`UPDATE users SET plan='free', plan_expires_at=NULL
+        WHERE id=? AND plan=? AND plan_expires_at=? AND datetime(plan_expires_at)<=datetime('now')`,
+        [userId, existingSub.plan, existingSub.current_period_end])
+      return result.changes > 0
     }
     const mail = async (sender) => {
       if (!userId) return // never email someone who has no account here
@@ -368,31 +377,26 @@ async function webhookHandler(req, res) {
     switch (type) {
       case 'subscription.active': {
         await upsertSub('active', !!data.cancel_at_next_billing_date)
-        await activateUser(planName)
-        await mail(sendPlanActivatedEmail)
+        if (await activateUser(planName)) await mail(sendPlanActivatedEmail)
         break
       }
       case 'subscription.renewed': {
         // Dodo also fires subscription.renewed for the FIRST charge (seen in
         // test 2026-12-15, before subscription.active). Only a charge that
         // moves an existing period forward is a real renewal.
-        const before = subId ? await dbGet(
-          'SELECT current_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
-        ).catch(() => null) : null
+        const before = existingSub
         const isRealRenewal = !!(before?.current_period_end && periodEnd && before.current_period_end !== periodEnd)
         await upsertSub('active', !!data.cancel_at_next_billing_date)
-        await activateUser(planName)
-        if (isRealRenewal) await mail(sendPlanRenewedEmail)
+        if (await activateUser(planName) && isRealRenewal) await mail(sendPlanRenewedEmail)
         break
       }
       case 'subscription.updated':
       case 'subscription.plan_changed': {
-        const st = data.status || 'active'
+        const st = data.status || existingSub?.status
+        if (!st) return res.sendStatus(422)
         // Cancel-at-period-end (from our account page or Dodo's portal) only
         // shows up here, as cancel_at_next_billing_date flipping to true.
-        const prev = subId ? await dbGet(
-          'SELECT cancel_at_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
-        ).catch(() => null) : null
+        const prev = existingSub
         const nowCancelling = !!data.cancel_at_next_billing_date
         await upsertSub(st, nowCancelling)
         if (st === 'active') await activateUser(planName)
@@ -402,13 +406,9 @@ async function webhookHandler(req, res) {
       case 'subscription.cancelled': {
         // Keep access until the paid period ends; cleanupExpiredPlans()
         // downgrades after plan_expires_at.
-        const prevC = subId ? await dbGet(
-          'SELECT cancel_at_period_end FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
-        ).catch(() => null) : null
+        const prevC = existingSub
         await upsertSub('cancelled', true)
-        if (userId && periodEnd) {
-          await dbRun('UPDATE users SET plan_expires_at=? WHERE id=? AND plan != ?', [periodEnd, userId, 'free']).catch(() => {})
-        }
+        // Do not rewrite the account expiry from a cancellation event.
         // Already told them when they scheduled the cancel (subscription.updated).
         if (!prevC?.cancel_at_period_end) await mail(sendCancellationScheduledEmail)
         break
@@ -463,4 +463,4 @@ async function webhookHandler(req, res) {
   }
 }
 
-module.exports = { router, webhookHandler, verifySignature, getPlanFromProduct }
+module.exports = { createCheckout, liveReady, router, webhookHandler, verifySignature, getPlanFromProduct }

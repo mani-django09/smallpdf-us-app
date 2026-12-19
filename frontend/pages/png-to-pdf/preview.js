@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -23,7 +24,6 @@ export default function PreviewPngToPdf() {
   const [settings, setSettings] = useState({ pageSize: "a4", orientation: "auto" })
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [draggedIndex, setDraggedIndex] = useState(null)
   const [convertError, setConvertError] = useState("")
   // Per-image edits (rotation degrees + filter id), keyed by file id.
@@ -111,25 +111,6 @@ export default function PreviewPngToPdf() {
 
     setConverting(true)
     setProgress(0)
-    setStage(t('pngToPdf.previewPreparing') || "Preparing images...")
-
-    const stages = [
-      { progress: 15, text: t('pngToPdf.previewUploading') || "Uploading images...", delay: 400 },
-      { progress: 35, text: t('pngToPdf.previewProcessing') || "Processing files...", delay: 500 },
-      { progress: 55, text: t('pngToPdf.previewCreating') || "Creating PDF pages...", delay: 600 },
-      { progress: 75, text: t('pngToPdf.previewOptimizing') || "Optimizing document...", delay: 400 },
-      { progress: 90, text: t('pngToPdf.previewFinalizing') || "Finalizing PDF...", delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -164,12 +145,10 @@ export default function PreviewPngToPdf() {
       }, setProgress)
 
       const result = await convertResponse.json()
-      if (handleDailyLimitError(convertResponse.status, result)) return  // daily-limit upgrade modal
-
-      setProgress(100)
-      setStage(t('pngToPdf.previewComplete') || "Complete!")
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert)) { setConverting(false); setProgress(0); return }  // daily-limit upgrade modal
 
       if (convertResponse.ok) {
+        setProgress(100)
         // Make downloadUrl absolute — works in dev (port 5011) and prod (same origin)
         const absoluteDownloadUrl = result.downloadUrl.startsWith('http')
           ? result.downloadUrl
@@ -434,15 +413,8 @@ export default function PreviewPngToPdf() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-slate-700 border-r-slate-700 rounded-full animate-spin"></div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                        <p className=" text-sm text-slate-600">{progress}% {t('pngToPdf.previewProgressComplete')}</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                        <div
-                          className="bg-slate-700 h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-slate-100 border border-slate-200 rounded-lg p-3">

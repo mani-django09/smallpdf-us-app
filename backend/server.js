@@ -275,7 +275,14 @@ const apiLimiter = rateLimit({
   store: new SQLiteRateStore("api"), // persist across restarts / instances
   message: { error: "Too many requests. Please slow down and try again in a few minutes." },
 })
+// A progress subscription must not spend a second conversion API request.
+const { trackConversion, streamProgress } = require('./middleware/conversionProgress')
+app.get('/api/tool-progress/:id', rateLimit({
+  windowMs: 15 * 60 * 1000, max: 300, keyGenerator: rateLimitKey,
+  standardHeaders: true, legacyHeaders: false,
+}), streamProgress)
 app.use("/api/", apiLimiter)
+app.use('/api', trackConversion)
 
 // Validate any :jobId route param once, globally — guards every download endpoint
 // against path traversal and malformed IDs.
@@ -2206,6 +2213,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
   })
   // Word to PDF Conversion
   app.post("/api/word-to-pdf", upload.single("file"), fileSizeLimiter("word-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" })
@@ -2340,6 +2348,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
 
   // PNG to PDF - FIXED VERSION
   app.post("/api/png-to-pdf", upload.array("files", 500), fileSizeLimiter("png-to-pdf"), batchLimiter("png-to-pdf"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({ error: "No files uploaded" })
@@ -2381,6 +2390,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
       const errors = []
 
       for (let i = 0; i < req.files.length; i++) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const file = req.files[i]
 
         try {
@@ -2568,6 +2578,7 @@ app.get("/api/admin/analytics/geography", adminAuth, async (req, res) => {
 
 // Excel to PDF Conversion
 app.post("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.file) {
       return res.status(400).json({ error: "No Excel file uploaded" })
@@ -2600,6 +2611,7 @@ app.post("/api/excel-to-pdf", upload.single("file"), fileSizeLimiter("excel-to-p
     let lastConvError = ""
 
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
 
       // Get file extension
@@ -3060,6 +3072,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 })
   // PNG to WEBP conversion endpoint
   app.post("/api/png-to-webp", upload.array("files", 500), fileSizeLimiter("png-to-webp"), batchLimiter("png-to-webp"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({ error: "No files uploaded" })
@@ -3086,6 +3099,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       let totalCompressedSize = 0
 
       for (let i = 0; i < req.files.length; i++) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const file = req.files[i]
         totalOriginalSize += file.size
 
@@ -3360,6 +3374,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 
   // Compress Image endpoint
   app.post("/api/compress-image", upload.array("files", 500), fileSizeLimiter("compress-image"), batchLimiter("compress-image"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       console.log("Compress Image - " + req.files.length + " file(s) received")
 
@@ -3540,7 +3555,8 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       let totalOriginalSize = 0
       let totalCompressedSize = 0
 
-      for (const file of req.files) {
+      for (const [i, file] of req.files.entries()) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         totalOriginalSize += file.size
 
         const baseName = path.basename(file.originalname, path.extname(file.originalname))
@@ -4001,6 +4017,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   })
 
   app.post("/api/merge-pdf", upload.array("files", 500), fileSizeLimiter("merge-pdf"), batchLimiter("merge-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length < 2) {
         return res.status(400).json({ error: "At least 2 PDF files required for merging" })
@@ -4021,6 +4038,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       const mergedPdf = await PDFLibDocument.create()
 
       for (let i = 0; i < req.files.length; i++) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const file = req.files[i]
         console.log(`Processing file ${i + 1}/${req.files.length}: ${file.originalname}`)
 
@@ -4062,6 +4080,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         console.log(`Added ${pages.length} pages from ${file.originalname}`)
       }
 
+      req.reportProgress?.('saving')
       const mergedPdfBytes = await mergedPdf.save()
       // Unguessable: uploads/ is public — "merged-<ms>.pdf" could be enumerated by timestamp.
       const outputFilename = `merged-${genJobId()}.pdf`
@@ -4142,6 +4161,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // page already has. Optional `pages` (JSON array of 1-based page numbers) limits
   // which pages are rotated; omitted/empty = all pages.
   app.post("/api/rotate-pdf", upload.single("file"), fileSizeLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No PDF file uploaded" })
@@ -4190,6 +4210,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         page.setRotation(degrees((((current + delta) % 360) + 360) % 360))
       })
 
+      req.reportProgress?.('saving')
       const outBytes = await pdf.save()
       const baseName = path.basename(req.file.originalname, path.extname(req.file.originalname))
       const outputFilename = `rotated-${baseName}.pdf`
@@ -4261,6 +4282,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // of the canvas the frontend rendered that page at (canvasWidth/canvasHeight
   // per box) — we rescale to the actual rasterized PNG's pixel size below.
   app.post("/api/redact-pdf", upload.single("file"), fileSizeLimiter("redact-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No PDF file uploaded" })
@@ -4350,6 +4372,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 
       try {
       for (let i = 0; i < pageCount; i++) {
+        req.reportProgress?.('page', i + 1, pageCount)
         const pageNum = i + 1
         const pageBoxes = boxesByPage[pageNum]
 
@@ -4430,6 +4453,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         if (ocrWorker) await ocrWorker.terminate().catch(() => {})
       }
 
+      req.reportProgress?.('saving')
       const outBytes = await outDoc.save()
       const baseName = path.basename(req.file.originalname, path.extname(req.file.originalname))
       const outputFilename = `redacted-${baseName}.pdf`
@@ -4512,6 +4536,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // they can't represent (CJK, Devanagari, emoji, …) that page falls back to the
   // rasterise + SVG-burn path, which can render anything.
   app.post("/api/edit-pdf", upload.single("file"), fileSizeLimiter("edit-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) return res.status(400).json({ error: "No PDF file uploaded" })
       const zlib = require("zlib")
@@ -4889,6 +4914,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
           list.forEach((e, i) => { if (!e.isNew && Number(e.width) > 0 && !(dropped.get(i) > 0)) coveredOnly++ })
           applyVectorEdits(page, list, probeFonts, dropped)
         }
+        req.reportProgress?.('saving')
         outBytes = await srcDoc.save()
       } else {
         // ── Mixed path: rasterise only the pages we can't set as vector text. ─
@@ -4907,6 +4933,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
         }
 
         for (let i = 0; i < pageCount; i++) {
+          req.reportProgress?.('page', i + 1, pageCount)
           const pageNum = i + 1
           const list = editsByPage[pageNum]
 
@@ -4974,6 +5001,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
           newPage.drawImage(embeddedPng, { x: 0, y: 0, width: pw, height: ph })
         }
 
+        req.reportProgress?.('saving')
         outBytes = await outDoc.save()
       }
 
@@ -5018,6 +5046,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   // with an args array (NOT a shell string) so the password can never be
   // interpreted by the shell — eliminates command injection.
   app.post("/api/protect-pdf", upload.single("file"), fileSizeLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     const { execFile } = require("child_process")
     const execFileP = util.promisify(execFile)
     try {
@@ -5173,6 +5202,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   }
 
   app.post("/api/rotate-pdf-batch", upload.array("files", 20), fileSizeLimiter("rotate-pdf"), batchLimiter("rotate-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     const outputs = []
     try {
       if (!req.files || !req.files.length) return res.status(400).json({ error: "No PDF files uploaded" })
@@ -5186,7 +5216,8 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       }
       logActivity({ type: "upload", action: "pdfs_uploaded_for_rotate", tool: "rotate-pdf", fileCount: req.files.length, ip: req.clientIP, userAgent: req.headers["user-agent"], status: "processing" })
 
-      for (const file of req.files) {
+      for (const [i, file] of req.files.entries()) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const pdf = await loadPdfForEditing(file.path, file.originalname)
         for (const page of pdf.getPages()) {
           const inh = page.node.getInheritableAttribute(PDFName.of("Rotate"))
@@ -5205,6 +5236,7 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
   })
 
   app.post("/api/protect-pdf-batch", upload.array("files", 20), fileSizeLimiter("protect-pdf"), batchLimiter("protect-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     const { execFile } = require("child_process")
     const execFileP = util.promisify(execFile)
     const outputs = []
@@ -5217,7 +5249,8 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
       }
       logActivity({ type: "upload", action: "pdfs_uploaded_for_protect", tool: "protect-pdf", fileCount: req.files.length, ip: req.clientIP, userAgent: req.headers["user-agent"], status: "processing" })
 
-      for (const file of req.files) {
+      for (const [i, file] of req.files.entries()) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const outPath = path.join("./uploads", `${genJobId()}-protected.pdf`)
         try {
           await execFileP("qpdf", ["--encrypt", password, password, "256", "--", file.path, outPath])
@@ -5243,9 +5276,22 @@ app.get("/api/download-excel-pdf/:jobId", async (req, res) => {
 
 
 app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter("compress-pdf"), batchLimiter("compress-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PDF files uploaded" })
+    }
+
+    // Level-only clients omit this field. Never silently switch to level
+    // mode or truncate a malformed target when one was explicitly supplied.
+    const rawTarget = req.body.targetSizeKB
+    const targetSizeKB = rawTarget === undefined ? null : Number(rawTarget)
+    if (rawTarget !== undefined && (typeof rawTarget !== 'string' || !/^\d+$/.test(rawTarget) ||
+        !Number.isInteger(targetSizeKB) || targetSizeKB < 5 || targetSizeKB > 500000)) {
+      for (const file of req.files) {
+        try { fs.unlinkSync(file.path) } catch (_) {}
+      }
+      return res.status(400).json({ error: 'INVALID_TARGET_SIZE', message: 'Enter a whole number from 5 to 500000 KB.' })
     }
 
     logActivity({
@@ -5269,10 +5315,6 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
     // Whitelisted: this value is placed UNQUOTED into the python command line,
     // so any other string (e.g. "balanced; <cmd>") would run as shell code.
     let compressionLevel = ["maximum", "balanced", "extreme"].includes(req.body.level) ? req.body.level : "balanced"
-    // Optional "fit under N KB" mode (preview page Target size picker). Only a
-    // number is used from it, never the raw string.
-    const targetKBRaw = parseInt(req.body.targetSizeKB, 10)
-    const targetSizeKB = Number.isFinite(targetKBRaw) && targetKBRaw >= 5 && targetKBRaw <= 500000 ? targetKBRaw : null
     const targetBytes = targetSizeKB ? targetSizeKB * 1024 : null
     console.log(`  Level: ${compressionLevel}${targetSizeKB ? ` | target ≤${targetSizeKB} KB` : ""}`)
 
@@ -5417,7 +5459,8 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
       }
     }
 
-    for (const file of req.files) {
+    for (const [i, file] of req.files.entries()) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       totalOriginalSize += file.size
 
       // Target mode: the normal passes stay lossless (pikepdf + qpdf); all
@@ -5536,6 +5579,7 @@ app.post("/api/compress-pdf-batch", upload.array("files", 500), fileSizeLimiter(
         // ── Target mode: biggest file that still fits under the target ──
         let minSizeBytes = null
         if (targetBytes && winner.size > targetBytes && !hasForm) {
+          req.reportProgress?.('optimizing', i + 1, req.files.length)
           const lossless = winner
           const searchInput = winner.path
           const cache = new Map()
@@ -5830,6 +5874,7 @@ app.get("/api/compress-meta/:jobId", async (req, res) => {
 // prebuilt sharp binary only ships AVIF support, not the HEVC codec real HEIC uses.
 // ============================================
 app.post("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to-jpg"), batchLimiter("heic-to-jpg"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No files uploaded" })
@@ -5863,6 +5908,7 @@ app.post("/api/heic-to-jpg", upload.array("files", 50), fileSizeLimiter("heic-to
     const converted = mapLimit(req.files, 2, (f, i) =>
       convertHeicImage(fs.readFileSync(f.path), "jpeg", transforms[i] || {}).catch((e) => e))
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
       totalOriginalSize += file.size
 
@@ -6107,6 +6153,7 @@ app.get("/api/download-heic-jpg/:jobId", async (req, res) => {
 // Same heic-convert library, format: "PNG" (lossless)
 // ============================================
 app.post("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to-png"), batchLimiter("heic-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No files uploaded" })
@@ -6140,6 +6187,7 @@ app.post("/api/heic-to-png", upload.array("files", 50), fileSizeLimiter("heic-to
     const converted = mapLimit(req.files, 2, (f, i) =>
       convertHeicImage(fs.readFileSync(f.path), "png", transforms[i] || {}).catch((e) => e))
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
       totalOriginalSize += file.size
 
@@ -6315,6 +6363,7 @@ app.get("/api/download-heic-png/:jobId", async (req, res) => {
 //api/pdf-to-jpg endpoint
 
 app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.file) {
       return res.status(400).json({ error: "No file uploaded" })
@@ -6361,6 +6410,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
     const command = `"${gsPath}" -dNOPAUSE -dBATCH -dSAFER -sDEVICE=jpeg -dJPEGQ=95 -r${dpi} -sOutputFile="${outputPattern}" "${inputPath}"`
 
     try {
+      req.reportProgress?.('rendering')
       await rasterizePdfPages(command, inputPath, outputDir, baseName, "jpeg", dpi)
 
       const files = fs.readdirSync(outputDir)
@@ -6517,6 +6567,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
   // PDF to PNG Conversion
   app.post("/api/pdf-to-png", upload.single("pdf"), fileSizeLimiter("pdf-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" })
@@ -6561,6 +6612,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
       const command = `"${gsPath}" -dNOPAUSE -dBATCH -dSAFER -sDEVICE=png16m -r${dpi} -sOutputFile="${outputPattern}" "${inputPath}"`
 
       try {
+        req.reportProgress?.('rendering')
         await rasterizePdfPages(command, inputPath, outputDir, jobId, "png", dpi)
 
         const files = fs.readdirSync(outputDir)
@@ -6662,6 +6714,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
   // WEBP to PNG Conversion
   app.post("/api/webp-to-png", upload.array("files", 500), fileSizeLimiter("webp-to-png"), batchLimiter("webp-to-png"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({ error: "No files uploaded" })
@@ -6685,6 +6738,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
       const webpFailed = []
 
       for (let i = 0; i < req.files.length; i++) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const file = req.files[i]
         const outputFilename = `${jobId}-page-${i + 1}.png`
         const outputPath = path.join(outputDir, outputFilename)
@@ -6988,6 +7042,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
   // Analyze PDF and generate thumbnails
   app.post("/api/analyze-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No PDF file uploaded" })
@@ -7119,6 +7174,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
   // Split PDF - Extract specific pages
   app.post("/api/split-pdf", upload.single("file"), fileSizeLimiter("split-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No PDF file uploaded" })
@@ -7185,6 +7241,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
           newPdfDoc.addPage(page)
         })
         
+        req.reportProgress?.('saving')
         const newPdfBytes = await newPdfDoc.save()
         fs.writeFileSync(outputPath, newPdfBytes)
         
@@ -7346,6 +7403,7 @@ app.post("/api/pdf-to-jpg", upload.single("file"), fileSizeLimiter("pdf-to-jpg")
 
 // ── PDF TO WORD CONVERSION ENDPOINT ──────────────────────────────────────────
 app.post("/api/pdf-to-word", upload.array("files", 500), fileSizeLimiter("pdf-to-word"), batchLimiter("pdf-to-word"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PDF files uploaded" })
@@ -7379,7 +7437,8 @@ app.post("/api/pdf-to-word", upload.array("files", 500), fileSizeLimiter("pdf-to
     const convertedFiles = []
     const errors = []
 
-    for (const file of req.files) {
+    for (const [i, file] of req.files.entries()) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       if (file.mimetype !== "application/pdf") {
         console.log(`Skipping non-PDF: ${file.originalname}`)
         if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
@@ -7746,6 +7805,7 @@ app.get("/api/download-word/:jobId", async (req, res) => {
   // ============================================
 
   app.post("/api/jpg-to-pdf", upload.array("files", 500), fileSizeLimiter("jpg-to-pdf"), batchLimiter("jpg-to-pdf"), dailyConversionLimiter(), fileValidation, async (req, res) => {
+    req.reportProgress?.('processing')
     try {
       console.log("Files received:", req.files?.length) // ADD THIS LOG
       console.log("Request body:", req.body) // ADD THIS LOG
@@ -7797,6 +7857,7 @@ app.get("/api/download-word/:jobId", async (req, res) => {
       const failedFiles = []
 
       for (let i = 0; i < req.files.length; i++) {
+        req.reportProgress?.('file', i + 1, req.files.length)
         const file = req.files[i]
 
         const ext = path.extname(file.originalname).toLowerCase()
@@ -8018,6 +8079,7 @@ app.get("/api/download-word/:jobId", async (req, res) => {
   })
 // PDF to Excel Conversion using pdfplumber
 app.post("/api/pdf-to-excel", upload.array("files", 500), fileSizeLimiter("pdf-to-excel"), batchLimiter("pdf-to-excel"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PDF files uploaded" })
@@ -8048,6 +8110,7 @@ app.post("/api/pdf-to-excel", upload.array("files", 500), fileSizeLimiter("pdf-t
     const convertedFiles = []
 
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
       const ext = path.extname(file.originalname).toLowerCase()
 
@@ -9056,6 +9119,7 @@ app.get("/api/download-excel/:jobId", async (req, res) => {
 
 // PPT to PDF Conversion using LibreOffice
 app.post("/api/ppt-to-pdf", upload.array("files", 500), fileSizeLimiter("ppt-to-pdf"), batchLimiter("ppt-to-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PowerPoint files uploaded" })
@@ -9085,6 +9149,7 @@ app.post("/api/ppt-to-pdf", upload.array("files", 500), fileSizeLimiter("ppt-to-
     const convertedFiles = []
 
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
 
       // Get file extension
@@ -9402,6 +9467,7 @@ app.get("/api/download-ppt-pdf/:jobId", async (req, res) => {
 })
 // PDF to PowerPoint Conversion using LibreOffice
 app.post("/api/pdf-to-ppt", upload.array("files", 500), fileSizeLimiter("pdf-to-ppt"), batchLimiter("pdf-to-ppt"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PDF files uploaded" })
@@ -9431,6 +9497,7 @@ app.post("/api/pdf-to-ppt", upload.array("files", 500), fileSizeLimiter("pdf-to-
     const convertedFiles = []
 
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
 
       // Get file extension
@@ -9842,6 +9909,7 @@ async function checkQpdfInstalled() {
 
 // Unlock PDF - Remove password and restrictions while preserving ALL content
 app.post("/api/unlock-pdf", upload.array("files", 20), fileSizeLimiter("unlock-pdf"), batchLimiter("unlock-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+  req.reportProgress?.('processing')
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No PDF files uploaded" })
@@ -9899,6 +9967,7 @@ app.post("/api/unlock-pdf", upload.array("files", 20), fileSizeLimiter("unlock-p
     const errors = []
 
     for (let i = 0; i < req.files.length; i++) {
+      req.reportProgress?.('file', i + 1, req.files.length)
       const file = req.files[i]
       const ext = path.extname(file.originalname).toLowerCase()
 
@@ -10587,18 +10656,17 @@ function drawInvisibleWords(page, font, words) {
     else                  { x = dx;      y = ph - dy; angle = 0 }
     try {
       page.pushOperators(PDFOperator.of(PDFOperatorNames.SetTextHorizontalScaling, [PDFNumber.of(scale)]))
-      page.drawText(w.text, { x: mx + x, y: my + y, size, font: fnt, rotate: degrees(angle) })
-    } catch (_) {}
+      if (fnt.draw) fnt.draw(page, w.text, size, angle, mx + x, my + y)
+      else page.drawText(w.text, { x: mx + x, y: my + y, size, font: fnt, rotate: degrees(angle) })
+    } catch (err) { if (fnt.draw) throw err }
   }
   page.pushOperators(popGraphicsState())
 }
 
 
 // ── OCR language ─────────────────────────────────────────────────────────────
-// The client sends form field `language`. English (default), Vietnamese and Arabic
-// are installed; anything else falls back to English. Vietnamese runs
-// "vie+eng" so Latin words and numbers inside a Vietnamese document still read.
-const OCR_LANGS = { vie: 'vie+eng', vi: 'vie+eng', ara: 'ara+eng', ar: 'ara+eng', tur: 'tur+eng', tr: 'tur+eng', rus: 'rus+eng', ru: 'rus+eng', pol: 'pol+eng', pl: 'pol+eng', eng: 'eng', en: 'eng' }
+const { createHindiWorker, hindiTextLayer, cleanHindiText } = require('./hindiOcr')
+const OCR_LANGS = { hi: 'eng+hin', hin: 'eng+hin', 'hin+eng': 'eng+hin', 'eng+hin': 'eng+hin', vie: 'vie+eng', vi: 'vie+eng', ara: 'ara+eng', ar: 'ara+eng', tur: 'tur+eng', tr: 'tur+eng', rus: 'rus+eng', ru: 'rus+eng', pol: 'pol+eng', pl: 'pol+eng', eng: 'eng', en: 'eng' }
 function ocrLangFrom(v) {
   return OCR_LANGS[String(v || '').toLowerCase().trim()] || 'eng'
 }
@@ -10763,13 +10831,21 @@ app.post('/api/ocr-pdf',
       if (ocrCount > 0) {
         console.log(`[OCR] ${ocrCount}/${processedPages} page(s) need OCR`)
         const gsPath = getGhostscriptPath()
-        const worker = await createWorker(ocrLang)
+        let scan = 0
+        const logger = ({ status, progress }) => {
+          if (scan && status === 'recognizing text' && Number.isFinite(progress)) {
+            req.reportProgress?.('scan', scan, ocrCount, progress)
+          }
+        }
+        req.reportProgress?.('processing')
+        const worker = ocrLang === 'eng+hin' ? await createHindiWorker(logger) : await createWorker(ocrLang, 1, { logger })
         try {
           // Fully automatic segmentation without OSD — mode 1 needs osd.traineddata,
           // which isn't installed ("osd language failed to load" on every page).
           await worker.setParameters({ tessedit_pageseg_mode: '3' })
           for (let i = 0; i < processedPages; i++) {
             if (!needsOcr[i]) continue
+            req.reportProgress?.('scan', ++scan, ocrCount)
             const disp = displaySize(srcDoc.getPage(i))
             const dpi = safeRenderDpi(disp.width, disp.height, 300, 35e6)
             const pngPath = path.join(path.dirname(filePath), `${genJobId()}-ocr-${i + 1}.png`)
@@ -10786,10 +10862,15 @@ app.post('/api/ocr-pdf',
               // PDF had no text layer at all.
               const { data } = await worker.recognize(pngPath, {}, { blocks: true, text: true })
               const words = ocrWordsFromData(data, 72 / dpi)
+              if (ocrLang === 'eng+hin') {
+                for (const word of words) word.text = cleanHindiText(word.text)
+                data.text = cleanHindiText(data.text || '')
+              }
               ocrWords[i] = words
               pageTexts[i] = (data.text || '').trim()
               console.log(`[OCR] Page ${i + 1} - ${words.length} words @${dpi}dpi`)
             } catch (pageErr) {
+              if (ocrLang === 'eng+hin') throw pageErr
               console.error(`[OCR] Page ${i + 1} failed:`, pageErr.message)
             } finally {
               try { fs.unlinkSync(pngPath) } catch (_) {}
@@ -10817,7 +10898,8 @@ app.post('/api/ocr-pdf',
       // line in search results and copy/paste.
       // Unguessable (uploads/ is public; OCR inputs are often ID documents).
       const pdfOutPath = path.join(outDir, `ocr-${genJobId()}.pdf`)
-      const font = await embedOcrFont(srcDoc, ocrLang)
+      req.reportProgress?.('saving')
+      const font = ocrLang === 'eng+hin' ? hindiTextLayer(srcDoc) : await embedOcrFont(srcDoc, ocrLang)
 
       for (let i = 0; i < processedPages; i++) {
         const words = ocrWords[i]
@@ -10841,10 +10923,13 @@ app.post('/api/ocr-pdf',
       // ── DOCX (Pro only) ──────────────────────────────────────────────────
       if (isPro) {
         const docxOutPath  = path.join(outDir, `ocr-${timestamp}.docx`)
-        const cleanText    = extractedText.replace(/\f/g, '\n\n--- Page Break ---\n\n')
-        const paragraphs   = cleanText
-          .split(/\n+/)
-          .map(line => new Paragraph({ children: [new TextRun({ text: line })] }))
+        // Keep one paragraph even on blank pages so their boundaries survive.
+        const paragraphs = pageTexts.flatMap((text, pageIndex) =>
+          text.split(/\n+/).map((line, lineIndex) => new Paragraph({
+            pageBreakBefore: pageIndex > 0 && lineIndex === 0,
+            children: [new TextRun({ text: line })],
+          }))
+        )
         const docxDoc      = new Document({ sections: [{ children: paragraphs }] })
         fs.writeFileSync(docxOutPath, await Packer.toBuffer(docxDoc))
         result.docxUrl = `/uploads/${path.basename(docxOutPath)}`

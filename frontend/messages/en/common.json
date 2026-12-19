@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Preparing files",
+    "upload": "Uploading",
+    "checking": "Checking files",
+    "processing": "Processing on server",
+    "file": "Processing file",
+    "page": "Processing page",
+    "scan": "Scanning page",
+    "rendering": "Rendering pages",
+    "optimizing": "Optimizing file",
+    "saving": "Saving document",
+    "receiving": "Receiving result",
+    "complete": "Complete"
+  },
   "imageEdit": {
     "rotateLeft": "Rotate left",
     "rotateRight": "Rotate right",

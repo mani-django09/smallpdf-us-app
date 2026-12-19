@@ -8,7 +8,7 @@
     "title": "OCR PDF Online:",
     "titleHighlight": "Extract Text",
     "titleSuffix": "from Scanned PDFs",
-    "subtitle": "Turn image-based, scanned or camera-captured PDFs into searchable, copy-pasteable documents. 100+ languages, with nothing to install."
+    "subtitle": "Turn scanned PDFs into searchable documents. Choose Hindi + English for bilingual scans."
   },
   "upload": {
     "dropActive": "Drop your PDF here",
@@ -36,8 +36,8 @@
         "desc": "Multi-pass recognition handles mixed fonts, rotated pages, degraded scans, and multi-column layouts. Clean 300 DPI+ source documents consistently produce sharp, highly accurate results."
       },
       {
-        "title": "100+ Languages Auto-Detected",
-        "desc": "Latin, Cyrillic, Arabic, Hebrew, CJK (Chinese, Japanese, Korean), Devanagari, Thai, and more - the correct character model is applied automatically per page."
+        "title": "Hindi and English together",
+        "desc": "Select हिंदी + English to read both scripts on the same page."
       },
       {
         "title": "Non-Destructive Searchable PDF",
@@ -68,8 +68,8 @@
       },
       {
         "title": "OCR Engine Processes Pages",
-        "desc": "Each page is deskewed, denoised, language-detected, and run through our multi-language character recognition model. Text coordinates are mapped back to original geometry.",
-        "badge": "Auto language detection"
+        "desc": "Select the document language before running OCR. Words are mapped back to their positions on the scanned page.",
+        "badge": "Choose the document language"
       },
       {
         "title": "Download Searchable PDF",
@@ -100,7 +100,7 @@
       },
       {
         "title": "Multilingual Documents",
-        "desc": "Process foreign-language contracts, immigration papers, or international correspondence with full confidence across 100+ supported OCR languages."
+        "desc": "Search bilingual forms, correspondence and certificates without splitting the file by language."
       },
       {
         "title": "Engineering & Architecture",
@@ -115,7 +115,7 @@
   "dive2Title": "What affects OCR accuracy",
   "dive2Desc": "Scan resolution matters most - a clear 300 DPI scan recognizes far more accurately than a blurry phone photo. Font clarity, contrast between text and background, and page skew also matter; the pipeline corrects for skew and noise automatically, but very low-quality scans still produce more errors.",
   "dive3Title": "Multiple languages in one document",
-  "dive3Desc": "OCR language models are trained per-language, so mixed-language documents can be more error-prone than single-language ones unless the correct language (or languages) is selected before processing. Selecting the right language set upfront meaningfully improves recognition accuracy.",
+  "dive3Desc": "Choose हिंदी + English for Hindi or mixed Hindi and English pages. Use English for English-only documents.",
   "dive4Title": "Searchable PDF vs. extracted text file",
   "dive4Desc": "By default, OCR adds an invisible text layer over the original scanned image, so the PDF looks unchanged but becomes searchable and copyable. If you specifically need the raw text pulled out into its own file, look for a separate text-export option rather than just the searchable-PDF output.",
   "dive5Title": "Does OCR work on handwriting?",
@@ -144,7 +144,7 @@
       },
       {
         "q": "What languages does the OCR support?",
-        "a": "Our OCR engine supports 100+ languages including English, Spanish, French, German, Italian, Portuguese, Dutch, Russian, Ukrainian, Arabic, Persian, Hebrew, Chinese (Simplified & Traditional), Japanese, Korean, Hindi, Bengali, Tamil, Thai, Vietnamese, Greek, Turkish, Polish, and many more. Language is auto-detected from a sample of the page, but paid users can also specify a language manually to improve accuracy for mixed-language documents."
+        "a": "Choose English or pair it with Hindi, Vietnamese, Arabic, Turkish, Russian or Polish. Select हिंदी + English for mixed Hindi and English scans."
       },
       {
         "q": "Can I OCR a multi-page PDF?",
@@ -165,7 +165,7 @@
     "p1": "Optical Character Recognition (OCR) is the technology that bridges the gap between a flat, image-based PDF and a live, interactive document. When you scan a paper contract, photograph a receipt, or save a printed report as PDF, the file is essentially a picture - the computer sees pixel patterns, not letters. OCR changes that. It analyses every page, recognises individual characters with trained machine-learning models, and reconstructs the text in digital form - all without altering a single pixel of the original visual layout.",
     "p2": "The result is a <strong>searchable PDF</strong>: visually identical to the original, but with an invisible, perfectly aligned text layer beneath the images. You can now Ctrl+F search a 200-page contract, highlight and copy a paragraph, or let accessibility tools narrate the content to visually impaired readers. Pro users go further, downloading the extracted text as an editable <strong>.docx Word file</strong> or a raw <strong>.txt file</strong> for downstream editing, translation, or indexing workflows.",
     "h3": "How SmallPDF.us Delivers Accurate OCR Results",
-    "p3": "Accuracy in document processing is non-negotiable. Our OCR pipeline runs through four well-defined stages. First, <strong>pre-processing</strong>: each page is analysed for rotation, noise, contrast, and segmented into text regions and non-text figures. Second, <strong>language detection</strong>: a sample scan identifies whether you're working in Latin, Cyrillic, Arabic, CJK, or another of 100+ supported scripts, automatically selecting the correct character model. Third, the <strong>recognition engine</strong> runs character-by-character analysis using contextual language models to disambiguate similar glyphs (like \"I\", \"l\", and \"1\"). Finally, <strong>post-processing</strong> reconstructs words and sentences with correct spacing, hyphenation, and paragraph structure before embedding the text layer into your PDF.",
+    "p3": "Choose the <strong>document language</strong> before starting OCR. For <strong>bilingual scans</strong>, choose <strong>हिंदी + English</strong>. Recognized words are placed in a <strong>searchable text layer</strong> over the original scan.",
     "p4": "For optimal results, ensure your source document was scanned at 300 DPI or higher with even, shadow-free lighting. Documents at 150 DPI or below, heavy background textures, or extreme skew may produce lower accuracy. In every case, the original visuals in your PDF remain completely untouched - only the invisible, searchable text layer is added on top."
   },
   "cta": {
@@ -187,6 +187,7 @@
     "receiveDocx": "Word document (.docx) with extracted text",
     "receiveTxt": "Plain text file (.txt) for easy copy-paste",
     "receiveProOnly": "Word & TXT export (Pro only)",
+    "documentLanguage": "Document language",
     "runOcrButton": "Run OCR - Extract Text",
     "securePrivate": "Secure & private",
     "autoDeleted": "Auto-deleted in 1 hr",

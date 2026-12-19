@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
@@ -19,7 +20,6 @@ export default function PreviewSplitPdf() {
   const [fileData, setFileData] = useState(null)
   const [splitting, setSplitting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [previewModal, setPreviewModal] = useState({ open: false, page: null })
   const [splitError, setSplitError] = useState("")
 
@@ -40,25 +40,6 @@ export default function PreviewSplitPdf() {
     setSplitError("")
     setSplitting(true)
     setProgress(0)
-    setStage(t("splitPdf.previewStageInit"))
-
-    const stages = [
-      { progress: 15, text: t("splitPdf.previewStageUpload"), delay: 500 },
-      { progress: 35, text: t("splitPdf.previewStageAnalyze"), delay: 600 },
-      { progress: 55, text: t("splitPdf.previewStageExtract"), delay: 800 },
-      { progress: 75, text: t("splitPdf.previewStageBuild"), delay: 700 },
-      { progress: 90, text: t("splitPdf.previewStageFinalize"), delay: 400 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -76,12 +57,10 @@ export default function PreviewSplitPdf() {
       }, setProgress)
 
       const result = await splitResponse.json()
-      if (handleDailyLimitError(splitResponse.status, result)) return  // daily-limit upgrade modal
-
-      setProgress(100)
-      setStage(t("splitPdf.previewStageComplete"))
+      if (handleDailyLimitError(splitResponse.status, result, handleSplit)) { setSplitting(false); setProgress(0); return }  // daily-limit upgrade modal
 
       if (splitResponse.ok) {
+        setProgress(100)
         sessionStorage.setItem(
           "splitPdfResult",
           JSON.stringify({
@@ -102,14 +81,12 @@ export default function PreviewSplitPdf() {
         else setSplitError(t("splitPdf.errorProcessFailed"))
         setSplitting(false)
         setProgress(0)
-        setStage("")
       }
     } catch (error) {
       console.error("Error:", error)
       setSplitError(t("splitPdf.errorProcessFailed"))
       setSplitting(false)
       setProgress(0)
-      setStage("")
     }
   }
 
@@ -360,18 +337,8 @@ export default function PreviewSplitPdf() {
                             <Scissors className="w-6 h-6 text-[#14130F]" />
                           </div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-1">{stage}</p>
-                        <p className=" text-2xl font-bold text-[#14130F]">{progress}%</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      {/* Progress Bar */}
-                      <div className="bg-slate-100 rounded-full h-3 overflow-hidden mb-5">
-                        <div
-                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-500 ease-out rounded-full relative"
-                          style={{ width: `${progress}%` }}
-                        >
-                          <div className="absolute inset-0 bg-white/30 animate-pulse"></div>
-                        </div>
                       </div>
 
                       {/* Info Box */}

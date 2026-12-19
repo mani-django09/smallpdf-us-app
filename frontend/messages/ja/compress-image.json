@@ -160,7 +160,7 @@
   "downloadFeature2Desc": "数秒で圧縮完了",
   "downloadFeature3Title": "プライベートで安全",
   "downloadFeature3Desc": "1時間後に自動削除",
-  "downloadFeature4Title": "{saved}%の削減",
+  "downloadFeature4Title": "ファイルサイズの削減",
   "downloadFeature4Desc": "元のサイズから{saved}%削減",
   "downloadSummaryTitle": "圧縮サマリー",
   "downloadSummaryImages": "圧縮した画像数",
@@ -174,5 +174,11 @@
   "downloadErrorFailed": "ファイルのダウンロードに失敗しました。再度お試しください。",
   "related50kbLead": "フォームや試験のアップロードに特定のファイルサイズが必要ですか？",
   "related50kbLink": "画像を50KBに圧縮",
-  "related50kbTail": "ツールをぜひお試しください。厳しいサイズ制限のある申請・試験用にとことん最適化されています。"
+  "related50kbTail": "ツールをぜひお試しください。厳しいサイズ制限のある申請・試験用にとことん最適化されています。",
+  "nextStepTitle": "複数の写真を1つのPDFにまとめる",
+  "nextStepLead": "申請フォームでPDFが1つしか添付できない場合は、",
+  "nextStepJpgLink": "JPGをPDFに変換",
+  "nextStepMiddle": "して写真をまとめます。ファイルサイズが上限を超える場合は、",
+  "nextStepPdfLink": "PDFを圧縮",
+  "nextStepTail": "してから送信してください。"
 }

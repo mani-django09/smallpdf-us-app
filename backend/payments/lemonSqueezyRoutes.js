@@ -1,4 +1,4 @@
-// payments/lemonSqueezyRoutes.js — Lemon Squeezy Subscriptions (Primary international gateway)
+// payments/lemonSqueezyRoutes.js — Lemon Squeezy Subscriptions (Legacy international subscriptions)
 //
 // Flow:
 //   1. Frontend POST /api/lemonsqueezy/create-checkout  → gets checkoutUrl
@@ -23,6 +23,7 @@ const express  = require('express')
 const https    = require('https')
 const crypto   = require('crypto')
 const router   = express.Router()
+const dodo = require('./dodoRoutes')
 const { dbRun, dbGet } = require('../database')
 const { recordPayment } = require('../admin/paymentLog')
 const { requireAuth }  = require('../middleware/authMiddleware')
@@ -113,6 +114,8 @@ router.get('/config', (_req, res) => {
 // ── POST /api/lemonsqueezy/create-checkout  (auth required) ──────────────────
 router.post('/create-checkout', requireAuth, async (req, res) => {
   try {
+    // Cached clients also use Dodo after cutover. Never retry a failed charge on another gateway.
+    if (dodo.liveReady(req.body?.region)) return dodo.createCheckout(req, res)
     const { plan, interval = 'monthly', region } = req.body
     if (!plan) return res.status(400).json({ error: 'plan is required' })
 
@@ -277,7 +280,8 @@ async function webhookHandler(req, res) {
     const subId     = String(attrs.subscription_id || data.id || '')
     const variantId = String(attrs.variant_id || '')
     const planInfo  = getPlanFromVariant(variantId)
-    const planName  = planInfo?.plan || custom.plan || 'starter'
+    const previous = await dbGet('SELECT plan FROM subscriptions WHERE gateway=? AND gateway_subscription_id=? AND user_id=?', ['lemonsqueezy', subId, userId])
+    const planName  = planInfo?.plan || previous?.plan || custom.plan || 'starter'
     const subStatus = attrs.status || 'active'
     let   periodEnd = attrs.renews_at || attrs.ends_at || null
 
@@ -313,27 +317,21 @@ async function webhookHandler(req, res) {
       // COALESCE: invoice events (payment_success) carry no renews_at — keep the
       // existing expiry instead of nulling it.
       await dbRun(
-        'UPDATE users SET plan=?, plan_expires_at=COALESCE(?, plan_expires_at) WHERE id=?',
+        `UPDATE users SET plan=?, plan_expires_at=COALESCE(?, plan_expires_at) WHERE id=? AND NOT EXISTS (
+          SELECT 1 FROM subscriptions WHERE user_id=users.id AND gateway='dodo' AND status IN ('active','cancelled')
+          AND current_period_end=users.plan_expires_at AND datetime(current_period_end)>datetime('now'))`,
         [plan, periodEnd, userId]
       )
       console.log(`[LS webhook] ✅ activated user=${userId} plan=${plan} expires=${periodEnd || '(kept existing)'}`)
     }
     async function deactivateUser() {
       if (!userId) return
-      // Guard: never downgrade a user who still has ANOTHER active subscription
-      const other = await dbGet(
-        "SELECT id FROM subscriptions WHERE user_id=? AND status='active' AND gateway_subscription_id != ?",
-        [userId, subId]
-      ).catch(() => null)
-      if (other) {
-        console.log(`[LS webhook] skip deactivate user=${userId} - another active subscription exists (row ${other.id})`)
-        return
-      }
-      await dbRun(
-        "UPDATE users SET plan='free', plan_expires_at=NULL WHERE id=?",
-        [userId]
-      )
-      console.log(`[LS webhook] ⬇ deactivated user=${userId} → free`)
+      const result = await dbRun(`UPDATE users SET plan='free', plan_expires_at=NULL
+        WHERE id=? AND plan=? AND datetime(plan_expires_at)<=datetime('now')
+        AND NOT EXISTS (SELECT 1 FROM subscriptions WHERE user_id=users.id AND status='active'
+          AND (current_period_end IS NULL OR datetime(current_period_end)>datetime('now')))`,
+        [userId, planName])
+      return result.changes > 0
     }
     // The emailService senders take ONE object ({ name, email, plan, ... }).
     // These used to be called positionally — sendX(email, plan) — which
@@ -401,8 +399,7 @@ async function webhookHandler(req, res) {
       }
       case 'subscription_expired': {
         await upsertSub('expired')
-        await deactivateUser()
-        await mail(sendPlanExpiredEmail)
+        if (await deactivateUser()) await mail(sendPlanExpiredEmail)
         break
       }
       case 'subscription_payment_failed': {

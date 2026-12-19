@@ -165,8 +165,6 @@ export default function OcrPdf() {
           .font-body    { font-family: 'DM Sans', sans-serif; }
           @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
           .animate-float { animation: float 3s ease-in-out infinite; }
-          @keyframes loading-bar { 0% { width: 0%; } 60% { width: 75%; } 100% { width: 100%; } }
-          .animate-loading-bar { animation: loading-bar 1.8s ease-in-out infinite; }
         `}</style>
 
         {/* HERO */}
@@ -200,11 +198,6 @@ export default function OcrPdf() {
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("ocrPdf.upload.preparing")}</h3>
                   <p className=" text-sm text-slate-500 mb-5">{t("ocrPdf.upload.preparingSubtitle")}</p>
-                  <div className="max-w-xs mx-auto">
-                    <div className="bg-slate-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar" />
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <div

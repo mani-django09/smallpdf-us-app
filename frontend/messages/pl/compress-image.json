@@ -174,5 +174,11 @@
   "downloadErrorFailed": "Nie udało się pobrać pliku. Spróbuj ponownie.",
   "related50kbLead": "Potrzebujesz konkretnego rozmiaru pliku do wgrania w formularzu lub zapisie na egzamin? Wypróbuj nasze narzędzie",
   "related50kbLink": "kompresuj obraz do 50 KB",
-  "related50kbTail": ", stworzone do wgrywania plików ze ścisłym limitem rozmiaru."
+  "related50kbTail": ", stworzone do wgrywania plików ze ścisłym limitem rozmiaru.",
+  "nextStepTitle": "Połącz zdjęcia w jeden plik PDF",
+  "nextStepLead": "Jeśli formularz przyjmuje tylko jeden plik, możesz",
+  "nextStepJpgLink": "zamienić JPG na PDF",
+  "nextStepMiddle": "i połączyć zdjęcia w jeden dokument. Jeśli plik nadal jest za duży,",
+  "nextStepPdfLink": "skompresuj PDF",
+  "nextStepTail": "przed wysłaniem."
 }

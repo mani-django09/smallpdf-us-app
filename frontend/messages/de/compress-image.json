@@ -170,9 +170,15 @@
   "downloadFeature2Desc": "Dateigrößen gegenüber dem Original erheblich reduziert",
   "downloadFeature3Title": "Sichere Verarbeitung",
   "downloadFeature3Desc": "Verschlüsselte Verarbeitung, automatische Löschung nach 1 Stunde",
-  "downloadFeature4Title": "{saved} % kleiner",
+  "downloadFeature4Title": "Platz gespart",
   "downloadFeature4Desc": "{saved} % Reduktion gegenüber dem Original",
   "related50kbLead": "Brauchen Sie eine bestimmte Dateigröße für ein Formular oder einen Prüfungs-Upload? Probieren Sie unser",
   "related50kbLink": "Bild auf 50KB komprimieren",
-  "related50kbTail": "Tool - gemacht für Bewerbungen und Anträge mit strengen Größenlimits."
+  "related50kbTail": "Tool - gemacht für Bewerbungen und Anträge mit strengen Größenlimits.",
+  "nextStepTitle": "Fotos in einer PDF zusammenfassen",
+  "nextStepLead": "Wenn ein Formular nur eine PDF zulässt, können Sie",
+  "nextStepJpgLink": "JPG in PDF umwandeln",
+  "nextStepMiddle": "und mehrere Fotos zusammenfügen. Ist die Datei noch zu groß,",
+  "nextStepPdfLink": "komprimieren Sie die PDF",
+  "nextStepTail": "vor dem Hochladen."
 }

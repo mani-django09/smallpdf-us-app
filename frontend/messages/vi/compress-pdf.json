@@ -130,6 +130,9 @@
     "modeTarget": "Dung lượng mục tiêu",
     "targetHint": "Chọn dung lượng tối đa bạn cần (ví dụ giới hạn tải lên của một cổng thông tin). Chúng tôi giảm ảnh từng bước cho đến khi PDF vừa. PDF chỉ có chữ không thể nhỏ hơn một mức nhất định.",
     "custom": "Tùy chỉnh:",
+    "targetUnit": "Đơn vị kích thước",
+    "targetRange": "5–500000 KB. Nhập số nguyên cho KB hoặc số thập phân cho MB.",
+    "qualityRisk": "Kích thước nhỏ như vậy có thể làm mờ ảnh và bản quét.",
     "customPlaceholder": "ví dụ 150",
     "chooseTargetSize": "Chọn dung lượng mục tiêu và bắt đầu"
   },

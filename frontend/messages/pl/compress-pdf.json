@@ -130,6 +130,9 @@
     "modeTarget": "Docelowy rozmiar",
     "targetHint": "Wybierz maksymalny rozmiar pliku (np. limit przesyłania na portalu). Stopniowo zmniejszamy obrazy, aż PDF się zmieści. Pliki PDF zawierające tylko tekst nie zejdą poniżej pewnego rozmiaru.",
     "custom": "Własny:",
+    "targetUnit": "Jednostka rozmiaru",
+    "targetRange": "5–500000 KB. Podaj całe KB lub MB z częścią dziesiętną.",
+    "qualityRisk": "Tak mały rozmiar może pogorszyć ostrość obrazów i skanów.",
     "customPlaceholder": "np. 150",
     "chooseTargetSize": "Wybierz docelowy rozmiar i zacznij"
   },

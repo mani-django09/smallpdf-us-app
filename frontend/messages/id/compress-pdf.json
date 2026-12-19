@@ -130,6 +130,9 @@
     "modeTarget": "Ukuran target",
     "targetHint": "Pilih ukuran file maksimum yang Anda perlukan (misalnya batas unggah sebuah portal). Kami mengecilkan gambar bertahap sampai PDF muat. PDF yang hanya berisi teks tidak bisa lebih kecil dari batas tertentu.",
     "custom": "Kustom:",
+    "targetUnit": "Satuan ukuran",
+    "targetRange": "5–500000 KB. Gunakan KB bulat atau MB desimal.",
+    "qualityRisk": "Ukuran sekecil ini bisa membuat gambar dan hasil pindai buram.",
     "customPlaceholder": "mis. 150",
     "chooseTargetSize": "Pilih ukuran target lalu mulai"
   },

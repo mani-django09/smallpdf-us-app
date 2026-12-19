@@ -152,11 +152,7 @@
       },
       {
         "q": "Apakah ada kebijakan pengembalian dana?",
-        "a": "Ya - jika kamu tidak puas dalam 14 hari setelah tagihan pertama, hubungi kami untuk pengembalian dana penuh. Tanpa pertanyaan."
-      },
-      {
-        "q": "Apakah paket Agency mendukung banyak pengguna?",
-        "a": "Ya - Agency mencakup 5 kursi tim. Setiap kursi mendapatkan login sendiri dengan penagihan bersama di bawah satu akun. Butuh lebih? Hubungi kami."
+        "a": "Ya - jika kamu tidak puas dalam 7 hari setelah tagihan pertama, hubungi kami untuk pengembalian dana penuh. Tanpa pertanyaan."
       }
     ]
   },
@@ -174,7 +170,7 @@
   },
   "noCardRequired": "Tidak perlu kartu kredit",
   "socialProof": {
-    "moneyBack": "Garansi uang kembali 14 hari",
+    "moneyBack": "Garansi uang kembali 7 hari",
     "cancelAnytime": "Batalkan kapan saja",
     "noHiddenFees": "Tanpa biaya tersembunyi"
   },

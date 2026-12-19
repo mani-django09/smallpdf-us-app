@@ -130,6 +130,9 @@
     "modeTarget": "Hedef boyut",
     "targetHint": "İhtiyacınız olan en büyük dosya boyutunu seçin (örneğin bir portalın yükleme sınırı). PDF sığana kadar görselleri adım adım küçültürüz. Yalnızca metin içeren PDF'ler belirli bir boyutun altına inemez.",
     "custom": "Özel:",
+    "targetUnit": "Boyut birimi",
+    "targetRange": "5–500000 KB. KB için tam sayı, MB için ondalık sayı girebilirsiniz.",
+    "qualityRisk": "Bu kadar küçük bir boyut resimleri ve taramaları bulanıklaştırabilir.",
     "customPlaceholder": "örn. 150",
     "chooseTargetSize": "Hedef boyutu seçin ve başlayın"
   },

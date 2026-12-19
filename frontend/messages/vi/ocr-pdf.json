@@ -187,6 +187,7 @@
     "receiveDocx": "Tài liệu Word (.docx) với văn bản đã trích xuất",
     "receiveTxt": "Tệp văn bản thuần (.txt) để dễ sao chép - dán",
     "receiveProOnly": "Xuất Word & TXT (chỉ Pro)",
+    "documentLanguage": "Ngôn ngữ tài liệu",
     "runOcrButton": "Chạy OCR - Trích xuất văn bản",
     "securePrivate": "An toàn & riêng tư",
     "autoDeleted": "Tự động xóa sau 1 giờ",

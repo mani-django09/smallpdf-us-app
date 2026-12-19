@@ -249,20 +249,6 @@ export default function PngToPdf() {
           }
           
 
-          @keyframes loading-bar {
-            0% {
-              width: 0%;
-            }
-            50% {
-              width: 70%;
-            }
-            100% {
-              width: 100%;
-            }
-          }
-          .animate-loading-bar {
-            animation: loading-bar 2s ease-in-out infinite;
-          }
           @keyframes bounce-slow {
             0%,
             100% {
@@ -306,11 +292,6 @@ export default function PngToPdf() {
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t('pngToPdf.loadingTitle')}</h3>
                   <p className=" text-sm text-slate-600">{t('pngToPdf.loadingSubtitle')}</p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <>

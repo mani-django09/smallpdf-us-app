@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
@@ -25,7 +26,6 @@ export default function PreviewPdfToWord() {
   const [files, setFiles] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [error, setError] = useState("")
   const [needsOcr, setNeedsOcr] = useState(false)
   const { handleApiError, PremiumGateModal } = useFileSizeGuard("pdf-to-word")
@@ -72,27 +72,8 @@ export default function PreviewPdfToWord() {
 
     setConverting(true)
     setProgress(0)
-    // FIX #6: Actually call setStage() — previously the return value was silently discarded
-    setStage(t("pdfToWordPreview.preparingStage"))
     setError("")
     setNeedsOcr(false)
-
-    // Progress animation stages
-    const stages = [
-      { progress: 15, text: t("pdfToWordPreview.stage1"), delay: 400 },
-      { progress: 35, text: t("pdfToWordPreview.stage2"), delay: 600 },
-      { progress: 55, text: t("pdfToWordPreview.stage3"), delay: 800 },
-      { progress: 75, text: t("pdfToWordPreview.stage4"), delay: 600 },
-      { progress: 90, text: t("pdfToWordPreview.stage5"), delay: 400 },
-    ]
-
-    let currentStage = 0
-    const progressInterval = setInterval(() => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-      }
-    }, 500)
 
     try {
       const formData = new FormData()
@@ -117,20 +98,17 @@ export default function PreviewPdfToWord() {
       const convertResponse = await postWithProgress(`${API_BASE_URL}/api/pdf-to-word`, {
         method: "POST",
         body: formData,
-      }, setProgress, { slow: 2 })
-
-      clearInterval(progressInterval)
+      }, setProgress)
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await convertResponse.json().catch(() => ({}))
       // Limit modals take over — put the page back so the user can continue.
-      if (handleDailyLimitError(convertResponse.status, result) || handleApiError(convertResponse, result)) {
-        setConverting(false); setProgress(0); setStage(""); return
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert) || handleApiError(convertResponse, result)) {
+        setConverting(false); setProgress(0); return
       }
 
       if (convertResponse.ok && result.success) {
         setProgress(100)
-        setStage(t("pdfToWordPreview.stageComplete"))
 
         // Store the conversion result with jobId for the download page
         sessionStorage.setItem("pdfWordConvertResult", JSON.stringify(result))
@@ -145,12 +123,10 @@ export default function PreviewPdfToWord() {
         throw new Error([result.error, result.details].filter(Boolean).join(" ") || t("pdfToWordPreview.conversionFailed"))
       }
     } catch (err) {
-      clearInterval(progressInterval)
       console.error("Conversion error:", err)
       setError(err.message || t("pdfToWordPreview.conversionFailed"))
       setConverting(false)
       setProgress(0)
-      setStage("")
     }
   }
 
@@ -364,18 +340,8 @@ export default function PreviewPdfToWord() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                        <p className=" text-sm text-slate-600">
-                          {progress}
-                          {t("pdfToWordPreview.percentComplete")}
-                        </p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                        <div
-                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">

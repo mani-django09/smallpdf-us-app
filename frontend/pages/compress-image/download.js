@@ -514,8 +514,8 @@ export default function DownloadCompressImage() {
                   },
                   {
                     icon: Minimize2,
-                    title: t("compressImage.downloadFeature4Title").replace("{saved}", savedPercentage),
-                    desc: t("compressImage.downloadFeature4Desc").replace("{saved}", savedPercentage),
+                    title: t("compressImage.downloadFeature4Title"),
+                    desc: t("compressImage.downloadFeature4Desc", { saved: savedPercentage }),
                     color: "bg-[#14130F]",
                   },
                 ].map((item, i) => (

@@ -383,8 +383,6 @@ export default function PdfToWord() {
                     .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
           .font-body { font-family: 'DM Sans', sans-serif; }
 
-          @keyframes loading-bar { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
-          .animate-loading-bar { animation: loading-bar 2s ease-in-out infinite; }
           @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
           .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
           @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -485,11 +483,6 @@ export default function PdfToWord() {
                       ? t("pdfToWord.preparingSubtitle_plural").replace("{{count}}", files.length)
                       : t("pdfToWord.preparingSubtitle_singular").replace("{{count}}", files.length)}
                   </p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-slate-200 rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <>

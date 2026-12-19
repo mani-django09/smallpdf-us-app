@@ -130,6 +130,9 @@
     "modeTarget": "Tamanho alvo",
     "targetHint": "Escolha o tamanho máximo de que precisa (por exemplo, o limite de envio de um portal). Reduzimos as imagens passo a passo até o PDF caber. PDFs só com texto não ficam abaixo de um certo tamanho.",
     "custom": "Personalizado:",
+    "targetUnit": "Unidade de tamanho",
+    "targetRange": "5–500000 KB. Use KB inteiros ou MB com casas decimais.",
+    "qualityRisk": "Um limite tão baixo pode deixar imagens e digitalizações desfocadas.",
     "customPlaceholder": "ex.: 150",
     "chooseTargetSize": "Escolha um tamanho alvo e comece"
   },

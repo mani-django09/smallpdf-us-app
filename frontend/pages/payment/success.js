@@ -27,13 +27,21 @@ export default function PaymentSuccess() {
   const { user, refreshUser, authFetch } = useAuth()
   const { t } = useTranslations()
   const [ready, setReady] = useState(false)
+  const [pending, setPending] = useState(false)
 
   useEffect(() => {
     if (!router.isReady) return
     const q = router.query
-    track('payment_success', { plan: q.plan, interval: q.interval, gw: q.gateway || 'razorpay', u: 1 })
+    if (q.gateway === 'dodo' && ['failed', 'cancelled', 'canceled'].includes(q.status)) {
+      router.replace('/pricing?cancelled=1')
+      return
+    }
+    let disposed = false
+    const success = () => track('payment_success', { plan: q.plan, interval: q.interval, gw: q.gateway || 'razorpay', u: 1 })
 
+    if (q.gateway !== 'dodo') success()
     const activate = async () => {
+      let confirmed = q.gateway !== 'dodo'
       try {
         const { subscription_id, gateway, plan, interval } = router.query
 
@@ -56,17 +64,22 @@ export default function PaymentSuccess() {
           // land after this redirect. A token minted before that still says
           // plan "free", and the upload limiters read the plan off the token,
           // so keep refreshing (up to ~20s) until the paid plan shows up.
-          for (let i = 0; i < 10 && (gateway === 'lemonsqueezy' || gateway === 'dodo') && fresh && fresh.plan === 'free'; i++) {
+          for (let i = 0; i < 10 && (gateway === 'lemonsqueezy' || gateway === 'dodo') && !disposed && (gateway === 'dodo' ? fresh?.plan !== plan : fresh?.plan === 'free'); i++) {
             await new Promise((r) => setTimeout(r, 2000))
+            if (disposed) return
             fresh = await refreshUser()
+          }
+          if (gateway === 'dodo' && !disposed && PLAN_ICONS[plan] && fresh?.plan === plan) {
+            confirmed = true
+            success()
           }
         }
       } catch { /* ignore - plan may already be active via webhook */ }
-      finally { setReady(true) }
+      finally { if (!disposed) { setPending(!confirmed); setReady(true) } }
     }
 
     const timer = setTimeout(activate, 800)
-    return () => clearTimeout(timer)
+    return () => { disposed = true; clearTimeout(timer) }
   }, [router.isReady, router.query]) // eslint-disable-line
 
   const planKey   = router.query.plan || user?.plan || 'starter'
@@ -88,7 +101,7 @@ export default function PaymentSuccess() {
   return (
     <>
       <Head>
-        <title>{t('auth.paymentSuccess.pageTitlePrefix')} {planLabel} {t('auth.paymentSuccess.pageTitleSuffix')}</title>
+        <title>{!ready || pending ? 'SmallPDF.us' : <>{t('auth.paymentSuccess.pageTitlePrefix')} {planLabel} {t('auth.paymentSuccess.pageTitleSuffix')}</>}</title>
       </Head>
       <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center px-4 py-16">
         <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-10 text-center">
@@ -96,6 +109,13 @@ export default function PaymentSuccess() {
             <div className="py-12 flex flex-col items-center gap-4">
               <Loader2 className="w-10 h-10 text-green-400 animate-spin" />
               <p className="text-gray-400 text-sm">{t('auth.paymentSuccess.activating')}</p>
+            </div>
+          ) : pending ? (
+            <div>
+              <p className="mb-4">{t('auth.subscription.statusPending')}</p>
+              <Link href="/account/subscription" className="text-blue-600 underline">
+                {t('auth.paymentSuccess.manageBtn')}
+              </Link>
             </div>
           ) : (
             <>

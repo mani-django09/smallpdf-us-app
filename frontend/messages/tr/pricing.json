@@ -140,7 +140,7 @@
       },
       {
         "q": "İade politikası var mı?",
-        "a": "Evet, ilk ödemenizden sonraki 14 gün içinde memnun kalmazsanız tam iade için bizimle iletişime geçin. Soru sormadan."
+        "a": "Evet, ilk ödemenizden sonraki 7 gün içinde memnun kalmazsanız tam iade için bizimle iletişime geçin. Soru sormadan."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Kredi kartı gerekmez",
   "socialProof": {
-    "moneyBack": "14 gün para iade garantisi",
+    "moneyBack": "7 gün para iade garantisi",
     "cancelAnytime": "İstediğiniz zaman iptal edin",
     "noHiddenFees": "Gizli ücret yok"
   },

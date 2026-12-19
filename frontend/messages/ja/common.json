@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "ファイルを準備中",
+    "upload": "アップロード中",
+    "checking": "ファイルを確認中",
+    "processing": "サーバーで処理中",
+    "file": "ファイルを処理中",
+    "page": "ページを処理中",
+    "scan": "ページをスキャン中",
+    "rendering": "ページを画像に変換中",
+    "optimizing": "ファイルを最適化中",
+    "saving": "文書を保存中",
+    "receiving": "結果を受信中",
+    "complete": "完了"
+  },
   "imageEdit": {
     "rotateLeft": "左に回転",
     "rotateRight": "右に回転",

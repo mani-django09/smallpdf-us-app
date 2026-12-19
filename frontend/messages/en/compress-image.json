@@ -174,5 +174,11 @@
   "downloadErrorFailed": "Failed to download file. Please try again.",
   "related50kbLead": "Need a specific file size for a form or exam upload? Try our",
   "related50kbLink": "compress image to 50KB",
-  "related50kbTail": "tool, built for exam and application uploads with strict size limits."
+  "related50kbTail": "tool, built for exam and application uploads with strict size limits.",
+  "nextStepTitle": "Make a PDF from your photos",
+  "nextStepLead": "If a form requires one PDF, you can",
+  "nextStepJpgLink": "convert JPG to PDF",
+  "nextStepMiddle": "and combine your photos in one document. If it still exceeds the upload limit,",
+  "nextStepPdfLink": "compress the PDF",
+  "nextStepTail": "before submitting it."
 }

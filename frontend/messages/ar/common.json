@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "تجهيز الملفات",
+    "upload": "جارٍ الرفع",
+    "checking": "فحص الملفات",
+    "processing": "المعالجة على الخادم",
+    "file": "معالجة الملف",
+    "page": "معالجة الصفحة",
+    "scan": "مسح الصفحة",
+    "rendering": "تحويل الصفحات إلى صور",
+    "optimizing": "تحسين الملف",
+    "saving": "حفظ المستند",
+    "receiving": "استلام النتيجة",
+    "complete": "اكتمل"
+  },
   "imageEdit": {
     "rotateLeft": "تدوير لليسار",
     "rotateRight": "تدوير لليمين",

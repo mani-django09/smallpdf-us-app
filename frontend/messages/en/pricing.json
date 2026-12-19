@@ -140,7 +140,7 @@
       },
       {
         "q": "Is there a refund policy?",
-        "a": "Yes - if you're not satisfied within 14 days of your first charge, contact us for a full refund. No questions asked."
+        "a": "Yes - if you're not satisfied within 7 days of your first charge, contact us for a full refund. No questions asked."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "No credit card required",
   "socialProof": {
-    "moneyBack": "14-day money-back guarantee",
+    "moneyBack": "7-day money-back guarantee",
     "cancelAnytime": "Cancel anytime",
     "noHiddenFees": "No hidden fees"
   },

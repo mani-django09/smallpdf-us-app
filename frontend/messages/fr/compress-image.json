@@ -170,9 +170,15 @@
   "downloadFeature2Desc": "Compression cloud en quelques secondes.",
   "downloadFeature3Title": "Sécurisé et privé",
   "downloadFeature3Desc": "Fichiers chiffrés et supprimés automatiquement après 1 heure.",
-  "downloadFeature4Title": "{saved}% plus léger",
+  "downloadFeature4Title": "Espace économisé",
   "downloadFeature4Desc": "{saved}% de réduction par rapport à l'original",
   "related50kbLead": "Besoin d'une taille de fichier précise pour un formulaire ou un concours ? Essayez notre outil",
   "related50kbLink": "compresser une image à 50 Ko",
-  "related50kbTail": ", conçu pour les candidatures et concours avec des limites de taille strictes."
+  "related50kbTail": ", conçu pour les candidatures et concours avec des limites de taille strictes.",
+  "nextStepTitle": "Regroupez vos photos dans un PDF",
+  "nextStepLead": "Si le formulaire exige un seul fichier, vous pouvez",
+  "nextStepJpgLink": "convertir vos JPG en PDF",
+  "nextStepMiddle": "et regrouper vos photos dans un document. Si le fichier est encore trop volumineux,",
+  "nextStepPdfLink": "compressez le PDF",
+  "nextStepTail": "avant de l’envoyer."
 }

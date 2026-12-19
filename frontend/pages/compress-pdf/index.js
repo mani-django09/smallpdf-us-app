@@ -213,14 +213,6 @@ export default function CompressPdf() {
         </div>
 
         <style jsx global>{`
-          @keyframes loading-bar {
-            0% { width: 0%; }
-            50% { width: 70%; }
-            100% { width: 100%; }
-          }
-          .animate-loading-bar {
-            animation: loading-bar 2s ease-in-out infinite;
-          }
           @keyframes bounce-slow {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-4px); }
@@ -229,7 +221,7 @@ export default function CompressPdf() {
             animation: bounce-slow 2s ease-in-out infinite;
           }
           @media (prefers-reduced-motion: reduce) {
-            .animate-bounce-slow, .animate-loading-bar { animation: none; }
+            .animate-bounce-slow { animation: none; }
           }
         `}</style>
 
@@ -262,11 +254,6 @@ export default function CompressPdf() {
                   </div>
                   <h3 className="text-xl font-bold mb-2">{t('compressPdf.gettingReady')}</h3>
                   <p className="text-sm text-[#14130F]/65">{t('compressPdf.preparingFiles')}</p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-[#F7F5F0] rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#C6F432] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <>

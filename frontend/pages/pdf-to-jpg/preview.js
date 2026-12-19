@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -21,7 +22,6 @@ import { pdfToJpgStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-
 export default function PreviewPDFToJPG() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
@@ -29,7 +29,6 @@ export default function PreviewPDFToJPG() {
   const [fileData, setFileData] = useState(null)
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [quality, setQuality] = useState("high")
   const [convertError, setConvertError] = useState("")
 
@@ -48,26 +47,6 @@ export default function PreviewPDFToJPG() {
     setConverting(true)
     setConvertError("")
     setProgress(0)
-    setStage(t('pdfToJpg.stage1'))
-
-    const stages = [
-      { progress: 15, text: t('pdfToJpg.stage1'), delay: 400 },
-      { progress: 30, text: t('pdfToJpg.stage2'), delay: 500 },
-      { progress: 50, text: t('pdfToJpg.stage3'), delay: 600 },
-      { progress: 70, text: t('pdfToJpg.stage4'), delay: 400 },
-      { progress: 85, text: t('pdfToJpg.stage5'), delay: 300 },
-      { progress: 95, text: t('pdfToJpg.stage6'), delay: 200 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const response = await fetch(fileData.data)
@@ -85,12 +64,10 @@ export default function PreviewPDFToJPG() {
       }, setProgress)
 
       const result = await convertResponse.json()
-      if (handleDailyLimitError(convertResponse.status, result)) return  // daily-limit upgrade modal
-
-      setProgress(100)
-      setStage(t('pdfToJpg.stageComplete'))
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert)) { setConverting(false); setProgress(0); return }  // daily-limit upgrade modal
 
       if (convertResponse.ok) {
+        setProgress(100)
         sessionStorage.setItem("jpgConversionResult", JSON.stringify(result))
         setTimeout(() => {
           goToDownload(router, `/pdf-to-jpg/download?file=${encodeURIComponent(result.downloadUrl)}`)
@@ -298,15 +275,8 @@ export default function PreviewPDFToJPG() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-amber-600 border-r-amber-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                        <p className=" text-sm text-slate-600">{progress}% {t('pdfToJpg.progressComplete')}</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                        <div
-                          className="bg-gradient-to-r from-amber-600 to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">

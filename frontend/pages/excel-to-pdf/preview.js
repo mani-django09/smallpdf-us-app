@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -39,7 +40,6 @@ export default function PreviewExcelToPDF() {
   const [fileData, setFileData] = useState(null)
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [orientation, setOrientation] = useState("portrait")
   const [fitToPage, setFitToPage] = useState(true)
   const [error, setError] = useState("")
@@ -64,29 +64,7 @@ export default function PreviewExcelToPDF() {
     setConverting(true)
     setProgress(0)
 
-    // All stage labels now come from the translation JSON — no more locale ternaries
-    const stages = [
-      { progress: 15, text: t("excelToPdf.stages.uploading"),   delay: 400 },
-      { progress: 30, text: t("excelToPdf.stages.analyzing"),   delay: 500 },
-      { progress: 50, text: t("excelToPdf.stages.rendering"),   delay: 600 },
-      { progress: 70, text: t("excelToPdf.stages.converting"),  delay: 400 },
-      { progress: 85, text: t("excelToPdf.stages.building"),    delay: 300 },
-      { progress: 95, text: t("excelToPdf.stages.packaging"),   delay: 200 },
-    ]
-
-    setStage(stages[0].text)
     setError("")
-
-    let currentStage = 0
-    let stopped = false
-    const updateProgress = () => {
-      if (!stopped && currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       // Use raw File object directly — no base64, no fetch(data:URL)
@@ -99,20 +77,18 @@ export default function PreviewExcelToPDF() {
       const convertResponse = await postWithProgress(`${API_URL}/api/excel-to-pdf`, {
         method: "POST",
         body: formData,
-      }, setProgress, { slow: 2 })
+      }, setProgress)
 
       // Safe JSON parse — a proxy error page (413/502) is HTML
       const result = await convertResponse.json().catch(() => ({}))
 
       // Limit modals take over — put the page back so the user can continue.
-      if (handleDailyLimitError(convertResponse.status, result) || handleApiError(convertResponse, result)) {
-        stopped = true; setConverting(false); setProgress(0); setStage(""); return
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert) || handleApiError(convertResponse, result)) {
+        setConverting(false); setProgress(0); return
       }
 
       if (convertResponse.ok && (result.downloadUrl || (result.files && result.files.length > 0))) {
-        stopped = true
         setProgress(100)
-        setStage(t("excelToPdf.stages.complete"))
         // Use downloadUrl if present, otherwise build from jobId as fallback
         const rawUrl = result.downloadUrl || `/api/download-excel-pdf/${result.jobId}`
 
@@ -146,11 +122,9 @@ export default function PreviewExcelToPDF() {
       }
     } catch (error) {
       console.error("Error:", error)
-      stopped = true
       setError(error?.message && error.message !== "Failed to fetch" ? error.message : t("excelToPdf.errorGeneric"))
       setConverting(false)
       setProgress(0)
-      setStage("")
     }
   }
 
@@ -392,17 +366,8 @@ export default function PreviewExcelToPDF() {
                       <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                       <div className="absolute inset-0 border-4 border-t-emerald-600 border-r-emerald-600 rounded-full animate-spin"></div>
                     </div>
-                    <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                    <p className=" text-sm text-slate-600">
-                      {progress}% {t("excelToPdf.stages.progressSuffix")}
-                    </p>
-                  </div>
+                    <ToolProgress progress={progress} />
 
-                  <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                    <div
-                      className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                      style={{ width: `${progress}%` }}
-                    />
                   </div>
 
                   <div className="bg-[#D5F1DE] border border-[#0F8F4F]/30 rounded-lg p-3">

@@ -185,5 +185,11 @@
   "downloadErrorFailed": "Không tải xuống được tệp. Vui lòng thử lại.",
   "related50kbLead": "Cần một dung lượng tệp cụ thể cho biểu mẫu hoặc bài tải lên của kỳ thi? Hãy thử công cụ",
   "related50kbLink": "nén ảnh xuống 50KB",
-  "related50kbTail": "của chúng tôi, được tạo ra cho các bài tải lên thi cử và hồ sơ có giới hạn dung lượng nghiêm ngặt."
+  "related50kbTail": "của chúng tôi, được tạo ra cho các bài tải lên thi cử và hồ sơ có giới hạn dung lượng nghiêm ngặt.",
+  "nextStepTitle": "Gộp ảnh vào một tệp PDF",
+  "nextStepLead": "Nếu biểu mẫu chỉ cho phép tải lên một tệp, bạn có thể",
+  "nextStepJpgLink": "chuyển JPG sang PDF",
+  "nextStepMiddle": "để gộp các ảnh vào một tài liệu. Nếu tệp vẫn quá lớn, hãy",
+  "nextStepPdfLink": "nén PDF",
+  "nextStepTail": "trước khi gửi."
 }

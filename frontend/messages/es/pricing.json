@@ -152,11 +152,7 @@
       },
       {
         "q": "¿Existe una política de reembolso?",
-        "a": "Sí - si no estás satisfecho dentro de los 14 días de tu primer cargo, contáctanos para obtener un reembolso completo. Sin preguntas."
-      },
-      {
-        "q": "¿El plan Agency admite varios usuarios?",
-        "a": "Sí - Agency incluye 5 puestos de equipo. Cada puesto obtiene su propio inicio de sesión con facturación compartida bajo una cuenta. ¿Necesitas más? Contáctanos."
+        "a": "Sí - si no estás satisfecho dentro de los 7 días de tu primer cargo, contáctanos para obtener un reembolso completo. Sin preguntas."
       }
     ]
   },
@@ -174,7 +170,7 @@
   },
   "noCardRequired": "No hace falta tarjeta de crédito",
   "socialProof": {
-    "moneyBack": "Garantía de devolución de 14 días",
+    "moneyBack": "Garantía de devolución de 7 días",
     "cancelAnytime": "Cancela cuando quieras",
     "noHiddenFees": "Sin costes ocultos"
   },

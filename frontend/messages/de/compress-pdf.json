@@ -130,6 +130,9 @@
     "modeTarget": "Zielgröße",
     "targetHint": "Wählen Sie die maximale Dateigröße (z. B. das Upload-Limit eines Portals). Wir verkleinern die Bilder schrittweise, bis das PDF passt. Reine Text-PDFs lassen sich nicht beliebig verkleinern.",
     "custom": "Eigene:",
+    "targetUnit": "Größeneinheit",
+    "targetRange": "5–500000 KB. Ganze KB oder MB mit Dezimalstellen.",
+    "qualityRisk": "Bei diesem kleinen Ziel können Bilder und Scans unscharf werden.",
     "customPlaceholder": "z. B. 150",
     "chooseTargetSize": "Zielgröße wählen und starten"
   },

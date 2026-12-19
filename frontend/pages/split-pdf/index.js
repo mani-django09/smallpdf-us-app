@@ -1,3 +1,5 @@
+import ToolProgress from '../../components/ToolProgress'
+import { postWithProgress } from '../../lib/postWithProgress'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -30,6 +32,7 @@ export default function SplitPdf() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [pages, setPages] = useState([])
   const [selectedPages, setSelectedPages] = useState([])
+  const [analysisProgress, setAnalysisProgress] = useState(0)
   const [loadingPages, setLoadingPages] = useState(false)
   const [previewModal, setPreviewModal] = useState({ open: false, pageIndex: null, image: null })
 
@@ -62,10 +65,10 @@ export default function SplitPdf() {
       const formData = new FormData()
       formData.append("file", uploadedFile)
       
-      const response = await fetch(`${getApiUrl()}/api/analyze-pdf`, {
+      const response = await postWithProgress(`${getApiUrl()}/api/analyze-pdf`, {
         method: "POST",
         body: formData,
-      })
+      }, setAnalysisProgress)
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
@@ -98,6 +101,7 @@ export default function SplitPdf() {
       return
     }
 
+    setAnalysisProgress(0)
     setLoadingPages(true)
     setError("")
     
@@ -355,20 +359,6 @@ export default function SplitPdf() {
           }
           
 
-          @keyframes loading-bar {
-            0% {
-              width: 0%;
-            }
-            50% {
-              width: 70%;
-            }
-            100% {
-              width: 100%;
-            }
-          }
-          .animate-loading-bar {
-            animation: loading-bar 2s ease-in-out infinite;
-          }
           @keyframes bounce-slow {
             0%,
             100% {
@@ -461,11 +451,6 @@ export default function SplitPdf() {
                   <p className=" text-sm text-slate-600">
                     {t("splitPdf.loadingPreparingPages").replace("{count}", selectedPages.length).replace("{plural}", "")}
                   </p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
                 </div>
               ) : loadingPages ? (
                 <div className="py-10 text-center">
@@ -475,7 +460,7 @@ export default function SplitPdf() {
                     <FileText className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("splitPdf.loadingReadingPdf")}</h3>
-                  <p className=" text-sm text-slate-600">{t("splitPdf.loadingPages")}</p>
+                  <ToolProgress progress={analysisProgress} />
                 </div>
               ) : file && pages.length > 0 ? (
                 <>

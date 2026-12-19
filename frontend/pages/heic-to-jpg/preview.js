@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -22,7 +23,6 @@ export default function PreviewHeicToJpg() {
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   const [transforms, setTransforms] = useState({})
   // Browsers other than Safari can't display HEIC → show an icon for those.
@@ -62,25 +62,6 @@ export default function PreviewHeicToJpg() {
 
     setConverting(true)
     setProgress(0)
-    setStage(t("heicToJpg.previewStageInit"))
-
-    const stages = [
-      { progress: 15, text: t("heicToJpg.previewStageUpload"), delay: 400 },
-      { progress: 35, text: t("heicToJpg.previewStageProcess"), delay: 500 },
-      { progress: 55, text: t("heicToJpg.previewStageConvert"), delay: 800 },
-      { progress: 75, text: t("heicToJpg.previewStageOptimize"), delay: 400 },
-      { progress: 90, text: t("heicToJpg.previewStageFinalize"), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     function getApiUrl() {
       if (typeof window === 'undefined') return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
@@ -106,14 +87,12 @@ export default function PreviewHeicToJpg() {
 
       if (convertResponse.status === 429) {
         const data = await convertResponse.json()
-        if (handleDailyLimitError(convertResponse.status, data)) { setConverting(false); return }
+        if (handleDailyLimitError(convertResponse.status, data, handleConvert)) { setConverting(false); return }
       }
 
       const result = await convertResponse.json()
-      setProgress(100)
-      setStage(t("heicToJpg.previewStageComplete"))
-
       if (convertResponse.ok) {
+        setProgress(100)
         // Unreadable photos are skipped — say which; fileCount = what the server made.
         if (result.skipped?.length) alert(t("toolErrors.skippedFiles", { names: result.skipped.join(", ") }))
         sessionStorage.setItem("heicConvertResult", JSON.stringify({
@@ -320,12 +299,10 @@ export default function PreviewHeicToJpg() {
                             <div className="absolute inset-0 border-4 border-[#14130F]/15 rounded-full"></div>
                             <div className="absolute inset-0 border-4 border-t-orange-600 border-r-orange-600 rounded-full animate-spin"></div>
                           </div>
-                          <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                          <p className=" text-sm text-slate-600">{t("heicToJpg.previewProgressPct").replace("{progress}", progress)}</p>
+                          <ToolProgress progress={progress} />
+
                         </div>
-                        <div className="bg-[#F7F5F0] rounded-full h-2 overflow-hidden mb-4">
-                          <div className="bg-gradient-to-r from-[#14130F] to-amber-600 h-full transition-all duration-300 ease-out rounded-full" style={{ width: `${progress}%` }} />
-                        </div>
+
                         <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">
                           <p className=" text-xs text-[#14130F] text-center">
                             {(selectedCount === 1 ? t("heicToJpg.previewConvertingMsgSingular") : t("heicToJpg.previewConvertingMsgPlural")).replace("{count}", selectedCount)}

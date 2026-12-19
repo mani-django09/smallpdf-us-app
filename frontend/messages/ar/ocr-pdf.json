@@ -187,6 +187,7 @@
     "receiveDocx": "مستند Word (.docx) بالنص المستخرج",
     "receiveTxt": "ملف نص عادي (.txt) لنسخ ولصق سهل",
     "receiveProOnly": "تصدير Word وTXT (لـ Pro فقط)",
+    "documentLanguage": "لغة المستند",
     "runOcrButton": "شغّل OCR - استخرج النص",
     "securePrivate": "آمن وخاص",
     "autoDeleted": "حذف تلقائي بعد ساعة",

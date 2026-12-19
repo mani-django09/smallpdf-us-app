@@ -185,5 +185,11 @@
   "downloadErrorFailed": "Dosya indirilemedi. Lütfen tekrar deneyin.",
   "related50kbLead": "Bir form ya da sınav yüklemesi için belirli bir dosya boyutuna mı ihtiyacınız var? Şunu deneyin:",
   "related50kbLink": "görseli 50KB'a sıkıştır",
-  "related50kbTail": "aracı, katı boyut sınırları olan sınav ve başvuru yüklemeleri için yapıldı."
+  "related50kbTail": "aracı, katı boyut sınırları olan sınav ve başvuru yüklemeleri için yapıldı.",
+  "nextStepTitle": "Fotoğrafları tek bir PDF dosyasında birleştirin",
+  "nextStepLead": "Form yalnızca bir dosya kabul ediyorsa",
+  "nextStepJpgLink": "JPG dosyalarını PDF’ye dönüştürün",
+  "nextStepMiddle": "ve fotoğrafları tek belgede birleştirin. Dosya hâlâ çok büyükse",
+  "nextStepPdfLink": "PDF’yi sıkıştırın",
+  "nextStepTail": "ve ardından yükleyin."
 }

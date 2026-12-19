@@ -161,7 +161,7 @@
   "downloadFeature2Desc": "Compressão em segundos com tecnologia de última geração.",
   "downloadFeature3Title": "Dados Seguros",
   "downloadFeature3Desc": "Seus arquivos são criptografados e excluídos automaticamente.",
-  "downloadFeature4Title": "{saved}% Menor",
+  "downloadFeature4Title": "Economia de espaço",
   "downloadFeature4Desc": "Redução de {saved}% no tamanho mantendo a qualidade original.",
   "downloadSummaryTitle": "Resumo da Compressão",
   "downloadSummaryImages": "Imagens Processadas",
@@ -174,5 +174,11 @@
   "downloadErrorFailed": "Falha ao baixar o arquivo. Por favor, tente novamente.",
   "related50kbLead": "Precisa de um tamanho de arquivo específico para um formulário ou concurso? Experimente nossa ferramenta",
   "related50kbLink": "comprimir imagem para 50KB",
-  "related50kbTail": ", feita para candidaturas e concursos com limites de tamanho rígidos."
+  "related50kbTail": ", feita para candidaturas e concursos com limites de tamanho rígidos.",
+  "nextStepTitle": "Reúna suas fotos em um PDF",
+  "nextStepLead": "Se o formulário aceitar apenas um arquivo, você pode",
+  "nextStepJpgLink": "converter JPG em PDF",
+  "nextStepMiddle": "e reunir as fotos em um único documento. Se o arquivo ainda for muito grande,",
+  "nextStepPdfLink": "comprima o PDF",
+  "nextStepTail": "antes de enviá-lo."
 }

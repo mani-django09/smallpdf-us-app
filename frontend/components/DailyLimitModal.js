@@ -41,7 +41,7 @@ function isAdFirstZone() {
   } catch { return false }
 }
 
-export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limit = 5, resetHr = "00:00 UTC", toolName = "" }) {
+export default function DailyLimitModal({ isOpen, onClose, onRetry = null, isGuest = false, limit = 5, resetHr = "00:00 UTC", toolName = "" }) {
   const { t, locale } = useTranslations()
   // /id/ visitors and anyone in Asia/Africa (by timezone) almost never buy but
   // do watch an ad: for them the free "watch an ad" option comes first and big,
@@ -186,9 +186,10 @@ export default function DailyLimitModal({ isOpen, onClose, isGuest = false, limi
             <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-5 text-center">
               <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
               <p className="text-sm font-bold text-gray-900">{t("limits.daily.reward.granted")}</p>
-              <p className="text-xs text-gray-600 mt-1">{t("limits.daily.reward.tryAgain")}</p>
+              {/* With onRetry, Continue runs the conversion itself; without it the visitor must click convert again */}
+              {!onRetry && <p className="text-xs text-gray-600 mt-1">{t("limits.daily.reward.tryAgain")}</p>}
               <button
-                onClick={onClose}
+                onClick={() => { onClose(); if (onRetry) onRetry() }}
                 className="mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors"
               >
                 {t("limits.daily.reward.continue")}

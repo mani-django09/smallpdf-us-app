@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 // pages/protect-pdf/preview.js — set password, encrypt, then send to /download.
 import { useState, useEffect, useRef } from "react"
 import { protectPdfStore } from "./index"
@@ -42,7 +43,6 @@ export default function ProtectPreview() {
   const [show, setShow] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [error, setError] = useState("")
 
   const routerRef = useRef(router)
@@ -70,16 +70,6 @@ export default function ProtectPreview() {
     if (password !== confirm) { setError(t("protectPdf.errorMismatch")); return }
     setProcessing(true); setError(""); setProgress(0)
 
-    const stages = [
-      { p: 25, s: t("protectPdf.preview.stageUploading"), d: 350 },
-      { p: 60, s: t("protectPdf.preview.stageProcessing"), d: 500 },
-      { p: 88, s: t("protectPdf.preview.stageFinalizing"), d: 350 },
-    ]
-    setStage(t("protectPdf.preview.stagePreparing"))
-    let i = 0
-    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
-    tick()
-
     try {
       const fd = new FormData()
       const files = protectPdfStore.files?.length ? protectPdfStore.files : [protectPdfStore.file]
@@ -88,20 +78,20 @@ export default function ProtectPreview() {
       fd.append("password", password)
       const resp = await postWithProgress(`${getApiUrl()}/api/protect-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
-      if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
+      if (handleDailyLimitError(resp.status, data, handleProtect)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
       if (!resp.ok || !data.success) {
         if (data.error === "PASSWORD_PROTECTED") throw new Error(t("toolErrors.alreadyLocked", { name: data.fileName || protectPdfStore.name }))
         if (data.error === "CORRUPT_PDF") throw new Error(t("toolErrors.corrupt", { name: data.fileName || protectPdfStore.name }))
         throw new Error(t("protectPdf.errorGeneric"))
       }
 
-      setProgress(100); setStage(t("protectPdf.preview.stageComplete"))
+      setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("protectResult", JSON.stringify({ downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: pageCount }))
       setTimeout(() => goToDownload(router, "/protect-pdf/download"), 400)
     } catch (e) {
       setError(e.message || t("protectPdf.errorGeneric"))
-      setProcessing(false); setProgress(0); setStage("")
+      setProcessing(false); setProgress(0)
     }
   }
 
@@ -192,9 +182,8 @@ export default function ProtectPreview() {
               ) : (
                 <div className="py-8 text-center">
                   <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-emerald-600 rounded-full animate-spin" />
-                  <p className="font-bold text-[#14130F] mb-1">{stage}</p>
-                  <p className="text-sm text-slate-600 mb-4">{progress}{t("protectPdf.preview.percentComplete")}</p>
-                  <div className="max-w-xs mx-auto bg-slate-100 rounded-full h-2 overflow-hidden"><div className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} /></div>
+                  <ToolProgress progress={progress} />
+
                 </div>
               )}
             </div>

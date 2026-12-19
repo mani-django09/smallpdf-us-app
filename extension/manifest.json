@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "SmallPDF.us — Free PDF & Image Tools",
+  "name": "SmallPDF.us: Free PDF & Image Tools",
   "version": "1.1.0",
   "description": "Compress, merge, split and convert PDFs and images in one click. Open a PDF and send it straight to any of 27 free tools.",
   "icons": {
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "SmallPDF.us — PDF Tools (Alt+Shift+P)",
+    "default_title": "SmallPDF.us PDF Tools (Alt+Shift+P)",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

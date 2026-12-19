@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -22,7 +23,6 @@ export default function PreviewPngToWebp() {
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   const [transforms, setTransforms] = useState({})
   const getTransform = (id) => transforms[id] || { rotation: 0, filterId: "none" }
@@ -66,25 +66,6 @@ export default function PreviewPngToWebp() {
 
     setConverting(true)
     setProgress(0)
-    setStage(t('pngToWebp.preparingImages'))
-
-    const stages = [
-      { progress: 15, text: t('pngToWebp.uploadingImages'), delay: 400 },
-      { progress: 35, text: t('pngToWebp.analyzingPng'), delay: 500 },
-      { progress: 55, text: t('pngToWebp.applyingWebpCompression'), delay: 600 },
-      { progress: 75, text: t('pngToWebp.optimizingOutput'), delay: 400 },
-      { progress: 90, text: t('pngToWebp.finalizing'), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     function getApiUrl() {
       if (typeof window === 'undefined') return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
@@ -118,12 +99,10 @@ export default function PreviewPngToWebp() {
       }, setProgress)
 
       const result = await convertResponse.json()
-      if (handleDailyLimitError(convertResponse.status, result)) return  // daily-limit upgrade modal
-
-      setProgress(100)
-      setStage(t('pngToWebp.complete'))
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert)) { setConverting(false); setProgress(0); return }  // daily-limit upgrade modal
 
       if (convertResponse.ok) {
+        setProgress(100)
         if (result.skipped?.length) alert(t("toolErrors.skippedFiles", { names: result.skipped.join(", ") }))
         sessionStorage.setItem(
           "pngConvertResult",
@@ -357,15 +336,8 @@ export default function PreviewPngToWebp() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-emerald-600 border-r-emerald-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                        <p className=" text-sm text-slate-600">{progress}% {t('pngToWebp.complete')}</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                        <div
-                          className="bg-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-[#D5F1DE] border border-[#0F8F4F]/30 rounded-lg p-3">

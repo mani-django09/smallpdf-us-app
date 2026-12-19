@@ -187,6 +187,7 @@
     "receiveDocx": "Dokumen Word (.docx) dengan teks yang diekstrak",
     "receiveTxt": "File teks biasa (.txt) untuk salin-tempel mudah",
     "receiveProOnly": "Ekspor Word dan TXT (hanya Pro)",
+    "documentLanguage": "Bahasa dokumen",
     "runOcrButton": "Jalankan OCR - Ekstrak Teks",
     "securePrivate": "Aman & pribadi",
     "autoDeleted": "Terhapus otomatis dalam 1 jam",

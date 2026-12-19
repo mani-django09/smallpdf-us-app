@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -21,7 +22,6 @@ export default function PreviewPdfToPpt() {
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   const [convertError, setConvertError] = useState("")
   const { handleApiError, PremiumGateModal } = useFileSizeGuard("pdf-to-ppt")
@@ -66,27 +66,6 @@ export default function PreviewPdfToPpt() {
     setConverting(true)
     setConvertError("")
     setProgress(0)
-    setStage(t('pdfToPpt.stagePreparing'))
-
-    const stages = [
-      { progress: 15, text: t('pdfToPpt.stageAnalyzing'), delay: 500 },
-      { progress: 30, text: t('pdfToPpt.stageExtracting'), delay: 600 },
-      { progress: 50, text: t('pdfToPpt.stageCreating'), delay: 700 },
-      { progress: 70, text: t('pdfToPpt.stageFormatting'), delay: 600 },
-      { progress: 85, text: t('pdfToPpt.stageGenerating'), delay: 500 },
-      { progress: 95, text: t('pdfToPpt.stageFinalizing'), delay: 300 },
-    ]
-
-    let currentStage = 0
-    let stopped = false
-    const updateProgress = () => {
-      if (!stopped && currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -99,19 +78,17 @@ export default function PreviewPdfToPpt() {
       const convertResponse = await postWithProgress(`${apiUrl}/api/pdf-to-ppt`, {
         method: "POST",
         body: formData,
-      }, setProgress, { slow: 2 })
+      }, setProgress)
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await convertResponse.json().catch(() => ({}))
       // Limit modals take over — put the page back so the user can continue.
-      if (handleDailyLimitError(convertResponse.status, result) || handleApiError(convertResponse, result)) {
-        stopped = true; setConverting(false); setProgress(0); setStage(""); return
+      if (handleDailyLimitError(convertResponse.status, result, handleConvert) || handleApiError(convertResponse, result)) {
+        setConverting(false); setProgress(0); return
       }
 
       if (convertResponse.ok) {
-        stopped = true
         setProgress(100)
-        setStage(t('pdfToPpt.stageComplete'))
         sessionStorage.setItem(
           "pdfToPptConvertResult",
           JSON.stringify({
@@ -125,16 +102,14 @@ export default function PreviewPdfToPpt() {
         }, 500)
       } else {
         // Show error inline — no alert(), uses the t() system, doesn't block UI
-        stopped = true
         // The server's message says WHY (e.g. password-protected PDF).
         setConvertError(result.message || t('pdfToPpt.conversionFailed'))
-        setConverting(false); setProgress(0); setStage("")
+        setConverting(false); setProgress(0)
       }
     } catch (error) {
       console.error("Conversion error:", error)
-      stopped = true
       setConvertError(t('pdfToPpt.convertError') || ("Failed to convert files: " + error.message))
-      setConverting(false); setProgress(0); setStage("")
+      setConverting(false); setProgress(0)
     }
   }
 
@@ -309,16 +284,8 @@ export default function PreviewPdfToPpt() {
                   )}
                   {converting ? (
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className=" text-sm font-medium text-slate-700">{stage}</span>
-                        <span className=" font-semibold text-[#14130F]">{progress}%</span>
-                      </div>
-                      <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] rounded-full transition-all duration-500 ease-out"
-                          style={{ width: `${progress}%` }}
-                        ></div>
-                      </div>
+                      <ToolProgress progress={progress} />
+
                       <p className=" text-xs text-slate-500 text-center">
                         {t('pdfToPpt.convertingWait')}
                       </p>

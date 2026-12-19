@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { mergePdfStore } from "./index"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -106,7 +107,6 @@ export default function PreviewMergePDF() {
   const [filesData, setFilesData] = useState([])
   const [merging, setMerging] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [draggedIndex, setDraggedIndex] = useState(null)
   const [error, setError] = useState("")
   // First-page thumbnails for preview-before-merge, keyed by file id.
@@ -188,26 +188,7 @@ export default function PreviewMergePDF() {
 
     setMerging(true)
     setProgress(0)
-    setStage(t('mergePdf.preview.stages.preparing'))
     setError("")
-
-    const stages = [
-      { progress: 15, text: t('mergePdf.preview.stages.uploading'), delay: 400 },
-      { progress: 35, text: t('mergePdf.preview.stages.processing'), delay: 500 },
-      { progress: 55, text: t('mergePdf.preview.stages.combining'), delay: 600 },
-      { progress: 75, text: t('mergePdf.preview.stages.optimizing'), delay: 400 },
-      { progress: 90, text: t('mergePdf.preview.stages.finalizing'), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     function getApiUrl() {
       if (typeof window === 'undefined') return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
@@ -242,7 +223,7 @@ export default function PreviewMergePDF() {
         } catch (_) {
           errorText = await mergeResponse.text()
         }
-        if (handleDailyLimitError(mergeResponse.status, body)) return  // daily limit modal
+        if (handleDailyLimitError(mergeResponse.status, body, handleMerge)) { setMerging(false); setProgress(0); return }  // daily limit modal
         console.error('Merge failed:', mergeResponse.status, body || errorText.slice(0, 300))
         // Show a readable, localized message — this used to dump the raw JSON body.
         if (body?.error === 'PASSWORD_PROTECTED') throw new Error(ti('errPassword', { name: body.fileName || '' }))
@@ -264,7 +245,6 @@ export default function PreviewMergePDF() {
       }
 
       setProgress(100)
-      setStage(t('mergePdf.preview.stages.complete'))
 
       // Make downloadUrl absolute — works in dev (port 5011) and prod (same origin)
       const absoluteDownloadUrl = result.downloadUrl.startsWith('http')
@@ -289,7 +269,6 @@ export default function PreviewMergePDF() {
       setError(error.message)
       setMerging(false)
       setProgress(0)
-      setStage("")
     }
   }
 
@@ -504,15 +483,8 @@ export default function PreviewMergePDF() {
                           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-indigo-600 border-r-indigo-600 rounded-full animate-spin"></div>
                         </div>
-                        <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                        <p className=" text-sm text-slate-600">{progress}{t('mergePdf.preview.percentComplete')}</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                        <div
-                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">

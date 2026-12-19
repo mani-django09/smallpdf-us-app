@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Đang chuẩn bị tệp",
+    "upload": "Đang tải lên",
+    "checking": "Đang kiểm tra tệp",
+    "processing": "Đang xử lý trên máy chủ",
+    "file": "Đang xử lý tệp",
+    "page": "Đang xử lý trang",
+    "scan": "Đang quét trang",
+    "rendering": "Đang kết xuất trang",
+    "optimizing": "Đang tối ưu tệp",
+    "saving": "Đang lưu tài liệu",
+    "receiving": "Đang nhận kết quả",
+    "complete": "Hoàn tất"
+  },
   "imageEdit": {
     "rotateLeft": "Xoay trái",
     "rotateRight": "Xoay phải",

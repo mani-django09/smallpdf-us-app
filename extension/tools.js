@@ -55,7 +55,7 @@ const GROUP_LABELS = {
 // when it is one of these; the site itself redirects the English slug to the
 // localized one (e.g. /de/compress-pdf -> /de/pdf-komprimieren), keeping the
 // query string.
-const SITE_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi']
+const SITE_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl']
 
 function siteLocale() {
   try {

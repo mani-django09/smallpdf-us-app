@@ -130,6 +130,9 @@
     "modeTarget": "Dimensione obiettivo",
     "targetHint": "Scegli la dimensione massima che ti serve (ad esempio il limite di caricamento di un portale). Riduciamo le immagini passo dopo passo finché il PDF non rientra. I PDF di solo testo non scendono sotto una certa dimensione.",
     "custom": "Personalizzata:",
+    "targetUnit": "Unità di misura",
+    "targetRange": "5–500000 KB. Usa KB interi o MB con decimali.",
+    "qualityRisk": "Con un limite così basso, immagini e scansioni possono risultare sfocate.",
     "customPlaceholder": "es. 150",
     "chooseTargetSize": "Scegli una dimensione obiettivo e inizia"
   },

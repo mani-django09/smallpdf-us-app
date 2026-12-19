@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Dateien vorbereiten",
+    "upload": "Hochladen",
+    "checking": "Dateien prüfen",
+    "processing": "Verarbeitung auf dem Server",
+    "file": "Datei verarbeiten",
+    "page": "Seite verarbeiten",
+    "scan": "Seite scannen",
+    "rendering": "Seiten rendern",
+    "optimizing": "Datei optimieren",
+    "saving": "Dokument speichern",
+    "receiving": "Ergebnis empfangen",
+    "complete": "Fertig"
+  },
   "imageEdit": {
     "rotateLeft": "Nach links drehen",
     "rotateRight": "Nach rechts drehen",
@@ -40,11 +54,7 @@
     "siteName": "SmallPDF.us",
     "free": "Kostenlos",
     "secure": "Sicher",
-    "fast": "Schnell",
-    "upload": "Hochladen",
-    "download": "Herunterladen",
-    "processing": "Verarbeitung...",
-    "done": "Fertig"
+    "fast": "Schnell"
   },
   "nav": {
     "pdfTools": "PDF-Tools",

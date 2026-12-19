@@ -187,6 +187,7 @@
     "receiveDocx": "Документ Word (.docx) с распознанным текстом",
     "receiveTxt": "Обычный текстовый файл (.txt) для удобного копирования",
     "receiveProOnly": "Экспорт в Word и TXT (только Pro)",
+    "documentLanguage": "Язык документа",
     "runOcrButton": "Запустить OCR и распознать текст",
     "securePrivate": "Безопасно и приватно",
     "autoDeleted": "Автоудаление через 1 ч",

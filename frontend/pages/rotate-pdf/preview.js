@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 // pages/rotate-pdf/preview.js — review + rotate, then send to /download.
 import { useState, useEffect, useRef } from "react"
 import { rotatePdfStore } from "./index"
@@ -32,7 +33,6 @@ export default function RotatePreview() {
   const [rotation, setRotation] = useState(0)
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [error, setError] = useState("")
 
   const routerRef = useRef(router)
@@ -67,16 +67,6 @@ export default function RotatePreview() {
     if (rotation === 0) { setError(t("rotatePdf.errorPickRotation")); return }
     setProcessing(true); setError(""); setProgress(0)
 
-    const stages = [
-      { p: 20, s: t("rotatePdf.preview.stageUploading"), d: 350 },
-      { p: 55, s: t("rotatePdf.preview.stageProcessing"), d: 500 },
-      { p: 85, s: t("rotatePdf.preview.stageFinalizing"), d: 350 },
-    ]
-    setStage(t("rotatePdf.preview.stagePreparing"))
-    let i = 0
-    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
-    tick()
-
     try {
       const fd = new FormData()
       const files = rotatePdfStore.files?.length ? rotatePdfStore.files : [rotatePdfStore.file]
@@ -86,7 +76,7 @@ export default function RotatePreview() {
 
       const resp = await postWithProgress(`${getApiUrl()}/api/rotate-pdf${multi ? "-batch" : ""}`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
-      if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
+      if (handleDailyLimitError(resp.status, data, handleRotate)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
       if (!resp.ok || !data.success) {
         // Server sends codes (English text is only a fallback) → localized message.
         if (data.error === "PASSWORD_PROTECTED") throw new Error(t("toolErrors.passwordProtected", { name: data.fileName || rotatePdfStore.name }))
@@ -94,7 +84,7 @@ export default function RotatePreview() {
         throw new Error(t("rotatePdf.errorGeneric"))
       }
 
-      setProgress(100); setStage(t("rotatePdf.preview.stageComplete"))
+      setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("rotateResult", JSON.stringify({
         downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: data.pageCount || pageCount, angle: rotation,
@@ -102,7 +92,7 @@ export default function RotatePreview() {
       setTimeout(() => goToDownload(router, "/rotate-pdf/download"), 400)
     } catch (e) {
       setError(e.message || t("rotatePdf.errorGeneric"))
-      setProcessing(false); setProgress(0); setStage("")
+      setProcessing(false); setProgress(0)
     }
   }
 
@@ -180,11 +170,8 @@ export default function RotatePreview() {
               ) : (
                 <div className="py-8 text-center">
                   <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />
-                  <p className="font-bold text-[#14130F] mb-1">{stage}</p>
-                  <p className="text-sm text-slate-600 mb-4">{progress}{t("rotatePdf.preview.percentComplete")}</p>
-                  <div className="max-w-xs mx-auto bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
-                  </div>
+                  <ToolProgress progress={progress} />
+
                 </div>
               )}
             </div>

@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 // pages/redact-pdf/preview.js — draw black-out boxes over each page (or find text
 // and mark every match), then redact.
 // Boxes are recorded in each page's natural render-pixel space (resolution-safe),
@@ -194,7 +195,6 @@ export default function RedactPreview() {
   const [boxes, setBoxes] = useState([]) // flat list; each has .page
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [error, setError] = useState("")
   const [query, setQuery] = useState("")
   const [preset, setPreset] = useState(null) // "emails" | "numbers" | null
@@ -288,30 +288,18 @@ export default function RedactPreview() {
     setProcessing(true); setError(""); setProgress(0)
     window.scrollTo({ top: 0, behavior: "smooth" })
 
-    const stages = [
-      { p: 25, s: t("redactPdf.preview.stageUploading"), d: 350 },
-      { p: 60, s: t("redactPdf.preview.stageProcessing"), d: 600 },
-      { p: 88, s: t("redactPdf.preview.stageFinalizing"), d: 400 },
-    ]
-    setStage(t("redactPdf.preview.stagePreparing"))
-    let i = 0
-    let stopped = false
-    const tick = () => { if (!stopped && i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
-    tick()
-
     try {
       const fd = new FormData()
       fd.append("file", redactPdfStore.file, redactPdfStore.name)
       fd.append("boxes", JSON.stringify(boxes))
 
-      const resp = await postWithProgress(`${getApiUrl()}/api/redact-pdf`, { method: "POST", body: fd }, setProgress, { slow: 2 })
+      const resp = await postWithProgress(`${getApiUrl()}/api/redact-pdf`, { method: "POST", body: fd }, setProgress)
       // A proxy error page (413/502) isn't JSON — don't surface "Unexpected token <".
       const data = await resp.json().catch(() => ({}))
-      if (handleDailyLimitError(resp.status, data)) { stopped = true; setProcessing(false); setProgress(0); return }
+      if (handleDailyLimitError(resp.status, data, handleRedact)) { setProcessing(false); setProgress(0); return }
       if (!resp.ok || !data.success) throw new Error(data.message || data.error || t("redactPdf.errorGeneric"))
 
-      stopped = true
-      setProgress(100); setStage(t("redactPdf.preview.stageComplete"))
+      setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("redactResult", JSON.stringify({
         downloadUrl: absoluteUrl, convertedName: data.convertedName,
@@ -319,9 +307,8 @@ export default function RedactPreview() {
       }))
       setTimeout(() => goToDownload(router, "/redact-pdf/download"), 400)
     } catch (e) {
-      stopped = true
       setError(e.message || t("redactPdf.errorGeneric"))
-      setProcessing(false); setProgress(0); setStage("")
+      setProcessing(false); setProgress(0)
     }
   }
 
@@ -371,11 +358,8 @@ export default function RedactPreview() {
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
                 <div className="py-10 text-center">
                   <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
-                  <p className="font-bold text-[#14130F] mb-1">{stage}</p>
-                  <p className="text-sm text-slate-600 mb-4">{progress}{t("redactPdf.preview.percentComplete")}</p>
-                  <div className="max-w-xs mx-auto bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div className="bg-gradient-to-r from-slate-700 to-[#14130F] h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
-                  </div>
+                  <ToolProgress progress={progress} />
+
                 </div>
               </div>
             ) : (

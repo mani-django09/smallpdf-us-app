@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -54,7 +55,6 @@ export default function PreviewUnlockPdf() {
   const [filesData, setFilesData] = useState([])
   const [unlocking, setUnlocking] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [passwords, setPasswords] = useState({})
   const [errors, setErrors] = useState({})
 
@@ -111,25 +111,6 @@ export default function PreviewUnlockPdf() {
 
     setUnlocking(true)
     setProgress(0)
-    setStage(t("unlockPdf.previewStage1"))
-
-    const stages = [
-      { progress: 20, text: t("unlockPdf.previewStage2"), delay: 400 },
-      { progress: 40, text: t("unlockPdf.previewStage3"), delay: 500 },
-      { progress: 60, text: t("unlockPdf.previewStage4"), delay: 600 },
-      { progress: 80, text: t("unlockPdf.previewStage5"), delay: 400 },
-      { progress: 95, text: t("unlockPdf.previewStage6"), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -159,12 +140,9 @@ export default function PreviewUnlockPdf() {
         body: formData,
       }, setProgress)
 
-      setProgress(100)
-      setStage(t("unlockPdf.previewStageDone"))
-
       if (!response.ok) {
         let _dlBody = null; try { _dlBody = await response.clone().json() } catch (_) {}
-        if (handleDailyLimitError(response.status, _dlBody)) return
+        if (handleDailyLimitError(response.status, _dlBody, handleUnlock)) { setUnlocking(false); setProgress(0); return }
         // Per-file reasons → show them under each file's password box.
         const perFile = {}
         for (const e of _dlBody?.errors || []) {
@@ -177,7 +155,6 @@ export default function PreviewUnlockPdf() {
           setErrors(perFile)
           setUnlocking(false)
           setProgress(0)
-          setStage("")
           return
         }
         throw new Error((_dlBody && (_dlBody.details || _dlBody.error)) || "Unlock failed")
@@ -189,6 +166,7 @@ export default function PreviewUnlockPdf() {
         throw new Error(result.error || "Something went wrong")
       }
 
+      setProgress(100)
       sessionStorage.setItem("unlockPdfResult", JSON.stringify(result))
       unlockPdfStore.files = []
 
@@ -199,7 +177,6 @@ export default function PreviewUnlockPdf() {
       console.error("Unlock error:", error)
       setUnlocking(false)
       setProgress(0)
-      setStage("")
 
       if (error.message.includes("password") || error.message.includes("incorrect")) {
         alert(t("unlockPdf.previewPasswordErrorMsg"))
@@ -340,21 +317,11 @@ export default function PreviewUnlockPdf() {
                   <Unlock className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-[#14130F] mb-1">{stage}</h3>
-                  <div className="flex items-center gap-3 text-sm text-slate-600">
-                    <span className="font-semibold">{progress}%</span>
-                    <span className="text-slate-400">•</span>
-                    <span>{t("unlockPdf.previewProgressWorking")}</span>
-                  </div>
+                  <ToolProgress progress={progress} />
+
                 </div>
               </div>
 
-              <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
-                <div
-                  className="bg-gradient-to-r from-amber-500 to-[#14130F] h-full rounded-full transition-all duration-500 ease-out shadow-lg"
-                  style={{ width: `${progress}%` }}
-                ></div>
-              </div>
             </div>
           )}
 
@@ -395,7 +362,6 @@ export default function PreviewUnlockPdf() {
               </button>
             </div>
           </div>
-
 
           </div>
 

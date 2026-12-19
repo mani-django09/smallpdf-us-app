@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Menyiapkan berkas",
+    "upload": "Mengunggah",
+    "checking": "Memeriksa berkas",
+    "processing": "Memproses di server",
+    "file": "Memproses berkas",
+    "page": "Memproses halaman",
+    "scan": "Memindai halaman",
+    "rendering": "Merender halaman",
+    "optimizing": "Mengoptimalkan berkas",
+    "saving": "Menyimpan dokumen",
+    "receiving": "Menerima hasil",
+    "complete": "Selesai"
+  },
   "imageEdit": {
     "rotateLeft": "Putar ke kiri",
     "rotateRight": "Putar ke kanan",

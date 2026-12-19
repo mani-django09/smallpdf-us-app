@@ -152,11 +152,7 @@
       },
       {
         "q": "Esiste una politica di rimborso?",
-        "a": "Sì - se non sei soddisfatto entro 14 giorni dal primo addebito, contattaci per un rimborso completo. Senza fare domande."
-      },
-      {
-        "q": "Il piano Agency supporta più utenti?",
-        "a": "Sì - Agency include 5 posti del team. Ogni posto ottiene il proprio accesso con fatturazione condivisa sotto un unico account. Ne hai bisogno di più? Contattaci."
+        "a": "Sì - se non sei soddisfatto entro 7 giorni dal primo addebito, contattaci per un rimborso completo. Senza fare domande."
       }
     ]
   },
@@ -174,7 +170,7 @@
   },
   "noCardRequired": "Nessuna carta di credito richiesta",
   "socialProof": {
-    "moneyBack": "Garanzia di rimborso di 14 giorni",
+    "moneyBack": "Garanzia di rimborso di 7 giorni",
     "cancelAnytime": "Disdici quando vuoi",
     "noHiddenFees": "Nessun costo nascosto"
   },

@@ -1,3 +1,5 @@
+import ToolProgress from '../../components/ToolProgress'
+import { postWithProgress } from '../../lib/postWithProgress'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -34,6 +36,7 @@ const router = useLocalizedRouter()
   const [error, setError] = useState("")
   const [openFaq, setOpenFaq] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [progress, setProgress] = useState(0)
 
   const handleDrag = useCallback((e) => {
     e.preventDefault()
@@ -67,6 +70,7 @@ const router = useLocalizedRouter()
       return
     }
 
+    setProgress(0)
     setIsProcessing(true)
     setError("")
 
@@ -75,16 +79,17 @@ const router = useLocalizedRouter()
       formData.append("pdf", newFile)
 
       const API_URL = getApiUrl()
-      const response = await fetch(`${API_URL}/api/pdf-to-png`, {
+      const response = await postWithProgress(`${API_URL}/api/pdf-to-png`, {
         method: "POST",
         body: formData,
-      })
+      }, setProgress)
 
       const result = await response.json()
 
-      if (handleDailyLimitError(response.status, result)) { setIsProcessing(false); return }  // daily-limit upgrade modal
+      if (handleDailyLimitError(response.status, result, () => processFile(newFile))) { setIsProcessing(false); return }  // daily-limit upgrade modal
 
       if (response.ok) {
+        setProgress(100)
         sessionStorage.setItem(
           "pdfToPngResult",
           JSON.stringify({
@@ -243,20 +248,6 @@ const router = useLocalizedRouter()
           }
           
 
-          @keyframes loading-bar {
-            0% {
-              width: 0%;
-            }
-            50% {
-              width: 70%;
-            }
-            100% {
-              width: 100%;
-            }
-          }
-          .animate-loading-bar {
-            animation: loading-bar 2s ease-in-out infinite;
-          }
           @keyframes bounce-slow {
             0%,
             100% {
@@ -299,12 +290,7 @@ const router = useLocalizedRouter()
                     <ImageIcon className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t('pdfToPng.loadingTitle')}</h3>
-                  <p className=" text-sm text-slate-600">{t('pdfToPng.loadingSubtitle')}</p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
+                  <ToolProgress progress={progress} />
                 </div>
               ) : (
                 <>

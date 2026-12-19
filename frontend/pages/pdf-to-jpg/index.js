@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -258,20 +259,6 @@ export default function PDFToJPG() {
           }
           
 
-          @keyframes loading-bar {
-            0% {
-              width: 0%;
-            }
-            50% {
-              width: 70%;
-            }
-            100% {
-              width: 100%;
-            }
-          }
-          .animate-loading-bar {
-            animation: loading-bar 2s ease-in-out infinite;
-          }
           @keyframes bounce-slow {
             0%,
             100% {
@@ -380,13 +367,7 @@ export default function PDFToJPG() {
                 {t('pdfToJpg.uploadSupport')}
               </p>
 
-              {isProcessing && (
-                <div className="mt-6">
-                  <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] rounded-full animate-loading-bar"></div>
-                  </div>
-                </div>
-              )}
+              {isProcessing && <ToolProgress progress={0} />}
             </div>
 
             {error && (

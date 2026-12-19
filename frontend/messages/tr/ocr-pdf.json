@@ -187,6 +187,7 @@
     "receiveDocx": "Çıkarılan metni içeren Word belgesi (.docx)",
     "receiveTxt": "Kolay kopyala-yapıştır için düz metin dosyası (.txt)",
     "receiveProOnly": "Word ve TXT dışa aktarma (yalnızca Pro)",
+    "documentLanguage": "Belge dili",
     "runOcrButton": "OCR Çalıştır - Metni Çıkar",
     "securePrivate": "Güvenli ve gizli",
     "autoDeleted": "1 saatte otomatik silinir",

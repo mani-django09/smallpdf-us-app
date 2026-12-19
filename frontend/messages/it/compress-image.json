@@ -161,7 +161,7 @@
   "downloadFeature2Desc": "Converti e scarica in pochi secondi",
   "downloadFeature3Title": "Sicuro e Privato",
   "downloadFeature3Desc": "Connessione HTTPS sicura e cancellazione automatica",
-  "downloadFeature4Title": "{saved}% più leggero",
+  "downloadFeature4Title": "Spazio risparmiato",
   "downloadFeature4Desc": "Risparmio di {saved}% rispetto all'originale",
   "downloadSummaryTitle": "Riepilogo della compressione",
   "downloadSummaryImages": "Immagini elaborate",
@@ -174,5 +174,11 @@
   "downloadErrorFailed": "Download fallito. Riprova.",
   "related50kbLead": "Ti serve una dimensione file specifica per un modulo o un concorso? Prova il nostro strumento",
   "related50kbLink": "comprimi immagine a 50KB",
-  "related50kbTail": ", pensato per domande e concorsi con limiti di dimensione rigidi."
+  "related50kbTail": ", pensato per domande e concorsi con limiti di dimensione rigidi.",
+  "nextStepTitle": "Riunisci le foto in un PDF",
+  "nextStepLead": "Se il modulo accetta un solo documento, puoi",
+  "nextStepJpgLink": "convertire JPG in PDF",
+  "nextStepMiddle": "e riunire le foto in un file. Se il file è ancora troppo grande,",
+  "nextStepPdfLink": "comprimi il PDF",
+  "nextStepTail": "prima di inviarlo."
 }

@@ -130,6 +130,9 @@
     "modeTarget": "Tamaño objetivo",
     "targetHint": "Elige el tamaño máximo que necesitas (por ejemplo, el límite de subida de un portal). Reducimos las imágenes paso a paso hasta que el PDF quepa. Los PDF solo de texto no pueden bajar de cierto tamaño.",
     "custom": "Personalizado:",
+    "targetUnit": "Unidad de tamaño",
+    "targetRange": "5–500000 KB. Usa KB enteros o MB con decimales.",
+    "qualityRisk": "Un tamaño tan pequeño puede hacer que las imágenes y los escaneos se vean borrosos.",
     "customPlaceholder": "p. ej. 150",
     "chooseTargetSize": "Elige un tamaño objetivo y empieza"
   },

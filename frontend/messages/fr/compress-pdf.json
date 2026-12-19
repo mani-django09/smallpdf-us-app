@@ -130,6 +130,9 @@
     "modeTarget": "Taille cible",
     "targetHint": "Choisissez la taille maximale souhaitée (par exemple la limite d'envoi d'un portail). Nous réduisons les images par étapes jusqu'à ce que le PDF tienne. Un PDF contenant uniquement du texte ne descend pas sous une certaine taille.",
     "custom": "Personnalisé :",
+    "targetUnit": "Unité de taille",
+    "targetRange": "5–500000 KB. Entrez des KB entiers ou des MB avec décimales.",
+    "qualityRisk": "Une taille aussi petite risque de rendre les images et les scans flous.",
     "customPlaceholder": "ex. 150",
     "chooseTargetSize": "Choisissez une taille cible et lancez"
   },

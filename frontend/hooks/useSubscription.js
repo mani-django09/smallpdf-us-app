@@ -1,14 +1,7 @@
 // hooks/useSubscription.js
 //
-// Payment gateways:
-//   India (INR)          → Razorpay         [startCheckout]               UPI/Card/Net Banking
-//   International (USD)  → Lemon Squeezy    [startLemonSqueezyCheckout]   Card/Apple/Google Pay — PRIMARY
-//   International backup → PayPal Business  [startPayPalCheckout]         PayPal balance/card
-//   International NEW    → Dodo Payments    [startDodoCheckout]           replaces Lemon Squeezy
-//
-// Which one new international buyers get = INTL_GATEWAY (build-time env
-// NEXT_PUBLIC_INTL_GATEWAY=dodo). Default stays Lemon Squeezy. Existing
-// subscribers keep using their own gateway for status/cancel either way.
+// Razorpay for India. The server selects the international gateway for new purchases.
+// Existing subscriptions stay with their original provider.
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/router'
@@ -20,14 +13,6 @@ const API_BASE = typeof window !== 'undefined'
       ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
       : `${window.location.protocol}//${window.location.hostname}`)
   : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
-
-// Detects Indonesian visitors via browser timezone (WIB/WITA/WIT) so the
-// backend can route checkout to a discounted Lemon Squeezy variant, if one
-// has been configured (see payments/lemonSqueezyRoutes.js — falls back to
-// the standard variant automatically otherwise). Same detection pricing.js
-// uses to show the "≈ Rp" price hint.
-export const INTL_GATEWAY = process.env.NEXT_PUBLIC_INTL_GATEWAY === 'dodo' ? 'dodo' : 'lemonsqueezy'
-export const INTL_GATEWAY_NAME = INTL_GATEWAY === 'dodo' ? 'Dodo Payments' : 'Lemon Squeezy'
 
 function detectIndonesiaRegion() {
   try {
@@ -61,7 +46,25 @@ function loadRazorpayScript() {
   })
 }
 
-export function useSubscription() {
+export function useSubscription({ checkout = false } = {}) {
+  const [intlGateway, setIntlGateway] = useState(null)
+  useEffect(() => {
+    if (!checkout) return
+    let disposed = false
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 5000)
+    // The legacy endpoint also dispatches to Dodo on a stale or missing config.
+    fetch(`${API_BASE}/api/dodo/config`, { cache: 'no-store', signal: controller.signal })
+      .then(r => r.ok ? r.json() : {})
+      .then(config => {
+        if (disposed) return
+        const ready = detectIndonesiaRegion() ? config.indonesiaReady : config.liveReady
+        setIntlGateway(config.mode === 'live' && ready ? 'dodo' : 'lemonsqueezy')
+      })
+      .catch(() => { if (!disposed) setIntlGateway('lemonsqueezy') })
+      .finally(() => clearTimeout(timer))
+    return () => { disposed = true; clearTimeout(timer); controller.abort() }
+  }, [checkout])
   const { user, authFetch, refreshUser } = useAuth()
   const router  = useRouter()
   const [loading, setLoading] = useState(false)
@@ -70,7 +73,7 @@ export function useSubscription() {
 
   // ── Fetch subscription status ─────────────────────────────────────────────
   // Razorpay is asked first; for a paid user with no Razorpay subscription the
-  // plan came from Lemon Squeezy or PayPal, so ask those. The result carries
+  // plan may come from a hosted gateway. The result carries
   // `gateway` so the account page labels it and cancels through the right API.
   const fetchStatus = useCallback(async () => {
     if (!user) { setStatus(null); return }
@@ -79,7 +82,7 @@ export function useSubscription() {
       let data = res.ok ? await res.json() : null
       if (data?.subscription) data = { ...data, gateway: 'razorpay' }
 
-      if (!data?.subscription && ['starter', 'pro', 'agency'].includes(user.plan)) {
+      if ((!data?.subscription || ['cancelled', 'expired', 'completed'].includes(data.subscription.status)) && ['starter', 'pro', 'agency'].includes(user.plan)) {
         // During the Lemon Squeezy → Dodo move a user can have an old
         // (cancelled/expired) row on one gateway and a live one on the other,
         // so prefer a subscription that is still running.
@@ -92,7 +95,7 @@ export function useSubscription() {
           } catch { /* try the next gateway */ }
         }
         const ended = (x) => ['expired', 'failed', 'cancelled'].includes(String(x.subscription.status).toLowerCase())
-        data = found.find((x) => !ended(x)) || found[0] || data
+        data = found.find(x => x.subscription.status?.toLowerCase() === 'active') || found.find(x => !ended(x)) || found[0] || data
       }
 
       // PayPal reports ACTIVE/CANCELLED; the page's badges use lowercase.
@@ -182,11 +185,6 @@ export function useSubscription() {
     }
   }, [user, authFetch, refreshUser, router])
 
-  // ── International PRIMARY: Lemon Squeezy Checkout (USD, 50+ currencies) ────
-  // Backend creates a hosted checkout URL → frontend redirects user there.
-  // After payment LS webhook fires and activates the plan automatically.
-  // Same hosted-checkout flow for Lemon Squeezy and Dodo: backend returns a
-  // checkout URL, the webhook activates the plan.
   const startHostedCheckout = useCallback(async (gw, plan, interval = 'monthly') => {
     setError(null)
     if (!plan) { setError('No plan specified'); return }
@@ -220,7 +218,7 @@ export function useSubscription() {
   const startLemonSqueezyCheckout = useCallback((plan, interval) => startHostedCheckout('lemonsqueezy', plan, interval), [startHostedCheckout])
   const startDodoCheckout         = useCallback((plan, interval) => startHostedCheckout('dodo', plan, interval), [startHostedCheckout])
   // What the pricing page / limit popup use for non-India buyers.
-  const startIntlCheckout = INTL_GATEWAY === 'dodo' ? startDodoCheckout : startLemonSqueezyCheckout
+  const startIntlCheckout = intlGateway === 'dodo' ? startDodoCheckout : startLemonSqueezyCheckout
 
   // ── Cancel Lemon Squeezy subscription ─────────────────────────────────────
   const cancelLemonSqueezySubscription = useCallback(async () => {
@@ -352,9 +350,9 @@ export function useSubscription() {
     startCheckout,                  // India (INR) via Razorpay
     startLemonSqueezyCheckout,      // International via Lemon Squeezy
     startDodoCheckout,              // International via Dodo Payments
-    startIntlCheckout,              // International: whichever INTL_GATEWAY says
-    intlGateway: INTL_GATEWAY,      // 'lemonsqueezy' | 'dodo'
-    intlGatewayName: INTL_GATEWAY_NAME,
+    startIntlCheckout,              // International: selected by server
+    intlGateway,      // 'lemonsqueezy' | 'dodo'
+    intlGatewayName: intlGateway === 'dodo' ? 'Dodo Payments' : 'Lemon Squeezy',
     startPayPalCheckout,            // International BACKUP via PayPal
     cancelSubscription,             // Cancel via the subscription's own gateway
     cancelRazorpaySubscription,     // Cancel Razorpay subscription

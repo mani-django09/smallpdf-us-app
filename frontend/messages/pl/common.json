@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Przygotowywanie plików",
+    "upload": "Wysyłanie",
+    "checking": "Sprawdzanie plików",
+    "processing": "Przetwarzanie na serwerze",
+    "file": "Przetwarzanie pliku",
+    "page": "Przetwarzanie strony",
+    "scan": "Skanowanie strony",
+    "rendering": "Renderowanie stron",
+    "optimizing": "Optymalizacja pliku",
+    "saving": "Zapisywanie dokumentu",
+    "receiving": "Odbieranie wyniku",
+    "complete": "Gotowe"
+  },
   "imageEdit": {
     "rotateLeft": "Obróć w lewo",
     "rotateRight": "Obróć w prawo",

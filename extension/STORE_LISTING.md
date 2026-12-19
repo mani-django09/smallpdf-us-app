@@ -6,9 +6,9 @@ Developer Console → Store listing tab. Field limits noted where they matter.
 
 ## Extension name (max 45 chars)
 ```
-SmallPDF.us — Free PDF & Image Tools
+SmallPDF.us: Free PDF & Image Tools
 ```
-(38 chars — under the limit)
+(35 chars, under the limit)
 
 ## Summary (max 132 chars — shown under the name in search results)
 ```
@@ -29,14 +29,14 @@ Store search ranks on this text — front-load the terms people actually type
 ("compress pdf", "merge pdf", "pdf to word") rather than writing pure marketing copy.
 
 ```
-Every tool from SmallPDF.us, one click away — no more searching "compress pdf online" every time you need it.
+Every tool from SmallPDF.us, one click away, no more searching "compress pdf online" every time you need it.
 
 WHAT IT DOES
 • Click the toolbar icon (or press Alt+Shift+P) to see all 27 tools, searchable
-• Open a PDF or image in your browser and send it straight to a tool — it arrives already loaded, no downloading and re-uploading
+• Open a PDF or image in your browser and send it straight to a tool, it arrives already loaded with no downloading and re-uploading
 • Right-click a PDF link, an image, or a PDF page to open it in a tool
 • Recently used tools are pinned to the top
-• Tools open in your browser's language (English, Hindi, German, French, Spanish, Italian, Portuguese, Indonesian, Vietnamese, Japanese)
+• Tools open in your browser's language (English, Hindi, German, French, Spanish, Italian, Portuguese, Indonesian, Vietnamese, Japanese, Arabic, Turkish, Russian, Polish)
 • Dark mode follows your system
 
 TOOLS INCLUDED
@@ -46,7 +46,7 @@ Convert to PDF: from Word, Excel, PowerPoint, JPG, PNG
 Images: Compress (incl. exact 20KB/50KB/100KB targets), HEIC to JPG/PNG, WEBP to PNG, PNG to WEBP
 
 HOW IT WORKS
-The extension opens the matching tool on smallpdf.us in a new tab. When you choose to send a file you are viewing, the extension downloads that one file and places it into the tool's upload box — exactly as if you had picked it yourself. Nothing is sent anywhere unless you choose a tool for it.
+The extension opens the matching tool on smallpdf.us in a new tab. When you choose to send a file you are viewing, the extension downloads that one file and places it into the tool's upload box, exactly as if you had picked it yourself. Nothing is sent anywhere unless you choose a tool for it.
 
 • No account required
 • No file size limits enforced by the extension (smallpdf.us's own free-tier limits apply, same as using the site directly)
@@ -126,9 +126,9 @@ Ready-made, 1280×800, in `store-screenshots/` (upload in this order):
 
 ## What's new in 1.1.0 (paste into the update notes)
 ```
-• Send the PDF or image you're viewing straight to a tool — it opens already loaded
+• Send the PDF or image you're viewing straight to a tool, it opens already loaded
 • Right-click a PDF link or image to open it in a tool
-• Tools open in your language (10 languages)
+• Tools open in your language (14 languages)
 • New look matching smallpdf.us, plus an Alt+Shift+P shortcut
 ```
 

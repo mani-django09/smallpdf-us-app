@@ -152,11 +152,7 @@
       },
       {
         "q": "Y a-t-il une politique de remboursement ?",
-        "a": "Oui - si vous n'êtes pas satisfait dans les 14 jours suivant votre premier paiement, contactez-nous pour un remboursement complet. Sans questions."
-      },
-      {
-        "q": "Le plan Agency prend-il en charge plusieurs utilisateurs ?",
-        "a": "Oui - Agency comprend 5 sièges d'équipe. Chaque siège obtient son propre identifiant avec une facturation partagée sous un seul compte. Vous en avez besoin de plus ? Contactez-nous."
+        "a": "Oui - si vous n'êtes pas satisfait dans les 7 jours suivant votre premier paiement, contactez-nous pour un remboursement complet. Sans questions."
       }
     ]
   },
@@ -174,7 +170,7 @@
   },
   "noCardRequired": "Aucune carte bancaire requise",
   "socialProof": {
-    "moneyBack": "Garantie satisfait ou remboursé de 14 jours",
+    "moneyBack": "Garantie satisfait ou remboursé de 7 jours",
     "cancelAnytime": "Résiliable à tout moment",
     "noHiddenFees": "Aucun frais caché"
   },

@@ -1,3 +1,5 @@
+import ToolProgress from '../../components/ToolProgress'
+import PdfTargetPicker, { PDF_TARGETS, targetKB } from '../../components/PdfTargetPicker'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -32,12 +34,11 @@ export default function PreviewCompressPdf() {
   const [filesData, setFilesData] = useState([])
   const [compressing, setCompressing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   // The only mode: fit each PDF just under an exact KB size (e.g. a portal
   // with a 200 KB cap). The server picks the best quality that still fits.
-  const [targetSizeKB, setTargetSizeKB] = useState(200)
-  const [customTargetInput, setCustomTargetInput] = useState("")
+  const [choice, setChoice] = useState(200)
+  const targetSizeKB = targetKB(choice)
   const [error, setError] = useState("")
 
   const routerRef = useRef(router)
@@ -51,8 +52,8 @@ export default function PreviewCompressPdf() {
       setSelectedFiles(files.map((f) => f.id))
       // Default: the largest preset that still actually shrinks the smallest file.
       const smallest = Math.min(...files.map((f) => f.size))
-      const fitting = [500, 200, 100, 50, 20].find((kb) => kb * 1024 < smallest * 0.9)
-      setTargetSizeKB(fitting || 20)
+      const fitting = [...PDF_TARGETS].reverse().find((kb) => kb * 1024 < smallest * 0.9)
+      setChoice(fitting || 20)
     } else {
       // Store cleared (e.g. page refresh) — send back to upload
       routerRef.current.push("/compress-pdf")
@@ -83,26 +84,11 @@ export default function PreviewCompressPdf() {
 
   const handleCompress = async () => {
   const filesToCompress = filesData.filter((f) => selectedFiles.includes(f.id))
-  if (filesToCompress.length === 0) return
+  if (filesToCompress.length === 0 || targetSizeKB === null || compressing) return
 
   setCompressing(true)
   setError("")
   setProgress(0)
-  setStage(t('compressPdf.preview.stages.uploading'))
-
-  // Real progress (lib/postWithProgress): upload bytes to 45%, then the
-  // server phase keeps creeping instead of freezing at 95% after 13 s.
-  // The stage text follows the bar.
-  const serverStages = [
-    t('compressPdf.preview.stages.analyzing'),
-    t('compressPdf.preview.stages.optimizing'),
-    t('compressPdf.preview.stages.compressing'),
-    t('compressPdf.preview.stages.finalizing'),
-  ]
-  const onProgress = (p) => {
-    setProgress(p)
-    if (p >= 45) setStage(serverStages[Math.min(serverStages.length - 1, Math.floor((p - 45) / 13))])
-  }
 
   try {
     const formData = new FormData()
@@ -113,14 +99,14 @@ export default function PreviewCompressPdf() {
     }
     formData.append("targetSizeKB", String(targetSizeKB))
 
-    const resp = await postWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, { method: "POST", body: formData }, onProgress, { slow: 3 })
+    const resp = await postWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, { method: "POST", body: formData }, setProgress)
     const status = resp.status
     const body = await resp.json().catch(() => null)
 
     if (status < 200 || status >= 300) {
       // Limit modals take over — put the page back so the user can continue.
-      if (handleDailyLimitError(status, body) || handleApiError({ status }, body)) {
-        setCompressing(false); setProgress(0); setStage("")
+      if (handleDailyLimitError(status, body, handleCompress) || handleApiError({ status }, body)) {
+        setCompressing(false); setProgress(0)
         return
       }
       if (status === 413) throw new Error(t('compressPdf.preview.errorTooLarge'))
@@ -133,7 +119,6 @@ export default function PreviewCompressPdf() {
     const result = body
 
     setProgress(100)
-    setStage(t('compressPdf.preview.stages.complete'))
 
     sessionStorage.setItem(
       "pdfCompressResult",
@@ -159,15 +144,14 @@ export default function PreviewCompressPdf() {
     setError(error?.network ? t('compressPdf.preview.errorNetwork') : (error?.message || t('compressPdf.preview.errorFailed')))
     setCompressing(false)
     setProgress(0)
-    setStage("")
   }
 }
 
   const totalSize = filesData.reduce((acc, f) => acc + f.size, 0)
   const selectedCount = selectedFiles.length
 
-  const targetSizePresets = [20, 50, 100, 200, 500]
-  const isCustomTarget = !targetSizePresets.includes(targetSizeKB)
+  const largestBytes = filesData.reduce((max, file) =>
+    selectedFiles.includes(file.id) ? Math.max(max, file.size) : max, 0)
 
   if (filesData.length === 0) {
     return (
@@ -272,48 +256,7 @@ export default function PreviewCompressPdf() {
                         </h3>
                       <div>
                         <p className="text-xs text-[#14130F]/60 mb-3">{t('compressPdf.preview.targetHint')}</p>
-                        <div className="flex flex-wrap gap-2 mb-3">
-                          {targetSizePresets.map((kb) => (
-                            <button
-                              key={kb}
-                              onClick={() => { setTargetSizeKB(kb); setCustomTargetInput("") }}
-                              aria-pressed={!isCustomTarget && targetSizeKB === kb}
-                              className={`px-4 py-2 rounded-full border-2 text-sm font-bold transition-all ${
-                                !isCustomTarget && targetSizeKB === kb
-                                  ? "border-[#14130F] bg-[#14130F] text-white"
-                                  : "border-[#14130F]/15 hover:border-[#14130F] bg-white text-[#14130F]"
-                              }`}
-                            >
-                              {kb} KB
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-[#14130F]/60">{t('compressPdf.preview.custom')}</span>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              min="5"
-                              max="500000"
-                              placeholder={t('compressPdf.preview.customPlaceholder')}
-                              value={customTargetInput}
-                              onChange={(e) => {
-                                const v = e.target.value
-                                setCustomTargetInput(v)
-                                const n = parseInt(v, 10)
-                                if (Number.isFinite(n) && n >= 5) setTargetSizeKB(n)
-                              }}
-                              className={`w-28 pl-3 pr-9 py-1.5 rounded-full border-2 text-sm font-semibold outline-none transition-all ${
-                                isCustomTarget
-                                  ? "border-[#14130F] bg-[#F7F5F0] text-[#14130F]"
-                                  : "border-[#14130F]/15 focus:border-[#14130F] text-[#14130F]"
-                              }`}
-                            />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#14130F]/45 font-medium pointer-events-none">
-                              KB
-                            </span>
-                          </div>
-                        </div>
+                        <PdfTargetPicker choice={choice} onChange={setChoice} largestBytes={largestBytes} />
                       </div>
                       </div>
 
@@ -379,7 +322,7 @@ export default function PreviewCompressPdf() {
                       {/* Compress Button */}
                       <button
                         onClick={handleCompress}
-                        disabled={selectedCount === 0}
+                        disabled={selectedCount === 0 || targetSizeKB === null}
                         className="w-full bg-[#14130F] text-white py-4 px-6 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
                       >
                         <Play className="w-4 h-4" />
@@ -396,7 +339,7 @@ export default function PreviewCompressPdf() {
                         </div>
                         <div className="text-center p-3 bg-[#F7F5F0] rounded-2xl">
                           <div className="text-lg font-extrabold">
-                            ≤{targetSizeKB} KB
+                            {targetSizeKB === null ? "—" : `≤${targetSizeKB} KB`}
                           </div>
                           <div className="text-xs text-[#14130F]/55">{t('compressPdf.preview.modeTarget')}</div>
                         </div>
@@ -413,15 +356,8 @@ export default function PreviewCompressPdf() {
                           <div className="absolute inset-0 border-4 border-[#14130F]/10 rounded-full"></div>
                           <div className="absolute inset-0 border-4 border-t-[#14130F] border-r-[#14130F] rounded-full animate-spin"></div>
                         </div>
-                        <p className="text-base font-bold mb-0.5">{stage}</p>
-                        <p className="text-sm text-[#14130F]/65">{progress}{t('compressPdf.preview.percentComplete')}</p>
-                      </div>
+                        <ToolProgress progress={progress} />
 
-                      <div className="bg-[#F7F5F0] rounded-full h-2.5 overflow-hidden mb-4 border border-[#14130F]/10">
-                        <div
-                          className="bg-[#C6F432] h-full transition-all duration-300 ease-out rounded-full"
-                          style={{ width: `${progress}%` }}
-                        />
                       </div>
 
                       <div className="bg-[#F7F5F0] rounded-2xl p-3">

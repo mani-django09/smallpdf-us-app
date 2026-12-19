@@ -140,7 +140,7 @@
       },
       {
         "q": "Có chính sách hoàn tiền không?",
-        "a": "Có - nếu bạn không hài lòng trong vòng 14 ngày kể từ lần thanh toán đầu tiên, hãy liên hệ chúng tôi để được hoàn tiền đầy đủ. Không hỏi lý do."
+        "a": "Có - nếu bạn không hài lòng trong vòng 7 ngày kể từ lần thanh toán đầu tiên, hãy liên hệ chúng tôi để được hoàn tiền đầy đủ. Không hỏi lý do."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Không cần thẻ tín dụng",
   "socialProof": {
-    "moneyBack": "Đảm bảo hoàn tiền trong 14 ngày",
+    "moneyBack": "Đảm bảo hoàn tiền trong 7 ngày",
     "cancelAnytime": "Hủy bất cứ lúc nào",
     "noHiddenFees": "Không phí ẩn"
   },

@@ -130,6 +130,9 @@
     "modeTarget": "目標サイズ",
     "targetHint": "必要な最大ファイルサイズを選んでください（例：ポータルのアップロード上限）。PDF が収まるまで画像を段階的に縮小します。テキストのみの PDF は一定以下には小さくなりません。",
     "custom": "カスタム：",
+    "targetUnit": "サイズの単位",
+    "targetRange": "5～500000 KB。KB は整数、MB は小数も入力できます。",
+    "qualityRisk": "このサイズでは画像やスキャンがぼやける場合があります。",
     "customPlaceholder": "例：150",
     "chooseTargetSize": "目標サイズを選んで開始"
   },

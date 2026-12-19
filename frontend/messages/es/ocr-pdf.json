@@ -187,6 +187,7 @@
     "receiveDocx": "Documento Word (.docx) con texto extraído",
     "receiveTxt": "Archivo de texto simple (.txt) para copiar y pegar fácilmente",
     "receiveProOnly": "Exportación Word y TXT (solo Pro)",
+    "documentLanguage": "Idioma del documento",
     "runOcrButton": "Ejecutar OCR - Extraer texto",
     "securePrivate": "Seguro y privado",
     "autoDeleted": "Auto-eliminado en 1h",

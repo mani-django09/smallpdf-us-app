@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 // pages/edit-pdf/preview.js — click any text in the PDF and retype it directly.
 //
 // PDF.js gives us every text line with its exact position, baseline, font size
@@ -428,7 +429,6 @@ function PageEditor({
   )
 }
 
-
 // "Remove sensitive information" shortcut: hands the ORIGINAL file to Redact PDF, which
 // permanently removes the text (Edit PDF only covers it with a matching-colour box).
 // [button label, tooltip, confirm when there are unsaved edits]
@@ -489,7 +489,6 @@ export default function EditPreview() {
   const [future, setFuture] = useState([])
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [error, setError] = useState("")
 
   const routerRef = useRef(router)
@@ -775,16 +774,6 @@ export default function EditPreview() {
     setActiveId(null)
     setProcessing(true); setError(""); setProgress(0)
 
-    const stages = [
-      { p: 25, s: t("editPdf.preview.stageUploading"), d: 350 },
-      { p: 60, s: t("editPdf.preview.stageProcessing"), d: 600 },
-      { p: 88, s: t("editPdf.preview.stageFinalizing"), d: 400 },
-    ]
-    setStage(t("editPdf.preview.stagePreparing"))
-    let i = 0
-    const tick = () => { if (i < stages.length) { setStage(stages[i].s); const d = stages[i].d; i++; setTimeout(tick, d) } }
-    tick()
-
     try {
       const fd = new FormData()
       fd.append("file", editPdfStore.file, editPdfStore.name)
@@ -792,14 +781,14 @@ export default function EditPreview() {
 
       const resp = await postWithProgress(`${getApiUrl()}/api/edit-pdf`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
-      if (handleDailyLimitError(resp.status, data)) { setProcessing(false); setProgress(0); return }
+      if (handleDailyLimitError(resp.status, data, handleSubmit)) { setProcessing(false); setProgress(0); return }
       if (!resp.ok || !data.success) {
         if (data.error === "PASSWORD_PROTECTED") throw new Error(t("toolErrors.passwordProtected", { name: data.fileName || editPdfStore.name }))
         if (data.error === "CORRUPT_PDF") throw new Error(t("toolErrors.corrupt", { name: data.fileName || editPdfStore.name }))
         throw new Error(t("editPdf.errorGeneric"))
       }
 
-      setProgress(100); setStage(t("editPdf.preview.stageComplete"))
+      setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
       sessionStorage.setItem("editResult", JSON.stringify({
         downloadUrl: absoluteUrl, convertedName: data.convertedName,
@@ -812,7 +801,7 @@ export default function EditPreview() {
       setTimeout(() => goToDownload(router, "/edit-pdf/download"), 400)
     } catch (e) {
       setError(e.message || t("editPdf.errorGeneric"))
-      setProcessing(false); setProgress(0); setStage("")
+      setProcessing(false); setProgress(0)
     }
   }
 
@@ -843,7 +832,6 @@ export default function EditPreview() {
     { Icon: Zap, text: t("editPdf.preview.benefitFast") },
     { Icon: Clock, text: t("editPdf.preview.benefitAutoDelete") },
   ]
-  const R = 34, C = 2 * Math.PI * R
 
   return (
     <Layout>
@@ -1129,21 +1117,9 @@ export default function EditPreview() {
         {processing && (
           <div className="fixed inset-0 z-[60] grid place-items-center bg-[#14130F]/40 backdrop-blur-sm px-4">
             <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
-              <div className="relative mx-auto mb-4 w-24 h-24">
-                <svg viewBox="0 0 80 80" className="w-24 h-24 -rotate-90">
-                  <circle cx="40" cy="40" r={R} fill="none" stroke="#e2e8f0" strokeWidth="6" />
-                  <circle cx="40" cy="40" r={R} fill="none" stroke="url(#editGrad)" strokeWidth="6" strokeLinecap="round"
-                    strokeDasharray={C} strokeDashoffset={C * (1 - progress / 100)} className="transition-[stroke-dashoffset] duration-500" />
-                  <defs>
-                    <linearGradient id="editGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#2563eb" /><stop offset="100%" stopColor="#4f46e5" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <span className="absolute inset-0 grid place-items-center text-lg font-bold text-[#14130F] tabular-nums">{progress}%</span>
-              </div>
+
               <p className="text-base font-bold text-[#14130F]">{t("editPdf.preview.savingTitle")}</p>
-              <p className="mt-1 text-sm text-slate-500">{stage}</p>
+              <ToolProgress progress={progress} />
               <p className="mt-3 text-xs text-slate-400 truncate">{meta.name} · {changedCount} {t("editPdf.download.editsLabel")}</p>
             </div>
           </div>

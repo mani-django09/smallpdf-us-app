@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 // pages/ocr-pdf/preview.js
 // Preview & run OCR — shows file info + options, calls /api/ocr-pdf, navigates to download
 
@@ -19,17 +20,6 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-
-const STAGES_EN = [
-  { pct: 10, label: "Uploading document…" },
-  { pct: 25, label: "Pre-processing pages…" },
-  { pct: 45, label: "Running text extraction…" },
-  { pct: 70, label: "Reconstructing text layout…" },
-  { pct: 88, label: "Embedding text layer…" },
-  { pct: 96, label: "Finalising your PDF…" },
-]
-
-
 export default function OcrPdfPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
@@ -38,22 +28,14 @@ export default function OcrPdfPreview() {
   // Any paid plan gets the paid OCR limits + Word/TXT exports (matches the server)
   const isPro = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
 
+  const defaultLanguage = ({ hi: 'hin', vi: 'vie', ar: 'ara', tr: 'tur', ru: 'rus', pl: 'pol' })[locale] || 'eng'
+  const [language, setLanguage] = useState(null)
   const [file, setFile] = useState(null)
   const [status, setStatus] = useState("ready") // ready | processing | error
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [errMsg, setErrMsg] = useState("")
 
   const didRun = useRef(false)
-
-  // Build translated stages, falling back to EN labels
-  const stageLabels = (() => {
-    const items = t("ocrPdf.process.stages")
-    if (Array.isArray(items) && items.length >= 6) return items
-    return STAGES_EN.map(s => s.label)
-  })()
-
-  const STAGES = STAGES_EN.map((s, i) => ({ pct: s.pct, label: stageLabels[i] || s.label }))
 
   useEffect(() => {
     if (didRun.current) return
@@ -64,7 +46,6 @@ export default function OcrPdfPreview() {
       return
     }
     setFile(f)
-    setStage(STAGES[0].label)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleRunOcr = async () => {
@@ -73,18 +54,10 @@ export default function OcrPdfPreview() {
     setProgress(0)
     setErrMsg("")
 
-    let stageIdx = 0
-    const tick = setInterval(() => {
-      if (stageIdx < STAGES.length - 1) {
-        stageIdx++
-        setStage(STAGES[stageIdx].label)
-      }
-    }, 900)
-
     try {
       const formData = new FormData()
       formData.append("file", file)
-      formData.append("language", locale === "vi" ? "vie" : locale === "ar" ? "ara" : locale === "tr" ? "tur" : locale === "ru" ? "rus" : locale === "pl" ? "pol" : "eng")
+      formData.append("language", language || defaultLanguage)
 
       const API_URL =
         typeof window !== "undefined" &&
@@ -97,13 +70,11 @@ export default function OcrPdfPreview() {
       const res = await postWithProgress(`${API_URL}/api/ocr-pdf`, {
         method: "POST",
         body: formData,
-      }, setProgress, { slow: 3 })
-
-      clearInterval(tick)
+      }, setProgress)
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        if (handleDailyLimitError(res.status, data)) {  // daily-limit upgrade modal
+        if (handleDailyLimitError(res.status, data, handleRunOcr)) {  // daily-limit upgrade modal
           setStatus("ready")
           setProgress(0)
           return
@@ -117,7 +88,6 @@ export default function OcrPdfPreview() {
       ocrPdfStore.clear()
       setTimeout(() => goToDownload(router, "/ocr-pdf/download"), 400)
     } catch (err) {
-      clearInterval(tick)
       setErrMsg(err.message || "Something went wrong. Please try again.")
       setStatus("error")
     }
@@ -211,6 +181,19 @@ export default function OcrPdfPreview() {
                 <div className="p-5">
                   {status === "ready" && (
                     <>
+                      <label className="block mb-5 text-sm font-semibold text-[#14130F]">
+                        {t("ocrPdf.preview.documentLanguage")}
+                        <select value={language || defaultLanguage} onChange={e => setLanguage(e.target.value)}
+                          className="mt-2 block w-full rounded-xl border border-[#14130F]/20 bg-white px-3 py-3 text-base font-normal">
+                          <option value="hin">हिंदी + English</option>
+                          <option value="eng">English</option>
+                          <option value="vie">Tiếng Việt + English</option>
+                          <option value="ara">العربية + English</option>
+                          <option value="tur">Türkçe + English</option>
+                          <option value="rus">Русский + English</option>
+                          <option value="pol">Polski + English</option>
+                        </select>
+                      </label>
                       {!isPro && (
                         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
                           <div className="flex items-start gap-3">
@@ -283,15 +266,10 @@ export default function OcrPdfPreview() {
                           <div className="absolute inset-0 border-4 border-t-violet-600 border-r-violet-600 rounded-full animate-spin" />
                           <ScanText className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                         </div>
-                        <p className="font-bold text-[#14130F] mb-1">{stage}</p>
-                        <p className="text-sm text-slate-500">{progress}% {t("ocrPdf.preview.pleaseWait")}</p>
+                        <ToolProgress progress={progress} />
+
                       </div>
-                      <div className="bg-slate-100 rounded-full h-2.5 overflow-hidden mb-3">
-                        <div
-                          className="bg-gradient-to-r from-[#14130F] to-[#14130F] h-full rounded-full transition-all duration-700 ease-out"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
+
                     </div>
                   )}
 

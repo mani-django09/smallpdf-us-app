@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -23,7 +24,6 @@ export default function PreviewJpgToPdf() {
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   // Per-image edits (rotation degrees + filter id), keyed by file id.
   const [transforms, setTransforms] = useState({})
@@ -93,25 +93,6 @@ export default function PreviewJpgToPdf() {
 
     setConverting(true)
     setProgress(0)
-    setStage(t('jpgToPdf.preview.stages.preparing'))
-
-    const stages = [
-      { progress: 15, text: t('jpgToPdf.preview.stages.convertingJpeg'), delay: 400 },
-      { progress: 35, text: t('jpgToPdf.preview.stages.uploading'), delay: 500 },
-      { progress: 55, text: t('jpgToPdf.preview.stages.creatingPdf'), delay: 600 },
-      { progress: 75, text: t('jpgToPdf.preview.stages.embedding'), delay: 400 },
-      { progress: 90, text: t('jpgToPdf.preview.stages.finalizing'), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -134,8 +115,6 @@ export default function PreviewJpgToPdf() {
         }
       }
 
-      setStage(t('jpgToPdf.preview.stages.sending'))
-
       const { hostname, protocol } = window.location
       const API_URL = (hostname === 'localhost' || hostname === '127.0.0.1')
         ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
@@ -148,7 +127,7 @@ export default function PreviewJpgToPdf() {
 
       if (!response.ok) {
         let _dlBody = null; try { _dlBody = await response.clone().json() } catch (_) {}
-        if (handleDailyLimitError(response.status, _dlBody)) return
+        if (handleDailyLimitError(response.status, _dlBody, handleConvert)) { setConverting(false); setProgress(0); return }
         const errorData = await response.json().catch(() => ({}))
         // Specific, localized reasons (was a generic alert for every failure).
         if (errorData.error === "UNREADABLE_IMAGES") throw new Error(t("toolErrors.unreadableImages", { names: (errorData.files || []).join(", ") }))
@@ -159,7 +138,6 @@ export default function PreviewJpgToPdf() {
       const result = await response.json()
       
       setProgress(100)
-      setStage(t('jpgToPdf.preview.stages.complete'))
 
       sessionStorage.setItem("jpgConvertResult", JSON.stringify(result))
       // Some images were unreadable (e.g. damaged) — the PDF has the rest; say which.
@@ -173,7 +151,6 @@ export default function PreviewJpgToPdf() {
       console.error("Conversion error:", err)
       setConverting(false)
       setProgress(0)
-      setStage("")
       // Messages above are already localized; anything else (network) → generic.
       alert(err.message && !/fetch|network/i.test(err.message) ? err.message : t("jpgToPdf.index.errorProcessing"))
     }
@@ -338,17 +315,9 @@ export default function PreviewJpgToPdf() {
                       </div>
                       <div className="text-center">
                         <p className="font-semibold text-[#14130F] text-sm">{t('jpgToPdf.preview.converting')}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">{stage}</p>
+                        <ToolProgress progress={progress} />
                       </div>
-                      <div className="w-full max-w-xs">
-                        <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-[#14130F] to-[#14130F] transition-all duration-300"
-                            style={{ width: `${progress}%` }}
-                          />
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1 text-center">{progress}%</p>
-                      </div>
+
                       <LoadingPromo />
                     </div>
                   ) : (
@@ -383,7 +352,6 @@ export default function PreviewJpgToPdf() {
                     </div>
                   )}
                 </div>
-
 
               </div>{/* end main */}
 

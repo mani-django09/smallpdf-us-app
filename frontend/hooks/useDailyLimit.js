@@ -5,7 +5,9 @@
 //   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
 //
 //   // In your fetch error handler:
-//   if (handleDailyLimitError(responseStatus, responseBody)) return
+//   if (handleDailyLimitError(responseStatus, responseBody, handleConvert)) { setConverting(false); return }
+//   Always put the page back out of its busy state there, or it stays stuck behind the popup.
+//   The 3rd argument re-runs the conversion when "Continue" is clicked after a rewarded ad.
 //
 //   // At the end of your JSX:
 //   {DailyLimitGate}
@@ -24,8 +26,9 @@ export default function useDailyLimit() {
    *
    * @param {number|Response} statusOrResponse  — HTTP status code OR fetch Response
    * @param {object}          [body]            — already-parsed JSON body
+   * @param {Function}        [retry]           — runs the same conversion again (after a rewarded ad)
    */
-  const handleDailyLimitError = useCallback((statusOrResponse, body) => {
+  const handleDailyLimitError = useCallback((statusOrResponse, body, retry) => {
     const status = typeof statusOrResponse === "number"
       ? statusOrResponse
       : statusOrResponse?.status
@@ -37,6 +40,7 @@ export default function useDailyLimit() {
       isGuest: body.isGuest ?? !user,
       limit:   body.limit ?? 5,
       resetHr: body.resetHr ?? "midnight UTC",
+      retry:   typeof retry === "function" ? retry : null,
     })
     return true
   }, [user])
@@ -47,6 +51,7 @@ export default function useDailyLimit() {
     <DailyLimitModal
       isOpen={true}
       onClose={closeModal}
+      onRetry={modalState.retry}
       isGuest={modalState.isGuest}
       limit={modalState.limit}
       resetHr={modalState.resetHr}

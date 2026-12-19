@@ -152,11 +152,7 @@
       },
       {
         "q": "Gibt es eine Rückerstattungsrichtlinie?",
-        "a": "Ja - wenn du nicht zufrieden bist innerhalb von 14 Tagen nach deiner ersten Zahlung, kontaktiere uns für eine vollständige Rückerstattung. Keine Fragen gestellt."
-      },
-      {
-        "q": "Unterstützt der Agency-Plan mehrere Benutzer?",
-        "a": "Ja - Agency umfasst 5 Team-Plätze. Jeder Platz erhält seinen eigenen Login mit gemeinsamer Abrechnung unter einem Konto. Benötigst du mehr? Kontaktiere uns."
+        "a": "Ja - wenn du nicht zufrieden bist innerhalb von 7 Tagen nach deiner ersten Zahlung, kontaktiere uns für eine vollständige Rückerstattung. Keine Fragen gestellt."
       }
     ]
   },
@@ -174,7 +170,7 @@
   },
   "noCardRequired": "Keine Kreditkarte nötig",
   "socialProof": {
-    "moneyBack": "14 Tage Geld-zurück-Garantie",
+    "moneyBack": "7 Tage Geld-zurück-Garantie",
     "cancelAnytime": "Jederzeit kündbar",
     "noHiddenFees": "Keine versteckten Gebühren"
   },

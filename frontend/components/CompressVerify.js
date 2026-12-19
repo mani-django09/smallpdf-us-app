@@ -17,7 +17,9 @@ import { stashFiles } from '../lib/fileStash'
 import { goToDownload } from '../lib/fullPageNav'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
 
-const PRESETS = [20, 50, 100, 200, 500]
+import ToolProgress from './ToolProgress'
+import { postWithProgress } from '../lib/postWithProgress'
+import PdfTargetPicker, { PDF_TARGETS, targetKB } from './PdfTargetPicker'
 
 // 0 title, 1 pass, 2 fail, 3 preview, 4 pageOf, 5 zoomIn, 6 zoomOut, 7 openFull, 8 fixTitle, 9 changeTarget,
 // 10 customKB, 11 again, 12 removePages, 13 pickPages, 14 removeBtn, 15 working, 16 noOriginal, 17 failed, 18 uploadAgain
@@ -148,9 +150,12 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
   // ── Fix panel: new target / remove pages, then compress the originals again ──
   const [open, setOpen] = useState(false)
-  const [newTarget, setNewTarget] = useState(target || 100)
-  const [custom, setCustom] = useState('')
+  const [choice, setChoice] = useState(() => !target || PDF_TARGETS.includes(target)
+    ? target || 100
+    : { value: String(target), unit: 'KB' })
+  const kb = targetKB(choice)
   const [remove, setRemove] = useState([])
+  const [progress, setProgress] = useState(0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   useEffect(() => { if (passed === false) setOpen(true) }, [passed])
@@ -160,15 +165,14 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
   const toggleRemove = (n) => setRemove((r) => (r.includes(n) ? r.filter((x) => x !== n) : [...r, n]))
 
   const recompress = async () => {
-    if (!canRedo || busy) return
-    setBusy(true); setErr('')
+    if (!canRedo || busy || kb === null) return
+    setProgress(0); setBusy(true); setErr('')
     try {
-      const kb = Math.round(Number(custom) || newTarget)
       const fd = new FormData()
       originals.forEach((f) => fd.append('files', f, f.name))
       fd.append('targetSizeKB', String(kb))
       if (singleFile && remove.length && remove.length < (pdfDoc?.numPages || 0)) fd.append('removePages', remove.slice().sort((a, b) => a - b).join(','))
-      const res = await fetch(`${getApiUrl()}/api/compress-pdf-batch`, { method: 'POST', body: fd })
+      const res = await postWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, { method: 'POST', body: fd }, setProgress)
       const body = await res.json().catch(() => null)
       if (!res.ok || !body?.jobId) throw new Error(body?.message || 'failed')
       sessionStorage.setItem('pdfCompressResult', JSON.stringify({
@@ -261,16 +265,8 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
               <>
                 <div>
                   <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{L[9]}</div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {PRESETS.map((kb) => (
-                      <button key={kb} type="button" onClick={() => { setNewTarget(kb); setCustom('') }}
-                        className={`rounded-full border-2 px-3 py-1.5 text-sm font-semibold ${!custom && newTarget === kb ? 'border-[#14130F] bg-[#14130F] text-white' : 'border-[#14130F]/20 bg-white text-[#14130F] hover:border-[#14130F]'}`}>
-                        {kb} KB
-                      </button>
-                    ))}
-                    <input type="number" min="5" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={L[10]}
-                      className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" aria-label={L[10]} />
-                  </div>
+                  <PdfTargetPicker choice={choice} onChange={setChoice}
+                    largestBytes={originals.reduce((max, file) => Math.max(max, file.size), 0)} />
                 </div>
 
                 {singleFile && thumbs.length > 1 && (
@@ -296,7 +292,8 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                 )}
 
                 {err && <p role="alert" className="text-sm font-medium text-red-700">{err}</p>}
-                <button type="button" onClick={recompress} disabled={busy}
+                {busy && <ToolProgress progress={progress} />}
+                <button type="button" onClick={recompress} disabled={busy || kb === null}
                   className="inline-flex items-center gap-2 rounded-full bg-[#14130F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#2B5BFF] disabled:opacity-60">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
                   {busy ? L[15] : remove.length ? fill(L[14], { n: remove.length }) : L[11]}

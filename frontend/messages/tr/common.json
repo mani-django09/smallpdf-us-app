@@ -1,4 +1,18 @@
 {
+  "toolProgress": {
+    "preparing": "Dosyalar hazırlanıyor",
+    "upload": "Yükleniyor",
+    "checking": "Dosyalar kontrol ediliyor",
+    "processing": "Sunucuda işleniyor",
+    "file": "Dosya işleniyor",
+    "page": "Sayfa işleniyor",
+    "scan": "Sayfa taranıyor",
+    "rendering": "Sayfalar görüntüye dönüştürülüyor",
+    "optimizing": "Dosya iyileştiriliyor",
+    "saving": "Belge kaydediliyor",
+    "receiving": "Sonuç alınıyor",
+    "complete": "Tamamlandı"
+  },
   "imageEdit": {
     "rotateLeft": "Sola döndür",
     "rotateRight": "Sağa döndür",

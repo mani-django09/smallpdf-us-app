@@ -15,7 +15,7 @@ import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
 import { useSubscription } from '../hooks/useSubscription'
 import { track } from '../lib/funnel'
-import { useTranslations } from '../lib/i18n'
+import { useNamespaceMessages, useTranslations } from '../lib/i18n'
 import { getPageMessages } from '../lib/i18nLoader'
 import { PRICING_TOOL_GROUPS, BATCH_LIMITS, RETENTION_HOURS, MAX_FILE_MB, describeLimits, maxFilesFor } from '../lib/planLimits'
 
@@ -29,10 +29,7 @@ const INR_PRICES = {
   pro:     { monthly: 799, yearly: 7990 },
 }
 
-// Discounted USD prices for Indonesian users — actually charged via Lemon
-// Squeezy (no Indonesian payment gateway, so USD stays the billed currency;
-// see LEMONSQUEEZY_VARIANT_*_IDN env vars / lemonSqueezyRoutes.js). These
-// values must match the price on the corresponding "* - Indonesia" LS variant.
+// Match the discounted Indonesian products on both international gateways.
 const USD_PRICES_ID = {
   starter: { monthly: 5,   yearly: 50   },
   pro:     { monthly: 9.5, yearly: 95   },
@@ -233,7 +230,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
   const isYear = interval === 'yearly'
 
   // India: INR, actually billed via Razorpay. Indonesia: discounted USD,
-  // actually billed via the "* - Indonesia" Lemon Squeezy variant. Everyone
+  // actually billed via the "* - Indonesia" hosted checkout product. Everyone
   // else: standard USD.
   const inrPrices    = INR_PRICES[plan.id] || { monthly: 0, yearly: 0 }
   const usdIdPrices  = USD_PRICES_ID[plan.id] || { monthly: plan.monthlyPrice, yearly: plan.yearlyPrice }
@@ -251,7 +248,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
     : (baseMonthly * 12 - baseYearly)
 
   // "≈ Rp" hint under the (discounted, for Indonesia) USD price — informational
-  // only; USD via Lemon Squeezy is still what's actually billed.
+  // only; USD is still what's actually billed.
   const idrPrices   = IDR_PRICES[plan.id] || { monthly: 0, yearly: 0 }
   const idrDisplay  = isYear ? Math.round(idrPrices.yearly / 12) : idrPrices.monthly
   const showIdrHint = isIdDiscount
@@ -379,7 +376,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           ) : (
-            /* International → Lemon Squeezy or Dodo (NEXT_PUBLIC_INTL_GATEWAY) */
+            /* International → Lemon Squeezy or Dodo */
             <button
               onClick={() => onCheckout(plan.id, interval)}
               disabled={loading}
@@ -489,15 +486,16 @@ function BillingToggle({ interval, onChange, t }) {
 export default function PricingPage() {
   const router     = useRouter()
   const { user }   = useAuth()
-  const { startCheckout, startIntlCheckout, intlGateway, intlGatewayName, loading, error } = useSubscription()
+  const { startCheckout, startIntlCheckout, intlGateway, intlGatewayName, loading: busy, error } = useSubscription({ checkout: true })
   const [cancelled, setCancelled] = useState(false)
   const [interval,  setInterval]  = useState('monthly')
   const [isIndia,   setIsIndia]   = useState(false)
   const [isIndonesia, setIsIndonesia] = useState(false)
   // Region detection runs in an effect, and it decides WHICH gateway to open —
   // so auto-resume has to wait for it, otherwise an Indian user coming back
-  // from signup would be sent to Lemon Squeezy instead of Razorpay.
+  // from signup would be sent to international checkout instead of Razorpay.
   const [regionReady, setRegionReady] = useState(false)
+  const loading = busy || (!isIndia && !intlGateway)
   const autoStarted = useRef(false)
   const viewTracked = useRef(false)
 
@@ -532,7 +530,7 @@ export default function PricingPage() {
   // Without this they land back on a plain pricing page and have to find the
   // plan and click it a second time, which is where most of them dropped off.
   useEffect(() => {
-    if (autoStarted.current || !regionReady || !user || !router.isReady) return
+    if (autoStarted.current || !regionReady || (!isIndia && !intlGateway) || !user || !router.isReady) return
     const { autostart, plan } = router.query
     if (!autostart || !plan || !['starter', 'pro', 'agency'].includes(plan)) return
 
@@ -541,7 +539,7 @@ export default function PricingPage() {
     setInterval(resumeInterval)
     track('checkout_resume', { plan, interval: resumeInterval, gw: isIndia ? 'razorpay' : intlGateway, u: 1, src: router.query.src || null })
     // Drop autostart from this history entry before leaving for checkout. Otherwise pressing
-    // Back on the Lemon Squeezy page lands on ?autostart=1 again and bounces the buyer
+    // Back on the hosted checkout page lands on ?autostart=1 again and bounces the buyer
     // straight back into checkout (seen in the funnel: resume → open → resume → open).
     try {
       const u = new URL(window.location.href)
@@ -551,7 +549,7 @@ export default function PricingPage() {
     if (isIndia) startCheckout(plan, resumeInterval)
     else startIntlCheckout(plan, resumeInterval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [regionReady, user, isIndia, router.isReady, router.query])
+  }, [regionReady, user, isIndia, intlGateway, router.isReady, router.query])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.search.includes('cancelled=1')) {
@@ -559,27 +557,7 @@ export default function PricingPage() {
     }
   }, [])
 
-  // Build translated FAQ items from the JSON array
-  const faqItems = (() => {
-    // Access the raw array via the messages object — we need to reach into the
-    // pricing.faq.items array. Since t() only resolves strings, we pull directly.
-    // Fallback: use the hook locale to grab the array gracefully.
-    try {
-      const raw = t('pricing.faq.items')
-      // If t() returns the key string (array not stringifiable), handle gracefully.
-      // Instead, build FAQ items by index convention — safer approach:
-      const items = []
-      for (let i = 0; i < 7; i++) {
-        const q = t(`pricing.faq.items.${i}.q`)
-        const a = t(`pricing.faq.items.${i}.a`)
-        if (q === `pricing.faq.items.${i}.q`) break // key not found
-        items.push({ q, a })
-      }
-      return items
-    } catch {
-      return []
-    }
-  })()
+  const faqItems = useNamespaceMessages('pricing').faq?.items ?? []
 
   // USD list prices. India (Razorpay, INR) and Indonesia (discounted USD) see regional prices.
   const usd = (name, price, months, desc) => ({

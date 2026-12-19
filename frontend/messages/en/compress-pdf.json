@@ -130,6 +130,9 @@
     "modeTarget": "Target size",
     "targetHint": "Pick the maximum file size you need (e.g. a portal's upload limit). We shrink images step by step until the PDF fits. Text-only PDFs may not go below a certain size.",
     "custom": "Custom:",
+    "targetUnit": "Size unit",
+    "targetRange": "5–500000 KB. Use whole KB or decimal MB.",
+    "qualityRisk": "Such a small target may make images and scans blurry.",
     "customPlaceholder": "e.g. 150",
     "chooseTargetSize": "Pick a target size and start"
   },

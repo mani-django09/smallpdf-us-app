@@ -161,8 +161,6 @@ export default function HeicToJpg() {
           .font-body { font-family: 'DM Sans', sans-serif; }
           
 
-          @keyframes loading-bar { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
-          .animate-loading-bar { animation: loading-bar 2s ease-in-out infinite; }
           @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
           .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
         `}</style>
@@ -191,11 +189,6 @@ export default function HeicToJpg() {
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("heicToJpg.previewStageUpload")}</h3>
                   <p className=" text-sm text-slate-600">{t("heicToJpg.previewLoading")}</p>
-                  <div className="mt-5 max-w-xs mx-auto">
-                    <div className="bg-[#ECE8DD] rounded-full h-2 overflow-hidden">
-                      <div className="bg-[#14130F] h-full rounded-full animate-loading-bar"></div>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <>

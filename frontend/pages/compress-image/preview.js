@@ -1,3 +1,4 @@
+import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -29,7 +30,6 @@ export default function PreviewCompressImage() {
   const [filesData, setFilesData] = useState([])
   const [compressing, setCompressing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [stage, setStage] = useState("")
   const [selectedFiles, setSelectedFiles] = useState([])
   const [compressionLevel, setCompressionLevel] = useState("balanced")
   // Size targeting: "quality" uses the preset tiles below; "target" lets the
@@ -118,26 +118,6 @@ export default function PreviewCompressImage() {
     setError("")
     setCompressing(true)
     setProgress(0)
-    setStage(t("compressImage.previewStageInit"))
-
-    // Animated progress stages
-    const stages = [
-      { progress: 15, text: t("compressImage.previewStageAnalyze"), delay: 400 },
-      { progress: 35, text: t("compressImage.previewStageAlgorithm"), delay: 500 },
-      { progress: 55, text: t("compressImage.previewStageOptimize"), delay: 600 },
-      { progress: 75, text: t("compressImage.previewStageReduce"), delay: 400 },
-      { progress: 90, text: t("compressImage.previewStageFinalize"), delay: 300 },
-    ]
-
-    let currentStage = 0
-    const updateProgress = () => {
-      if (currentStage < stages.length) {
-        setStage(stages[currentStage].text)
-        currentStage++
-        setTimeout(updateProgress, stages[currentStage - 1].delay)
-      }
-    }
-    updateProgress()
 
     try {
       const formData = new FormData()
@@ -208,12 +188,10 @@ export default function PreviewCompressImage() {
 
       // A proxy error page (413/502) is HTML, not JSON.
       const result = await compressResponse.json().catch(() => ({}))
-      if (handleDailyLimitError(compressResponse.status, result)) { setCompressing(false); setProgress(0); return }  // daily-limit upgrade modal
-
-      setProgress(100)
-      setStage(t("compressImage.previewStageComplete"))
+      if (handleDailyLimitError(compressResponse.status, result, handleCompress)) { setCompressing(false); setProgress(0); return }  // daily-limit upgrade modal
 
       if (compressResponse.ok && result.success) {
+        setProgress(100)
         sessionStorage.setItem(
           "compressResult",
           JSON.stringify({
@@ -566,17 +544,8 @@ export default function PreviewCompressImage() {
                         <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                         <div className="absolute inset-0 border-4 border-t-purple-600 border-r-purple-600 rounded-full animate-spin"></div>
                       </div>
-                      <p className=" text-base font-bold text-[#14130F] mb-0.5">{stage}</p>
-                      <p className=" text-sm text-slate-600">
-                        {t("compressImage.previewProgressPct").replace("{progress}", progress)}
-                      </p>
-                    </div>
+                      <ToolProgress progress={progress} />
 
-                    <div className="bg-slate-100 rounded-full h-2 overflow-hidden mb-4">
-                      <div
-                        className="bg-[#14130F] h-full transition-all duration-300 ease-out rounded-full"
-                        style={{ width: `${progress}%` }}
-                      />
                     </div>
 
                     <div className="bg-[#F7F5F0] border border-[#14130F]/15 rounded-lg p-3">

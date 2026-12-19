@@ -140,7 +140,7 @@
       },
       {
         "q": "Czy macie zasady zwrotów?",
-        "a": "Tak. Jeśli w ciągu 14 dni od pierwszej płatności uznasz, że to nie dla Ciebie, napisz do nas, a zwrócimy całą kwotę. Bez pytań."
+        "a": "Tak. Jeśli w ciągu 7 dni od pierwszej płatności uznasz, że to nie dla Ciebie, napisz do nas, a zwrócimy całą kwotę. Bez pytań."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Karta płatnicza nie jest potrzebna",
   "socialProof": {
-    "moneyBack": "14 dni na zwrot pieniędzy",
+    "moneyBack": "7 dni na zwrot pieniędzy",
     "cancelAnytime": "Rezygnacja w dowolnej chwili",
     "noHiddenFees": "Bez ukrytych opłat"
   },
