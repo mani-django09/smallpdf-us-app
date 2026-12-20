@@ -27,7 +27,7 @@
   "how": "Cách ký PDF",
   "questions": "Câu hỏi thường gặp",
   "intro": "Vẽ chữ ký, nhập họ tên hoặc chọn ảnh chữ ký của bạn. Kéo chữ ký đến đúng dòng rồi tải bản đã ký mà không cần gửi PDF lên máy chủ.",
-  "one": "Chọn PDF, kiểm tra tên tệp và nhấn “Xem trước và ký”. Tìm dòng dành cho bạn.",
+  "one": "Chọn tệp PDF hoặc kéo thả vào khung. Kiểm tra tên tệp, chọn “Xem trước và ký” rồi dùng các mũi tên để tìm trang có tên bạn.",
   "two": "Vẽ chữ ký, nhập tên hoặc chọn PNG hay JPG. Nhấn “Đặt chữ ký” rồi kéo chữ ký đến dòng cần ký.",
   "three": "Kiểm tra các trang và nhấn “Áp dụng chữ ký”. Bạn có thể xem và tải bản đã ký ở màn hình tiếp theo.",
   "tip": "Cách giúp nét ký bớt run",
@@ -67,11 +67,11 @@
   "prepare": "PDF đã sẵn sàng để ký chưa?",
   "issue0": "Trang bị xoay ngang",
   "link0": "Xoay PDF",
-  "fix0": "Xoay bản quét để đọc được tên dưới dòng ký. Kiểm tra chiều của các trang còn lại.",
+  "fix0": "Xoay trang đầu tiên. Kiểm tra bản in nhỏ dọc theo cạnh dưới để đảm bảo bạn đặt đúng hướng, sau đó mang bản sao đã xoay tới đây.",
   "issue1": "Thiếu họ tên hoặc ngày",
   "link1": "Chỉnh sửa PDF",
-  "fix1": "Điền họ tên và ngày trong trình chỉnh sửa. Lưu rồi mở bản đã điền để ký.",
+  "fix1": "Chữ ký và ngày ký thường nằm trên các dòng riêng biệt. Trước tiên, hãy thêm ngày và tên in của bạn vào trình chỉnh sửa. Lưu bản sao đã điền, sau đó ký vào bản đó.",
   "issue2": "Trang chữ ký nằm trong tệp riêng",
   "link2": "Gộp PDF",
-  "fix2": "Đối chiếu tên và ngày sửa đổi với hợp đồng. Nếu cần gửi một tệp, hãy chèn trang chữ ký vào đúng vị trí trước khi ký."
+  "fix2": "Kiểm tra xem tên, số trang và ngày sửa đổi có khớp với thỏa thuận hay không. Nếu người nhận muốn có một tệp duy nhất, hãy sắp xếp trang chữ ký theo đúng thứ tự trước khi ký."
 }

@@ -1,7 +1,6 @@
 // pages/ocr-pdf/download.js
 // Download page for OCR PDF — reads result from sessionStorage
 
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -345,7 +344,6 @@ export default function OcrPdfDownload() {
                   </button>
                 </div>
                 <ResultTools current="ocr-pdf" blob={downloadedBlob} />
-                <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
                 <ContinueWith current="ocr-pdf" blob={downloadedBlob} getUrl={() => result?.pdfUrl} fileName={"ocr.pdf"} />
               </div>
             </div>

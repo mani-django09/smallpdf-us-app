@@ -27,7 +27,7 @@
   "how": "So unterschreibst du eine PDF",
   "questions": "Häufige Fragen",
   "intro": "Zeichne deine Unterschrift, tippe deinen Namen ein oder wähle ein Foto. Ziehe die Unterschrift auf die passende Zeile und lade eine Kopie herunter. Die PDF bleibt auf deinem Gerät.",
-  "one": "Öffne die PDF, prüfe den Dateinamen und wähle „Vorschau und Unterschrift“. Blättere zu der Zeile, die für dich bestimmt ist.",
+  "one": "Wählen Sie ein PDF aus oder ziehen Sie es in das Feld. Prüfen Sie den Dateinamen, klicken Sie auf „Vorschau und Unterschrift“ und suchen Sie mit den Pfeilen die Seite mit Ihrem Namen.",
   "two": "Zeichne deine Unterschrift, tippe deinen Namen oder wähle ein PNG oder JPG. Klicke auf „Unterschrift einfügen“ und ziehe die Unterschrift auf die Linie.",
   "three": "Wähle „Unterschriften übernehmen“, wenn alle Seiten stimmen. Im nächsten Schritt kannst du die unterschriebene Kopie ansehen und herunterladen.",
   "tip": "So wird die Unterschrift ruhiger",
@@ -67,11 +67,11 @@
   "prepare": "Ist die PDF bereit zum Unterschreiben?",
   "issue0": "Eine Seite liegt quer",
   "link0": "PDF drehen",
-  "fix0": "Drehe den Scan so, dass du die Beschriftung unter der Unterschriftslinie lesen kannst. Prüfe dann die Ausrichtung der übrigen Seiten.",
+  "fix0": "Drehen Sie zuerst die Seite. Überprüfen Sie das Kleingedruckte am unteren Rand, um sicherzustellen, dass Sie die richtige Ausrichtung haben, und bringen Sie dann die gedrehte Kopie hierher.",
   "issue1": "Name oder Datum fehlen",
   "link1": "PDF bearbeiten",
-  "fix1": "Trage deinen Namen und das Datum in die vorgesehenen Felder ein. Öffne anschließend die ausgefüllte Kopie zum Unterschreiben.",
+  "fix1": "Eine Unterschrift und ein Unterzeichnungsdatum stehen oft in separaten Zeilen. Fügen Sie zunächst das Datum und Ihren gedruckten Namen im Editor ein. Speichern Sie die ausgefüllte Kopie und unterschreiben Sie diese Version.",
   "issue2": "Die Unterschriftsseite kam separat",
   "link2": "PDFs vereinen",
-  "fix2": "Vergleiche Namen und Versionsdatum mit dem Vertrag. Füge die Seite an der richtigen Stelle ein, falls eine einzige Datei gewünscht ist."
+  "fix2": "Überprüfen Sie, ob Namen, Seitenzahlen und Überarbeitungsdatum mit der Vereinbarung übereinstimmen. Wenn der Empfänger eine einzelne Datei möchte, bringen Sie die Signaturseite in die richtige Reihenfolge, bevor Sie unterschreiben."
 }

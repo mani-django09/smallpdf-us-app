@@ -27,7 +27,7 @@
   "how": "Come firmare un PDF",
   "questions": "Domande frequenti",
   "intro": "Disegna la firma, digita il tuo nome o scegli una foto. Trascina la firma sulla riga giusta e scarica una copia firmata senza inviare il PDF a un server.",
-  "one": "Scegli il PDF, verifica il nome e premi «Controlla e firma». Cerca la riga riservata a te.",
+  "one": "Scegli un PDF o trascinalo nel riquadro. Controlla il nome del file, seleziona «Controlla e firma» e usa le frecce per trovare la pagina con il tuo nome.",
   "two": "Disegna la firma, digita il nome o scegli un PNG o JPG. Premi «Inserisci firma» e trascina la firma sulla riga.",
   "three": "Controlla le pagine e premi «Applica firme». Nella schermata successiva puoi vedere e scaricare la copia firmata.",
   "tip": "Un accorgimento per un tratto più sicuro",
@@ -67,11 +67,11 @@
   "prepare": "Il PDF è pronto per la firma?",
   "issue0": "Una pagina è di lato",
   "link0": "Ruota PDF",
-  "fix0": "Ruota la scansione finché riesci a leggere il nome sotto la riga della firma. Controlla anche le altre pagine.",
+  "fix0": "Ruota prima la pagina. Controlla la scritta in piccolo lungo il bordo inferiore per assicurarti di avere il giusto orientamento, quindi porta qui la copia ruotata.",
   "issue1": "Mancano nome o data",
   "link1": "Modifica PDF",
-  "fix1": "Compila i campi del nome e della data nell’editor. Salva il documento e apri la copia compilata per firmarla.",
+  "fix1": "Una firma e una data di firma spesso si trovano su righe separate. Aggiungi prima la data e il tuo nome stampato nell'editor. Salva la copia compilata, quindi firma quella versione.",
   "issue2": "Il foglio delle firme è separato",
   "link2": "Unisci PDF",
-  "fix2": "Confronta nomi e data di revisione con il contratto. Se serve un unico file, inserisci il foglio al posto giusto prima di firmare."
+  "fix2": "Verificare che i nomi, i numeri di pagina e la data di revisione corrispondano all'accordo. Se il destinatario desidera un singolo file, inserisci la pagina della firma nell'ordine corretto prima di firmare."
 }

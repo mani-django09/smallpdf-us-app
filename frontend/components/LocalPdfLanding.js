@@ -113,7 +113,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
           {m.example && <article className="mt-7 rounded-xl bg-[#F7F5F0] p-6"><h3 className="font-bold text-lg mb-2">{m.example}</h3><p className="leading-7 text-slate-700">{m.story}</p></article>}
         </div>
       </section>
-      {(tool === 'sign-pdf' || ['hi', 'en'].includes(router.locale)) && <section className="bg-white px-4 pb-12">
+      <section className="bg-white px-4 pb-12">
         <div className="max-w-4xl mx-auto">
           <h2 className={sectionTitle}>{m.prepare}</h2>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
@@ -127,7 +127,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
             ))}
           </div>
         </div>
-      </section>}
+      </section>
       <section className="max-w-4xl mx-auto py-14 px-4">
         <h2 className={sectionTitle}>{m.questions}</h2>
         {faq.map(([q,a]) => <details key={q} className="bg-white rounded-xl border border-slate-200 mb-3 group">

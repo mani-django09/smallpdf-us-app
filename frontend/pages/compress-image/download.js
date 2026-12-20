@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -465,7 +464,6 @@ export default function DownloadCompressImage() {
                     </button>
                   </div>
                   <ResultTools current="compress-image" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={compressResult} onDeleted={clearResult} />
                   <ContinueWith current="compress-image" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${jobId}`} fileName={"compressed-image.jpg"} />
 
                   {/* ── Upgrade upsell ── */}

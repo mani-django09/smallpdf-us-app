@@ -1,4 +1,4 @@
-﻿/**
+﻿﻿/**
  * pages/webp-to-png/download.js
  *
  * FIXES vs original:
@@ -10,7 +10,6 @@
  * 3. Minor: share title/text uses t() for i18n consistency.
  */
 
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -355,7 +354,6 @@ export default function DownloadWebpToPng() {
                     </button>
                   </div>
                   <ResultTools current="webp-to-png" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="webp-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${convertResult?.jobId}`} fileName={"image.png"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

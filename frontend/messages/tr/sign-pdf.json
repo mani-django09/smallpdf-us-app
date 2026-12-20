@@ -27,7 +27,7 @@
   "how": "PDF nasıl imzalanır?",
   "questions": "Sık sorulan sorular",
   "intro": "İmzanızı çizin, adınızı yazın veya imzanızın fotoğrafını seçin. İmzayı doğru çizgiye sürükleyin ve PDF’yi bir sunucuya göndermeden imzalı kopyayı indirin.",
-  "one": "PDF’yi seçip dosya adını kontrol edin. “Önizle ve imzala” düğmesine basıp size ayrılan satırı bulun.",
+  "one": "Bir PDF seçin veya kutuya sürükleyin. Dosya adını kontrol edin, “Önizle ve imzala” seçeneğine tıklayın ve oklarla adınızın bulunduğu sayfayı bulun.",
   "two": "İmzanızı çizin, adınızı yazın veya PNG ya da JPG seçin. “İmzayı yerleştir” düğmesine basıp imzayı çizgiye sürükleyin.",
   "three": "Sayfaları kontrol edip “İmzaları uygula” düğmesine basın. Sonraki ekranda imzalı kopyayı inceleyip indirebilirsiniz.",
   "tip": "İmza çizerken eliniz titriyorsa",
@@ -67,11 +67,11 @@
   "prepare": "PDF imzaya hazır mı?",
   "issue0": "Bir sayfa yan duruyor",
   "link0": "PDF Döndür",
-  "fix0": "İmza çizgisinin altındaki adı okuyana kadar sayfayı döndürün. Diğer sayfaların yönünü de kontrol edin.",
+  "fix0": "Önce sayfayı çevirin. Doğru yönde olduğundan emin olmak için alt kenardaki küçük yazıları kontrol edin ve döndürülmüş kopyayı buraya getirin.",
   "issue1": "Ad veya tarih eksik",
   "link1": "PDF Düzenle",
-  "fix1": "Düzenleyicide ad ve tarih alanlarını doldurun. Kaydettiğiniz kopyayı imzalamak için açın.",
+  "fix1": "İmza ve imza tarihi genellikle ayrı satırlarda yer alır. Düzenleyiciye önce tarihi ve basılı adınızı ekleyin. Doldurulmuş kopyayı kaydedin ve ardından o sürümü imzalayın.",
   "issue2": "İmza sayfası ayrı geldi",
   "link2": "PDF Birleştir",
-  "fix2": "Adları ve düzenleme tarihini sözleşmeyle karşılaştırın. Tek dosya isteniyorsa imza sayfasını doğru yere ekleyin."
+  "fix2": "İsimlerin, sayfa numaralarının ve revizyon tarihinin sözleşmeyle eşleşip eşleşmediğini kontrol edin. Alıcı tek bir dosya istiyorsa imzalamadan önce imza sayfasını doğru sıraya koyun."
 }

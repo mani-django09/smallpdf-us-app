@@ -27,7 +27,7 @@
   "how": "Jak podpisać PDF",
   "questions": "Częste pytania",
   "intro": "Złóż podpis palcem, wpisz imię i nazwisko lub dodaj zdjęcie podpisu. Przeciągnij go na właściwą linię i pobierz podpisaną kopię. PDF pozostaje na Twoim urządzeniu.",
-  "one": "Wybierz PDF, sprawdź nazwę i kliknij „Sprawdź i podpisz”. Znajdź miejsce na swój podpis.",
+  "one": "Wybierz PDF lub przeciągnij go do pola. Sprawdź nazwę pliku, kliknij „Sprawdź i podpisz” i użyj strzałek, aby znaleźć stronę ze swoim nazwiskiem.",
   "two": "Narysuj podpis, wpisz nazwisko lub wybierz PNG albo JPG. Kliknij „Wstaw podpis” i przeciągnij podpis na linię.",
   "three": "Sprawdź strony i kliknij „Zastosuj podpisy”. Na kolejnym ekranie możesz obejrzeć i pobrać podpisaną kopię.",
   "tip": "Jak uniknąć drżącej linii podpisu",
@@ -67,11 +67,11 @@
   "prepare": "Czy PDF jest gotowy do podpisu?",
   "issue0": "Strona jest obrócona",
   "link0": "Obróć PDF",
-  "fix0": "Obróć skan tak, aby nazwisko pod linią podpisu było czytelne. Sprawdź też pozostałe strony.",
+  "fix0": "Najpierw obróć stronę. Sprawdź mały druk wzdłuż dolnej krawędzi, aby upewnić się, że masz właściwą orientację, a następnie przynieś tutaj obróconą kopię.",
   "issue1": "Brakuje nazwiska lub daty",
   "link1": "Edytuj PDF",
-  "fix1": "Uzupełnij nazwisko i datę w edytorze. Zapisz wypełnioną kopię i otwórz ją do podpisu.",
+  "fix1": "Podpis i data podpisania często znajdują się w oddzielnych wierszach. Najpierw dodaj datę i wydrukowane imię i nazwisko w edytorze. Zapisz wypełnioną kopię, a następnie podpisz tę wersję.",
   "issue2": "Strona z podpisami przyszła osobno",
   "link2": "Połącz PDF",
-  "fix2": "Porównaj nazwiska i datę wersji z umową. Jeśli potrzebny jest jeden plik, wstaw stronę we właściwe miejsce przed podpisaniem."
+  "fix2": "Sprawdź, czy nazwy, numery stron i data wersji zgadzają się z umową. Jeżeli odbiorca chce otrzymać pojedynczy plik, przed podpisaniem umieść stronę podpisu w odpowiedniej kolejności."
 }

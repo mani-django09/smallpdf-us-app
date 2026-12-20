@@ -27,7 +27,7 @@
   "how": "Cara menandatangani PDF",
   "questions": "Pertanyaan umum",
   "intro": "Buat tanda tangan dengan menggambar, mengetik nama, atau memilih foto. Geser ke garis yang tepat lalu unduh salinan bertanda tangan tanpa mengirim PDF ke server.",
-  "one": "Pilih PDF, periksa namanya, lalu tekan “Pratinjau dan tanda tangani”. Cari garis untuk tanda tangan Anda.",
+  "one": "Pilih PDF atau seret ke dalam kotak. Periksa nama file, pilih “Pratinjau dan tanda tangani”, lalu gunakan tombol panah untuk menemukan halaman yang memuat nama Anda.",
   "two": "Buat tanda tangan, ketik nama, atau pilih PNG atau JPG. Tekan “Bubuhkan tanda tangan” dan geser tanda tangan ke garis.",
   "three": "Periksa semua halaman lalu tekan “Terapkan tanda tangan”. Di layar berikutnya Anda dapat melihat dan mengunduh salinan bertanda tangan.",
   "tip": "Agar goresan tanda tangan lebih stabil",
@@ -67,11 +67,11 @@
   "prepare": "Apakah PDF siap ditandatangani?",
   "issue0": "Halaman menyamping",
   "link0": "Putar PDF",
-  "fix0": "Putar hasil pindai hingga nama di bawah garis tanda tangan terbaca. Periksa juga arah halaman lainnya.",
+  "fix0": "Putar halaman terlebih dahulu. Periksa cetakan kecil di sepanjang tepi bawah untuk memastikan Anda memiliki orientasi yang benar, lalu bawa salinan yang diputar ke sini.",
   "issue1": "Nama atau tanggal belum diisi",
   "link1": "Edit PDF",
-  "fix1": "Isi kolom nama dan tanggal di editor. Simpan lalu buka salinan yang telah diisi untuk ditandatangani.",
+  "fix1": "Tanda tangan dan tanggal penandatanganan sering kali berada pada baris terpisah. Tambahkan tanggal dan nama cetak Anda di editor terlebih dahulu. Simpan salinan yang sudah diisi, lalu tanda tangani versi itu.",
   "issue2": "Lembar tanda tangan terpisah",
   "link2": "Gabung PDF",
-  "fix2": "Cocokkan nama dan tanggal revisi dengan kontrak. Jika penerima meminta satu berkas, sisipkan lembar di posisi yang benar."
+  "fix2": "Periksa apakah nama, nomor halaman dan tanggal revisi sudah sesuai dengan kesepakatan. Jika penerima menginginkan satu file, letakkan halaman tanda tangan dalam urutan yang benar sebelum Anda menandatangani."
 }

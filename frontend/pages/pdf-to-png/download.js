@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -415,7 +414,6 @@ export default function DownloadPDFtoPNG() {
                     </button>
                   </div>
                   <ResultTools current="pdf-to-png" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={downloadData} onDeleted={clearResult} />
                   <ContinueWith current="pdf-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${downloadData?.jobId}${pagesQuery}`} fileName={"page.png"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

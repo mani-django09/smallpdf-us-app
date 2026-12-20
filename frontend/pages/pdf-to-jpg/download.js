@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -415,7 +414,6 @@ export default function DownloadJPG() {
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
-          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
           <ContinueWith current="pdf-to-jpg" blob={downloadedBlob} getUrl={() => result?.downloadUrl} fileName={"page.jpg"} />
 
           {/* Convert Another */}

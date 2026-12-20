@@ -1,5 +1,4 @@
 import { getApiUrl } from "../../lib/getApiUrl"
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -381,7 +380,6 @@ export default function DownloadPngToWebp() {
                     </button>
                   </div>
                   <ResultTools current="png-to-webp" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="png-to-webp" blob={downloadedBlob} getUrl={() => `/api/download-webp-converted/${convertResult?.jobId}`} fileName={"image.webp"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

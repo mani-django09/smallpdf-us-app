@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -403,7 +402,6 @@ export default function DownloadExcelToPDF() {
                 </button>
               </div>
               <ResultTools current="excel-to-pdf" blob={downloadedBlob} />
-              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
               <ContinueWith current="excel-to-pdf" blob={downloadedBlob} getUrl={() => result?.downloadUrl} fileName={"converted.pdf"} />
             </div>
           </div>

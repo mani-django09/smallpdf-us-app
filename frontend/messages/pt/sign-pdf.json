@@ -27,7 +27,7 @@
   "how": "Como assinar um PDF",
   "questions": "Perguntas frequentes",
   "intro": "Desenhe sua assinatura, digite seu nome ou escolha uma foto. Arraste a assinatura até a linha certa e baixe uma cópia assinada sem enviar o PDF a um servidor.",
-  "one": "Escolha o PDF, confira o nome e clique em “Revisar e assinar”. Encontre a linha reservada para você.",
+  "one": "Escolha um PDF ou arraste-o para a área de envio. Confira o nome do arquivo, clique em “Revisar e assinar” e use as setas para encontrar a página com seu nome.",
   "two": "Desenhe a assinatura, digite o nome ou escolha um PNG ou JPG. Clique em “Inserir assinatura” e arraste a assinatura até a linha.",
   "three": "Confira as páginas e clique em “Aplicar assinaturas”. Na tela seguinte, você pode visualizar e baixar a cópia assinada.",
   "tip": "Como evitar uma assinatura tremida",
@@ -67,11 +67,11 @@
   "prepare": "O PDF está pronto para assinar?",
   "issue0": "Uma página está de lado",
   "link0": "Girar PDF",
-  "fix0": "Gire a página até conseguir ler o nome abaixo da linha de assinatura. Confira também a orientação das outras páginas.",
+  "fix0": "Gire a página primeiro. Verifique as letras pequenas ao longo da borda inferior para ter certeza de que está na orientação correta e, em seguida, traga a cópia girada para cá.",
   "issue1": "Falta o nome ou a data",
   "link1": "Editar PDF",
-  "fix1": "Preencha o nome e a data no editor. Salve o documento e abra a cópia preenchida para assinar.",
+  "fix1": "Uma assinatura e uma data de assinatura geralmente ficam em linhas separadas. Adicione primeiro a data e seu nome impresso no editor. Salve a cópia preenchida e assine essa versão.",
   "issue2": "A folha de assinaturas veio separada",
   "link2": "Juntar PDF",
-  "fix2": "Confira os nomes e a data da versão do contrato. Se pediram um único arquivo, insira a folha na posição correta antes de assinar."
+  "fix2": "Verifique se os nomes, números de página e data de revisão correspondem ao contrato. Se o destinatário desejar um único arquivo, coloque a página de assinatura na ordem correta antes de assinar."
 }

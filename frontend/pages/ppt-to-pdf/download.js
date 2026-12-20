@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -430,7 +429,6 @@ export default function DownloadPptToPdf() {
                     </button>
                   </div>
                   <ResultTools current="ppt-to-pdf" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="ppt-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-ppt-pdf/${convertResult?.jobId}`} fileName={"converted.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

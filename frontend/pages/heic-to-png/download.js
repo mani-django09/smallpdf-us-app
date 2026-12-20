@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -258,7 +257,6 @@ export default function DownloadHeicToPng() {
                     </button>
                   </div>
                   <ResultTools current="heic-to-png" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="heic-to-png" blob={downloadedBlob} getUrl={() => `/api/download-heic-png/${jobId || convertResult?.jobId}`} fileName={"photo.png"} />
 
                   {/* ── Upgrade upsell ── */}

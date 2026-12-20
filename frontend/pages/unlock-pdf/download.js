@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -424,7 +423,6 @@ export default function DownloadUnlockPdf() {
               <span>{t("unlockPdf.downloadBackHomeBtn")}</span>
             </button>
           </div>
-          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
           <ContinueWith current="unlock-pdf" blob={downloadedBlob} getUrl={() => result?.fileCount === 1 ? result?.downloadUrl : `/api/download-unlocked/${result?.jobId}`} fileName={"unlocked.pdf"} />
 
           {/* Mid-content Ad */}

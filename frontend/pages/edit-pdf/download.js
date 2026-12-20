@@ -8,7 +8,6 @@ import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import EmailCapture from "../../components/EmailCapture"
@@ -141,7 +140,6 @@ export default function EditDownload() {
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
               <ResultTools current="edit-pdf" blob={downloadedBlob} />
-              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
 
               <UpgradeUpsell className="mt-4" />
 

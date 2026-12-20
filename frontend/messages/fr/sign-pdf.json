@@ -27,7 +27,7 @@
   "how": "Comment signer un PDF",
   "questions": "Questions fréquentes",
   "intro": "Signez avec le doigt, saisissez votre nom ou importez une photo de votre signature. Faites-la glisser sur la bonne ligne et téléchargez une copie. Le PDF reste sur votre appareil.",
-  "one": "Choisissez le PDF et vérifiez son nom. Cliquez sur « Vérifier et signer » et repérez la ligne qui vous concerne.",
+  "one": "Choisissez un PDF ou déposez-le dans la zone prévue. Vérifiez son nom, sélectionnez « Vérifier et signer » et utilisez les flèches pour trouver la page où figure votre nom.",
   "two": "Dessinez votre signature, saisissez votre nom ou choisissez un PNG ou un JPG. Cliquez sur « Placer la signature » et faites-la glisser sur la ligne.",
   "three": "Une fois les pages vérifiées, cliquez sur « Appliquer les signatures ». Vous pourrez ensuite consulter et télécharger la copie signée.",
   "tip": "Comment éviter un tracé tremblant",
@@ -67,11 +67,11 @@
   "prepare": "Le PDF est-il prêt à être signé ?",
   "issue0": "Une page est de travers",
   "link0": "Pivoter le PDF",
-  "fix0": "Redressez le scan pour pouvoir lire le nom sous la ligne de signature. Vérifiez aussi le sens des autres pages.",
+  "fix0": "Faites d'abord pivoter la page. Vérifiez les petits caractères le long du bord inférieur pour vous assurer que vous avez la bonne orientation, puis apportez la copie pivotée ici.",
   "issue1": "Il manque le nom ou la date",
   "link1": "Modifier un PDF",
-  "fix1": "Renseignez les champs du nom et de la date dans l’éditeur. Enregistrez le document et ouvrez cette copie pour la signer.",
+  "fix1": "Une signature et une date de signature se trouvent souvent sur des lignes distinctes. Ajoutez d'abord la date et votre nom imprimé dans l'éditeur. Enregistrez la copie remplie, puis signez cette version.",
   "issue2": "La feuille de signatures est séparée",
   "link2": "Fusionner PDF",
-  "fix2": "Comparez les noms et la date de révision avec le contrat. Si le destinataire souhaite un seul fichier, insérez la feuille au bon endroit."
+  "fix2": "Vérifiez que les noms, les numéros de page et la date de révision correspondent à l'accord. Si le destinataire souhaite un seul fichier, placez la page de signature dans le bon ordre avant de signer."
 }

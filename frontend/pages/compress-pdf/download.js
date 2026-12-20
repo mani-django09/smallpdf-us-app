@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -481,7 +480,6 @@ export default function DownloadCompressPdf() {
                     </button>
                   </div>
                   <ResultTools current="compress-pdf" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={compressResult} onDeleted={clearResult} />
                   <ContinueWith current="compress-pdf" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${compressResult?.jobId}`} fileName={"compressed.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

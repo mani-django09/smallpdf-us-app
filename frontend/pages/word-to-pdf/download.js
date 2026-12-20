@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -426,7 +425,6 @@ export default function DownloadPage() {
                     </button>
                   </div>
                   <ResultTools current="word-to-pdf" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={conversionResult} onDeleted={clearResult} />
                   <ContinueWith current="word-to-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"converted.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

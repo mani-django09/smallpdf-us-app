@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import ResultTools from "../../components/ResultTools"
@@ -421,7 +420,6 @@ export default function DownloadPdfToWord() {
                   </div>
                   {/* ── Upgrade upsell ── */}
                   <ResultTools current="pdf-to-word" blob={downloadedBlob} name={resultFileName} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <UpgradeUpsell className="mt-4" />
 
                   <EmailCapture className="mt-3" />

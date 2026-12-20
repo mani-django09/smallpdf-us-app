@@ -1,5 +1,4 @@
-﻿import PrivacyNotice from "../../components/PrivacyNotice"
-import { useState, useEffect, useRef } from "react"
+﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -416,7 +415,6 @@ export default function DownloadMergePDF() {
                     </button>
                   </div>
                   <ResultTools current="merge-pdf" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={mergeResult} onDeleted={clearResult} />
                   <ContinueWith current="merge-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"merged.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

@@ -1,4 +1,3 @@
-import PrivacyNotice from "../../components/PrivacyNotice"
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -405,7 +404,6 @@ export default function DownloadJpgToPdf() {
                     </button>
                   </div>
                   <ResultTools current="jpg-to-pdf" blob={downloadedBlob} />
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ContinueWith current="jpg-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-jpg-pdf/${convertResult?.jobId}`} fileName={"images.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />

@@ -27,7 +27,7 @@
   "how": "Cómo firmar un PDF",
   "questions": "Preguntas frecuentes",
   "intro": "Dibuja tu firma, escribe tu nombre o elige una foto. Arrástrala hasta la línea que te corresponde y descarga una copia firmada sin enviar el PDF a un servidor.",
-  "one": "Elige el PDF, comprueba el nombre del archivo y pulsa «Revisar y firmar». Busca la línea que te corresponde.",
+  "one": "Elige un PDF o arrástralo al recuadro. Comprueba el nombre del archivo, pulsa «Revisar y firmar» y usa las flechas para buscar la página donde aparece tu nombre.",
   "two": "Dibuja tu firma, escribe tu nombre o elige un PNG o JPG. Pulsa «Colocar firma» y arrástrala hasta la línea.",
   "three": "Cuando hayas revisado las páginas, pulsa «Aplicar firmas». En la pantalla siguiente podrás revisar y descargar la copia firmada.",
   "tip": "Cómo conseguir un trazo más firme",
@@ -67,11 +67,11 @@
   "prepare": "¿Está listo el PDF para firmar?",
   "issue0": "Una página está de lado",
   "link0": "Rotar PDF",
-  "fix0": "Gira el escaneo hasta que puedas leer el nombre bajo la línea de firma. Comprueba que las demás páginas sigan en la orientación correcta.",
+  "fix0": "Gire la página primero. Verifique la letra pequeña a lo largo del borde inferior para asegurarse de tener la orientación correcta, luego traiga la copia rotada aquí.",
   "issue1": "Faltan el nombre o la fecha",
   "link1": "Editar PDF",
-  "fix1": "Rellena los campos de nombre y fecha en el editor. Guarda el documento y abre esa copia para firmarla.",
+  "fix1": "Una firma y una fecha de firma a menudo se encuentran en líneas separadas. Primero agregue la fecha y su nombre impreso en el editor. Guarde la copia completa y luego firme esa versión.",
   "issue2": "La hoja de firmas llegó por separado",
   "link2": "Combinar PDF",
-  "fix2": "Compara los nombres y la fecha de revisión con el contrato. Si te piden un solo archivo, coloca la hoja en su sitio antes de firmar."
+  "fix2": "Verifique que los nombres, números de página y fecha de revisión coincidan con el acuerdo. Si el destinatario quiere un solo archivo, coloque la página de firma en el orden correcto antes de firmar."
 }

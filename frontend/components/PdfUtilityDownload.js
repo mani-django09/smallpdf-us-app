@@ -8,7 +8,6 @@ import HeaderAd from "./HeaderAd"
 import PromoBanner from "./PromoBanner"
 import SidebarAd from "./SidebarAd"
 import RelatedTools from "./RelatedTools"
-import PrivacyNotice from "./PrivacyNotice"
 import ResultTools from "./ResultTools"
 import UpgradeUpsell from "./UpgradeUpsell"
 import EmailCapture from "./EmailCapture"
@@ -134,7 +133,6 @@ export default function PdfUtilityDownload({ tool }) {
 
               {text && result.emptyPages > 0 && <p className="my-3 text-sm text-amber-800">{tr("empty", { count: result.emptyPages })} <button className="underline" onClick={() => router.push("/ocr-pdf")}>{tr("ocr")}</button></p>}
               <ResultTools current={tool} blob={downloadedBlob} />
-              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
 
               {/* Upgrade upsell — free users only */}
               <UpgradeUpsell className="mt-4" />
