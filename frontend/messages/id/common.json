@@ -64,6 +64,9 @@
     "fast": "Cepat"
   },
   "nav": {
+    "pdfToText": "PDF ke teks",
+    "addPageNumbers": "Nomori halaman PDF",
+    "addWatermarkPdf": "Tanda air PDF",
     "signPdf": "Tanda tangani PDF",
     "pdfTools": "Alat PDF",
     "mergePdf": "Gabung PDF",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "Simpan teks sebagai TXT",
+    "addPageNumbers": "Tambahkan nomor halaman",
+    "addWatermarkPdf": "Tambahkan teks atau logo",
     "signPdf": "Bubuhkan tanda tangan",
     "mergePdf": "Gabung PDF jadi satu",
     "splitPdf": "Ekstrak atau pisah halaman",

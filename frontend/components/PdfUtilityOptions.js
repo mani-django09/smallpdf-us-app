@@ -27,7 +27,9 @@ export default function PdfUtilityOptions({ text, options, onChange, pages }) {
       </label>
       <label className="block">{t('addPageNumbers.format')}
         <select className={field} value={format} onChange={e => update('format', e.target.value)}>
-          <option value="number">1</option><option value="page">Page 1</option><option value="total">Page 1 of 10</option>
+          <option value="number">{t('addPageNumbers.digitsOnly')} (1)</option>
+          <option value="page">{t('addPageNumbers.pagePrefix')} (Page 1)</option>
+          <option value="total">{t('addPageNumbers.includeLast')} (Page 1 of 10)</option>
         </select>
       </label>
       <label className="block">{t('addPageNumbers.start')}
@@ -39,7 +41,7 @@ export default function PdfUtilityOptions({ text, options, onChange, pages }) {
       </label>
       <p aria-live="polite" className="text-slate-600 font-normal">
         {skip && pages === 1 ? t('addPageNumbers.noPages') : <>
-          {t('addPageNumbers.example')} <strong>{format !== 'number' && 'Page '}{start}{format === 'total' && ' of ' + last}</strong>
+          {t('addPageNumbers.example')} <strong dir="ltr">{format !== 'number' && 'Page '}{start}{format === 'total' && ' of ' + last}</strong>
         </>}
       </p>
     </div>

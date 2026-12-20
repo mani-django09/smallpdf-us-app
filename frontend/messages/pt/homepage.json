@@ -8,6 +8,8 @@
     "unsupported": "Este tipo de arquivo não é compatível"
   },
   "tools": {
+    "pdf-to-text": "Salvar texto em TXT",
+    "add-page-numbers": "Adicionar números às páginas",
     "merge-pdf": "Combinar vários PDFs",
     "split-pdf": "Extrair páginas do PDF",
     "compress-pdf": "Reduzir o tamanho do arquivo",

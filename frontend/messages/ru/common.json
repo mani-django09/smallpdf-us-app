@@ -64,6 +64,9 @@
     "fast": "Быстро"
   },
   "nav": {
+    "pdfToText": "PDF в текст",
+    "addPageNumbers": "Нумерация страниц PDF",
+    "addWatermarkPdf": "Водяной знак PDF",
     "signPdf": "Подписать PDF",
     "pdfTools": "PDF-инструменты",
     "mergePdf": "Объединить PDF",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "Сохранить текст в TXT",
+    "addPageNumbers": "Добавить номера страниц",
+    "addWatermarkPdf": "Добавить текст или логотип",
     "signPdf": "Поставить подпись",
     "mergePdf": "Склеить PDF в один файл",
     "splitPdf": "Извлечь или разделить страницы",

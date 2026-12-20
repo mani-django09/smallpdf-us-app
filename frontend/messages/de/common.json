@@ -64,6 +64,9 @@
     "fast": "Schnell"
   },
   "nav": {
+    "pdfToText": "PDF in Text",
+    "addPageNumbers": "PDF-Seiten nummerieren",
+    "addWatermarkPdf": "PDF-Wasserzeichen",
     "signPdf": "PDF unterschreiben",
     "pdfTools": "PDF-Tools",
     "mergePdf": "PDFs vereinen",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "Text als TXT speichern",
+    "addPageNumbers": "Seitenzahlen einfügen",
+    "addWatermarkPdf": "Text oder Logo einfügen",
     "signPdf": "Unterschrift einfügen",
     "mergePdf": "PDFs zu einer zusammenfügen",
     "splitPdf": "Seiten extrahieren oder teilen",

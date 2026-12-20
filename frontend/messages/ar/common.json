@@ -64,6 +64,9 @@
     "fast": "سريع"
   },
   "nav": {
+    "pdfToText": "تحويل PDF إلى نص",
+    "addPageNumbers": "ترقيم صفحات PDF",
+    "addWatermarkPdf": "علامة مائية PDF",
     "signPdf": "توقيع PDF",
     "pdfTools": "أدوات PDF",
     "mergePdf": "دمج PDF",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "حفظ النص بصيغة TXT",
+    "addPageNumbers": "إضافة أرقام الصفحات",
+    "addWatermarkPdf": "أضف نصًا أو شعارًا",
     "signPdf": "إضافة التوقيع",
     "mergePdf": "اجمع عدة PDF في ملف واحد",
     "splitPdf": "استخرج الصفحات أو قسّم الملف",

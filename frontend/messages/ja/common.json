@@ -64,6 +64,9 @@
     "fast": "高速"
   },
   "nav": {
+    "pdfToText": "PDFをテキストに変換",
+    "addPageNumbers": "PDFにページ番号を追加",
+    "addWatermarkPdf": "PDFに透かし",
     "signPdf": "PDFに署名",
     "pdfTools": "PDFツール",
     "mergePdf": "PDFを結合",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "文字をTXTで保存",
+    "addPageNumbers": "各ページに番号を付ける",
+    "addWatermarkPdf": "文字やロゴを追加",
     "signPdf": "署名を配置",
     "mergePdf": "複数のPDFを1つに",
     "splitPdf": "ページを抽出・分割",

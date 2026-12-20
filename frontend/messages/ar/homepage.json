@@ -8,6 +8,8 @@
     "unsupported": "نوع الملف هذا غير مدعوم"
   },
   "tools": {
+    "pdf-to-text": "حفظ النص بصيغة TXT",
+    "add-page-numbers": "إضافة أرقام الصفحات",
     "merge-pdf": "اجمع عدة ملفات PDF",
     "split-pdf": "استخرج صفحات من PDF",
     "compress-pdf": "قلّل حجم الملف",

@@ -10,6 +10,7 @@ import { useTranslations } from '../lib/i18n'
 import { localePath } from '../lib/route-translations'
 
 const ALL_TOOLS = {
+  'add-watermark-pdf': { name: 'Watermark PDF', desc: 'Add text or a logo', href: '/add-watermark-pdf' },
   'sign-pdf': { name: 'Sign PDF', desc: 'Place a signature on a PDF', href: '/sign-pdf' },
   'merge-pdf':      { name: 'Merge PDF',         desc: 'Combine PDFs into one',           href: '/merge-pdf' },
   'split-pdf':      { name: 'Split PDF',          desc: 'Extract pages from PDF',          href: '/split-pdf' },
@@ -43,7 +44,8 @@ const ALL_TOOLS = {
 }
 
 const RELATED_MAP = {
-  'sign-pdf': ['edit-pdf', 'protect-pdf', 'compress-pdf', 'merge-pdf', 'rotate-pdf', 'redact-pdf'],
+  'add-watermark-pdf': ['edit-pdf', 'sign-pdf', 'add-page-numbers', 'compress-pdf', 'rotate-pdf'],
+  'sign-pdf': ['add-watermark-pdf', 'edit-pdf', 'protect-pdf', 'compress-pdf', 'merge-pdf', 'rotate-pdf', 'redact-pdf'],
   'merge-pdf':      ['split-pdf', 'compress-pdf', 'pdf-to-word', 'pdf-to-jpg', 'rotate-pdf'],
   'split-pdf':      ['merge-pdf', 'compress-pdf', 'pdf-to-word', 'pdf-to-jpg', 'rotate-pdf'],
   'compress-pdf':   ['merge-pdf', 'split-pdf', 'pdf-to-word', 'compress-image', 'pdf-to-jpg'],
@@ -72,7 +74,7 @@ const RELATED_MAP = {
   'protect-pdf':    ['sign-pdf', 'redact-pdf', 'unlock-pdf', 'edit-pdf', 'merge-pdf', 'compress-pdf'],
   'redact-pdf':     ['edit-pdf', 'protect-pdf', 'unlock-pdf', 'ocr-pdf', 'compress-pdf'],
   'ocr-pdf':        ['redact-pdf', 'edit-pdf', 'pdf-to-word', 'pdf-to-excel', 'compress-pdf'],
-  'edit-pdf':       ['sign-pdf', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'merge-pdf', 'compress-pdf'],
+  'edit-pdf':       ['add-watermark-pdf', 'sign-pdf', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'merge-pdf', 'compress-pdf'],
 }
 
 // 'merge-pdf' -> 'mergePdf' (the nav.* / navDesc.* keys in common.json, present in all locales).
@@ -90,6 +92,7 @@ const workflows = [
   ['edit-pdf', 'redact-pdf', 'protect-pdf'],
   ['unlock-pdf', 'edit-pdf', 'protect-pdf'],
   ['edit-pdf', 'sign-pdf', 'protect-pdf'],
+  ['merge-pdf', 'add-watermark-pdf', 'protect-pdf'],
   ['word-to-pdf', 'edit-pdf', 'compress-pdf'],
   ['excel-to-pdf', 'merge-pdf', 'compress-pdf'],
   ['ppt-to-pdf', 'split-pdf', 'pdf-to-png'],

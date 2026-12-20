@@ -8,6 +8,8 @@
     "unsupported": "Ten typ pliku nie jest obsługiwany"
   },
   "tools": {
+    "pdf-to-text": "Zapisz tekst jako TXT",
+    "add-page-numbers": "Dodaj numery stron",
     "merge-pdf": "Połącz kilka plików PDF",
     "split-pdf": "Wyodrębnij strony z PDF",
     "compress-pdf": "Zmniejsz rozmiar pliku",

@@ -8,6 +8,8 @@
     "unsupported": "Dieser Dateityp wird nicht unterstützt"
   },
   "tools": {
+    "pdf-to-text": "Text als TXT speichern",
+    "add-page-numbers": "Seitenzahlen einfügen",
     "merge-pdf": "Mehrere PDFs zusammenführen",
     "split-pdf": "Seiten aus PDF extrahieren",
     "compress-pdf": "Dateigröße reduzieren",

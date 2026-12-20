@@ -8,6 +8,8 @@
     "unsupported": "यह फ़ाइल प्रकार सपोर्ट नहीं होता"
   },
   "tools": {
+    "pdf-to-text": "लिखावट को TXT में सेव करें",
+    "add-page-numbers": "पन्नों पर क्रमांक लगाएँ",
     "merge-pdf": "कई PDF को जोड़ें",
     "split-pdf": "PDF से पेज निकालें",
     "compress-pdf": "फ़ाइल का आकार घटाएँ",

@@ -119,7 +119,8 @@ export default function Layout({ children, title, description }) {
                     { href: "/protect-pdf",  label: t('nav.protectPdf') },
                     { href: "/redact-pdf",   label: t('nav.redactPdf') },
                     { href: "/rotate-pdf",   label: t('nav.rotatePdf') },
-                    { href: "/add-page-numbers",   label: t('nav.addPageNumbers') },
+                    { href: "/add-watermark-pdf", label: t('nav.addWatermarkPdf') },
+          { href: "/add-page-numbers",   label: t('nav.addPageNumbers') },
                     { href: "/ocr-pdf",      label: t('nav.ocrPdf') },
                     { href: "/edit-pdf",     label: t('nav.editPdf') },
                   ].map(({ href, label }) => (

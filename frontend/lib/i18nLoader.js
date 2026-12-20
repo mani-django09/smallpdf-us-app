@@ -81,6 +81,7 @@ const NAMESPACE_SOURCES = {
   addPageNumbers: 'add-page-numbers.json',
   rotatePdf: 'rotate-pdf.json',
   redactPdf: 'redact-pdf.json',
+  watermark: 'add-watermark-pdf.json',
   signPdf: 'sign-pdf.json',
   editPdf: 'edit-pdf.json',
   protectPdf: 'protect-pdf.json',

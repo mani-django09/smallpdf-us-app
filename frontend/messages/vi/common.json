@@ -64,6 +64,9 @@
     "fast": "Nhanh"
   },
   "nav": {
+    "pdfToText": "PDF sang văn bản",
+    "addPageNumbers": "Đánh số trang PDF",
+    "addWatermarkPdf": "Hình mờ PDF",
     "signPdf": "Ký PDF",
     "pdfTools": "Công cụ PDF",
     "mergePdf": "Gộp PDF",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Doanh nghiệp"
   },
   "navDesc": {
+    "pdfToText": "Lưu chữ dưới dạng TXT",
+    "addPageNumbers": "Thêm số trang",
+    "addWatermarkPdf": "Thêm chữ hoặc logo",
     "signPdf": "Đặt chữ ký",
     "mergePdf": "Gộp nhiều PDF thành một",
     "splitPdf": "Trích xuất hoặc tách trang",

@@ -64,6 +64,9 @@
     "fast": "Veloce"
   },
   "nav": {
+    "pdfToText": "Da PDF a testo",
+    "addPageNumbers": "Numera pagine PDF",
+    "addWatermarkPdf": "Filigrana PDF",
     "signPdf": "Firma PDF",
     "pdfTools": "Strumenti PDF",
     "mergePdf": "Unisci PDF",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "pdfToText": "Salva il testo in TXT",
+    "addPageNumbers": "Aggiungi numeri di pagina",
+    "addWatermarkPdf": "Inserisci testo o logo",
     "signPdf": "Inserisci firma",
     "mergePdf": "Unisci più PDF in uno",
     "splitPdf": "Estrai o dividi pagine",

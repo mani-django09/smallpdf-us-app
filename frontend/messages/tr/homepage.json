@@ -8,6 +8,8 @@
     "unsupported": "Bu dosya türü desteklenmiyor"
   },
   "tools": {
+    "pdf-to-text": "Metni TXT olarak kaydet",
+    "add-page-numbers": "Sayfa numarası ekle",
     "merge-pdf": "Birden çok PDF'i birleştirin",
     "split-pdf": "PDF'ten sayfa ayırın",
     "compress-pdf": "Dosya boyutunu küçültün",

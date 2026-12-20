@@ -14,7 +14,7 @@ import HeroUpload from "../components/HeroUpload"
 import {
   FileText, Merge, Scissors, Gauge, FileImage, ArrowRight, ArrowUpRight, Check,
   Lock, Zap, Shield, Clock, Users, ChevronDown, Search,
-  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, Hash, EyeOff, PenLine
+  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, Hash, Stamp, EyeOff, PenLine
 } from "lucide-react"
 
 const INK = "text-[#14130F]"
@@ -34,7 +34,7 @@ const TONE_BY_HREF = {
   "/jpg-to-pdf": "rose", "/png-to-pdf": "sand", "/pdf-to-png": "violet", "/compress-image": "green",
   "/compress-image-to-20kb": "blue", "/compress-image-to-50kb": "blue", "/compress-image-to-100kb": "blue",
   "/webp-to-png": "sand", "/png-to-webp": "sand", "/heic-to-jpg": "amber", "/heic-to-png": "amber", "/unlock-pdf": "amber",
-  "/pdf-to-text": "amber", "/add-page-numbers": "blue",
+  "/pdf-to-text": "amber", "/add-page-numbers": "blue", "/add-watermark-pdf": "blue",
   "/rotate-pdf": "blue", "/protect-pdf": "green", "/redact-pdf": "ink", "/ocr-pdf": "violet", "/edit-pdf": "ink",
 }
 const FEATURED_STYLE = {
@@ -205,6 +205,7 @@ export default function HomePage() {
     { name: t('nav.protectPdf'), shortDesc: t('homepage.tools.protect-pdf'), href: "/protect-pdf", Icon: Lock, gradient: "from-emerald-500 to-teal-500" },
     { name: t('nav.redactPdf'), shortDesc: t('homepage.tools.redact-pdf'), href: "/redact-pdf", Icon: EyeOff, gradient: "from-slate-600 to-slate-800", isNew: true },
     { name: t('nav.ocrPdf'), shortDesc: t('homepage.tools.ocr-pdf'), href: "/ocr-pdf", Icon: ScanText, gradient: "from-violet-500 to-purple-500", isNew: true },
+    { name: t('nav.addWatermarkPdf'), shortDesc: t('navDesc.addWatermarkPdf'), href: "/add-watermark-pdf", Icon: Stamp, gradient: "from-indigo-500 to-blue-500", isNew: true },
     { name: t('nav.signPdf'), shortDesc: t('navDesc.signPdf'), href: "/sign-pdf", Icon: PenLine, gradient: "from-blue-600 to-indigo-700", isNew: true },
     { name: t('nav.editPdf'), shortDesc: t('homepage.tools.edit-pdf'), href: "/edit-pdf", Icon: PenLine, gradient: "from-blue-600 to-slate-900", isNew: true },
   ]
@@ -247,7 +248,7 @@ export default function HomePage() {
     { title: t('homepage.groups.organize'),
       hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/add-page-numbers', '/compress-pdf'] },
     { title: t('homepage.groups.editSecure'),
-      hrefs: ['/edit-pdf', '/sign-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
+      hrefs: ['/edit-pdf', '/sign-pdf', '/add-watermark-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
     { title: t('homepage.groups.images'),
       hrefs: ['/compress-image', '/compress-image-to-20kb', '/compress-image-to-50kb', '/compress-image-to-100kb', '/webp-to-png', '/png-to-webp', '/heic-to-jpg', '/heic-to-png'] },
   ].map((g) => ({ ...g, items: g.hrefs.map(byHref).filter(Boolean) }))

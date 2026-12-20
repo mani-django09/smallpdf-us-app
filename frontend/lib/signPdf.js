@@ -1,7 +1,7 @@
 // All coordinates are fractions of the visible, rotated PDF.js viewport.
 const base = '/sign-assets/'
 let writer
-function loadWriter() {
+export function loadWriter() {
   if (!writer) writer = new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.src = base + 'pdf-lib-1.17.1.min.js'

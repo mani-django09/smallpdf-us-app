@@ -64,6 +64,9 @@
     "fast": "Hızlı"
   },
   "nav": {
+    "pdfToText": "PDF’den metne",
+    "addPageNumbers": "PDF sayfalarını numaralandır",
+    "addWatermarkPdf": "PDF filigranı",
     "signPdf": "PDF imzala",
     "pdfTools": "PDF Araçları",
     "mergePdf": "PDF Birleştir",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "Kurumsal"
   },
   "navDesc": {
+    "pdfToText": "Metni TXT olarak kaydet",
+    "addPageNumbers": "Sayfa numarası ekle",
+    "addWatermarkPdf": "Yazı veya logo ekle",
     "signPdf": "İmzayı yerleştir",
     "mergePdf": "PDF'leri tek dosyada birleştir",
     "splitPdf": "Sayfaları ayır veya böl",

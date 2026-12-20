@@ -64,6 +64,7 @@
     "fast": "Fast"
   },
   "nav": {
+    "addWatermarkPdf": "Watermark PDF",
     "signPdf": "Sign PDF",
     "pdfTools": "PDF Tools",
     "mergePdf": "Merge PDF",
@@ -212,6 +213,7 @@
     "planBadgeEnterprise": "Enterprise"
   },
   "navDesc": {
+    "addWatermarkPdf": "Add text or a logo",
     "signPdf": "Place signature",
     "mergePdf": "Combine PDFs into one",
     "splitPdf": "Extract or split pages",

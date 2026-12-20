@@ -8,6 +8,8 @@
     "unsupported": "Không hỗ trợ loại tệp này"
   },
   "tools": {
+    "pdf-to-text": "Lưu chữ dưới dạng TXT",
+    "add-page-numbers": "Thêm số trang",
     "merge-pdf": "Gộp nhiều PDF",
     "split-pdf": "Trích xuất trang từ PDF",
     "compress-pdf": "Giảm dung lượng tệp",

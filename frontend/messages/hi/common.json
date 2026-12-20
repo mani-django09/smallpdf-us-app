@@ -64,6 +64,9 @@
     "fast": "तेज़"
   },
   "nav": {
+    "pdfToText": "PDF से टेक्स्ट निकालें",
+    "addPageNumbers": "PDF में पेज नंबर जोड़ें",
+    "addWatermarkPdf": "PDF वॉटरमार्क",
     "signPdf": "PDF पर हस्ताक्षर करें",
     "pdfTools": "PDF टूल्स",
     "mergePdf": "PDF जोड़ें",
@@ -210,6 +213,9 @@
     "planBadgeEnterprise": "एंटरप्राइज़"
   },
   "navDesc": {
+    "pdfToText": "लिखावट को TXT में सेव करें",
+    "addPageNumbers": "पन्नों पर क्रमांक लगाएँ",
+    "addWatermarkPdf": "टेक्स्ट या लोगो लगाएँ",
     "signPdf": "हस्ताक्षर लगाएँ",
     "mergePdf": "कई PDF को एक में जोड़ें",
     "splitPdf": "पेज निकालें या अलग करें",

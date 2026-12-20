@@ -64,6 +64,9 @@
     "fast": "Rapide"
   },
   "nav": {
+    "pdfToText": "PDF en texte",
+    "addPageNumbers": "Numéroter les pages PDF",
+    "addWatermarkPdf": "Filigrane PDF",
     "signPdf": "Signer un PDF",
     "pdfTools": "Outils PDF",
     "mergePdf": "Fusionner PDF",
@@ -210,6 +213,9 @@
     ]
   },
   "navDesc": {
+    "pdfToText": "Enregistrer le texte en TXT",
+    "addPageNumbers": "Ajouter des numéros de page",
+    "addWatermarkPdf": "Insérer un texte ou un logo",
     "signPdf": "Placer la signature",
     "mergePdf": "Fusionner des PDF en un",
     "splitPdf": "Extraire ou diviser des pages",

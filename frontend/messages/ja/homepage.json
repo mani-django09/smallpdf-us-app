@@ -8,6 +8,8 @@
     "unsupported": "このファイル形式には対応していません"
   },
   "tools": {
+    "pdf-to-text": "文字をTXTで保存",
+    "add-page-numbers": "各ページに番号を付ける",
     "merge-pdf": "複数のPDFを結合",
     "split-pdf": "PDFからページを抽出",
     "compress-pdf": "ファイルサイズを削減",

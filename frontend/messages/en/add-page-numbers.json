@@ -43,6 +43,9 @@
     "pageTitle": "Set up page numbers",
     "changeFile": "Choose a different PDF"
   },
+  "digitsOnly": "Numbers only",
+  "pagePrefix": "Page and number",
+  "includeLast": "Include last number",
   "position": "Position",
   "format": "Format",
   "start": "Starting number",
