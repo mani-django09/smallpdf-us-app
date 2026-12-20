@@ -107,6 +107,52 @@ function Chart({ daily }) {
   </section>
 }
 
+function Performance({ days, authFetch }) {
+  const [report, setReport] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  async function load() {
+    setBusy(true)
+    setError(false)
+    try {
+      const response = await authFetch(getApiUrl() + '/api/keys/analytics/advanced?days=' + days, { cache: 'no-store' })
+      if (!response.ok) throw Error()
+      setReport(await response.json())
+    } catch { setError(true) }
+    finally { setBusy(false) }
+  }
+  return <section className={panel}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h3 className="font-bold">Performance &amp; errors</h3>
+      <button onClick={load} disabled={busy} className="text-sm font-semibold text-emerald-700">{busy ? 'Loading…' : report ? 'Refresh metrics' : 'Load advanced analytics'}</button>
+    </div>
+    {error && <p role="alert">Could not refresh metrics.</p>}
+    {report && <div className="mt-4 space-y-4 text-sm">
+      <p>Last {days} days · Successful conversion times in ms, including queue time. P95 means 95% finished within that time.</p>
+      <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left">
+        <thead><tr>{['Endpoint','Successes','P50','P95','P99'].map(h => <th key={h} className="pr-4">{h}</th>)}</tr></thead>
+        <tbody>{report.latency.map(row => <tr key={row.endpoint} className="border-t">
+          {[row.endpoint,row.total,row.p50,row.p95,row.p99].map((v,i) => <td key={i} className="py-2 pr-4">{v}</td>)}
+        </tr>)}</tbody>
+      </table></div>
+      {report.hours.length > 0 && <div>
+        <p>Peak completion hour · {String(report.hours[0].hour).padStart(2,'0')}:00 UTC · {report.hours[0].total} requests</p>
+        <div className="mt-2 flex h-16 items-end gap-1" aria-label="Completions by UTC hour">
+          {Array.from({length:24},(_,hour) => {
+            const n = report.hours.find(h => h.hour === hour)?.total || 0
+            return <div key={hour} title={hour + ':00 UTC · ' + n} className="min-h-px flex-1 rounded-t bg-emerald-600" style={{height: 100*n/report.hours[0].total+'%'}}/>
+          })}
+        </div>
+        <div className="flex justify-between text-xs text-slate-500"><span>00:00</span><span>12:00</span><span>23:00</span></div>
+      </div>}
+      <div><h4 className="font-semibold">Most frequent errors</h4>
+        {!report.errors.length && <p>No recorded errors.</p>}
+        {report.errors.map(row => <p key={row.status+'-'+row.error_code} className="break-all">HTTP {row.status} · {row.error_code || 'Unclassified'} · {row.total}</p>)}
+      </div>
+    </div>}
+  </section>
+}
+
 export default function ApiAnalytics({ keys, onUsage, revision }) {
   const { authFetch } = useAuth()
   const [days, setDays] = useState(7)
@@ -175,6 +221,7 @@ export default function ApiAnalytics({ keys, onUsage, revision }) {
       </div>
       {data.total === 0 ? <div className={panel}>No requests in this period. Send a request with an API key to see it here.</div> : <>
         <Chart daily={data.daily} />
+        <Performance key={days} days={days} authFetch={authFetch} />
         <div className="grid md:grid-cols-2 gap-4">
           <Ranking title="By endpoint" rows={data.endpoints} label={name => name} />
           <Ranking title="By API key" rows={data.keys} label={keyName} />

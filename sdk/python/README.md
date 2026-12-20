@@ -1,7 +1,7 @@
 # SmallPDF.us Python SDK
 
 Python 3.10+ and httpx. Install the downloaded wheel with
-`python -m pip install ./smallpdf_us-0.3.0-py3-none-any.whl` or run
+`python -m pip install ./smallpdf_us-0.5.0-py3-none-any.whl` or run
 `python -m pip install ./sdk/python` from the repository root.
 Set SMALLPDF_API_KEY in the server environment.
 
@@ -64,3 +64,7 @@ Poll every two seconds until completed, partial or failed. Use groups=[2, 3]
 to merge five PDFs into two outputs. For retry_of=info["batch_id"], upload
 one replacement per failed item in the original order (a group for merge).
 Up to 100 files and 100 MiB total. Batch links expire 55 minutes after submission.
+
+Version 0.4 supports HTML to PDF, PDF to Excel, searchable OCR (eng or eng+hin), PDF text extraction, image resizing and text watermarks. Use the same operation names with submit or batch.
+
+Run a workflow with `client.workflow("input.pdf", ["rotate", "watermark-pdf"], angle=90, text="DRAFT", output="result.pdf")`. Set `background=True` and omit output for an async job.

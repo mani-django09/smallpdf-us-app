@@ -8,12 +8,28 @@ import { operations, optionsFor, fileExtension, outputName, example, languages, 
 const input = 'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white font-normal'
 const size = bytes => bytes < 1024 ? bytes + ' B' : (bytes / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' KB'
 
-function Parameters({ id, values, change }) {
+export function Parameters({ id, values, change }) {
   const select = (label, name, choices) => <label>{label}
     <select className={input} value={values[name] || choices[0]} onChange={e => change(name, e.target.value)}>
       {choices.map(c => <option key={c}>{c}</option>)}
     </select>
   </label>
+  if (id === 'html-to-pdf') return select('Paper size', 'page_size', ['a4', 'letter'])
+  if (id === 'ocr-pdf') return select('OCR language (English or English + Hindi)', 'language', ['eng', 'eng+hin'])
+  if (id === 'resize-image') return <div className="grid grid-cols-2 gap-3">
+    {['width', 'height'].map(name => <label className="capitalize" key={name}>{name} (px)
+      <input type="number" min="1" max="8192" className={input} value={values[name] || ''}
+        placeholder={name === 'width' && !values.height ? '800' : 'Auto'} onChange={e => change(name, e.target.value)}/>
+    </label>)}
+    <p className="col-span-2 text-xs">Fits inside the box while preserving aspect ratio. Default width 800 px.</p>
+  </div>
+  if (id === 'watermark-pdf') return <div className="space-y-3">
+    <label className="block">Watermark text<input className={input} maxLength={100} pattern="[ -~]+" placeholder="CONFIDENTIAL"
+      value={values.text || ''} onChange={e => change('text', e.target.value)}/></label>
+    <label className="block">Opacity (%)<input className={input} type="number" min="1" max="100" placeholder="25"
+      value={values.opacity || ''} onChange={e => change('opacity', e.target.value)}/></label>
+    <p className="text-xs">Use printable ASCII. Code samples always show CONFIDENTIAL.</p>
+  </div>
   if (id === 'rotate') return select('Angle (degrees)', 'angle', ['90', '180', '270'])
   if (['pdf-to-jpg', 'pdf-to-png'].includes(id)) return select('Image quality', 'quality', ['standard', 'high', 'maximum'])
   if (id === 'protect') return <label>PDF password
@@ -125,8 +141,13 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
   const suffix = background || batch ? '?async=true' + (notify ? '&webhook=true' : '') + (retry ? '&retry_of=' + retry.batch_id : '') : ''
   const endpoint = batch ? 'batches/' + op.id : op.id
   const request = useRef(null)
-  const selected = keys.find(k => String(k.id) === keyId) || (!retry && keys[0])
-  const rate = billing?.prepaid.includes(selected?.id) ? billing.rates['/' + op.id] : 0
+  // Never silently switch a removed sandbox key to a billable key.
+  const selected = keys.find(k => String(k.id) === keyId) || (!keyId && !retry && keys[0])
+  useEffect(() => {
+    if (!keyId && selected) setKeyId(String(selected.id))
+  }, [keyId, selected])
+  const sandbox = selected?.environment === 'sandbox'
+  const rate = !sandbox && billing?.prepaid.includes(selected?.id) ? billing.rates['/' + op.id] : 0
   const options = optionsFor(op.id, values)
   if (batch && op.multi && groups) options.groups = groups.replace(/\s/g, '')
   const bytes = files.reduce((sum, f) => sum + f.size, 0)
@@ -143,6 +164,7 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
   async function run(e) {
     e.preventDefault()
     if (!selected || busy || !files.length) return
+    if (sandbox && (files.length > 3 || files.some(f => f.size > 2 * 1024 ** 2))) return setError('Sandbox accepts up to 3 files of 2 MiB each.')
     if (batch && bytes > 100 * 1024 ** 2) return setError('Choose up to 100 MiB in total.')
     if (batch && op.multi && (groups || op.id === 'merge')) {
       const sizes = (options.groups || '').split(',').map(Number)
@@ -181,12 +203,16 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
         return
       }
       const blob = await response.blob()
-      if (!blob.size || !/^(application\/(pdf|zip|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)|image\/(jpeg|png|webp))$/.test(blob.type)) {
+      const mime = blob.type.split(';')[0]
+      const supported = ['application/pdf', 'application/zip', 'text/plain', 'image/jpeg', 'image/png', 'image/webp',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+      if (!blob.size || !supported.includes(mime)) {
         setResult({ status, requestId, ms: ms(), error: 'Unexpected response. No downloadable file received.' })
         return
       }
       if (!controller.signal.aborted) setResult({ status, requestId, ms: ms(), url: URL.createObjectURL(blob),
-        bytes: blob.size, input: bytes, charge: rate ? rate + (rate === 1 ? " credit" : " credits") : "1 monthly call", target: response.headers.get('X-Target-Reached'),
+        bytes: blob.size, input: bytes, charge: sandbox ? 'Sandbox · No charge' : rate ? rate + (rate === 1 ? " credit" : " credits") : "1 monthly call", target: response.headers.get('X-Target-Reached'),
         name: outputName(op.id, options, blob.type) })
     } catch {
       setResult({ ms: ms(), error: controller.signal.aborted ? 'Stopped waiting. A completed conversion may still count.' : 'Connection failed. Check your usage before retrying.' })
@@ -216,12 +242,19 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
             </select>
           </label>
           <div className="flex gap-2 font-mono text-xs"><strong className="text-emerald-700">POST</strong> /api/v1/{endpoint}</div>
-          {selected ? <label className="block">API key
-            <select className={input} disabled={!!retry} value={selected.id} onChange={e => setKeyId(e.target.value)}>
-              {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id}</option>)}
+          {keys.length ? <label className="block">API key
+            <select className={input} disabled={!!retry} value={selected?.id || ''} onChange={e => {
+              setKeyId(e.target.value)
+              if (keys.find(k => String(k.id) === e.target.value)?.environment === 'sandbox') {
+                if (batch) setFiles([])
+                setBatch(false); setBackground(false); setNotify(false); setGroups('')
+              }
+            }}>
+              {!selected && <option disabled value="">Select an active key</option>}
+              {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id} · {k.environment === 'sandbox' ? 'Sandbox' : 'Live'}</option>)}
             </select>
           </label> : <a className="block text-emerald-700 underline" href="#keys">Create an API key to run requests</a>}
-          {retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
+          {sandbox ? <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">Sandbox · 10 attempts per account per UTC day. Up to 3 files of 2 MiB each. Synchronous only.</p> : retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
             Re-upload failed items in order ({failed.map(i => i.index).join(', ')}) and check conversion settings.
             {!selected && ' Original API key unavailable.'}
             <button type="button" className="block underline mt-2" onClick={clearRetry}>Exit retry</button>
@@ -240,15 +273,15 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
             <input className={input} value={groups} required={op.id === 'merge'} placeholder="2,3 for five inputs" onChange={e => setGroups(e.target.value)} />
           </label>}
           <Parameters id={op.id} values={values} change={(name, value) => setValues(v => ({ ...v, [name]: value }))} />
-          {!batch && <label className="flex items-center gap-2"><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} />Run in background</label>}
+          {!sandbox && !batch && <label className="flex items-center gap-2"><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} />Run in background</label>}
           {(background || batch) && <label className="flex items-center gap-2"><input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} />Notify my configured webhook</label>}
         </fieldset>
         {error && <p role="alert" className="text-sm text-rose-700 mt-3">{error}</p>}
-        <p className="text-xs text-gray-500 my-3">{!billing ? 'Waiting for billing details' : rate
+        <p className="text-xs text-gray-500 my-3">{sandbox ? 'Sandbox · No monthly calls or credits used' : !billing ? 'Waiting for billing details' : rate
           ? rate + ' credit' + (rate > 1 ? 's' : '') + ' per successful output · ' + billing.available + ' available'
           : 'Live conversion · 1 monthly call per successful output'}</p>
         <div className="flex gap-3">
-          <button disabled={!billing || !selected || !files.length || busy || sampleLoading} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
+          <button disabled={(!billing && !sandbox) || !selected || !files.length || busy || sampleLoading} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
             {busy ? <Loader2 className="animate-spin" size={16} /> : <Play size={16} />} {busy ? 'Running…' : 'Run request'}
           </button>
           {busy && <button type="button" onClick={() => request.current?.abort()}>Cancel</button>}

@@ -52,7 +52,7 @@ router.put('/keys/:id', route(async (req, res) => {
   const id = Number(req.params.id)
   if (await dbGet('SELECT 1 FROM org_keys WHERE key_id=?', [id])) return res.status(400).json({ error: 'Project keys use shared credits' })
   if (typeof req.body?.prepaid !== 'boolean') return res.status(400).json({ error: 'Specify prepaid mode' })
-  if (!Number.isSafeInteger(id) || !await dbGet('SELECT id FROM api_keys WHERE id=? AND user_id=? AND revoked=0', [id, req.user.id])) {
+  if (!Number.isSafeInteger(id) || !await dbGet("SELECT id FROM api_keys WHERE id=? AND user_id=? AND revoked=0 AND key_prefix NOT GLOB 'sk_test_*'", [id, req.user.id])) {
     return res.status(404).json({ error: 'Active key unavailable' })
   }
   await dbRun(req.body.prepaid ? 'INSERT OR IGNORE INTO api_credit_keys VALUES(?)' : 'DELETE FROM api_credit_keys WHERE key_id=?', [id])

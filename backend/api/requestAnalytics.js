@@ -57,7 +57,8 @@ async function report(userId, days) {
   const now = Date.now()
   const start = (Math.floor(now / DAY) - days + 1) * DAY
   const params = [userId, start, now]
-  const where = 'WHERE user_id = ? AND finished_at BETWEEN ? AND ?'
+  const where = `WHERE user_id = ? AND finished_at BETWEEN ? AND ?
+    AND NOT EXISTS(SELECT 1 FROM api_keys k WHERE k.id=api_requests.key_id AND k.key_prefix GLOB 'sk_test_*')`
   const groups = await dbAll(`SELECT finished_at / ${DAY} AS day, key_id, endpoint,
     COUNT(*) AS total, SUM(status BETWEEN 200 AND 299) AS ok, SUM(duration_ms) AS elapsed
     FROM api_requests ${where} GROUP BY day, key_id, endpoint`, params)
@@ -88,4 +89,25 @@ async function report(userId, days) {
     endpoints: ranked(endpoints), keys: ranked(keys), recent }
 }
 
-module.exports = { initAnalytics, trackRequest, report }
+// Loaded on demand, instead of sorting 90 days of latency data on every dashboard refresh.
+async function advanced(user, days) {
+  const now = Date.now()
+  const params = [user, (Math.floor(now / DAY) - days + 1) * DAY, now]
+  const where = `WHERE r.user_id=? AND r.finished_at BETWEEN ? AND ?
+    AND NOT EXISTS(SELECT 1 FROM api_keys k WHERE k.id=r.key_id AND k.key_prefix GLOB 'sk_test_*')`
+  const latency = await dbAll(`WITH samples AS (
+    SELECT endpoint,duration_ms,ROW_NUMBER() OVER(PARTITION BY endpoint ORDER BY duration_ms) AS pos,
+      COUNT(*) OVER(PARTITION BY endpoint) AS n FROM api_requests r ${where} AND r.status BETWEEN 200 AND 299)
+    SELECT endpoint,n AS total,
+      MIN(CASE WHEN pos*100>=50*n THEN duration_ms END) AS p50,
+      MIN(CASE WHEN pos*100>=95*n THEN duration_ms END) AS p95,
+      MIN(CASE WHEN pos*100>=99*n THEN duration_ms END) AS p99
+    FROM samples GROUP BY endpoint,n ORDER BY total DESC`, params)
+  const errors = await dbAll(`SELECT status, error_code, COUNT(*) AS total FROM api_requests r ${where}
+    AND status>=400 GROUP BY status,error_code ORDER BY total DESC LIMIT 10`, params)
+  const hours = await dbAll(`SELECT (finished_at/3600000)%24 AS hour,COUNT(*) AS total FROM api_requests r ${where}
+    GROUP BY hour ORDER BY total DESC,hour`, params)
+  return { days, latency, errors, hours }
+}
+
+module.exports = { initAnalytics, trackRequest, report, advanced }

@@ -8,6 +8,8 @@ const baseUrl = process.env.TEST_API
 assert.match(baseUrl, /^http:\/\/127\.0\.0\.1:\d+\/api\/v1$/)
 const client = new SmallPDF({ baseUrl })
 const file = 'one.pdf'
+const flow = await client.workflow({ file, steps: ['rotate','pdf-to-text'] })
+assert.ok(flow.data.toString().includes('ALPHA'))
 assert.ok((await client.rotate({ file })).data.toString('ascii', 0, 4) === '%PDF')
 const cases = JSON.parse(await readFile('cases.json', 'utf8'))
 for (const [i, [name, files, options, ext]] of cases.entries()) {
@@ -15,12 +17,12 @@ for (const [i, [name, files, options, ext]] of cases.entries()) {
   console.log('Node', method)
   const output = 'node-' + i + '.' + ext
   const input = Array.isArray(files) ? { files } : { file: files }
-  const { target_kb: targetKb, ...rest } = options
-  const result = await client[method]({ ...input, ...rest, targetKb, output })
+  const { target_kb: targetKb, page_size: pageSize, ...rest } = options
+  const result = await client[method]({ ...input, ...rest, pageSize, targetKb, output })
   assert.equal(result.size, (await stat(output)).size)
   assert.equal(result.data, undefined)
   if (name === 'compress_image') assert.equal(typeof result.targetReached, 'boolean')
-  const job = await client.submit(name.replaceAll('_', '-'), { ...input, ...rest, targetKb })
+  const job = await client.submit(name.replaceAll('_', '-'), { ...input, ...rest, pageSize, targetKb })
   let info
   for (let n = 0; n < 600; n++) {
     info = await client.getJob(job.job_id)
@@ -31,7 +33,7 @@ for (const [i, [name, files, options, ext]] of cases.entries()) {
   const asyncResult = await client.download(job.job_id, { output: 'async-' + output })
   assert.equal(asyncResult.size, info.size)
   const batch = await client.batch(name.replaceAll('_', '-'), {
-    files: Array.isArray(files) ? files : [files], ...rest, targetKb, groups: name === 'merge' ? [2] : undefined,
+    files: Array.isArray(files) ? files : [files], ...rest, pageSize, targetKb, groups: name === 'merge' ? [2] : undefined,
   })
   for (let n = 0; n < 600; n++) {
     info = await client.getBatch(batch.batch_id)

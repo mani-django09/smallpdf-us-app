@@ -75,8 +75,19 @@ export default function Teams() {
         <p>Shared wallet · <strong>{data.available.toLocaleString()} credits available</strong> · Usage period {data.period} UTC</p>
       </div>
       <section className={section}><h2 className="text-lg font-bold">Projects &amp; spend</h2>
+        <p>Monthly limits apply to all project keys together. Blank means unlimited. Zero pauses new spending. Member limits also apply.</p>
+        {!!data.statement?.length && <details>
+          <summary className="cursor-pointer font-semibold">Project statement · last 12 months</summary>
+          <div className="max-h-64 overflow-auto">
+            {data.statement.map(r => <p className="border-b py-2" key={[r.period,r.member,r.project].join('-')}>{r.period} · {data.projects.find(p => p.id === r.project)?.name} · Member #{r.member} · {r.spent} credits</p>)}
+          </div>
+          <a download="project-credits.csv" className="text-emerald-700 underline" href={'data:text/csv;charset=utf-8,' + encodeURIComponent(['Month,Project ID,Member ID,Credits', ...data.statement.map(r => [r.period,r.project,r.member,r.spent].join(','))].join('\r\n'))}>Export project CSV</a>
+        </details>}
         {manager && <Form label="Create project" busy={busy} submit={p=>change('project',p)}><input name="name" required maxLength={80} aria-label="Project name" placeholder="Project name" className={field}/></Form>}
-        {data.projects.map(p=><div key={p.id} className="border-t py-3 space-y-2"><strong>{p.name}</strong> · {p.spent} credits this month
+        {data.projects.map(p=><div key={p.id} className="border-t py-3 space-y-2"><strong>{p.name}</strong> · {p.spent} credits this month · {p.held || 0} reserved · {p.cap == null ? 'Unlimited' : Math.max(0,p.cap-p.spent-(p.held || 0)) + ' remaining'}
+          {manager && <Form key={String(p.cap)} label="Save project budget" busy={busy} submit={v=>change('projectBudget',{target:p.id,cap:v.cap === '' ? null : Number(v.cap)})}>
+            <input aria-label={'Monthly project credits for '+p.name} className={field} type="number" min="0" max="10000000" name="cap" defaultValue={p.cap??''} placeholder="Unlimited"/>
+          </Form>}
           {data.team.role!=='viewer' && <Form label="Issue project key" busy={busy} submit={v=>change('key',{...v,target:p.id})}><input name="name" required maxLength={80} aria-label="Key name" placeholder="Key name" className={field}/></Form>}
           {data.keys.filter(k=>k.project===p.id).map(k=><div key={k.id} className="flex flex-wrap gap-2">{k.name} · {k.key_prefix} · Member #{k.member} · {k.revoked?'Revoked':k.blocked?'Blocked':'Active'}
             {!k.revoked && (manager || k.member===user.id) && <button disabled={busy} className="text-red-700" onClick={()=>window.confirm('Permanently revoke this key?') && change('revoke',{target:k.id})}>Revoke</button>}</div>)}

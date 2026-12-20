@@ -9,7 +9,9 @@
 
 const express = require('express')
 const crypto = require('crypto')
-const { dbRun, dbGet, dbAll } = require('../database')
+const db = require('../database')
+const { dbRun, dbGet, dbAll } = db
+const tools = require('./developerTools')
 const { requireAuth } = require('../middleware/authMiddleware')
 const { initAnalytics, report } = require('./requestAnalytics')
 
@@ -38,6 +40,7 @@ function hashKey(key) {
 // ── Schema ────────────────────────────────────────────────────────────────
 async function initApiTables() {
   await initAnalytics()
+  await tools.init(db)
   await dbRun(`
     CREATE TABLE IF NOT EXISTS api_keys (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,6 +102,16 @@ async function touchKey(id) {
 // ── Management router (JWT-authed dashboard) ────────────────────────────────
 const router = express.Router()
 
+router.get('/requests', requireAuth, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  try {
+    res.json(await tools.logs(db, req.user.id, req.query))
+  } catch (err) {
+    if (err instanceof RangeError) return res.status(400).json({ error: 'Check filters and date range.' })
+    res.status(500).json({ error: 'Could not load request history.' })
+  }
+})
+
 router.get('/requests/:id', requireAuth, async (req, res) => {
   res.set('Cache-Control', 'private, no-store')
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(req.params.id)) {
@@ -113,6 +126,14 @@ router.get('/requests/:id', requireAuth, async (req, res) => {
   } catch {
     res.status(500).json({ error: 'Could not search request history.' })
   }
+})
+
+router.get('/analytics/advanced', requireAuth, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  const days = Number(req.query.days ?? 7)
+  if (![7, 30, 90].includes(days)) return res.status(400).json({ error: 'Choose 7, 30 or 90 days' })
+  try { res.json(await require('./requestAnalytics').advanced(req.user.id, days)) }
+  catch { res.status(500).json({ error: 'Could not load performance metrics.' }) }
 })
 
 router.get('/analytics', requireAuth, async (req, res) => {
@@ -143,7 +164,7 @@ router.get('/', requireAuth, async (req, res) => {
     const used = await getUsage(req.user.id, period)
     res.json({
       success: true,
-      keys,
+      keys: keys.map(key => ({ ...key, environment: tools.isSandbox(key) ? 'sandbox' : 'live' })),
       usage: { used, quota: quotaForPlan(plan), period, plan },
     })
   } catch (err) {
@@ -155,19 +176,23 @@ router.get('/', requireAuth, async (req, res) => {
 // Create a new key — returns the full secret exactly once.
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const existing = await dbAll('SELECT id FROM api_keys WHERE user_id = ? AND revoked = 0 AND id NOT IN (SELECT key_id FROM org_keys)', [req.user.id])
-    if (existing.length >= 10) {
-      return res.status(400).json({ success: false, error: 'Key limit reached (max 10 active). Revoke one first.' })
-    }
+    const environment = req.body?.environment ?? 'live'
+    if (!['live', 'sandbox'].includes(environment)) return res.status(400).json({ error: 'Invalid environment' })
+    const sandbox = environment === 'sandbox'
+    const limit = sandbox ? 3 : 10
     const name = (req.body?.name || 'Default').toString().slice(0, 60)
-    const rawKey = 'sk_live_' + crypto.randomBytes(24).toString('hex')
+    const rawKey = (sandbox ? 'sk_test_' : 'sk_live_') + crypto.randomBytes(24).toString('hex')
     const prefix = rawKey.slice(0, 16) + '…'
 
     const created = await dbRun(
-      'INSERT INTO api_keys (user_id, name, key_hash, key_prefix) VALUES (?, ?, ?, ?)',
-      [req.user.id, name, hashKey(rawKey), prefix]
+      `INSERT INTO api_keys (user_id, name, key_hash, key_prefix)
+       SELECT ?,?,?,? WHERE (SELECT count(*) FROM api_keys WHERE user_id=? AND revoked=0
+       AND id NOT IN (SELECT key_id FROM org_keys) AND (key_prefix GLOB 'sk_test_*')=?) < ?`,
+      [req.user.id, name, hashKey(rawKey), prefix, req.user.id, Number(sandbox), limit]
     )
-    res.json({ success: true, key: rawKey, id: created.id, name, note: 'Store this key now - it will not be shown again.' })
+    if (!created.changes) return res.status(400).json({ success: false, error: `Key limit reached (max ${limit} active ${environment} keys). Revoke one first.` })
+    res.set('Cache-Control', 'private, no-store')
+    res.json({ success: true, environment, key: rawKey, id: created.id, name, note: 'Store this key now - it will not be shown again.' })
   } catch (err) {
     console.error('[apiKeys] create error:', err.message)
     res.status(500).json({ success: false, error: 'Could not create API key' })

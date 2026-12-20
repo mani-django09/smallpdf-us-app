@@ -53,6 +53,7 @@ export default function ApiJobs({ revision, onRetry }) {
   const { authFetch } = useAuth()
   const [data, setData] = useState(null)
   const [url, setUrl] = useState('')
+  const [test, setTest] = useState(null)
   const [secret, setSecret] = useState('')
   const [error, setError] = useState('')
   const [stale, setStale] = useState(false)
@@ -91,6 +92,21 @@ export default function ApiJobs({ revision, onRetry }) {
     }
   }, [authFetch, revision, refresh])
 
+  async function sendTest() {
+    setBusy(true)
+    setError('')
+    setTest(null)
+    try {
+      const res = await authFetch(base() + '/webhook/test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.webhook }),
+      })
+      const result = await res.json()
+      if (!res.ok) return setError(result.error || 'Could not send test.')
+      setTest({ ...result, url: data.webhook })
+    } catch { setError('Delivery status unknown. Check your receiver logs.') }
+    finally { setBusy(false) }
+  }
+
   async function update(remove) {
     if (data?.webhook && !confirm(remove ? 'Disable webhook deliveries?' : 'Replace this webhook and signing secret? Pending deliveries will be cancelled.')) return
     setBusy(true)
@@ -101,6 +117,7 @@ export default function ApiJobs({ revision, onRetry }) {
       })
       const result = remove ? {} : await res.json()
       if (!res.ok) return setError(result.error || 'Could not update webhook.')
+      setTest(null)
       setSecret(result.secret || '')
       setUrl('')
       setData(prev => ({ ...prev, webhook: result.url || null }))
@@ -159,6 +176,14 @@ export default function ApiJobs({ revision, onRetry }) {
           className="border rounded-lg p-2 min-w-0 flex-auto" placeholder="https://example.com/hooks/smallpdf" />
         <button disabled={!data || busy} className="rounded-lg bg-emerald-700 text-white px-3 py-2">{data?.webhook ? 'Replace webhook' : 'Save webhook'}</button>
       </form>
+      {data?.webhook && <div className="mt-4 rounded-xl border p-4">
+        <p>Send one signed <code>webhook.test</code> event to the saved URL above. No job, retry or charge. Wait 30 seconds between tests.</p>
+        <button type="button" disabled={busy || stale} onClick={sendTest} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-50">Send test event</button>
+        {test?.url === data.webhook && <div role="status" className="mt-3">
+          <strong className={test.delivered ? 'text-emerald-700' : 'text-rose-700'}>{test.delivered ? 'Delivered' : 'Delivery failed'} · {test.status ? 'HTTP ' + test.status : 'No response'} · {test.duration_ms} ms</strong>
+          <pre className="mt-2 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-white">{JSON.stringify(test.event, null, 2)}</pre>
+        </div>}
+      </div>}
       {secret && <div className="bg-emerald-50 mt-3 p-3 rounded-xl">
         Save this signing secret now. It is shown only once.
         <code className="block my-2 break-all select-all">{secret}</code>

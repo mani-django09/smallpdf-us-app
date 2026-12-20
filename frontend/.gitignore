@@ -19,6 +19,7 @@ backend/output/
 !public/demos/input.pdf
 !public/demos/signal-report-100kb.pdf
 *.zip
+!public/integrations/smallpdf-us.zip
 *.dat
 *.exe
 *.dll

@@ -41,3 +41,17 @@ Service files target the SmallPDF VPS under `/var/www/smallpdf.us`. Use the exis
 2. Install `smallpdf-redis.service` and `smallpdf-worker@.service` under `/etc/systemd/system/`. Reload systemd, start Redis, verify its socket, then enable and start both worker instances. Confirm both report all conversion routes.
 3. Once running and waiting counts are zero, install `bullmq.conf` under `/etc/systemd/system/be-smallpdf-backend.service.d/`, reload systemd and restart the API. Check health and verify a sample conversion and its downloaded output. Restart workers one at a time after future handler changes.
 4. To roll back, drain the queue, move only the API's `bullmq.conf` drop-in outside the drop-in directory, reload systemd and restart the API. Confirm the in-process queue is serving requests before stopping the two workers and the dedicated Redis instance. Keep the database and Redis state intact.
+
+## Document API worker dependencies
+
+Deploy the API server and all conversion workers together before updating the developer console.
+Include `api_documents.py` and `pdf_to_excel_converter.py` at the backend root, alongside `server.js`.
+Set `PYTHON_BIN` to a Python interpreter with PyMuPDF (tested on 1.26.7), pdfplumber and openpyxl.
+Check that the same interpreter and modules are available to the worker service account.
+HTML conversion uses PyMuPDF Story and accepts static markup with limited inline styles.
+OCR uses Ghostscript and the English and Hindi Tesseract models in the existing Node dependencies.
+Keep the previous SDK downloads available for existing integrations.
+
+Run `python -X utf8 backend/tests/sdk_packages.py` from the repository root with the test dependencies
+installed to exercise both SDKs against a temporary API server. Verify one sandbox conversion per
+new operation after rollout. Sandbox keys only support synchronous requests.

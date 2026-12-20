@@ -30,7 +30,8 @@ async function inspect(db, now) {
     EXISTS(SELECT 1 FROM api_jobs WHERE finished_at IS NULL AND created_at < ?) AS stalled,
     (EXISTS(SELECT 1 FROM api_jobs WHERE next_attempt < ?) OR
      EXISTS(SELECT 1 FROM api_batches WHERE next_attempt < ?)) AS overdue
-    FROM api_requests WHERE finished_at BETWEEN ? AND ? AND (status BETWEEN 200 AND 299 OR status >= 500)`,
+    FROM api_requests WHERE finished_at BETWEEN ? AND ? AND (status BETWEEN 200 AND 299 OR status >= 500)
+    AND NOT EXISTS (SELECT 1 FROM api_keys k WHERE k.id=api_requests.key_id AND k.key_prefix GLOB 'sk_test_*')`,
   [now - 15 * minute, now - 2 * minute, now - 2 * minute, now - 5 * minute, now])
 }
 

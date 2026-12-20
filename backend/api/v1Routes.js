@@ -28,17 +28,35 @@ const storage = multer.diskStorage({
   destination: (req, file, cb) => { try { fs.mkdirSync(TMP_DIR, { recursive: true }) } catch (_) {} ; cb(null, TMP_DIR) },
   filename: (req, file, cb) => cb(null, Date.now() + '-' + crypto.randomBytes(6).toString('hex') + path.extname(file.originalname || '.pdf')),
 })
-const upload = multer({ storage, limits: { fileSize: 100 * 1024 * 1024 } })
+const liveUpload = multer({ storage, limits: { fileSize: 100 * 1024 * 1024 } })
+const sandboxUpload = multer({ storage, limits: { fileSize: 2 * 1024 * 1024, files: 3, fields: 12, fieldSize: 4096 } })
+function uploadFor(method, ...args) {
+  const live = liveUpload[method](...args)
+  const sandbox = sandboxUpload[method](...args)
+  return (req, res, next) => {
+    if (!req.sandbox) return live(req, res, next)
+    sandbox(req, res, err => {
+      if (!(err instanceof multer.MulterError)) return next(err)
+      res.status(400).json({ code: 'SANDBOX_UPLOAD', error: 'Check multipart fields. Sandbox accepts up to 3 files of 2 MiB each.' })
+    })
+  }
+}
+const upload = { single: field => uploadFor('single', field), array: (field, count) => uploadFor('array', field, count) }
 
 const router = express.Router()
 const submissions = new Map()
-const conversionPost = require('../middleware/conversionQueue').conversionQueue.register({
+const handlers = new Map()
+const registerConversion = require('../middleware/conversionQueue').conversionQueue.register({
   post(route, ...steps) {
     const submit = steps.pop()
-    submissions.set(route, submit)
+    if (route !== '/workflows') submissions.set(route, submit)
     return router.post(route, ...steps, jobs.wrap(submit))
   },
 })
+function conversionPost(route, ...steps) {
+  handlers.set(route, steps[steps.length - 1])
+  return registerConversion(route, ...steps)
+}
 router.get('/jobs/:id', apiJobAuth, jobs.lookup(false))
 router.get('/jobs/:id/result', apiJobAuth, jobs.lookup(true))
 
@@ -514,6 +532,30 @@ conversionPost('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, asy
     res.status(500).json({ error: 'Conversion failed.', code: 'PROCESSING_ERROR' })
   }
 })
+
+for (const operation of ['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf']) {
+  conversionPost('/' + operation, apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
+    let work
+    try {
+      work = makeWork()
+      const result = await require('./documentOperations').convert(operation, req.file, req.body || {}, work)
+      if (!result[0].length) throw new Error('Empty output')
+      await req.meterUsage()
+      sendBinary(res, ...result)
+    } catch (error) {
+      if (error.code === 'BAD_INPUT') return res.status(400).json({ code: 'BAD_INPUT', error: error.message })
+      console.error('[v1/' + operation + ']', error.code || error.name)
+      res.status(500).json({ error: 'Conversion failed.', code: 'PROCESSING_ERROR' })
+    } finally {
+      if (req.file) cleanup([req.file.path])
+      if (work) rmrf(work)
+    }
+  })
+}
+
+const workflows = require('./workflows')
+conversionPost('/workflows', workflows.parse, apiKeyAuth, upload.single('file'), virusScan, workflows.prepare,
+  workflows.runner(handlers, makeWork, sendBinary))
 
 require('./batches').register(router, submissions, jobs)
 module.exports = { router }

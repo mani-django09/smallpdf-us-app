@@ -110,6 +110,15 @@ dashboard.get('/jobs', requireAuth, route(async (req, res) => {
   res.json({ jobs: jobs.map(describe), batches, webhook: hook?.url || null })
 }))
 dashboard.get('/jobs/:id/result', requireAuth, lookup(true, true))
+dashboard.post('/webhook/test', requireAuth, route(async (req, res) => {
+  const hook = await dbGet('SELECT id,url FROM api_hooks WHERE user_id=?', [req.user.id])
+  if (!hook) return res.status(400).json({ error: 'Save a webhook first.' })
+  if (req.body?.url !== hook.url) return res.status(409).json({ error: 'Webhook changed. Refresh jobs and check the saved URL.' })
+  if (!await require('./developerTools').claim(db, req.user.id, 'webhook')) {
+    return res.status(429).json({ error: 'Wait 30 seconds between test deliveries.' })
+  }
+  res.json(await hooks.testDelivery(hook))
+}))
 dashboard.put('/webhook', requireAuth, route(async (req, res) => {
   let url
   try {

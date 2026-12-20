@@ -1,7 +1,7 @@
 # SmallPDF.us Node.js SDK
 
 Node.js 20+ with built-in fetch. Install the downloaded package using
-`npm install ./smallpdf-us-sdk-0.3.0.tgz` or run `npm install ./sdk/node`
+`npm install ./smallpdf-us-sdk-0.5.0.tgz` or run `npm install ./sdk/node`
 from the repository root. Set SMALLPDF_API_KEY in the server environment.
 
 ```js
@@ -65,3 +65,7 @@ Poll every two seconds until completed, partial or failed. Use groups: [2, 3]
 to merge five PDFs into two outputs. For retryOf: info.batch_id, upload
 one replacement per failed item in the original order (a group for merge).
 Up to 100 files and 100 MiB total. Batch links expire 55 minutes after submission.
+
+Version 0.4 supports HTML to PDF, PDF to Excel, searchable OCR (eng or eng+hin), PDF text extraction, image resizing and text watermarks. Use the same operation names with submit or batch.
+
+Run a workflow with `await client.workflow({ file: "input.pdf", steps: ["rotate", "watermark-pdf"], angle: 90, text: "DRAFT", output: "result.pdf" })`. Set `background: true` and omit output for an async job.

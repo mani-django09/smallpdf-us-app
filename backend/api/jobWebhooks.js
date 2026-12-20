@@ -35,10 +35,26 @@ async function deliver(job, send = post) {
     endpoint: job.endpoint, finished_at: job.finished_at, expires_at: job.expires_at,
     size: job.size, code: job.error_code,
   }
+  return signedPost(job, event, send)
+}
+
+async function testDelivery(hook, send = post) {
+  const id = crypto.randomUUID()
+  const start = Date.now()
+  const event = { id, event: 'webhook.test', test: true, sent_at: start }
+  try {
+    const status = await signedPost({ id, hook_id: hook.id, url: hook.url }, event, send)
+    return { event, delivered: true, status, duration_ms: Date.now() - start }
+  } catch (err) {
+    return { event, delivered: false, status: err.httpStatus || null, duration_ms: Date.now() - start }
+  }
+}
+
+async function signedPost(job, event, send) {
   const payload = JSON.stringify(event)
   const timestamp = String(Math.floor(Date.now() / 1000))
   const signature = crypto.createHmac('sha256', secret(job.hook_id)).update(timestamp + '.' + payload).digest('hex')
-  await send(destination(job.url), payload, {
+  return send(destination(job.url), payload, {
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(payload),
     'X-SmallPDF-Timestamp': timestamp,
@@ -55,8 +71,8 @@ async function post(url, payload, headers) {
       lookup: (_host, _options, done) => done(null, ip, 4),
     }, response => {
       response.destroy()
-      if (response.statusCode >= 200 && response.statusCode < 300) resolve()
-      else reject(Error('Webhook rejected'))
+      if (response.statusCode >= 200 && response.statusCode < 300) resolve(response.statusCode)
+      else reject(Object.assign(Error('Webhook rejected'), { httpStatus: response.statusCode }))
     })
     request.once('error', reject)
     request.end(payload)
@@ -90,4 +106,4 @@ async function dispatch(db, send = deliver, table = 'api_jobs') {
   }))
 }
 
-module.exports = { destination, publicAddress, secret, deliver, dispatch }
+module.exports = { destination, publicAddress, secret, deliver, dispatch, testDelivery }

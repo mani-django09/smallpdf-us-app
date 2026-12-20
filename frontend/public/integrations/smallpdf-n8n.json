@@ -1,0 +1,65 @@
+{
+  "name": "SmallPDF.us · Watermark and compress a PDF",
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none" },
+  "nodes": [
+    {
+      "name": "Receive PDF",
+      "id": "3780e5d2-0638-42db-abdf-76316601af02",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "5474a803-27b3-48ac-9774-7f1e250efe21",
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smallpdf-document",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryBinary",
+        "options": {}
+      }
+    },
+    {
+      "name": "SmallPDF workflow",
+      "id": "34286ee5-1666-4b17-9c2b-969fd1593651",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://smallpdf.us/api/v1/workflows?steps=watermark-pdf,compress",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            { "parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "file" },
+            { "name": "text", "value": "CONFIDENTIAL" },
+            { "name": "opacity", "value": "25" }
+          ]
+        },
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 120000,
+          "response": { "response": { "responseFormat": "file", "outputPropertyName": "data" } }
+        }
+      }
+    },
+    {
+      "name": "Setup",
+      "id": "fee3ac1e-876a-4139-b8d7-02e06bcbebf4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-60,-260],
+      "parameters": {
+        "width": 620,
+        "height": 215,
+        "content": "## Configure two separate Header Auth credentials\n1. Receive PDF — use your own inbound header and secret.\n2. SmallPDF workflow — use X-API-Key with a sandbox key first.\n3. Listen for a test event and POST a multipart PDF with field name file. The last node returns the resulting PDF.\nThe document is sent to SmallPDF.us. A successful live run costs 2 prepaid credits or 1 monthly call."
+      }
+    }
+  ],
+  "connections": {
+    "Receive PDF": { "main": [[{ "node": "SmallPDF workflow", "type": "main", "index": 0 }]] }
+  }
+}

@@ -363,6 +363,89 @@ class Conversions(unittest.TestCase):
         self.assertLess(len(data), (self.d / 'large.pdf').stat().st_size)
         self.pdf(data, text='ALPHA')
 
+    def test_workflow_integrations(self):
+        auth = self.http.post(self.base + '/api/auth/login', timeout=20,
+                              json={'email': 'batch@example.invalid', 'password': 'Fixture-927'})
+        headers = {'Authorization': 'Bearer ' + auth.json()['token']}
+        key = self.http.post(self.base + '/api/keys', headers=headers, json={'name': 'Workflows'}, timeout=10).json()['key']
+        assets = ROOT.parent / 'frontend/public/integrations'
+        with ZipFile(assets / 'smallpdf-us.zip') as package:
+            self.assertIsNone(package.testzip())
+            for name in ['smallpdf-us.php', 'readme.txt']:
+                self.assertEqual(package.read('smallpdf-us/' + name),
+                                 (ROOT.parent / 'integrations/smallpdf-us' / name).read_bytes())
+        template = json.loads((assets / 'smallpdf-n8n.json').read_text(encoding='utf8'))
+        self.assertFalse(template['active'])
+        inbound, outbound = template['nodes'][:2]
+        self.assertEqual(inbound['parameters']['authentication'], 'headerAuth')
+        node = outbound['parameters']
+        self.assertEqual(node['genericAuthType'], 'httpHeaderAuth')
+        self.assertEqual(node['options']['response']['response']['responseFormat'], 'file')
+        part, *fields = node['bodyParameters']['parameters']
+        self.assertEqual(part['inputDataFieldName'], 'file')
+        self.assertEqual(part['name'], 'file')
+        endpoint = node['url'].removeprefix('https://smallpdf.us/api/v1/workflows?steps=')
+        self.assertEqual(endpoint, 'watermark-pdf,compress')
+
+        def workflow(steps, source, params):
+            with (self.d / source).open('rb') as f:
+                response = self.http.post(self.base + '/api/v1/workflows', params={'steps': steps},
+                    headers={'X-API-Key':key}, data=params, files={'file':f}, timeout=120)
+            self.assertEqual(response.status_code, 200, (response.content[:150], self.tail()))
+            self.assertEqual(response.headers['X-Workflow-Steps'], steps)
+            return response.content
+
+        result = workflow(endpoint, 'one.pdf', {x['name']: x['value'] for x in fields})
+        with fitz.open(stream=result, filetype='pdf') as doc:
+            self.assertIn('CONFIDENTIAL', doc[0].get_text())
+        result = workflow('word-to-pdf,compress,watermark-pdf,protect', 'input.docx',
+                          {'text':'DRAFT','password':'test-only-password'})
+        with fitz.open(stream=result, filetype='pdf') as doc:
+            self.assertTrue(doc.needs_pass and doc.authenticate('test-only-password'))
+            self.assertIn('DRAFT', doc[0].get_text())
+        result = workflow('resize-image,compress-image', 'photo.jpg', {'width':'240','quality':'70'})
+        with Image.open(io.BytesIO(result)) as image:
+            self.assertEqual(image.width, 240)
+
+    def test_document_api_sandbox(self):
+        auth = self.http.post(self.base + '/api/auth/login', timeout=20,
+                              json={'email': 'batch@example.invalid', 'password': 'Fixture-927'})
+        headers = {'Authorization': 'Bearer ' + auth.json()['token']}
+        keys = self.base + '/api/keys'
+        key = self.http.post(keys, headers=headers, json={'environment': 'sandbox'}, timeout=10).json()['key']
+
+        def usage():
+            return self.http.get(keys + '/analytics', headers=headers, timeout=10).json()['usage']['used']
+
+        def run(op, name, expected=200, **options):
+            with (self.d / name).open('rb') as source:
+                response = self.http.post(self.base + '/api/v1/' + op, files={'file': source}, data=options,
+                                          headers={'X-API-Key': key}, timeout=120)
+            self.assertEqual(response.status_code, expected, (op, response.content[:180], self.tail()))
+            self.assertEqual(response.headers['X-API-Billing'], 'sandbox')
+            self.assertEqual(response.headers['X-Credit-Cost'], '0')
+            return response.content
+
+        before = usage()
+        (self.d / 'api.html').write_text('<h1>REPORT</h1><table><tr><td>Books</td></tr></table>')
+        with fitz.open(stream=run('html-to-pdf', 'api.html'), filetype='pdf') as doc:
+            self.assertIn('Books', doc[0].get_text())
+        with fitz.open(stream=run('watermark-pdf', 'pages.pdf', text='DRAFT'), filetype='pdf') as doc:
+            self.assertTrue(all('DRAFT' in page.get_text() for page in doc))
+        with fitz.open(stream=run('ocr-pdf', 'scan.pdf', language='eng+hin'), filetype='pdf') as doc:
+            self.assertIn('ALPHA', doc[0].get_text().upper())
+        self.assertIn(b'ALPHA', run('pdf-to-text', 'one.pdf'))
+        with ZipFile(io.BytesIO(run('pdf-to-excel', 'table.pdf'))) as book:
+            self.assertIn('xl/workbook.xml', book.namelist())
+        with Image.open(io.BytesIO(run('resize-image', 'photo.jpg', width=200, height=100))) as image:
+            self.assertLessEqual(image.width, 200)
+            self.assertLessEqual(image.height, 100)
+        run('resize-image', 'photo.jpg', expected=400, width=0)
+        run('pdf-to-text', 'scan.pdf', expected=400)
+        run('ocr-pdf', 'scan.pdf', expected=400, language='unsupported')
+        run('watermark-pdf', 'one.pdf', expected=400, opacity=150)
+        self.assertEqual(usage(), before)
+
     def test_ocr(self):
         self.pdf(self.convert('ocr-pdf', 'scan.pdf', language='eng'), text='ALPHA')
 

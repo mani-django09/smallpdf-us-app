@@ -17,6 +17,9 @@ class SmallPDFError extends Error {
 }
 
 const types = {
+  'pdf-to-text': ['text/plain'],
+  'pdf-to-excel': ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+  'resize-image': ['image/jpeg', 'image/png', 'image/webp'],
   'pdf-to-jpg': ['application/zip'],
   'pdf-to-png': ['application/zip'],
   'pdf-to-word': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
@@ -60,6 +63,14 @@ class SmallPDF {
     this.#timeout = timeoutMs
   }
 
+  workflow(opts) {
+    const { steps, angle, targetKb, quality, password, width, height, pageSize, text, opacity, language } = opts
+    if (!Array.isArray(steps) || steps.length < 2 || steps.length > 5 ||
+        steps.some(step => typeof step !== 'string' || !/^[a-z-]+$/.test(step))) throw new TypeError('Expected 2 to 5 operation names')
+    return this.#post('workflows', opts, { angle, target_kb: targetKb, quality, password, width, height,
+      page_size: pageSize, text, opacity, language }, !!opts.background)
+  }
+
   submit(operation, opts) {
     return this.#submit(operation, opts, false)
   }
@@ -69,13 +80,14 @@ class SmallPDF {
   }
 
   #submit(operation, opts, batch) {
-    if (!['merge', 'rotate', 'protect', 'compress', 'compress-image', 'split', 'pdf-to-jpg',
+    if (!['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
+      'merge', 'rotate', 'protect', 'compress', 'compress-image', 'split', 'pdf-to-jpg',
       'pdf-to-png', 'pdf-to-word', 'word-to-pdf', 'jpg-to-pdf', 'png-to-pdf'].includes(operation)) {
       throw new TypeError('Unknown conversion')
     }
-    const { angle, targetKb, quality, pages, password } = opts
+    const { angle, targetKb, quality, pages, password, width, height, pageSize, text, opacity, language } = opts
     const groups = batch && opts.groups ? opts.groups.join(',') : undefined
-    return this.#post(operation, opts, { angle, target_kb: targetKb, quality, pages, password, groups }, true, batch)
+    return this.#post(operation, opts, { angle, target_kb: targetKb, quality, pages, password, groups, width, height, page_size: pageSize, text, opacity, language }, true, batch)
   }
 
   getJob(id) { return this.#read(id, false) }
@@ -93,7 +105,7 @@ class SmallPDF {
       ? ['application/pdf', ...Object.values(types).flat()] : null)
   }
 
-  async #post(endpoint, { file, files, output, webhook, retryOf }, params = {}, background = false, batch = false) {
+  async #post(endpoint, { file, files, output, webhook, retryOf, steps }, params = {}, background = false, batch = false) {
     if (background && output) throw new TypeError('Specify output when downloading the job')
     const multi = batch || ['merge', 'jpg-to-pdf', 'png-to-pdf'].includes(endpoint)
     const paths = multi ? files : [file]
@@ -124,9 +136,11 @@ class SmallPDF {
     for (const [name, value] of Object.entries(params)) {
       if (value != null) form.append(name, String(value))
     }
+    const resultType = endpoint === 'workflows' ? steps.at(-1) : endpoint
     const allowed = endpoint === 'split' && !String(params.pages ?? '').trim()
-      ? ['application/zip'] : types[endpoint] || ['application/pdf']
+      ? ['application/zip'] : types[resultType] || ['application/pdf']
     let suffix = background ? '?async=true' + (webhook ? '&webhook=true' : '') : ''
+    if (endpoint === 'workflows') suffix += (suffix ? '&' : '?') + 'steps=' + steps.join(',')
     if (batch) {
       endpoint = 'batches/' + endpoint
       if (retryOf != null) suffix += '&retry_of=' + encodeURIComponent(retryOf)
@@ -170,6 +184,12 @@ class SmallPDF {
   protect(opts) { return this.#post('protect', opts, { password: opts.password }) }
   compress(opts) { return this.#post('compress', opts, { target_kb: opts.targetKb }) }
   compressImage(opts) { return this.#post('compress-image', opts, { target_kb: opts.targetKb, quality: opts.quality }) }
+  htmlToPdf(opts) { return this.#post('html-to-pdf', opts, { page_size: opts.pageSize }) }
+  pdfToExcel(opts) { return this.#post('pdf-to-excel', opts) }
+  ocrPdf(opts) { return this.#post('ocr-pdf', opts, { language: opts.language }) }
+  pdfToText(opts) { return this.#post('pdf-to-text', opts) }
+  resizeImage(opts) { return this.#post('resize-image', opts, { width: opts.width, height: opts.height }) }
+  watermarkPdf(opts) { return this.#post('watermark-pdf', opts, { text: opts.text, opacity: opts.opacity }) }
   pdfToWord(opts) { return this.#post('pdf-to-word', opts) }
   wordToPdf(opts) { return this.#post('word-to-pdf', opts) }
   pdfToJpg(opts) { return this.#post('pdf-to-jpg', opts, { quality: opts.quality }) }

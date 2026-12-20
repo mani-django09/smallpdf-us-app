@@ -109,7 +109,7 @@ export default function ApiBilling({ keys, revision, data, onData }) {
           <div key={title}><dt className="text-xs text-emerald-900">{title}</dt><dd className="text-xl font-bold tabular-nums">{n.toLocaleString()}</dd></div>)}
       </dl>
       {data.reserve > 0 && <p>{data.reserve.toLocaleString()} credits set aside for automatic top-ups.</p>}
-      <p>Each key starts on your monthly plan. Prepaid keys share this wallet and stop when funds run out. Only successful conversions are charged.</p>
+      <p>Each live key starts on your monthly plan. Prepaid keys share this wallet and stop when funds run out. Only successful conversions are charged.</p>
       {keys.map(key => {
         const paid = data.prepaid.includes(key.id)
         return <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">

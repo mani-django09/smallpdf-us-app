@@ -35,6 +35,9 @@ class Result:
 
 
 _TYPES = {
+    "pdf-to-text": {"text/plain"},
+    "pdf-to-excel": {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+    "resize-image": {"image/jpeg", "image/png", "image/webp"},
     "pdf-to-jpg": {"application/zip"},
     "pdf-to-png": {"application/zip"},
     "pdf-to-word": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
@@ -77,6 +80,16 @@ class SmallPDF:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
+    def workflow(self, file, steps, *, output=None, background=False, webhook=False, **options):
+        if not isinstance(steps, (list, tuple)) or not 2 <= len(steps) <= 5 or not all(
+                isinstance(s, str) and s.isascii() and s.replace("-", "").isalpha() for s in steps):
+            raise ValueError("Expected 2 to 5 operation names")
+        if background and output is not None:
+            raise ValueError("Specify output when downloading the job")
+        if options.keys() - {"language", "width", "height", "angle", "password", "quality", "text", "opacity", "target_kb", "page_size"}:
+            raise ValueError("Unknown workflow parameter")
+        return self._post("workflows", file, output, background=background, webhook=webhook, steps=steps, **options)
+
     def submit(self, operation, paths, *, webhook=False, **params):
         """Submit an endpoint name such as 'merge' with paths and API field names."""
         return self._submit(operation, paths, webhook, params)
@@ -92,10 +105,11 @@ class SmallPDF:
         return self._post("batches/" + str(UUID(batch_id)) + suffix, None, output)
 
     def _submit(self, operation, paths, webhook, params, *, batch=False, groups=None, retry_of=None):
-        if operation not in {"merge", "rotate", "protect", "compress", "compress-image", "split",
+        if operation not in {'html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
+                             "merge", "rotate", "protect", "compress", "compress-image", "split",
                              "pdf-to-jpg", "pdf-to-png", "pdf-to-word", "word-to-pdf", "jpg-to-pdf", "png-to-pdf"}:
             raise ValueError("Unknown conversion")
-        if params.keys() - {"angle", "password", "quality", "target_kb", "pages"}:
+        if params.keys() - {"angle", "password", "quality", "target_kb", "pages", "width", "height", "text", "opacity", "page_size", "language"}:
             raise ValueError("Unknown API parameter")
         if groups is not None:
             params["groups"] = ",".join(map(str, groups))
@@ -119,10 +133,11 @@ class SmallPDF:
         dest = Path(output) if output is not None else None
         if dest and (dest.resolve() in [p.resolve() for p in files] or dest.is_dir() or not dest.parent.is_dir()):
             raise ValueError("Choose a separate output file in an existing directory")
+        steps = params.pop("steps") if endpoint == "workflows" else None
         fields = {k: str(v) for k, v in params.items() if v is not None}
         if endpoint == "protect" and not fields.get("password"):
             raise ValueError("A PDF password is required")
-        types = _TYPES.get(endpoint, {"application/pdf"})
+        types = _TYPES.get(steps[-1] if steps else endpoint, {"application/pdf"})
         if endpoint == "split" and not fields.get("pages", "").strip():
             types = {"application/zip"}
         if download:
@@ -130,6 +145,8 @@ class SmallPDF:
             if endpoint.startswith("batches/"):
                 types = {"text/csv"} if endpoint.endswith(".csv") else {"application/zip"}
         suffix = ("?async=true" + ("&webhook=true" if webhook else "")) if background else ""
+        if steps:
+            suffix += ("&" if suffix else "?") + "steps=" + ",".join(steps)
         if batch:
             endpoint = "batches/" + endpoint
             if retry_of is not None:
@@ -189,6 +206,24 @@ class SmallPDF:
 
     def compress_image(self, file, *, target_kb=None, quality=None, output=None):
         return self._post("compress-image", file, output, target_kb=target_kb, quality=quality)
+
+    def html_to_pdf(self, file, *, page_size="a4", output=None):
+        return self._post("html-to-pdf", file, output, page_size=page_size)
+
+    def pdf_to_excel(self, file, *, output=None):
+        return self._post("pdf-to-excel", file, output)
+
+    def ocr_pdf(self, file, *, language="eng", output=None):
+        return self._post("ocr-pdf", file, output, language=language)
+
+    def pdf_to_text(self, file, *, output=None):
+        return self._post("pdf-to-text", file, output)
+
+    def resize_image(self, file, *, width=None, height=None, output=None):
+        return self._post("resize-image", file, output, width=width, height=height)
+
+    def watermark_pdf(self, file, *, text="CONFIDENTIAL", opacity=25, output=None):
+        return self._post("watermark-pdf", file, output, text=text, opacity=opacity)
 
     def pdf_to_word(self, file, *, output=None):
         return self._post("pdf-to-word", file, output)

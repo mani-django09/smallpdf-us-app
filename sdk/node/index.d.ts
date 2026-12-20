@@ -43,14 +43,25 @@ export class SmallPDFError extends Error {
   status?: number
   headers: Record<string, string>
 }
+type DocumentOptions = { pageSize?: 'a4' | 'letter'; language?: 'eng' | 'eng+hin'; width?: number; height?: number; text?: string; opacity?: number }
+type WorkflowOptions = DocumentOptions & { file: string; steps: string[]; angle?: number; targetKb?: number; quality?: number; password?: string }
 export class SmallPDF {
+  workflow(opts: WorkflowOptions & { background?: false; output?: string }): Promise<Result>
+  workflow(opts: WorkflowOptions & { background: true; webhook?: boolean }): Promise<Job>
+  htmlToPdf(opts: Single & Pick<DocumentOptions, 'pageSize'>): Promise<Result>
+  pdfToExcel(opts: Single): Promise<Result>
+  pdfToText(opts: Single): Promise<Result>
+  ocrPdf(opts: Single & Pick<DocumentOptions, 'language'>): Promise<Result>
+  resizeImage(opts: Single & ({ width: number; height?: number } | { width?: number; height: number })): Promise<Result>
+  watermarkPdf(opts: Single & Pick<DocumentOptions, 'text' | 'opacity'>): Promise<Result>
   batch(operation: Parameters<SmallPDF['submit']>[0], options: { files: string[]; groups?: number[]; retryOf?: string;
-    webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number }): Promise<Batch>
+    webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions): Promise<Batch>
   getBatch(id: string): Promise<BatchStatus>
   downloadBatch(id: string, options?: { output?: string; report?: boolean }): Promise<Result>
-  submit(operation: 'merge' | 'rotate' | 'protect' | 'compress' | 'compress-image' | 'split' | 'pdf-to-jpg' |
+  submit(operation: 'html-to-pdf' | 'pdf-to-excel' | 'ocr-pdf' | 'pdf-to-text' | 'resize-image' | 'watermark-pdf' |
+    'merge' | 'rotate' | 'protect' | 'compress' | 'compress-image' | 'split' | 'pdf-to-jpg' |
     'pdf-to-png' | 'pdf-to-word' | 'word-to-pdf' | 'jpg-to-pdf' | 'png-to-pdf',
-    options: ({ file: string } | { files: string[] }) & { webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number }): Promise<Job>
+    options: ({ file: string } | { files: string[] }) & { webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions): Promise<Job>
   getJob(id: string): Promise<Job>
   download(id: string, options?: { output?: string }): Promise<Result>
   constructor(config?: { apiKey?: string; baseUrl?: string; timeoutMs?: number })

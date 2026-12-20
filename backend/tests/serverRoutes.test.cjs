@@ -557,8 +557,13 @@ test('admin API controls protect credits, keys, price snapshots, payment reports
     assert.equal((await get('packs')).rows[0].amount, 10900)
     assert.equal((await (await buy(10900)).json()).amount, 10900)
     await db.run("UPDATE api_credit_orders SET payment_id='pay_1',paid_at=?,refunded=900,reversed=46 WHERE id='order_1'", [Date.now()])
+    await db.run("INSERT INTO api_subscriptions(id,user_id,offer_id,status,ending,created_at) VALUES('sample-usd',?,-2,'active',0,?)", [id, Date.now()])
     const payments = await get('payments?filter=refunded')
+    assert.deepEqual(payments.subscriptions[0], { currency:'USD', active:1, ending:0, mrr:333 })
     assert.deepEqual(payments.totals, { paid: 1, gross: 9900, refunds: 900, net: 9000 })
+    assert.equal(payments.trend[0].net, 9000)
+    assert.equal(payments.trend[0].buyers, 1)
+    assert.equal(payments.trend[0].recurring, 0)
     assert.equal(payments.environment, 'test')
     assert.equal(payments.rows.length, 1)
     assert.equal((await get('payments?filter=pending')).rows.length, 1)
@@ -717,9 +722,139 @@ test('organization invites, project permissions, shared spending and atomic mont
     const detail = await get(dev,'/1')
     assert.equal(detail.projects[0].spent,1)
     assert.equal(detail.available,9)
+    assert.equal((await post(dev,'projectBudget',{target:1,cap:2})).status,403)
+    assert.equal((await post(owner,'member',{target:2,role:'developer',cap:null})).status,200)
+    assert.equal((await post(owner,'projectBudget',{target:1,cap:2})).status,200)
+    const attempts = await Promise.all([convert(),convert()])
+    assert.deepEqual(attempts.map(r=>r.status).sort(),[200,429])
+    assert.equal((await attempts.find(r=>r.status===429).json()).code,'PROJECT_LIMIT')
+    const usage = await get(owner,'/1')
+    assert.equal(usage.projects[0].cap,2)
+    assert.equal(usage.statement[0].spent,2)
+    assert.equal((await post(owner,'projectBudget',{target:1,cap:null})).status,200)
     assert.ok(detail.events.some(e=>e.action==='key'))
     assert.equal((await post(owner,'member',{target:2,role:'viewer',cap:null})).status,200)
     assert.equal((await convert()).status,401)
     assert.equal((await post(dev,'key',{target:1,name:'no'})).status,403)
+  } finally { await db.close() }
+})
+
+test('sandbox conversions, log pagination and signed webhook tests stay separate from live usage', { timeout: 60000 }, async t => {
+  const { base, dir, secret, output } = await startApi(t, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['Developer', randomUUID() + '@example.invalid', 'unused', 'free'])
+    const headers = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret, { expiresIn: '5m' }),
+      'Content-Type': 'application/json' }
+    const account = base + '/api/keys'
+    const send = (path, data, method = 'POST') => fetch(account + path, { method, headers, body: JSON.stringify(data) })
+    const key = await (await send('', { environment: 'sandbox' })).json()
+    assert.match(key.key, /^sk_test_/)
+    const live = await (await send('', {})).json()
+    assert.match(live.key, /^sk_live_/)
+    const post = (path, body) => fetch(base + '/api/v1/' + path, { method: 'POST', headers: { 'X-API-Key': key.key }, body })
+    const response = await post('merge', await mergeForm())
+    assert.equal(response.status, 200, output())
+    assert.equal(response.headers.get('x-api-billing'), 'sandbox')
+    assert.equal((await PDFDocument.load(await response.arrayBuffer())).getPageCount(), 2)
+    const logs = async query => (await fetch(account + '/requests?' + query, { headers })).json()
+    const filtered = await logs('environment=sandbox&status=ok&endpoint=/merge&key=' + key.id)
+    assert.deepEqual(filtered.sandbox, { limit: 10, remaining: 9 })
+    assert.equal(filtered.rows[0].request_id, response.headers.get('x-request-id'))
+    assert.equal((await logs('environment=live')).rows.length, 0)
+    assert.equal((await fetch(account + '/requests?from=2026-02-31', { headers })).status, 400)
+    const other = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['Other', randomUUID() + '@example.invalid', 'unused', 'free'])
+    const otherHeaders = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: other.lastID }, secret, { expiresIn: '5m' }) }
+    const isolated = await fetch(account + '/requests?key=' + key.id, { headers: otherHeaders })
+    assert.deepEqual((await isolated.json()).rows, [])
+    assert.equal((await send('/billing/keys/' + key.id, { prepaid: true }, 'PUT')).status, 404)
+    for (const path of ['merge?async=true','batches/merge']) {
+      assert.equal((await (await post(path)).json()).code, 'SANDBOX_SYNC_ONLY')
+    }
+    const large = new FormData()
+    large.append('file', new Blob([Buffer.alloc(2100000)]), 'large.pdf')
+    assert.equal((await (await post('rotate', large)).json()).code, 'SANDBOX_UPLOAD')
+    const demo = await fetch(account + '/playground/' + key.id + '/merge', {
+      method: 'POST', headers: { Authorization: headers.Authorization }, body: await mergeForm() })
+    assert.equal(demo.headers.get('x-api-billing'), 'sandbox')
+    assert.equal(demo.status, 200)
+    await demo.arrayBuffer()
+    const attempts = await Promise.all(Array.from({ length: 9 }, () => post('merge')))
+    assert.equal(attempts.filter(r => r.status === 429).length, 2)
+    const analytics = await (await fetch(account + '/analytics', { headers })).json()
+    assert.equal(analytics.total, 0)
+    assert.equal(analytics.usage.used, 0)
+    assert.equal((await db.get('SELECT COUNT(*) n FROM api_holds WHERE user_id=?', [lastID])).n, 0)
+    const now = Date.now()
+    for (let i = 0; i < 51; i++) await db.run('INSERT INTO api_requests(user_id,key_id,endpoint,status,duration_ms,finished_at) VALUES(?,?,?,?,?,?)',
+      [lastID, live.id, '/merge', 200, 500, now])
+    const first = await logs('environment=live&minMs=500')
+    assert.equal(first.rows.length, 50)
+    assert.equal((await logs('environment=live&before=' + first.next)).rows.length, 1)
+    const url = 'https://receiver.example.invalid/events'
+    assert.equal((await send('/webhook/test', { url })).status, 400)
+    const saved = await (await send('/webhook', { url }, 'PUT')).json()
+    const result = await (await send('/webhook/test', { url })).json()
+    assert.equal(result.status, 204)
+    const callback = JSON.parse(fs.readFileSync(path.join(dir, 'callback.json')))
+    assert.equal(JSON.parse(callback.body).event, 'webhook.test')
+    const signature = require('node:crypto').createHmac('sha256', saved.secret)
+      .update(callback.headers['X-SmallPDF-Timestamp'] + '.' + callback.body).digest('hex')
+    assert.equal(callback.headers['X-SmallPDF-Signature'], 'v1=' + signature)
+    assert.equal((await send('/webhook/test', { url })).status, 429)
+    await db.run("UPDATE api_test_limits SET reset_at=0 WHERE user_id=? AND feature='sandbox'", [lastID])
+    assert.equal((await logs('')).sandbox.remaining, 10)
+    assert.equal((await post('merge', await mergeForm())).status, 200)
+    await send('/' + key.id, undefined, 'DELETE')
+    assert.equal((await post('merge')).status, 401)
+  } finally { await db.close() }
+})
+
+test('workflows validate step order, meter once, release failures and report live latency', {timeout:60000}, async t => {
+  const { base, dir, secret, output } = await startApi(t)
+  const db = await openTestDb(path.join(dir,'database.sqlite'))
+  try {
+    const { lastID } = await db.run("INSERT INTO users(name,email,password_hash) VALUES('Flow','flow@example.invalid','unused')")
+    const auth = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id:lastID },secret), 'Content-Type':'application/json' }
+    const api = base + '/api/keys'
+    const create = async environment => (await fetch(api,{method:'POST',headers:auth,body:JSON.stringify({environment})})).json()
+    const live = await create('live'), sandbox = await create('sandbox')
+    const source = (await mergeForm()).get('files')
+    const run = async (key,steps='rotate,watermark-pdf',fields={},extra='') => {
+      const form = new FormData()
+      form.append('file', source, 'input.pdf')
+      for (const [k,v] of Object.entries(fields)) form.append(k,v)
+      return fetch(base+'/api/v1/workflows?steps='+steps+extra,{method:'POST',headers:{'X-API-Key':key.key},body:form})
+    }
+    assert.equal((await run(live,'pdf-to-text,rotate')).status,400)
+    assert.equal((await run(sandbox)).status,200)
+    const response = await run(live)
+    assert.equal(response.status,200,output())
+    assert.equal((await PDFDocument.load(await response.arrayBuffer())).getPages()[0].getRotation().angle,90)
+    const get = async path => (await fetch(api+path,{headers:auth})).json()
+    assert.equal((await get('/analytics')).usage.used,1)
+    await db.run("INSERT INTO api_credit_ledger(user_id,delta,kind,ref,created_at) VALUES(?,10,'adjustment','flow-test',?)",[lastID,Date.now()])
+    await db.run('INSERT INTO api_credit_keys VALUES(?)',[live.id])
+    const failed = await run(live,undefined,{opacity:'101'})
+    assert.equal((await failed.json()).step,2)
+    assert.equal((await get('/billing')).available,10)
+    const pending = await run(live,undefined,{},'&async=true')
+    assert.equal(pending.status,202)
+    assert.equal(pending.headers.get('x-credit-cost'),'2')
+    const job = await pending.json()
+    let status
+    for(let i=0;i<50;i++){
+      status = await (await fetch(base+job.status_url,{headers:{'X-API-Key':live.key}})).json()
+      if(status.finished_at) break
+      await pause(100)
+    }
+    assert.equal(status.status,'completed',output())
+    assert.equal((await get('/billing')).available,8)
+    const perf = await get('/analytics/advanced?days=7')
+    assert.equal(perf.latency[0].total,2)
+    assert.ok(perf.latency[0].p99>=perf.latency[0].p50)
+    assert.equal(perf.errors[0].total,1)
   } finally { await db.close() }
 })

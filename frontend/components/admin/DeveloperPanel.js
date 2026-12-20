@@ -125,6 +125,27 @@ function Payments({ data }) {
       <StatCard label="Refunds" value={money(total.refunds, total.currency)} />
       <StatCard label="After refunds" value={money(total.net, total.currency)} />
     </div>)}
+    <div className="rounded-xl border bg-white p-4 text-slate-900">
+      <h3 className="font-bold">Subscription run rate</h3>
+      <p className="mt-1 text-xs text-slate-500">Current active plans, excluding scheduled cancellations from MRR. Annual plan price divided by 12. Amounts stay in their billing currency.</p>
+      {!data.subscriptions?.length && <p className="mt-3 text-sm">No active subscriptions.</p>}
+      {data.subscriptions?.map(s => <p key={s.currency} className="mt-3 text-sm"><strong>{s.currency} MRR · {money(s.mrr,s.currency)}</strong> · {s.active} active · {s.ending} ending</p>)}
+    </div>
+    {!!data.trend?.length && <div className="rounded-xl border bg-white p-4 text-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Monthly revenue · UTC</h3>
+        <button className={secondary} onClick={() => {
+          const fields = ['month','currency','orders','buyers','net','recurring']
+          triggerBlobDownload(csvFromRows(fields,data.trend.map(r => fields.map(k=>r[k]))),'api-monthly-revenue-minor-units.csv')
+        }}>Revenue CSV</button>
+      </div>
+      <div className="mt-3 overflow-auto"><table className="w-full whitespace-nowrap text-left text-sm">
+        <thead><tr>{['Month','Orders','Buyers','Subscriptions','Packs','After refunds'].map(h=><th key={h} className="pr-4">{h}</th>)}</tr></thead>
+        <tbody>{data.trend.map(r=><tr key={r.month+r.currency} className="border-t">
+          {[r.month+' · '+r.currency,r.orders,r.buyers,money(r.recurring,r.currency),money(r.net-r.recurring,r.currency),money(r.net,r.currency)].map((v,i)=><td key={i} className="py-2 pr-4">{v}</td>)}
+        </tr>)}</tbody>
+      </table></div>
+      <p className="text-xs text-slate-500">Selected date range only. First and last months may be partial. CSV amounts use minor units.</p>
+    </div>}
     <p className="text-xs text-slate-500"><Badge tone={environment === 'live' ? 'green' : 'amber'}>{environment === 'test' ? 'Test payments' : environment === 'live' ? 'Live payments' : 'No checkout history'}</Badge>{' '}
       Totals cover all orders paid in this period and their cumulative refunds. Unconfirmed orders use creation date. Credits adjusted by admins are excluded.</p>
   </>

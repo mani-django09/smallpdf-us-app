@@ -40,10 +40,12 @@ test('SQLite signals exclude 4xx, detect stuck jobs and overdue batch dispatch, 
   const db = { dbGet: sql.get, dbRun: sql.run, dbAll: sql.all }
   await sql.exec(`CREATE TABLE api_jobs(created_at INTEGER, finished_at INTEGER, next_attempt INTEGER);
     CREATE TABLE api_batches(next_attempt INTEGER);
-    CREATE TABLE api_requests(status INTEGER, finished_at INTEGER);
+    CREATE TABLE api_keys(id INTEGER, key_prefix TEXT);
+    INSERT INTO api_keys VALUES(1,'sk_live_demo'),(2,'sk_test_demo');
+    CREATE TABLE api_requests(status INTEGER, finished_at INTEGER,key_id INTEGER);
     INSERT INTO api_jobs VALUES(1,NULL,NULL);
     INSERT INTO api_batches VALUES(2);
-    INSERT INTO api_requests VALUES(402,999999),(200,999999),(503,999999),(500,2);`)
+    INSERT INTO api_requests VALUES(402,999999,1),(200,999999,1),(503,999999,1),(500,2,1),(500,999999,2);`)
   assert.deepEqual(await inspect(db, 1000000), { total: 2, failed: 1, stalled: 1, overdue: 1 })
   const routes = {}
   const config = { app: { get: (path, fn) => { routes[path] = fn } }, db }

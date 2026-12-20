@@ -8,6 +8,15 @@ CREATE TABLE IF NOT EXISTS org_invites(id INTEGER PRIMARY KEY, org INTEGER, emai
 CREATE TABLE IF NOT EXISTS org_events(id INTEGER PRIMARY KEY,org INTEGER,actor INTEGER,action TEXT,detail TEXT,at INTEGER);
 CREATE INDEX IF NOT EXISTS org_history ON org_events(org,id);
 CREATE TABLE IF NOT EXISTS org_costs(project INTEGER,member INTEGER,period TEXT,spent INTEGER,PRIMARY KEY(project,member,period));
+CREATE TABLE IF NOT EXISTS org_project_limits(project INTEGER PRIMARY KEY, cap INTEGER NOT NULL CHECK(cap>=0));
+CREATE TRIGGER IF NOT EXISTS org_project_budget BEFORE INSERT ON api_holds
+WHEN EXISTS (
+ SELECT 1 FROM org_keys k JOIN org_project_limits l ON k.project=l.project
+ WHERE k.key_id=NEW.key_id AND l.cap < NEW.cost +
+ (SELECT COALESCE(sum(spent),0) FROM org_costs WHERE project=k.project AND period=NEW.period) +
+ (SELECT COALESCE(sum(h.cost),0) FROM api_holds h JOIN org_keys t ON h.key_id=t.key_id
+  WHERE t.project=k.project AND h.period=NEW.period)
+) BEGIN SELECT RAISE(ABORT,'PROJECT_LIMIT'); END;
 CREATE VIEW IF NOT EXISTS org_key_context AS SELECT k.key_id,k.member,p.org,p.id AS project FROM org_keys k JOIN org_projects p ON p.id=k.project;
 CREATE TRIGGER IF NOT EXISTS org_hold_limit BEFORE INSERT ON api_holds
 WHEN EXISTS(SELECT 1 FROM org_keys WHERE key_id=NEW.key_id) BEGIN

@@ -3,7 +3,9 @@
 // Loads the owning user, enforces the monthly quota for their plan, meters usage,
 // and sets req.user + quota headers. Used instead of JWT for the developer API.
 
-const { dbGet } = require('../database')
+const db = require('../database')
+const { dbGet } = db
+const tools = require('../api/developerTools')
 const { getEffectivePlan } = require('./authMiddleware')
 const { trackRequest } = require('../api/requestAnalytics')
 const { quotaForPlan, currentPeriod, findKeyRecord, touchKey } = require('../api/apiKeys')
@@ -49,7 +51,7 @@ async function authenticate(req, res, next, readJob) {
     }
 
     const record = playground
-      ? await dbGet('SELECT id,user_id,quota_override,blocked FROM api_keys WHERE id=? AND user_id=? AND revoked=0',
+      ? await dbGet('SELECT id,user_id,quota_override,blocked,key_prefix FROM api_keys WHERE id=? AND user_id=? AND revoked=0',
         [playground.keyId, playground.userId])
       : await findKeyRecord(rawKey)
     if (!record) {
@@ -69,6 +71,11 @@ async function authenticate(req, res, next, readJob) {
     if (!user) return res.status(401).json({ error: 'Account not found.', code: 'NO_USER' })
     if (user.is_banned) return res.status(403).json({ error: 'Account suspended.', code: 'BANNED' })
 
+    if (tools.isSandbox(record)) {
+      req.user = { id: user.id, plan: 'free' }
+      req.apiKeyId = record.id
+      return await tools.sandboxAuth(db, req, res, () => { touchKey(record.id); next() })
+    }
     if (readJob) {
       req.user = { id: user.id }
       req.apiKeyId = record.id

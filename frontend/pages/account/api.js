@@ -3,12 +3,14 @@ import { useEffect, useState, useCallback } from "react"
 import Head from "next/head"
 import Link from "next/link"
 import {
-  KeyRound, Plus, Trash2, Copy, Check, Loader2, AlertCircle, Code2, Zap,
+  KeyRound, Plus, Trash2, Copy, Check, Loader2, AlertCircle, Activity, Zap, LayoutDashboard, Terminal, Layers, CreditCard, Users, BookOpen, Wallet,
 } from "lucide-react"
-import Layout from "../../components/Layout"
+import DeveloperShell from "../../components/DeveloperShell"
+import ApiRequestLogs from "../../components/ApiRequestLogs"
 import ApiAnalytics from "../../components/ApiAnalytics"
 import ApiPlayground from "../../components/ApiPlayground"
 import ApiBilling from "../../components/ApiBilling"
+import ApiWorkflow from "../../components/ApiWorkflow"
 import ApiJobs from "../../components/ApiJobs"
 import { useAuth } from "../../context/AuthContext"
 import { useRouter } from "next/router"
@@ -18,6 +20,37 @@ import { getPageMessages } from "../../lib/i18nLoader"
 function fmtDate(d) {
   if (!d) return "-"
   return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+}
+
+const sections = [
+  ['overview', 'Overview', LayoutDashboard], ['analytics', 'Analytics', Activity],
+  ['keys', 'API keys', KeyRound], ['playground', 'Playground', Terminal],
+  ['workflows', 'Workflows', Layers], ['jobs', 'Jobs & webhooks', Layers], ['logs', 'Request logs', BookOpen], ['billing', 'Credits & billing', Wallet],
+  ['subscriptions', 'Subscriptions', CreditCard],
+]
+
+function ConsoleNavigation() {
+  const [current, setCurrent] = useState('overview')
+  useEffect(() => {
+    const update = () => {
+      let section = 'overview'
+      for (const [id] of sections) {
+        if (document.getElementById(id)?.getBoundingClientRect().top <= 155) section = id
+      }
+      setCurrent(section)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  return <nav aria-label="Console" className="sticky top-16 z-20 flex gap-1 overflow-x-auto border-b bg-white py-2 text-sm font-medium text-slate-600 lg:top-24 lg:block lg:space-y-1 lg:border-0 lg:bg-transparent">
+    {sections.map(([id, label, Icon]) => <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined}
+      className={'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 ' + (current === id ? 'bg-emerald-100 text-emerald-900' : 'hover:bg-slate-100')}>
+      <Icon size={17}/>{label}
+    </a>)}
+    <Link className="flex shrink-0 items-center gap-3 px-3 py-2.5 hover:text-emerald-700" href="/account/teams"><Users size={17}/>Teams &amp; projects</Link>
+    <Link className="flex shrink-0 items-center gap-3 px-3 py-2.5 hover:text-emerald-700" href="/developers#quickstart"><BookOpen size={17}/>Documentation ↗</Link>
+  </nav>
 }
 
 export default function ApiDashboard() {
@@ -36,9 +69,26 @@ export default function ApiDashboard() {
   const [copied, setCopied] = useState(false)
   const [busyId, setBusyId] = useState(null)
 
+  const [sandbox, setSandbox] = useState(false)
+  const [naming, setNaming] = useState(false)
+
   useEffect(() => {
-    if (typeof window !== "undefined" && !authLoading && !user) router.push({ pathname: "/auth/login", query: { redirect: router.query.demo === "100kb" ? "/account/api?demo=100kb#playground" : "/account/api" } })
+    if (!router.isReady || authLoading || user) return
+    const hash = window.location.hash
+    const redirect = router.query.demo === '100kb' ? '/account/api?demo=100kb#playground'
+      : '/account/api' + (sections.some(([id]) => '#' + id === hash) ? hash : '')
+    router.replace({ pathname: '/auth/login', query: { redirect } })
   }, [user, authLoading, router])
+
+  // The console mounts after authentication. Restore deep links once the relevant data has loaded.
+  const [linked, setLinked] = useState(false)
+  useEffect(() => {
+    if (!user || loading || linked) return
+    const id = window.location.hash.slice(1)
+    if (id === 'subscriptions' && !billing) return
+    document.getElementById(id || 'overview')?.scrollIntoView()
+    setLinked(true)
+  }, [user, loading, linked, billing])
 
   const load = useCallback(async () => {
     try {
@@ -53,18 +103,19 @@ export default function ApiDashboard() {
 
   useEffect(() => { if (user) load() }, [user, load])
 
-  const createKey = async () => {
-    const name = prompt("Name this key (e.g. 'Production', 'My script'):", "Default")
-    if (name === null) return
+  const createKey = async event => {
+    event.preventDefault()
+    const name = event.currentTarget.elements.keyName.value.trim()
+    if (!name || creating) return
     try {
       setCreating(true); setError("")
       const r = await authFetch(`${getApiUrl()}/api/keys`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(sandbox ? { name, environment: "sandbox" } : { name }),
       })
       const d = await r.json()
-      if (d.success) { setNewKey(d.key); setDemoKey(d.id); setRetry(null); load() }
+      if (d.success) { setNaming(false); setCopied(false); setNewKey(d.key); setDemoKey(d.id); setRetry(null); load() }
       else setError(d.error || "Could not create key")
     } catch { setError("Could not create key") }
     finally { setCreating(false) }
@@ -83,8 +134,9 @@ export default function ApiDashboard() {
     finally { setBusyId(null) }
   }
 
-  const copyKey = () => {
-    navigator.clipboard?.writeText(newKey)
+  const copyKey = async () => {
+    try { await navigator.clipboard.writeText(newKey) }
+    catch { setError("Select your new key and copy it manually."); return }
     setCopied(true); setTimeout(() => setCopied(false), 2000)
   }
 
@@ -94,29 +146,34 @@ export default function ApiDashboard() {
   const pct = usage ? Math.min(100, Math.round((usage.used / usage.quota) * 100)) : 0
 
   return (
-    <Layout title="Developer Dashboard">
+    <DeveloperShell dashboard>
       <Head><title>Developer Dashboard | SmallPDF.us</title></Head>
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-6">
+      <div className="bg-slate-50">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:py-8">
+        <ConsoleNavigation />
+        <div className="min-w-0 py-6 lg:py-0 [&_section]:scroll-mt-36 lg:[&_section]:scroll-mt-24 [&_#subscriptions]:scroll-mt-36 lg:[&_#subscriptions]:scroll-mt-24">
+        <div id="overview" className="mb-6 flex scroll-mt-36 flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
-              Developer dashboard
-            </h1>
-            <div className="flex flex-wrap gap-4 mt-1 text-emerald-700 text-sm font-medium">
-              <a href="#billing">Credits &amp; billing ↓</a>
-              <a href="#subscriptions">Subscriptions ↓</a>
-              <Link href="/account/teams">Teams &amp; projects →</Link>
-              <a href="#playground">Open playground ↓</a>
-              <a href="#jobs">Jobs &amp; webhooks ↓</a>
-              <Link href="/status">API status ↗</Link>
-              <a href="#keys">Manage API keys ↓</a>
-            </div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-700">Developer console</p>
+            <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
           </div>
-          <Link href="/developers" className="text-sm text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1">
-            <Code2 className="w-4 h-4" /> Docs
-          </Link>
+          <a href="#keys" className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">
+            <KeyRound size={16}/>{usable.length ? 'Manage keys' : 'Get your API key'}
+          </a>
         </div>
-
+        {!loading && !error && !usable.length && <div className="mb-5 rounded-xl bg-slate-900 p-6 text-white">
+          <h2 className="text-xl font-bold">Make your first API call</h2>
+          <p className="my-3 text-sm text-slate-300">Create a sandbox key, save it once and try the 100 KB sample without spending live calls or credits.</p>
+          <a href="#keys" className="text-sm font-semibold text-emerald-300">Start with a new key →</a>
+        </div>}
+        <div className="grid gap-4 sm:grid-cols-2 mb-4">
+          {[[KeyRound, 'Usable API keys', loading ? '…' : usable.length, '#keys'],
+            [Wallet, 'Available credits', billing?.available?.toLocaleString() ?? '—', '#billing']].map(([Icon,label,value,href]) =>
+            <a key={href} href={href} className="flex items-center gap-4 rounded-xl border bg-white p-4 hover:border-emerald-600">
+              <Icon size={40} className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700"/>
+              <div><div className="text-sm text-slate-600">{label}</div><strong className="text-2xl">{value}</strong></div>
+            </a>)}
+        </div>
         {/* Usage */}
         {usage && (
           <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6">
@@ -140,19 +197,17 @@ export default function ApiDashboard() {
           </div>
         )}
 
-        <ApiBilling key={'billing-' + user.id} keys={usable} revision={revision} data={billing} onData={setBilling} />
-        <ApiPlayground billing={billing} key={['play', user.id, retry?.batch_id, demoKey, router.query.demo].join('-')} demo={!retry && (!!demoKey || router.query.demo === '100kb')} initialKey={demoKey} retry={retry} clearRetry={() => setRetry(null)}
-          keys={usable} onComplete={() => setRevision(r => r + 1)} />
-        <ApiJobs key={'jobs-' + user.id} revision={revision} onRetry={batch => {
-          setRetry(batch)
-          requestAnimationFrame(() => document.getElementById('playground')?.scrollIntoView())
-        }} />
+        <section id="analytics" className="mb-6 rounded-xl border bg-white p-4 sm:p-6">
+        <p className="mb-2 text-xs text-slate-500">Live traffic only · <a href="#logs" className="underline">View sandbox and live logs</a></p>
         <ApiAnalytics key={user.id} keys={keys} onUsage={setUsage} revision={revision} />
-        <h2 id="keys" className="font-bold text-lg text-gray-900 scroll-mt-24">API keys</h2>
+        </section>
+        <section id="keys" className="mb-6 rounded-xl border bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-bold">API keys</h2>
+          <p className="mt-1 text-sm text-slate-600">Live keys start with monthly calls. Sandbox keys use a separate daily allowance. To spend wallet credits, choose “Use credits” in <a className="underline" href="#billing">billing</a>.</p>
         {/* New key reveal */}
         {newKey && (
           <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 mb-6">
-            <p className="text-sm font-semibold text-emerald-900 mb-1">Your new API key</p>
+            <p className="text-sm font-semibold text-emerald-900 mb-1">Your new {sandbox ? 'sandbox' : 'live'} API key</p>
             <p className="text-xs text-emerald-700 mb-3">Copy this key now. It will only appear once.</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 bg-white border border-emerald-200 rounded-lg px-3 py-2 text-xs font-mono text-gray-800 break-all">{newKey}</code>
@@ -167,11 +222,21 @@ export default function ApiDashboard() {
 
         {error && <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 text-sm text-red-700 flex items-center gap-2"><AlertCircle className="w-4 h-4" />{error}</div>}
 
-        <div className="flex justify-end mb-3">
-          <button onClick={createKey} disabled={creating} className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm hover:bg-emerald-700 disabled:opacity-60">
-            {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create new key
-          </button>
-        </div>
+        {naming ? <form onSubmit={createKey} className="my-4 flex flex-wrap items-end gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+          <label className="font-medium">Environment
+            <select value={sandbox ? 'sandbox' : 'live'} onChange={e => setSandbox(e.target.value === 'sandbox')} className="mt-1 block rounded-lg border bg-white px-3 py-2">
+              <option value="live">Live</option><option value="sandbox">Sandbox</option>
+            </select>
+          </label>
+          <label className="min-w-[140px] flex-1 font-medium">Key name
+            <input autoFocus required pattern=".*\S.*" maxLength={60} name="keyName" placeholder="Production website" className="mt-1 block w-full rounded-lg border px-3 py-2"/>
+          </label>
+          <button disabled={creating} className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white">{creating ? 'Creating…' : 'Create key'}</button>
+          <button type="button" disabled={creating} className="p-2" onClick={() => setNaming(false)}>Cancel</button>
+          <p className="w-full text-xs text-slate-600">{sandbox ? 'Up to 3 sandbox keys share 10 attempts per UTC day. Synchronous only, up to 3 files of 2 MiB each.' : 'Successful calls count toward your monthly plan unless you enable credits.'}</p>
+        </form> : <button onClick={() => { setSandbox(false); setNaming(true) }} disabled={loading || !!newKey} className="my-4 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+          <Plus size={16}/> Create new key
+        </button>}
 
         {loading ? (
           <div className="text-center py-12"><Loader2 className="w-7 h-7 text-emerald-600 animate-spin mx-auto" /></div>
@@ -191,6 +256,7 @@ export default function ApiDashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 truncate">{k.name || "Unnamed"}</p>
                   <p className="text-xs text-gray-500 font-mono">{k.key_prefix}</p>
+                  {k.environment === 'sandbox' ? <span className="text-xs font-semibold text-indigo-700">Sandbox · No charges</span> : billing && !k.blocked && <a href="#billing" className="text-xs font-medium text-emerald-700 underline">{billing.prepaid.includes(k.id) ? 'Prepaid credits' : 'Monthly calls'}</a>}
                   {!!k.blocked && <p className="text-xs font-semibold text-red-700">Blocked by administrator</p>}
                   {k.quota_override > 0 && <p className="text-xs text-gray-600">Custom monthly plan limit · {k.quota_override.toLocaleString()} shared calls</p>}
                   <p className="text-xs text-gray-400 mt-0.5">Created {fmtDate(k.created_at)} · Last used {fmtDate(k.last_used_at)}</p>
@@ -203,18 +269,23 @@ export default function ApiDashboard() {
           </div>
         )}
 
-        <div className="mt-6 text-center">
-          <Link href="/developers" className="text-sm text-gray-500 hover:text-gray-700">Read the API documentation →</Link>
+        </section>
+        <ApiPlayground billing={billing} key={['play', user.id, retry?.batch_id, demoKey, router.query.demo].join('-')} demo={!retry && (!!demoKey || router.query.demo === '100kb')} initialKey={demoKey} retry={retry} clearRetry={() => setRetry(null)}
+          keys={usable} onComplete={() => setRevision(r => r + 1)} />
+        <ApiWorkflow key={'workflow-'+user.id} keys={usable} billing={billing} onComplete={()=>setRevision(r=>r+1)}/>
+        <ApiJobs key={'jobs-' + user.id} revision={revision} onRetry={batch => {
+          setRetry(batch)
+          requestAnimationFrame(() => document.getElementById('playground')?.scrollIntoView())
+        }} />
+        <ApiRequestLogs key={'logs-' + user.id} keys={keys} revision={revision} />
+        <ApiBilling key={'billing-' + user.id} keys={usable.filter(k => k.environment !== 'sandbox')} revision={revision} data={billing} onData={setBilling} />
         </div>
       </div>
-    </Layout>
+      </div>
+    </DeveloperShell>
   )
 }
 
-// Layout renders nav/login/etc via t('nav.*') / t('layout.*') — those live in
-// common.json, which getPageMessages always loads regardless of the namespace
-// list. Without this, TranslationsProvider gets messages=undefined and every
-// t() call on this page falls back to printing the raw key (e.g. "nav.pricing").
 export async function getStaticProps({ locale }) {
   return {
     props: { messages: getPageMessages(locale, []) },

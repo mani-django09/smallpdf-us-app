@@ -115,7 +115,7 @@ async function authorize(req, res, quota, period) {
   const batch = req.route.path.startsWith('/batches/')
   const endpoint = batch ? '/' + req.params.operation : req.route.path
   const paid = !!await dbGet('SELECT 1 FROM api_credit_keys WHERE key_id=?', [key])
-  const cost = paid ? rates[endpoint] : 0
+  const cost = paid ? (req.workflow?.cost ?? rates[endpoint]) : 0
   if (res.locals.playground && req.query.expected_cost !== undefined && req.query.expected_cost !== String(cost)) {
     res.status(409).json({ error: 'Billing changed. Refresh the balance and check the rate.', code: 'BILLING_CHANGED' })
     return false
@@ -179,9 +179,14 @@ async function reserve(req, res, ids) {
     AND NOT EXISTS(SELECT 1 FROM api_holds WHERE key_id=? AND tag=?)
     AND NOT EXISTS(SELECT 1 FROM api_credit_ledger WHERE key_id=? AND tag=?)`,
   [user, key, endpoint, period, cost, Date.now(), tag, JSON.stringify(ids), ...funds, key, user, key, tag, key, tag]).catch(err => {
+    if (err.message.includes('PROJECT_LIMIT')) return 'project'
     if (err.message.includes('ORG_LIMIT')) return null
     throw err
   })
+  if (result === 'project') {
+    res.status(429).json({ code: 'PROJECT_LIMIT', error: 'Project monthly credit budget exhausted' })
+    return false
+  }
   if (!result) {
     res.status(429).json({ code: 'TEAM_LIMIT', error: 'Member budget exhausted or team access changed' })
     return false

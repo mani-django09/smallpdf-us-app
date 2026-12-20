@@ -14,6 +14,12 @@ from real_files import Conversions, ROOT
 
 archives = ROOT.parent / 'frontend/public/sdks'
 cases = [
+    ('html_to_pdf', 'invoice.html', {'page_size': 'letter'}, 'pdf'),
+    ('pdf_to_excel', 'table.pdf', {}, 'xlsx'),
+    ('ocr_pdf', 'scan.pdf', {'language': 'eng'}, 'pdf'),
+    ('pdf_to_text', 'one.pdf', {}, 'txt'),
+    ('resize_image', 'photo.png', {'width': 120}, 'png'),
+    ('watermark_pdf', 'one.pdf', {'text': 'DRAFT', 'opacity': 30}, 'pdf'),
     ('merge', ['one.pdf', 'two.pdf'], {}, 'pdf'),
     ('rotate', 'one.pdf', {'angle': 180}, 'pdf'),
     ('compress', 'one.pdf', {}, 'pdf'),
@@ -33,18 +39,21 @@ cases = [
 def check():
     Conversions.setUpClass()
     d, base, http = Conversions.d, Conversions.base, Conversions.http
+    (d / 'invoice.html').write_text('<h1>Invoice 123</h1><p>Customer</p><script>ignored()</script>')
     auth = http.post(base + '/api/auth/login', json={'email': 'batch@example.invalid', 'password': 'Fixture-927'}, timeout=20)
     headers = {'Authorization': 'Bearer ' + auth.json()['token']}
     key = http.post(base + '/api/keys', headers=headers, json={'name': 'SDK tests'}, timeout=10).json()['key']
     url = base + '/api/v1'
     subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--target', str(d / 'lib'),
-                    str(archives / 'smallpdf_us-0.3.0-py3-none-any.whl')], check=True, cwd=d)
+                    str(archives / 'smallpdf_us-0.5.0-py3-none-any.whl')], check=True, cwd=d)
     npm = shutil.which('npm.cmd' if sys.platform == 'win32' else 'npm')
     subprocess.run([npm, 'install', '--prefix', str(d), '--offline', '--ignore-scripts', '--no-fund', '--no-audit',
-                    str(archives / 'smallpdf-us-sdk-0.3.0.tgz')], check=True, cwd=d)
+                    str(archives / 'smallpdf-us-sdk-0.5.0.tgz')], check=True, cwd=d)
     sys.path.insert(0, str(d / 'lib'))
     from smallpdf_us import SmallPDF, SmallPDFError
     client = SmallPDF(key, base_url=url)
+    text = client.workflow(d / 'one.pdf', ['rotate', 'pdf-to-text'])
+    assert b'ALPHA' in text.data
     assert client.rotate(d / 'one.pdf').data.startswith(b'%PDF')
     for i, (name, files, params, ext) in enumerate(cases):
         print('Python', name, flush=True)
@@ -100,8 +109,23 @@ def check():
                     if name == 'protect':
                         assert doc.needs_pass and doc.authenticate('sample-test')
                     assert len(doc) == (2 if name == 'merge' else 1)
+                    if name == 'html_to_pdf':
+                        assert doc[0].rect.width == 612 and 'Invoice 123' in doc[0].get_text()
+                        assert 'ignored' not in doc[0].get_text()
+                    if name == 'watermark_pdf':
+                        assert 'DRAFT' in doc[0].get_text()
+                    if name == 'ocr_pdf':
+                        assert 'ALPHA' in doc[0].get_text().upper()
                     if name == 'rotate':
                         assert doc[0].rotation == 180
+            elif ext == 'txt':
+                assert 'ALPHA' in path.read_text(encoding='utf8')
+            elif ext == 'xlsx':
+                import io
+                import openpyxl
+                book = openpyxl.load_workbook(io.BytesIO(path.read_bytes()))
+                assert list(book.active.values) == [('Item', 'Qty'), ('Books', 7), ('Pens', 3)]
+                book.close()
             elif ext in ('zip', 'docx'):
                 with ZipFile(path) as archive:
                     assert archive.namelist() and archive.testzip() is None
@@ -109,11 +133,13 @@ def check():
                         assert 'word/document.xml' in archive.namelist()
             else:
                 with Image.open(path) as image:
+                    if name == 'resize_image':
+                        assert image.width == 120
                     image.verify()
     usage = http.get(base + '/api/keys/analytics', headers=headers, timeout=10).json()
-    assert usage['usage']['used'] == usage['ok'] == 2 * (3 * len(cases) + 1)
-    assert len(usage['endpoints']) == 12
-    print('Installed SDK checks passed for all 12 endpoints')
+    assert usage['usage']['used'] == usage['ok'] == 2 * (3 * len(cases) + 2)
+    assert len(usage['endpoints']) == 19
+    print('Installed SDK checks passed for all 18 endpoints')
 
 
 if __name__ == '__main__':

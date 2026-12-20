@@ -1,0 +1,3 @@
+# Preserve the exact source bytes included in the published WordPress ZIP.
+smallpdf-us/smallpdf-us.php -text diff
+smallpdf-us/readme.txt -text diff

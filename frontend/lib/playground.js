@@ -1,6 +1,6 @@
 export const sdkDownloads = {
-  'Python SDK': { file: 'smallpdf_us-0.3.0-py3-none-any.whl', command: 'python -m pip install', runtime: 'Python 3.10+' },
-  'Node SDK': { file: 'smallpdf-us-sdk-0.3.0.tgz', command: 'npm install', runtime: 'Node.js 20+' },
+  'Python SDK': { file: 'smallpdf_us-0.5.0-py3-none-any.whl', command: 'python -m pip install', runtime: 'Python 3.10+' },
+  'Node SDK': { file: 'smallpdf-us-sdk-0.5.0.tgz', command: 'npm install', runtime: 'Node.js 20+' },
 }
 export const languages = ['cURL', 'Node.js', 'Python', 'PHP', 'Laravel', ...Object.keys(sdkDownloads)]
 export const apiBase = 'https://smallpdf.us/api/v1'
@@ -22,6 +22,12 @@ export const laravelConfig = [
 
 export const operations = [
   ['compress', 'Compress PDF'],
+  ['html-to-pdf', 'HTML to PDF', '.html,.htm'],
+  ['pdf-to-excel', 'PDF to Excel'],
+  ['ocr-pdf', 'OCR PDF'],
+  ['pdf-to-text', 'PDF to text'],
+  ['resize-image', 'Resize image', '.jpg,.jpeg,.png,.webp'],
+  ['watermark-pdf', 'Watermark PDF'],
   ['compress-image', 'Compress image', '.jpg,.jpeg,.png,.webp'],
   ['merge', 'Merge PDFs', '.pdf', true],
   ['split', 'Split PDF'],
@@ -36,6 +42,13 @@ export const operations = [
 ].map(([id, title, accept = '.pdf', multi = false]) => ({ id, title, accept, multi }))
 
 export function optionsFor(id, values) {
+  if (id === 'html-to-pdf') return { page_size: values.page_size || 'a4' }
+  if (id === 'ocr-pdf') return { language: values.language || 'eng' }
+  if (id === 'resize-image') return {
+    ...(values.width || !values.height ? { width: values.width || '800' } : {}),
+    ...(values.height ? { height: values.height } : {}),
+  }
+  if (id === 'watermark-pdf') return { text: values.text || 'CONFIDENTIAL', opacity: values.opacity || '25' }
   if (id === 'rotate') return { angle: values.angle || '90' }
   if (id === 'protect') return { password: values.password || '' }
   if (id === 'split' && values.pages?.trim()) return { pages: values.pages.replace(/\s/g, '') }
@@ -52,7 +65,9 @@ export function fileExtension(op, file) {
 }
 
 export function outputName(id, options, type) {
-  if (id === 'compress-image') return 'result.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[type] || 'jpg')
+  if (id === 'pdf-to-text') return 'result.txt'
+  if (id === 'pdf-to-excel') return 'result.xlsx'
+  if (id === 'resize-image' || id === 'compress-image') return 'result.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[type] || 'jpg')
   if (id === 'pdf-to-word') return 'result.docx'
   if (id === 'pdf-to-jpg' || id === 'pdf-to-png' || (id === 'split' && !options.pages)) return 'result.zip'
   return 'result.pdf'
@@ -66,8 +81,9 @@ export function example(op, options, files, language, suffix = '') {
     Array(op.multi ? 2 : 1).fill(op.accept.split(',')[0])
   const names = extensions.map((ext, i) => 'input' + (op.multi ? i + 1 : '') + ext)
   const output = outputName(op.id, options, 'image/' + extensions[0].slice(1))
-  const params = Object.entries(options)
-  if (params.some(([k, v]) => k !== 'password' && !/^[a-z0-9,-]+$/.test(v))) return 'Check your parameters.'
+  // Use a harmless example in executable snippets, never interpolate custom watermark text.
+  const params = Object.entries(options).map(([k,v]) => [k, k === 'text' ? 'CONFIDENTIAL' : v])
+  if (params.some(([k, v]) => k !== 'password' && !/^[a-zA-Z0-9,+-]+$/.test(v))) return 'Check your parameters.'
   if (language === 'Python SDK') {
     const method = op.id.replaceAll('-', '_')
     return [
@@ -92,7 +108,7 @@ export function example(op, options, files, language, suffix = '') {
       'const client = new SmallPDF()',
       'const result = await client.' + method + '({',
       '  ' + field + ': ' + JSON.stringify(op.multi ? names : names[0]) + ',',
-      ...params.map(([k,v]) => '  ' + (k === 'target_kb' ? 'targetKb' : k) + ': ' +
+      ...params.map(([k,v]) => '  ' + (k === 'target_kb' ? 'targetKb' : k === 'page_size' ? 'pageSize' : k) + ': ' +
         (k === 'password' ? 'process.env.PDF_PASSWORD' : /^\d+$/.test(v) && k !== 'pages' ? String(Number(v)) : JSON.stringify(v)) + ','),
       '  output: "' + output + '",',
       '})',

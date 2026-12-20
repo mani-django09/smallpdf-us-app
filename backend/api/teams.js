@@ -31,7 +31,12 @@ router.get('/:id',wrap(async req => {
   return { team, period, available: (await wallet(team.owner)).available,
     members: await dbAll(`SELECT u.id,u.name,m.role,m.cap,(SELECT COALESCE(sum(c.spent),0) FROM org_costs c JOIN org_projects p ON p.id=c.project WHERE p.org=m.org AND c.member=u.id AND period=?) AS spent
       FROM org_members m JOIN users u ON u.id=m.user WHERE org=?`,[period,org]),
-    projects: await dbAll(`SELECT p.id,p.name,COALESCE(sum(c.spent),0) AS spent FROM org_projects p LEFT JOIN org_costs c ON c.project=p.id AND c.period=? WHERE p.org=? GROUP BY p.id`,[period,org]),
+    projects: await dbAll(`SELECT p.id,p.name,COALESCE(sum(c.spent),0) AS spent,
+      (SELECT cap FROM org_project_limits WHERE project=p.id) AS cap,
+      (SELECT COALESCE(sum(h.cost),0) FROM api_holds h JOIN org_keys k ON k.key_id=h.key_id WHERE k.project=p.id AND h.period=?) AS held
+      FROM org_projects p LEFT JOIN org_costs c ON c.project=p.id AND c.period=? WHERE p.org=? GROUP BY p.id`,[period,period,org]),
+    statement: await dbAll(`SELECT c.period,c.project,c.member,c.spent FROM org_costs c JOIN org_projects p ON c.project=p.id
+      WHERE p.org=? AND c.period>=strftime('%Y-%m','now','start of month','-11 months') ORDER BY c.period DESC,c.project,c.member`,[org]),
     keys: await dbAll('SELECT k.id,k.key_prefix,k.name,k.revoked,k.blocked,t.member,t.project FROM api_keys k JOIN org_key_context t ON t.key_id=k.id WHERE t.org=? ORDER BY k.revoked,k.id DESC LIMIT 100',[org]),
     invitations: managers.includes(team.role) ? await dbAll('SELECT id,email,role FROM org_invites WHERE org=? AND expires>?',[org,Date.now()]) : [],
     events: await dbAll('SELECT actor,action,detail,at FROM org_events WHERE org=? ORDER BY id DESC LIMIT 50',[org]) }
@@ -71,6 +76,14 @@ router.post('/',wrap(async req => {
         if (!name) fail(400,'Enter a project name')
         await run('INSERT INTO org_projects(org,name) VALUES(?,?)',[org,name])
         detail = name
+      } else if (action === 'projectBudget') {
+        if (!await get('SELECT id FROM org_projects WHERE org=? AND id=?',[org,target])) fail(404,'Project unavailable')
+        if (cap === null) await run('DELETE FROM org_project_limits WHERE project=?',[target])
+        else {
+          if (!Number.isSafeInteger(cap) || cap < 0 || cap > 10000000) fail(400,'Invalid project budget')
+          await run('INSERT INTO org_project_limits VALUES(?,?) ON CONFLICT(project) DO UPDATE SET cap=excluded.cap',[target,cap])
+        }
+        detail = 'Project #'+target+' · budget '+(cap ?? 'unlimited')
       } else if (action === 'invite') {
         const email = String(req.body.email || '').trim().toLowerCase()
         if (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !roles.includes(role) || (role==='admin' && member.role!=='owner')) fail(400,'Invalid invite role or email')

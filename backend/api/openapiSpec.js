@@ -6,7 +6,22 @@
 const SERVER_URL = process.env.PUBLIC_API_URL || 'https://smallpdf.us/api/v1'
 
 // Compact endpoint catalogue. file/files → binary multipart fields.
+const extraFields = {
+  page_size: { type: 'string', enum: ['a4', 'letter'], default: 'a4' },
+  language: { type: 'string', enum: ['eng', 'eng+hin'], default: 'eng' },
+  width: { type: 'integer', minimum: 1, maximum: 8192 },
+  height: { type: 'integer', minimum: 1, maximum: 8192 },
+  text: { type: 'string', minLength: 1, maxLength: 100, pattern: '^[ -~]+$', default: 'CONFIDENTIAL' },
+  opacity: { type: 'integer', minimum: 1, maximum: 100, default: 25 },
+}
+
 const EPS = [
+  { id: 'html-to-pdf', tag: 'Convert', summary: 'HTML to PDF', desc: 'Static UTF-8 .html or .htm file up to 2 MiB. Basic inline CSS and tables, no scripts, images or external resources. Up to 100 pages.', file: true, fields: { page_size: extraFields.page_size }, returns: 'application/pdf' },
+  { id: 'pdf-to-excel', tag: 'Convert', summary: 'PDF to Excel', desc: 'Extract PDF tables to XLSX. Up to 100 pages. Run OCR on scans first.', file: true, returns: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  { id: 'ocr-pdf', tag: 'Convert', summary: 'OCR PDF', desc: 'Make scanned pages searchable. Up to 20 pages. Pages with existing text are preserved.', file: true, fields: { language: extraFields.language }, returns: 'application/pdf' },
+  { id: 'pdf-to-text', tag: 'Convert', summary: 'PDF to text', desc: 'Extract embedded text as UTF-8 from up to 500 pages.', file: true, returns: 'text/plain' },
+  { id: 'resize-image', tag: 'Optimize', summary: 'Resize image', desc: 'Fit inside width and/or height, preserving aspect ratio and JPEG, PNG or WebP format. Set at least one dimension. Maximum 8192 px on each side.', file: true, fields: { width: extraFields.width, height: extraFields.height }, returns: 'image/jpeg' },
+  { id: 'watermark-pdf', tag: 'Organize', summary: 'Watermark PDF', desc: 'Add diagonal ASCII text to all pages. Up to 500 pages. Opacity in percent.', file: true, fields: { text: extraFields.text, opacity: extraFields.opacity }, returns: 'application/pdf' },
   { id: 'merge', tag: 'Organize', summary: 'Merge PDFs', desc: 'Combine two or more PDFs into one document.', multi: 'files', returns: 'application/pdf' },
   { id: 'split', tag: 'Organize', summary: 'Split PDF', desc: 'Split a PDF into pages (ZIP) or extract a page range (PDF).', file: true, fields: { pages: { type: 'string', desc: 'Optional range e.g. "1,3,5-7". Omit to split every page.' } }, returns: 'application/zip' },
   { id: 'rotate', tag: 'Organize', summary: 'Rotate PDF', desc: 'Rotate every page by 90, 180 or 270 degrees.', file: true, fields: { angle: { type: 'string', desc: '90, 180 or 270. Default 90.' } }, returns: 'application/pdf' },
@@ -33,7 +48,7 @@ function errorResponse(desc) {
 
 const billingHeaders = {
   "X-Request-Id": requestIdHeader,
-  'X-API-Billing': { schema: { type: 'string', enum: ['plan', 'credits'] } },
+  'X-API-Billing': { schema: { type: 'string', enum: ['plan', 'credits', 'sandbox'] } },
   'X-Credit-Cost': { description: 'Prepaid credits per successful item.', schema: { type: 'integer' } },
   'X-Credits-Available': { description: 'Available prepaid credits before reservation.', schema: { type: 'integer' } },
 }
@@ -42,7 +57,7 @@ function successResponse(e) {
   const binary = { schema: { type: 'string', format: 'binary' } }
   const content = { [e.returns]: binary }
   if (e.id === 'split') content['application/pdf'] = binary
-  if (e.id === 'compress-image') {
+  if (e.id === 'compress-image' || e.id === 'resize-image') {
     content['image/png'] = binary
     content['image/webp'] = binary
   }
@@ -95,7 +110,7 @@ function buildSpec() {
       required.push('file')
     }
     for (const [k, v] of Object.entries(e.fields || {})) {
-      props[k] = { type: v.type || 'string', description: v.desc || '' }
+      props[k] = extraFields[k] || { type: v.type || 'string', description: v.desc || '' }
       if (k === 'password') Object.assign(props[k], { format: 'password', writeOnly: true, minLength: 1 })
       if (k === 'target_kb') Object.assign(props[k], { minimum: 5, maximum: 500000 })
       if (k === 'angle') Object.assign(props[k], { enum: ['90', '180', '270'], default: '90' })
@@ -121,7 +136,9 @@ function buildSpec() {
         ],
         requestBody: {
           required: true,
-          content: { 'multipart/form-data': { schema: { type: 'object', properties: props, required } } },
+          content: { 'multipart/form-data': { schema: { type: 'object', properties: props, required,
+            ...(e.id === 'resize-image' ? { anyOf: [{ required: ['width'] }, { required: ['height'] }] } : {}),
+          } } },
         },
         responses: {
           200: successResponse(e),
@@ -132,13 +149,30 @@ function buildSpec() {
           401: errorResponse('Missing or invalid API key.'),
           403: errorResponse('Account suspended.'),
           422: errorResponse('Upload rejected by scanner.'),
-          429: errorResponse('Monthly quota exceeded.'),
+          429: errorResponse('Monthly quota or daily sandbox limit exceeded.'),
           500: errorResponse('Processing error.'),
           503: errorResponse('Conversion queue full or queue wait expired.'),
         },
       },
     }
   }
+
+  const base = paths['/rotate'].post
+  const outputs = Object.assign({}, ...Object.keys(require('./workflows').formats).map(op => paths['/' + op].post.responses[200].content))
+  const { 'x-credits-per-output': fixedCost, ...common } = base
+  paths['/workflows'] = { post: {
+    ...common, operationId: 'run_workflow', summary: 'Chain 2–5 compatible operations',
+    description: 'One file. Distinct steps in order. One monthly call or the sum of step credits on success. No batch mode.',
+    parameters: [...base.parameters, { name: 'steps', in: 'query', required: true, style: 'form', explode: false,
+      schema: { type: 'array', minItems: 2, maxItems: 5, uniqueItems: true, items: { type: 'string', enum: Object.keys(require('./workflows').formats) } },
+      example: ['rotate','watermark-pdf'] }],
+    requestBody: { required: true, content: { 'multipart/form-data': { schema: {
+      type: 'object', required: ['file'], properties: { ...extraFields, file: { type: 'string', format: 'binary' },
+        angle: { type: 'integer', enum: [90,180,270] }, quality: { type: 'integer', minimum: 10, maximum: 95 },
+        target_kb: { type: 'integer', minimum: 5, maximum: 500000 }, password: { type: 'string', format: 'password', writeOnly: true } },
+    } } } },
+    responses: { ...base.responses, 200: { ...base.responses[200], content: outputs }, 413: errorResponse('Intermediate too large') },
+  } }
 
   const parameters = [{ in: 'path', name: 'id', required: true, schema: { type: 'string', format: 'uuid' } }]
   const batchSchema = {
@@ -170,6 +204,7 @@ function buildSpec() {
         groups: { type: 'string', description: 'Comma-separated group sizes. Required for merge, optional for image to PDF.', example: '2,3' },
         target_kb: { type: 'integer', minimum: 5, maximum: 500000 },
         pages: { type: 'string' }, quality: { type: 'string' }, angle: { type: 'integer' },
+        ...extraFields,
         password: { type: 'string', format: 'password', writeOnly: true },
       },
     } } } },
@@ -196,7 +231,7 @@ function buildSpec() {
     openapi: '3.0.3',
     info: {
       title: 'SmallPDF.us PDF API',
-      version: '1.1.0',
+      version: '1.2.0',
       description: 'Merge, split, rotate, compress, password-protect and convert PDF, Word and image files via a simple REST API. Authenticate with the X-API-Key header.',
       contact: { name: 'SmallPDF.us', url: 'https://smallpdf.us/developers' },
     },

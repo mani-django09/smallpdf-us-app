@@ -12,7 +12,7 @@ test('playground covers the published endpoints and multipart fields', async () 
   const { operations, example, optionsFor, languages, laravelConfig } = await helpers
   assert.deepEqual(languages, ['cURL', 'Node.js', 'Python', 'PHP', 'Laravel', 'Python SDK', 'Node SDK'])
   const { paths } = buildSpec()
-  assert.deepEqual(operations.map(op => '/' + op.id).sort(), Object.keys(paths).filter(p => paths[p].post && !p.startsWith('/batches/')).sort())
+  assert.deepEqual(operations.map(op => '/' + op.id).sort(), Object.keys(paths).filter(p => paths[p].post && p !== '/workflows' && !p.startsWith('/batches/')).sort())
   assert.deepEqual(operations.map(op => op.id).sort(), paths['/batches/{operationOrId}'].post.parameters[0].schema.enum.sort())
   assert.ok(paths['/batches/{operationOrId}'].get.responses[200])
   for (const op of operations) {
@@ -52,7 +52,8 @@ test('OpenAPI documents alternate outputs, field limits and errors', () => {
   assert.ok(paths['/batches/{id}/result'].get.responses[200].content['application/zip'])
   for (const { post } of Object.values(paths).filter(p => p.post && p.post.operationId !== 'submit_batch')) {
     assert.ok(post.responses[202])
-    assert.ok(post['x-credits-per-output'] > 0)
+    if (post.operationId === 'run_workflow') assert.equal(post.parameters.find(p => p.name === 'steps').schema.maxItems, 5)
+    else assert.ok(post['x-credits-per-output'] > 0)
     assert.ok(post.responses[402] && post.responses[409])
     assert.ok(post.responses[202].headers['X-Credit-Cost'])
     assert.ok(post.parameters.some(p => p.name === 'Idempotency-Key'))
@@ -82,4 +83,23 @@ test('generated code uses safe paths, response formats and only applicable param
   assert.equal(outputName('split', { pages: '2' }), 'result.pdf')
   assert.equal(outputName('pdf-to-word', {}), 'result.docx')
   assert.equal(outputName('pdf-to-png', {}), 'result.zip')
+})
+
+test('document operations preserve output types, use valid samples and keep custom watermarks private', async () => {
+  const { example, operations, optionsFor, outputName, languages } = await helpers
+  const { paths } = buildSpec()
+  for (const [id, type] of [['resize-image','image/webp'],['pdf-to-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],['pdf-to-text','text/plain']]) {
+    assert.ok(paths['/' + id].post.responses[200].content[type])
+  }
+  assert.equal(outputName('pdf-to-text', {}), 'result.txt')
+  assert.equal(outputName('pdf-to-excel', {}), 'result.xlsx')
+  assert.deepEqual(optionsFor('resize-image', { height: '200' }), { height: '200' })
+  for (const op of operations.filter(op => ['watermark-pdf','ocr-pdf','html-to-pdf'].includes(op.id))) {
+    const opts = optionsFor(op.id, { text: 'Private draft', language: 'eng+hin', page_size: 'letter' })
+    for (const lang of languages) {
+      const code = example(op, opts, [], lang)
+      assert.doesNotMatch(code, /Private draft|Check your parameters/)
+      assert.ok(code.includes({ 'watermark-pdf': 'CONFIDENTIAL', 'ocr-pdf': 'eng+hin', 'html-to-pdf': 'letter' }[op.id]))
+    }
+  }
 })

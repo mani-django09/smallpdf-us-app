@@ -65,7 +65,15 @@ router.get('/payments', route(async (req, res, offset) => {
   const rows = await dbAll(`SELECT o.id,o.user_id,u.email,o.pack,o.credits,o.currency,o.amount,o.payment_id,o.paid_at,o.refunded,o.reversed,o.created_at
     FROM api_credit_orders o LEFT JOIN users u ON u.id=o.user_id
     WHERE ${where} ORDER BY COALESCE(o.paid_at,o.created_at) DESC,o.id DESC LIMIT ? OFFSET ?`, [since, size + 1, offset])
-  res.json({ ...results(rows), totals, currencies, environment: env?.mode || 'off' })
+  const trend = await dbAll(`SELECT currency,strftime('%Y-%m',paid_at/1000,'unixepoch') AS month,
+    COUNT(*) AS orders,COUNT(DISTINCT user_id) AS buyers,SUM(amount-refunded) AS net,
+    SUM(CASE WHEN pack LIKE '%-monthly' OR pack LIKE '%-yearly' THEN amount-refunded ELSE 0 END) AS recurring
+    FROM api_credit_orders WHERE paid_at>=? GROUP BY currency,month ORDER BY month DESC,currency`, [since])
+  const subscriptions = await dbAll(`SELECT o.currency,COUNT(*) AS active,SUM(s.ending) AS ending,
+    ROUND(SUM(CASE WHEN s.ending=1 THEN 0 WHEN o.period='yearly' THEN o.amount/12.0 ELSE o.amount END)) AS mrr
+    FROM api_subscriptions s JOIN api_offers o ON o.id=s.offer_id WHERE s.status='active'
+    AND (s.period_end IS NULL OR s.period_end>?) GROUP BY o.currency`, [Date.now()])
+  res.json({ ...results(rows), totals, currencies, trend, subscriptions, environment: env?.mode || 'off' })
 }))
 
 router.get('/review', route(async (req, res, offset) => {
