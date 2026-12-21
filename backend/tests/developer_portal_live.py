@@ -1,6 +1,6 @@
 """Public portal checks. All login submissions are intercepted in a fresh browser."""
 from playwright.sync_api import sync_playwright, expect
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, unquote
 from pathlib import Path
 import os
 
@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         if os.environ.get('PORTAL_EXPORT'):
             root = Path(os.environ['PORTAL_EXPORT']).resolve()
             def exported(route):
-                path = urlsplit(route.request.url).path
+                path = unquote(urlsplit(route.request.url).path)
                 if path == '/api/developer-plans':
                     return route.fulfill(json=dict(currency='USD',checkout='off',monthlyCalls=dict(free=50),
                         rates={'/compress':1},plans=[dict(id=1,period='monthly',tier='starter',amount=400,credits=2000,available=False)]))
