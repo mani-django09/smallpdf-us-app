@@ -140,7 +140,7 @@
       },
       {
         "q": "Có chính sách hoàn tiền không?",
-        "a": "Có - nếu bạn không hài lòng trong vòng 7 ngày kể từ lần thanh toán đầu tiên, hãy liên hệ chúng tôi để được hoàn tiền đầy đủ. Không hỏi lý do."
+        "a": "Có - nếu bạn không hài lòng trong vòng 5 ngày kể từ lần thanh toán đầu tiên, hãy liên hệ chúng tôi để được hoàn tiền đầy đủ. Không hỏi lý do."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Không cần thẻ tín dụng",
   "socialProof": {
-    "moneyBack": "Đảm bảo hoàn tiền trong 7 ngày",
+    "moneyBack": "Đảm bảo hoàn tiền trong 5 ngày",
     "cancelAnytime": "Hủy bất cứ lúc nào",
     "noHiddenFees": "Không phí ẩn"
   },
@@ -170,7 +170,7 @@
   },
   "whatYouGet": {
     "title": "Cùng những công cụ đó. Chỉ là không có giới hạn.",
-    "subtitle": "Gói miễn phí đã cho bạn truy cập tất cả 27 công cụ. Gói trả phí loại bỏ những vướng mắc - tệp lớn hơn, xử lý hàng loạt, không quảng cáo, xử lý ưu tiên.",
+    "subtitle": "Gói miễn phí đã cho bạn truy cập tất cả {count} công cụ. Gói trả phí loại bỏ những vướng mắc - tệp lớn hơn, xử lý hàng loạt, không quảng cáo, xử lý ưu tiên.",
     "items": {
       "bigger": {
         "title": "Tệp lớn hơn",

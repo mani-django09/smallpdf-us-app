@@ -11,6 +11,7 @@ import { bakeImageTransform, filterCssById, hasTransform } from "../../lib/image
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import useDailyLimit from '../../hooks/useDailyLimit'
+import { stashFiles } from '../../lib/fileStash'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
@@ -192,10 +193,13 @@ export default function PreviewCompressImage() {
 
       if (compressResponse.ok && result.success) {
         setProgress(100)
+        const previewKey = filesAttached === 1 && result.jobId ? 'compare:image:' + result.jobId : null
+        if (previewKey) await stashFiles(previewKey, [windowFiles.find(f => f.id === filesToCompress[0].id)?.file || formData.get('files')])
         sessionStorage.setItem(
           "compressResult",
           JSON.stringify({
             ...result,
+            previewKey,
             fileCount: filesToCompress.length,
             totalSize: filesToCompress.reduce((acc, f) => acc + f.size, 0),
             compressionLevel: sizeMode === "target" ? "target" : compressionLevel,

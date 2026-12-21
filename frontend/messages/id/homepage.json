@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Contoh",
+    "skipped": "File dengan jenis berbeda dilewati ({count}). Pilih secara terpisah:",
     "remove": "Hapus",
     "choose": "Pilih file",
     "drop": "Seret file di sini",

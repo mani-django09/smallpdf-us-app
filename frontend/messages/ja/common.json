@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "その他の無料ツール",
-    "description": "PDF・画像ツール27種。無料で始められます。",
+    "description": "PDF・画像ツール{count}種。無料で始められます。",
     "pdfTools": "PDFツール",
     "convert": "変換",
     "company": "会社情報",
@@ -373,6 +373,11 @@
     "policy": "プライバシーポリシー"
   },
   "resultTools": {
+    "before": "処理前",
+    "after": "処理後",
+    "chooseOriginal": "元のファイルを選択",
+    "next": "次のステップ",
+    "unavailable": "プレビューできません",
     "workflow": "おすすめの手順",
     "question": "この結果は役に立ちましたか？",
     "yes": "はい",

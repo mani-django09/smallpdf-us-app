@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "More Free Tools",
-    "description": "30 PDF and image tools. Free to start.",
+    "description": "{count} PDF and image tools. Free to start.",
     "pdfTools": "PDF Tools",
     "convert": "Convert",
     "company": "Company",
@@ -373,6 +373,11 @@
     "policy": "Privacy Policy"
   },
   "resultTools": {
+    "before": "Before",
+    "after": "After",
+    "chooseOriginal": "Choose original",
+    "next": "Next step",
+    "unavailable": "Preview unavailable",
     "workflow": "Suggested workflow",
     "question": "Was this result useful?",
     "yes": "Yes",

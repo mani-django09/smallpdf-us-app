@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Esempio",
+    "skipped": "File di altro tipo ignorati ({count}). Selezionali separatamente:",
     "remove": "Rimuovi",
     "choose": "Scegli un file",
     "drop": "Trascina il file",

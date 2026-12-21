@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Demo",
+    "skipped": "Andere Dateitypen übersprungen ({count}). Bitte separat auswählen:",
     "remove": "Entfernen",
     "choose": "Datei auswählen",
     "drop": "Datei ablegen",

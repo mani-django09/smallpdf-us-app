@@ -38,7 +38,7 @@ export const CHAIN = {
   'jpg-to-pdf':  PDF_NEXT, 'png-to-pdf': PDF_NEXT,
   'pdf-to-jpg':  JPG_NEXT, 'heic-to-jpg': JPG_NEXT,
   'pdf-to-png':  PNG_NEXT, 'heic-to-png': PNG_NEXT, 'webp-to-png': PNG_NEXT,
-  'png-to-webp': ['compress-image', 'webp-to-png', 'jpg-to-pdf'],
+  'png-to-webp': ['compress-image', 'webp-to-png'],
   'compress-image': ['jpg-to-pdf', 'compress-image-to-50kb', 'compress-image-to-20kb'],
 }
 
@@ -72,7 +72,12 @@ export default function ContinueWith({ current, blob, getUrl, fileName }) {
   const { t } = useTranslations()
   const [busy, setBusy] = useState(null)
   const [error, setError] = useState(false)
-  const targets = CHAIN[current]
+  const targets = CHAIN[current]?.filter(slug => {
+    if (current !== 'compress-image' || !blob) return true
+    if (slug === 'jpg-to-pdf') return blob.type === 'image/jpeg'
+    return true
+  })
+  if (current === 'compress-image' && blob?.type === 'image/png') targets.unshift('png-to-pdf')
   if (!targets) return null
   const title = t('continueWith.title')
   const sub = t('continueWith.sub')
@@ -95,14 +100,16 @@ export default function ContinueWith({ current, blob, getUrl, fileName }) {
       <p className="text-sm font-bold text-slate-900">{title}</p>
       <p className="mb-3 text-xs text-slate-600">{sub}</p>
       <div className="flex flex-wrap gap-2">
-        {targets.map((slug) => (
+        {targets.map((slug, index) => (
           <button
             key={slug}
             type="button"
             onClick={() => go(slug)}
             disabled={!!busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white disabled:opacity-60"
+            className={'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-60 ' +
+              (index === 0 ? 'border-blue-700 bg-blue-700 text-white hover:bg-blue-800' : 'border-slate-300 bg-white text-slate-800 hover:border-slate-900 hover:bg-slate-900 hover:text-white')}
           >
+            {index === 0 && <span>{t('resultTools.next')} ·</span>}
             {toolLabel(t, slug.replace('compress-image-to-', 'compress-image-'))}
             {busy === slug
               ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -132,7 +132,7 @@ export default function PdfUtilityDownload({ tool }) {
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
               {text && result.emptyPages > 0 && <p className="my-3 text-sm text-amber-800">{tr("empty", { count: result.emptyPages })} <button className="underline" onClick={() => router.push("/ocr-pdf")}>{tr("ocr")}</button></p>}
-              <ResultTools current={tool} blob={downloadedBlob} />
+              <ResultTools current={tool} blob={downloadedBlob} previewKey={result.previewKey} />
 
               {/* Upgrade upsell — free users only */}
               <UpgradeUpsell className="mt-4" />

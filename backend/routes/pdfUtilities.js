@@ -9,11 +9,20 @@ function invalid(code, file) {
   return Object.assign(new Error(code), { code, fileName: file.originalname })
 }
 
-async function extractText(file, options) {
+async function extractText(file, options, report) {
   const { PDFParse } = require('pdf-parse')
   const parser = new PDFParse({ data: await fs.readFile(file.path) })
   try {
-    const { pages } = await parser.getText()
+    // Parse bounded ranges so long documents report completed pages without
+    // reading any page twice. Cap ranges because the parser scans page indices.
+    const { pages, total } = await parser.getText({ first: 1 })
+    const step = Math.max(1, Math.ceil(total / 100))
+    report(pages.length, total)
+    for (let first = 2; first <= total; first += step) {
+      const chunk = await parser.getText({ first, last: Math.min(total, first + step - 1) })
+      pages.push(...chunk.pages)
+      report(pages.length, total)
+    }
     if (!pages.some(page => page.text.trim())) throw invalid('NO_TEXT', file)
     const text = pages.map(({ text }, i) => {
       const prefix = options.labels === 'true' ? `--- Page ${i + 1} ---\n` : ''
@@ -29,7 +38,7 @@ async function extractText(file, options) {
   }
 }
 
-async function numberPages(file, { position = 'bottom-center', format = 'number', start = '1', skip }) {
+async function numberPages(file, { position = 'bottom-center', format = 'number', start = '1', skip }, report) {
   if (!/^(top|bottom)-(left|center|right)$/.test(position) ||
       !['number', 'page', 'total'].includes(format) || !/^[1-9]\d{0,5}$/.test(start)) {
     throw invalid('INVALID_OPTIONS', file)
@@ -40,6 +49,7 @@ async function numberPages(file, { position = 'bottom-center', format = 'number'
   if (pages.length <= first) throw invalid('NO_PAGES', file)
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const [edge, align] = position.split('-')
+  const step = Math.ceil((pages.length - first) / 100)
   for (let i = first; i < pages.length; i++) {
     const page = pages[i]
     const n = Number(start) + i - first
@@ -56,6 +66,11 @@ async function numberPages(file, { position = 'bottom-center', format = 'number'
     const v = edge === 'top' ? height - margin - size : margin
     const [dx, dy] = { 0: [u,v], 90: [w-v,u], 180: [w-u,h-v], 270: [v,h-u] }[angle]
     page.drawText(label, { font, size, x: x + dx, y: y + dy, rotate: degrees(angle) })
+    const completed = i + 1 - first
+    if (completed % step === 0 || i + 1 === pages.length) {
+      report(completed, pages.length - first)
+      await new Promise(resolve => setImmediate(resolve))
+    }
   }
   return { bytes: await pdf.save(), pageCount: pages.length }
 }
@@ -81,8 +96,11 @@ module.exports = function registerUtilities({
         let pageCount = 0, emptyPages = 0
         try {
           req.reportProgress?.('processing')
-          for (const file of files) {
-            const data = await convert(file, req.body)
+          for (const [index, file] of files.entries()) {
+            req.reportProgress?.('file', index + 1, files.length, 0)
+            const data = await convert(file, req.body, (done, total) => {
+              if (total) req.reportProgress?.('file', index + 1, files.length, done / total)
+            })
             pageCount += data.pageCount
             emptyPages += data.emptyPages || 0
             const base = path.parse(file.originalname).name || 'document'

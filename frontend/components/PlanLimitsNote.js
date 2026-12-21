@@ -32,7 +32,7 @@ export default function PlanLimitsNote({ tool, className = '' }) {
       <Link href={locale && locale !== 'en' ? `/${locale}/pricing` : '/pricing'} className="underline hover:text-slate-700">
         {t('planNote.more')}
       </Link>
-      <span className="block mt-1 text-xs leading-relaxed"><RetentionDetails /></span>
+      {d.retentionHours != null && <span className="block mt-1 text-xs leading-relaxed"><RetentionDetails /></span>}
     </p>
   )
 }

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { loadStash, clearStash } from '../lib/fileStash'
+import ComparePreview from './ComparePreview'
 import { Check, ExternalLink, Share2, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useTranslations } from '../lib/i18n'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
@@ -72,15 +74,29 @@ function FileActions({ blob, name, current }) {
         </a>
       )}
       {result?.share && <button type="button" className={button} onClick={share}><Share2 size={16} aria-hidden />{t('resultTools.share')}</button>}
-      {next && <button type="button" className={button} onClick={() => openToolWithFiles(router, '/' + next, [result.file])}>{toolLabel(t, next)}</button>}
+      {next && <button type="button" className={button} onClick={() => openToolWithFiles(router, '/' + next, [result.file])}>{t('resultTools.next')} · {toolLabel(t, next)}</button>}
       {failed && <p role="alert" className="w-full text-sm text-red-700">{t('resultTools.shareError')}</p>}
     </div>
   )
 }
 
-export default function ResultTools({ current, blob, name }) {
+export default function ResultTools({ current, blob, name, original, startPage, previewKey }) {
   const { t } = useTranslations()
+  const router = useLocalizedRouter()
   const [stage, setStage] = useState('ask')
+  // A full navigation loses in-memory files. Consume the temporary browser
+  // copy on arrival, even when the visitor never opens the comparison.
+  const [source, setSource] = useState(null)
+  useEffect(() => {
+    if (!previewKey?.startsWith('compare:')) return
+    let active = true
+    loadStash(previewKey).then(files => {
+      if (!active || !files?.length) return
+      setSource({ key: previewKey, file: files[0] })
+      clearStash(previewKey)
+    })
+    return () => { active = false }
+  }, [previewKey])
   function vote(reason) {
     setStage('done')
     // Respect the site's analytics settings. Only send predefined categories.
@@ -94,6 +110,14 @@ export default function ResultTools({ current, blob, name }) {
   return (
     <section className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-slate-900">
       {blob && <FileActions blob={blob} name={name} current={current} />}
+      {blob && !['protect-pdf', 'unlock-pdf', 'compress-pdf', 'redact-pdf'].includes(current) &&
+        <ComparePreview before={original || (source?.key === previewKey ? source?.file : null)} after={blob} startPage={startPage} text={current === 'pdf-to-text'} />}
+      {blob && current === 'pdf-to-text' && (
+        <div className="mb-4 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
+          {t('resultTools.next')}
+          {['ocr-pdf', 'pdf-to-word'].map(slug => <button key={slug} className={button} onClick={() => router.push('/' + slug)}>{toolLabel(t, slug)}</button>)}
+        </div>
+      )}
       <div aria-live="polite">
         {stage === 'done' ? (
           <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-800"><Check size={18} aria-hidden />{t('resultTools.thanks')}</p>

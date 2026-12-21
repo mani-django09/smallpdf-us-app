@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "المزيد من الأدوات المجانية",
-    "description": "27 أداة لملفات PDF والصور. البدء مجاني.",
+    "description": "{count} أداة لملفات PDF والصور. البدء مجاني.",
     "pdfTools": "أدوات PDF",
     "convert": "تحويل",
     "company": "الموقع",
@@ -373,6 +373,11 @@
     "policy": "الخصوصية"
   },
   "resultTools": {
+    "before": "قبل",
+    "after": "بعد",
+    "chooseOriginal": "اختر الملف الأصلي",
+    "next": "الخطوة التالية",
+    "unavailable": "المعاينة غير متاحة",
     "workflow": "خطوات مقترحة",
     "question": "هل كانت النتيجة مفيدة؟",
     "yes": "نعم",

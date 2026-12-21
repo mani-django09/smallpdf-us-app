@@ -24,10 +24,11 @@ export async function openPdf(file) {
   catch (e) { await task.destroy(); throw e }
 }
 
-export async function makeCopy(file, doc, marks) {
+export async function makeCopy(file, doc, marks, onProgress) {
   const { PDFDocument, degrees } = await loadWriter()
   const copy = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false })
   const images = new Map()
+  let completed = 0
   for (const mark of marks) {
     const page = copy.getPage(mark.page - 1)
     const view = (await doc.getPage(mark.page)).getViewport({ scale: 1 })
@@ -39,6 +40,7 @@ export async function makeCopy(file, doc, marks) {
       x, y, width, height: width * mark.h * view.height / (mark.w * view.width),
       rotate: degrees(view.rotation),
     })
+    onProgress?.(++completed)
   }
   const bytes = await copy.save({ updateFieldAppearances: false })
   return new File([bytes], file.name.replace(/\.pdf$/i, '') + '-signed.pdf', { type: 'application/pdf' })

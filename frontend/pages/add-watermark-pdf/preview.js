@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Layers, ShieldCheck } from 'lucide-react'
+import ToolProgress from '../../components/ToolProgress'
+import useLocalPdfUsage from '../../hooks/useLocalPdfUsage'
 import Layout from '../../components/Layout'
 import HeaderAd from '../../components/HeaderAd'
 import SEOHead from '../../components/SEOHead'
@@ -47,6 +49,7 @@ function Sheet({ doc, page, art, options, included, m }) {
 }
 
 function Studio({ doc, m }) {
+  const { countExport, DailyLimitGate } = useLocalPdfUsage('add-watermark-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(watermark.page)
   const [o, setOptions] = useState(watermark.options || {
@@ -73,9 +76,12 @@ function Studio({ doc, m }) {
   async function save() {
     const file = watermark.file
     if (!pages || !art || !file || busy) return
+    setError(false)
     setProgress(0)
     try {
       const result = await applyWatermark(file, doc, o, art, pages, setProgress)
+      if (watermark.file !== file) return
+      if (!await countExport(save)) return
       if (watermark.file !== file) return
       watermark.result = result
       await router.push('/add-watermark-pdf/download')
@@ -83,6 +89,7 @@ function Studio({ doc, m }) {
     finally { setProgress(null) }
   }
   return <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_350px] items-start" data-clarity-mask="true">
+    {DailyLimitGate}
     <section className="bg-[#E7EAF0] rounded-2xl p-3 sm:p-5 min-w-0 lg:sticky lg:top-4">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
         <span dir="auto" className="text-sm font-semibold truncate max-w-full">{watermark.file?.name}</span>
@@ -122,6 +129,8 @@ function Studio({ doc, m }) {
       </label>
       {!pages && <p className="text-red-700" role="alert">{m.invalid}</p>}
       {error && <p className="text-red-700" role="alert">{m.error}</p>}
+      {busy && pages && <ToolProgress label={progress < pages.size ? m.apply : undefined}
+        progress={progress < pages.size ? { phase: 'watermark', fraction: progress / pages.size } : { phase: 'saving' }} />}
       <button className={primary + ' w-full'} disabled={!art || !pages || reading || busy} onClick={save}>
         <Layers size={18}/>{m.apply} {pages && <bdi dir="ltr">({busy ? progress + '/' : ''}{pages.size})</bdi>}
       </button>

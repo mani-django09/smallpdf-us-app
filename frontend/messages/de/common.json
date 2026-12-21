@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Weitere kostenlose Tools",
-    "description": "27 PDF- und Bildtools. Der Einstieg ist kostenlos.",
+    "description": "{count} PDF- und Bildtools. Der Einstieg ist kostenlos.",
     "pdfTools": "PDF-Tools",
     "convert": "Konvertieren",
     "company": "Unternehmen",
@@ -373,6 +373,11 @@
     "policy": "Datenschutz"
   },
   "resultTools": {
+    "before": "Vorher",
+    "after": "Nachher",
+    "chooseOriginal": "Original auswählen",
+    "next": "Nächster Schritt",
+    "unavailable": "Keine Vorschau verfügbar",
     "workflow": "Empfohlener Ablauf",
     "question": "War das Ergebnis hilfreich?",
     "yes": "Ja",

@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Démo",
+    "skipped": "Fichiers d’autres types ignorés ({count}). Sélectionnez-les séparément :",
     "remove": "Retirer",
     "choose": "Choisir un fichier",
     "drop": "Déposer le fichier",

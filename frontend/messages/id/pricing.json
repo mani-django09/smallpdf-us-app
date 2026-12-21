@@ -152,7 +152,7 @@
       },
       {
         "q": "Apakah ada kebijakan pengembalian dana?",
-        "a": "Ya - jika kamu tidak puas dalam 7 hari setelah tagihan pertama, hubungi kami untuk pengembalian dana penuh. Tanpa pertanyaan."
+        "a": "Ya - jika kamu tidak puas dalam 5 hari setelah tagihan pertama, hubungi kami untuk pengembalian dana penuh. Tanpa pertanyaan."
       }
     ]
   },
@@ -170,7 +170,7 @@
   },
   "noCardRequired": "Tidak perlu kartu kredit",
   "socialProof": {
-    "moneyBack": "Garansi uang kembali 7 hari",
+    "moneyBack": "Garansi uang kembali 5 hari",
     "cancelAnytime": "Batalkan kapan saja",
     "noHiddenFees": "Tanpa biaya tersembunyi"
   },
@@ -182,7 +182,7 @@
   },
   "whatYouGet": {
     "title": "Alat yang sama. Tanpa batasan.",
-    "subtitle": "Paket gratis sudah memberi akses ke semua 27 alat. Premium menghilangkan hambatan: file lebih besar, pemrosesan massal, tanpa iklan, dan pemrosesan prioritas.",
+    "subtitle": "Paket gratis sudah memberi akses ke semua {count} alat. Premium menghilangkan hambatan: file lebih besar, pemrosesan massal, tanpa iklan, dan pemrosesan prioritas.",
     "items": {
       "bigger": {
         "title": "File lebih besar",

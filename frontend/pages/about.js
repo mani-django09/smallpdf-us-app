@@ -1,4 +1,6 @@
 import { useState, useEffect, memo } from "react"
+import { TOOL_COUNT } from '../components/navData'
+import { retentionSummary } from '../lib/planLimits'
 import Link from "next/link"
 import Image from "next/image"
 import Layout from "../components/Layout"
@@ -21,7 +23,7 @@ const team = [
     experience: "Full-stack developer · PDF tools & document processing",
     bio: "Manikant built SmallPDF.us from scratch after getting frustrated with PDF tools that lock basic features behind paywalls or require creating an account just to merge two files. He handles everything - from backend processing to frontend UX.",
     expertise: ["PDF Processing", "Next.js / Node.js", "Product Design"],
-    photo: "/team/manikant.png",
+    photo: "/team/manikant.webp",
     isFounder: true,
     accentColor: "from-blue-600 to-blue-800",
     badgeColor: "bg-blue-50 text-blue-700 border border-blue-100",
@@ -182,18 +184,18 @@ export default function AboutPage() {
 
   // Translated stats labels
   const statsTranslated = [
-    { value: "27",     label: t("about.statTools"),      icon: FileText },
+    { value: String(TOOL_COUNT),     label: t("about.statTools"),      icon: FileText },
     { value: "14",      label: t("about.statLanguages"),  icon: Users },
     { value: "256-bit",label: t("about.statEncryption"), icon: Lock },
-    { value: "1 hr",   label: t("about.statAutoDelete"), icon: Clock },
+    { value: t("account.files.hour1"),   label: `${t("common.free")} · ${t("about.statAutoDelete")}`, icon: Clock },
     { value: "2024",   label: t("about.statLaunched"),   icon: Star },
-    { value: "Free",   label: t("about.statPrice"),      icon: Server },
+    { value: t("common.free"),   label: t("about.statPrice"),      icon: Server },
   ]
 
   // Translated values
   const valuesTranslated = [
     { icon: Heart,     title: t("about.valuesFreeTitle"),       desc: t("about.valuesFreeDesc"),       gradient: "from-rose-500 to-pink-600" },
-    { icon: Shield,    title: t("about.valuesPrivacyTitle"),    desc: t("about.valuesPrivacyDesc"),    gradient: "from-green-500 to-emerald-600" },
+    { icon: Shield,    title: t("about.valuesPrivacyTitle"),    desc: retentionSummary(t),    gradient: "from-green-500 to-emerald-600" },
     { icon: Zap,       title: t("about.valuesSimplicityTitle"), desc: t("about.valuesSimplicityDesc"), gradient: "from-amber-500 to-yellow-600" },
     { icon: Globe,     title: t("about.valuesGlobalTitle"),     desc: t("about.valuesGlobalDesc"),     gradient: "from-blue-500 to-cyan-600" },
     { icon: Target,    title: t("about.valuesQualityTitle"),    desc: t("about.valuesQualityDesc"),    gradient: "from-violet-500 to-purple-600" },
@@ -273,7 +275,7 @@ export default function AboutPage() {
                   <p>{t("about.missionPara")}</p>
                 </div>
                 <div className="mt-6 grid grid-cols-2 gap-2.5">
-                  {[0, 1, 2, 3, 4, 5].map((n) => t(`about.missionChecks.${n}`)).map((item) => (
+                  {[0, 1, 2, 3, 4, 5].map((n) => n === 1 ? t("limits.privacy.inline") : t(`about.missionChecks.${n}`)).map((item) => (
                     <div key={item} className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                       <span className="text-xs font-medium text-gray-700">{item}</span>
@@ -302,13 +304,13 @@ export default function AboutPage() {
                       { c: "text-slate-400",  t: `  └─ ${t("about.archProcess2")}` },
                       { c: "text-purple-400", t: "SERVE" },
                       { c: "text-slate-400",  t: `  └─ ${t("about.archServe")}` },
-                      { c: "text-green-400",  t: `AUTO_DELETE  →  ${t("about.archDeleteVal")}` },
+                      { c: "text-green-400",  t: `AUTO_DELETE  →  ${retentionSummary(t)}` },
                       { c: "text-cyan-400",   t: `EXCEPTIONS   →  ${t("about.archExceptions")}` },
                     ].map((line, i) => <div key={i} className={`${line.c} leading-tight`}>{line.t}</div>)}
                   </div>
                   <div className="mt-5 flex items-center gap-2 bg-green-500/10 border border-green-500/25 rounded-lg px-3 py-2">
                     <Shield className="w-4 h-4 text-green-400 flex-shrink-0" />
-                    <span className="text-green-300 text-xs font-bold">{t("about.archPill")}</span>
+                    <span className="text-green-300 text-xs font-bold">{t("limits.privacy.inline")}</span>
                   </div>
                 </div>
               </div>
@@ -374,7 +376,7 @@ export default function AboutPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 { icon: Shield,      title: t("about.trustCards.0.title"), desc: t("about.trustCards.0.desc"), color: "from-blue-500 to-blue-600" },
-                { icon: Clock,       title: t("about.trustCards.1.title"), desc: t("about.trustCards.1.desc"), color: "from-amber-500 to-orange-500" },
+                { icon: Clock,       title: t("limits.privacy.inline"), desc: t("homepage.sections.secP"), color: "from-amber-500 to-orange-500" },
                 { icon: Lock,        title: t("about.trustCards.2.title"), desc: t("about.trustCards.2.desc"), color: "from-violet-500 to-purple-600" },
                 { icon: CheckCircle, title: t("about.trustCards.3.title"), desc: t("about.trustCards.3.desc"), color: "from-green-500 to-emerald-600" },
               ].map((item, i) => (
@@ -413,7 +415,7 @@ export default function AboutPage() {
 
 export async function getStaticProps({ locale }) {
   return {
-    props: { messages: getPageMessages(locale, ["about"]) },
+    props: { messages: getPageMessages(locale, ["about", "homepage"]) },
     revalidate: 86400,
   }
 }

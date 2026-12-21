@@ -90,6 +90,7 @@ export const PRICING_TOOL_GROUPS = [
     ['OCR PDF', 'ocr-pdf'], ['Merge PDF', 'merge-pdf'], ['Split PDF', 'split-pdf'], ['Compress PDF', 'compress-pdf'],
     ['PDF to Text', 'pdf-to-text'], ['Add Page Numbers', 'add-page-numbers'],
     ['Rotate PDF', 'rotate-pdf'], ['Unlock PDF', 'unlock-pdf'], ['Protect PDF', 'protect-pdf'],
+    ['Sign PDF', 'sign-pdf'], ['Add Watermark', 'add-watermark-pdf'],
     ['Redact PDF', 'redact-pdf'], ['Edit PDF', 'edit-pdf'],
   ] },
   { groupKey: 'officeConversions', tools: [
@@ -125,20 +126,28 @@ export function totalMbFor(tool, plan) {
   return FREE_LIMITS_MB[tool] ?? FREE_DEFAULT_MB
 }
 
+export function retentionSummary(t) {
+  return [['free', t('common.free')], ['starter', 'Starter'], ['pro', 'Pro']].map(([plan, label]) => {
+    const hours = retentionHoursFor(plan)
+    return label + ' ' + t(hours === 1 ? 'account.files.hour1' : 'account.files.hours' + hours)
+  }).join(' · ')
+}
+
 export function retentionHoursFor(plan) {
   return RETENTION_HOURS[plan === 'ent' ? 'agency' : plan] ?? RETENTION_HOURS.free
 }
 
 // Everything the upload box / pricing table needs about one tool on one plan.
 export function describeLimits(tool, plan) {
+  const local = tool === 'sign-pdf' || tool === 'add-watermark-pdf'
   const totalMb = totalMbFor(tool, plan)
   const maxFiles = maxFilesFor(tool, plan)
   return {
     totalMb,                                       // null = no combined cap
     perFileMb: Math.min(MAX_FILE_MB, totalMb ?? MAX_FILE_MB),
-    maxFiles,                                      // null = single-file tool / untracked
+    maxFiles: local ? 1 : maxFiles,                                      // null = single-file tool / untracked
     unlimitedFiles: maxFiles != null && maxFiles >= 999,
-    retentionHours: retentionHoursFor(plan),
+    retentionHours: local ? null : retentionHoursFor(plan),
     ocrMaxPages: tool === 'ocr-pdf' && plan === 'free' ? OCR_FREE_MAX_PAGES : null,
     dailyConversions: plan === 'free' ? FREE_DAILY_CONVERSIONS : null,
   }

@@ -1,3 +1,4 @@
+import { TOOL_COUNT } from './navData'
 import { Zap, Shield, Globe } from "lucide-react"
 import Script from "next/script"
 import Link from "next/link"
@@ -62,7 +63,7 @@ export default function Layout({ children, title, description }) {
               <div className="lg:col-span-2">
                 <Logo dark className="mb-4" />
                 <p className="text-gray-400 text-sm mb-6 leading-relaxed max-w-sm">
-                  {t('footer.description')}
+                  {t('footer.description', { count: TOOL_COUNT })}
                 </p>
                 <div className="flex items-center space-x-4 mb-6">
                   <div className="flex items-center space-x-2 text-sm">

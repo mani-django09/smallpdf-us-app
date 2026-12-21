@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Ví dụ",
+    "skipped": "Đã bỏ qua tệp khác loại ({count}). Hãy chọn riêng:",
     "remove": "Xóa",
     "choose": "Chọn tệp",
     "drop": "Thả tệp của bạn vào đây",

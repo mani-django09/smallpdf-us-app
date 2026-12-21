@@ -65,3 +65,7 @@ export function buildNav(t) {
     { type: "link", id: "pricing", href: "/pricing", label: t("nav.pricing"), Icon: Sparkles },
   ]
 }
+
+export const TOOL_COUNT = new Set([
+  ...PDF_ORGANIZE, ...PDF_SECURE, ...CONVERT_TO_PDF, ...CONVERT_FROM_PDF, ...CONVERT_IMAGES,
+].map(tool => tool.href)).size

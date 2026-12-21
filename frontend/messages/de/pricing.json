@@ -152,7 +152,7 @@
       },
       {
         "q": "Gibt es eine Rückerstattungsrichtlinie?",
-        "a": "Ja - wenn du nicht zufrieden bist innerhalb von 7 Tagen nach deiner ersten Zahlung, kontaktiere uns für eine vollständige Rückerstattung. Keine Fragen gestellt."
+        "a": "Ja - wenn du nicht zufrieden bist innerhalb von 5 Tagen nach deiner ersten Zahlung, kontaktiere uns für eine vollständige Rückerstattung. Keine Fragen gestellt."
       }
     ]
   },
@@ -170,7 +170,7 @@
   },
   "noCardRequired": "Keine Kreditkarte nötig",
   "socialProof": {
-    "moneyBack": "7 Tage Geld-zurück-Garantie",
+    "moneyBack": "5 Tage Geld-zurück-Garantie",
     "cancelAnytime": "Jederzeit kündbar",
     "noHiddenFees": "Keine versteckten Gebühren"
   },
@@ -182,7 +182,7 @@
   },
   "whatYouGet": {
     "title": "Dieselben Tools. Nur ohne Limits.",
-    "subtitle": "Im kostenlosen Tarif können Sie bereits alle 27 Tools nutzen. Premium nimmt die Hürden weg: größere Dateien, Stapelverarbeitung, keine Werbung, bevorzugte Verarbeitung.",
+    "subtitle": "Im kostenlosen Tarif können Sie bereits alle {count} Tools nutzen. Premium nimmt die Hürden weg: größere Dateien, Stapelverarbeitung, keine Werbung, bevorzugte Verarbeitung.",
     "items": {
       "bigger": {
         "title": "Größere Dateien",

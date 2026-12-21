@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Daha Fazla Ücretsiz Araç",
-    "description": "27 PDF ve görsel aracı. Ücretsiz başlayın.",
+    "description": "{count} PDF ve görsel aracı. Ücretsiz başlayın.",
     "pdfTools": "PDF Araçları",
     "convert": "Dönüştür",
     "company": "Şirket",
@@ -373,6 +373,11 @@
     "policy": "Gizlilik"
   },
   "resultTools": {
+    "before": "Önce",
+    "after": "Sonra",
+    "chooseOriginal": "Orijinali seç",
+    "next": "Sonraki adım",
+    "unavailable": "Önizleme kullanılamıyor",
     "workflow": "Önerilen adımlar",
     "question": "Bu sonuç yararlı oldu mu?",
     "yes": "Evet",

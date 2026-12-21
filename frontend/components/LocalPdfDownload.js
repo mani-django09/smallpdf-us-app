@@ -53,7 +53,7 @@ export default function LocalPdfDownload({ tool, namespace, store }) {
                 <button className="flex items-center gap-2 rounded-xl bg-slate-100 p-3" onClick={() => printBlob(result)}><Printer size={17}/>{t('fileActions.print')}</button>
                 <button className="flex items-center gap-2 rounded-xl bg-red-50 text-red-700 p-3" onClick={() => { if (saved || window.confirm(m.confirm)) reset() }}><RotateCcw size={17}/>{m.reset}</button>
               </div>
-              <ResultTools current={tool} blob={result} name={result.name}/>
+              <ResultTools current={tool} blob={result} name={result.name} original={store.file} startPage={store.marks?.[0]?.page}/>
               <ContinueWith current={tool} blob={result} fileName={result.name}/>
             </> : <div className="text-center"><p>{m.expired}</p><button onClick={reset} className="mt-5 rounded-xl py-3 px-6 bg-black text-white font-bold">{m.choose}</button></div>}
           </div>

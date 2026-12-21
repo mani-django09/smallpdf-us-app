@@ -140,7 +140,7 @@
       },
       {
         "q": "Czy macie zasady zwrotów?",
-        "a": "Tak. Jeśli w ciągu 7 dni od pierwszej płatności uznasz, że to nie dla Ciebie, napisz do nas, a zwrócimy całą kwotę. Bez pytań."
+        "a": "Tak. Jeśli w ciągu 5 dni od pierwszej płatności uznasz, że to nie dla Ciebie, napisz do nas, a zwrócimy całą kwotę. Bez pytań."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Karta płatnicza nie jest potrzebna",
   "socialProof": {
-    "moneyBack": "7 dni na zwrot pieniędzy",
+    "moneyBack": "5 dni na zwrot pieniędzy",
     "cancelAnytime": "Rezygnacja w dowolnej chwili",
     "noHiddenFees": "Bez ukrytych opłat"
   },
@@ -170,7 +170,7 @@
   },
   "whatYouGet": {
     "title": "Te same narzędzia. Tylko bez limitów.",
-    "subtitle": "Plan Free daje już dostęp do wszystkich 27 narzędzi. Premium usuwa przeszkody: większe pliki, przetwarzanie wsadowe, brak reklam i priorytetowe przetwarzanie.",
+    "subtitle": "Plan Free daje już dostęp do wszystkich {count} narzędzi. Premium usuwa przeszkody: większe pliki, przetwarzanie wsadowe, brak reklam i priorytetowe przetwarzanie.",
     "items": {
       "bigger": {
         "title": "Większe pliki",

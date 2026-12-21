@@ -140,7 +140,7 @@
       },
       {
         "q": "İade politikası var mı?",
-        "a": "Evet, ilk ödemenizden sonraki 7 gün içinde memnun kalmazsanız tam iade için bizimle iletişime geçin. Soru sormadan."
+        "a": "Evet, ilk ödemenizden sonraki 5 gün içinde memnun kalmazsanız tam iade için bizimle iletişime geçin. Soru sormadan."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "Kredi kartı gerekmez",
   "socialProof": {
-    "moneyBack": "7 gün para iade garantisi",
+    "moneyBack": "5 gün para iade garantisi",
     "cancelAnytime": "İstediğiniz zaman iptal edin",
     "noHiddenFees": "Gizli ücret yok"
   },
@@ -170,7 +170,7 @@
   },
   "whatYouGet": {
     "title": "Aynı araçlar. Yalnızca limitler olmadan.",
-    "subtitle": "Ücretsiz paket zaten 27 aracın hepsine erişim verir. Ücretli paketler sürtünmeyi kaldırır: daha büyük dosyalar, toplu işleme, reklamsız, öncelikli işleme.",
+    "subtitle": "Ücretsiz paket zaten {count} aracın hepsine erişim verir. Ücretli paketler sürtünmeyi kaldırır: daha büyük dosyalar, toplu işleme, reklamsız, öncelikli işleme.",
     "items": {
       "bigger": {
         "title": "Daha büyük dosyalar",

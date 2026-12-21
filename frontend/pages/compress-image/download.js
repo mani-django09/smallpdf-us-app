@@ -463,7 +463,7 @@ export default function DownloadCompressImage() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <ResultTools current="compress-image" blob={downloadedBlob} />
+                  <ResultTools current="compress-image" blob={downloadedBlob} previewKey={compressResult?.jobId === jobId ? compressResult?.previewKey : null} />
                   <ContinueWith current="compress-image" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${jobId}`} fileName={"compressed-image.jpg"} />
 
                   {/* ── Upgrade upsell ── */}

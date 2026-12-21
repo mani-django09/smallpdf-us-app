@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Więcej darmowych narzędzi",
-    "description": "27 narzędzi do PDF i obrazów. Zaczniesz za darmo.",
+    "description": "{count} narzędzi do PDF i obrazów. Zaczniesz za darmo.",
     "pdfTools": "Narzędzia PDF",
     "convert": "Konwertuj",
     "company": "Firma",
@@ -373,6 +373,11 @@
     "policy": "Prywatność"
   },
   "resultTools": {
+    "before": "Przed",
+    "after": "Po",
+    "chooseOriginal": "Wybierz oryginał",
+    "next": "Następny krok",
+    "unavailable": "Podgląd niedostępny",
     "workflow": "Sugerowane kroki",
     "question": "Czy wynik był przydatny?",
     "yes": "Tak",

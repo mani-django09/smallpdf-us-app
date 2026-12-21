@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Demo",
+    "skipped": "Different file types skipped ({count}). Choose these separately:",
     "remove": "Remove",
     "choose": "Choose a file",
     "drop": "Drop your file here",

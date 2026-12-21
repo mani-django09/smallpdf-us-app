@@ -152,7 +152,7 @@
       },
       {
         "q": "Existe uma política de reembolso?",
-        "a": "Sim - se você não estiver satisfeito dentro de 7 dias da sua primeira cobrança, entre em contato conosco para reembolso total. Sem perguntas."
+        "a": "Sim - se você não estiver satisfeito dentro de 5 dias da sua primeira cobrança, entre em contato conosco para reembolso total. Sem perguntas."
       }
     ]
   },
@@ -170,7 +170,7 @@
   },
   "noCardRequired": "Não é necessário cartão de crédito",
   "socialProof": {
-    "moneyBack": "Garantia de reembolso de 7 dias",
+    "moneyBack": "Garantia de reembolso de 5 dias",
     "cancelAnytime": "Cancele quando quiser",
     "noHiddenFees": "Sem taxas escondidas"
   },
@@ -182,7 +182,7 @@
   },
   "whatYouGet": {
     "title": "As mesmas ferramentas. Sem limites.",
-    "subtitle": "O plano gratuito já dá acesso às 27 ferramentas. O Premium tira os obstáculos: arquivos maiores, processamento em lote, sem anúncios e processamento prioritário.",
+    "subtitle": "O plano gratuito já dá acesso às {count} ferramentas. O Premium tira os obstáculos: arquivos maiores, processamento em lote, sem anúncios e processamento prioritário.",
     "items": {
       "bigger": {
         "title": "Arquivos maiores",

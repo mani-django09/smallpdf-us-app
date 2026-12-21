@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "और मुफ़्त टूल्स",
-    "description": "27 PDF और इमेज टूल। शुरू करना फ़्री।",
+    "description": "{count} PDF और इमेज टूल। शुरू करना फ़्री।",
     "pdfTools": "PDF टूल्स",
     "convert": "कन्वर्ट",
     "company": "कंपनी",
@@ -373,6 +373,11 @@
     "policy": "गोपनीयता"
   },
   "resultTools": {
+    "before": "पहले",
+    "after": "बाद में",
+    "chooseOriginal": "मूल फ़ाइल चुनें",
+    "next": "अगला कदम",
+    "unavailable": "प्रीव्यू उपलब्ध नहीं है",
     "workflow": "काम पूरा करने के सुझाए गए चरण",
     "question": "क्या यह परिणाम उपयोगी था?",
     "yes": "हाँ",

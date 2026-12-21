@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { Upload, Stamp, Layers, PenLine, ShieldCheck, FileText, ArrowRight, X, ChevronDown, Type, Image as Picture, CheckCircle2 } from 'lucide-react'
+import PlanLimitsNote from './PlanLimitsNote'
+import { useFileSizeGuard } from '../hooks/useFileSizeGuard'
 import Layout from './Layout'
 import SEOHead from './SEOHead'
 import HeaderAd from './HeaderAd'
@@ -15,6 +17,7 @@ const sectionTitle = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-ce
 
 export default function LocalPdfLanding({ tool, namespace, store }) {
   const m = useNamespaceMessages(namespace)
+  const { checkFiles, PremiumGateModal } = useFileSizeGuard(tool)
   const isWatermark = tool === 'add-watermark-pdf'
   const HeroIcon = isWatermark ? Stamp : PenLine
   const methods = isWatermark ? [Type, Picture, Layers] : [PenLine, Type, Picture]
@@ -43,10 +46,11 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
     if (!f.size || (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf')) return setError(m.error)
     if (f.size > 100 * 1024 * 1024) return setError(m.large)
     setError('')
+    if (!checkFiles([f])) return
     setFile(f)
   }
   async function proceed() {
-    if (!file || busy) return
+    if (!file || busy || !checkFiles([file])) return
     setBusy(true)
     store.reset()
     store.file = file
@@ -75,7 +79,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
             onDrop={e => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files) }}>
             <div className="mx-auto w-16 h-16 rounded-xl bg-[#14130F] text-white flex items-center justify-center shadow-lg mb-4"><HeroIcon size={32}/></div>
             <h2 className="text-xl font-bold mb-2">{m.dropTitle}</h2>
-            <p className="text-sm text-slate-600 mb-4">{m.single} · 100 MB</p>
+            <PlanLimitsNote tool={tool} />
             <button className={primary} onClick={() => input.current.click()}><Upload size={20}/>{m.choose}</button>
             <div className="flex flex-wrap justify-center mt-5 gap-4 text-xs font-medium text-slate-600">
               {labels.map((item,i) => { const Icon = methods[i]; return <span key={item} className="inline-flex items-center gap-1"><Icon size={15}/>{item}</span> })}
@@ -141,5 +145,6 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
       </section>
       <RelatedTools current={tool} look="home"/>
     </div>
+    {PremiumGateModal}
   </Layout>
 }

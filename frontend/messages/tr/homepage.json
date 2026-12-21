@@ -1,5 +1,7 @@
 {
   "upload": {
+    "demo": "Örnek",
+    "skipped": "Farklı türdeki dosyalar atlandı ({count}). Ayrı seçin:",
     "remove": "Kaldır",
     "choose": "Bir dosya seçin",
     "drop": "Dosyanızı buraya bırakın",

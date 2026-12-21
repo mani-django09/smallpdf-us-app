@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Thêm công cụ miễn phí",
-    "description": "27 công cụ PDF và ảnh. Miễn phí để bắt đầu.",
+    "description": "{count} công cụ PDF và ảnh. Miễn phí để bắt đầu.",
     "pdfTools": "Công cụ PDF",
     "convert": "Chuyển đổi",
     "company": "Công ty",
@@ -373,6 +373,11 @@
     "policy": "Quyền riêng tư"
   },
   "resultTools": {
+    "before": "Trước",
+    "after": "Sau",
+    "chooseOriginal": "Chọn tệp gốc",
+    "next": "Bước tiếp theo",
+    "unavailable": "Không thể xem trước",
     "workflow": "Các bước gợi ý",
     "question": "Kết quả này có hữu ích không?",
     "yes": "Có",

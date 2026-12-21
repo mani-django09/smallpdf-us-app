@@ -140,7 +140,7 @@
       },
       {
         "q": "Is there a refund policy?",
-        "a": "Yes - if you're not satisfied within 7 days of your first charge, contact us for a full refund. No questions asked."
+        "a": "Yes - if you're not satisfied within 5 days of your first charge, contact us for a full refund. No questions asked."
       }
     ]
   },
@@ -158,7 +158,7 @@
   },
   "noCardRequired": "No credit card required",
   "socialProof": {
-    "moneyBack": "7-day money-back guarantee",
+    "moneyBack": "5-day money-back guarantee",
     "cancelAnytime": "Cancel anytime",
     "noHiddenFees": "No hidden fees"
   },
@@ -170,7 +170,7 @@
   },
   "whatYouGet": {
     "title": "The same tools. Just without the limits.",
-    "subtitle": "Free plan already gives you access to all 27 tools. Premium removes the friction - bigger files, batch processing, no ads, priority processing.",
+    "subtitle": "Free plan already gives you access to all {count} tools. Premium removes the friction - bigger files, batch processing, no ads, priority processing.",
     "items": {
       "bigger": {
         "title": "Bigger files",

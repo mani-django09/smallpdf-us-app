@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Altri strumenti gratuiti",
-    "description": "27 strumenti per PDF e immagini. Gratis per iniziare.",
+    "description": "{count} strumenti per PDF e immagini. Gratis per iniziare.",
     "pdfTools": "Strumenti PDF",
     "convert": "Converti",
     "company": "Azienda",
@@ -373,6 +373,11 @@
     "policy": "Privacy"
   },
   "resultTools": {
+    "before": "Prima",
+    "after": "Dopo",
+    "chooseOriginal": "Scegli originale",
+    "next": "Passaggio successivo",
+    "unavailable": "Anteprima non disponibile",
     "workflow": "Passaggi suggeriti",
     "question": "Il risultato è stato utile?",
     "yes": "Sì",

@@ -6,6 +6,7 @@
 //      target or remove pages, and compress again right here.
 // Compressing again uses the ORIGINAL files kept in this browser (lib/fileStash);
 // nothing is re-uploaded unless the user presses the button.
+import ComparePreview from './ComparePreview'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ExternalLink, RefreshCw, Loader2, Trash2 } from 'lucide-react'
 import { unzipSync } from 'fflate'
@@ -228,6 +229,9 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
       <div className="max-h-[520px] overflow-auto rounded-lg border border-slate-200 bg-slate-100 p-2 text-center" style={{ minHeight: 160 }}>
         {loadErr ? null : !pdfDoc ? <Loader2 className="mx-auto my-12 h-6 w-6 animate-spin text-slate-400" aria-hidden="true" /> : <canvas ref={canvasRef} className="mx-auto bg-white shadow" />}
       </div>
+
+      {pdfEntries[entryIdx] && <ComparePreview before={originals?.length === 1 ? originals[0] : null}
+        after={pdfEntries[entryIdx].blob} startPage={page} />}
 
       {/* 3. fix it here */}
       <div className="mt-4 border-t border-slate-100 pt-3">

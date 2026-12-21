@@ -152,7 +152,7 @@
       },
       {
         "q": "Esiste una politica di rimborso?",
-        "a": "Sì - se non sei soddisfatto entro 7 giorni dal primo addebito, contattaci per un rimborso completo. Senza fare domande."
+        "a": "Sì - se non sei soddisfatto entro 5 giorni dal primo addebito, contattaci per un rimborso completo. Senza fare domande."
       }
     ]
   },
@@ -170,7 +170,7 @@
   },
   "noCardRequired": "Nessuna carta di credito richiesta",
   "socialProof": {
-    "moneyBack": "Garanzia di rimborso di 7 giorni",
+    "moneyBack": "Garanzia di rimborso di 5 giorni",
     "cancelAnytime": "Disdici quando vuoi",
     "noHiddenFees": "Nessun costo nascosto"
   },
@@ -182,7 +182,7 @@
   },
   "whatYouGet": {
     "title": "Gli stessi strumenti. Senza limiti.",
-    "subtitle": "Il piano gratuito ti dà già accesso a tutti i 27 strumenti. Premium toglie gli ostacoli: file più grandi, elaborazione in blocco, nessuna pubblicità ed elaborazione prioritaria.",
+    "subtitle": "Il piano gratuito ti dà già accesso a tutti i {count} strumenti. Premium toglie gli ostacoli: file più grandi, elaborazione in blocco, nessuna pubblicità ed elaborazione prioritaria.",
     "items": {
       "bigger": {
         "title": "File più grandi",

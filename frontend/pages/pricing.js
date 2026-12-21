@@ -18,7 +18,8 @@ import { useSubscription } from '../hooks/useSubscription'
 import { track } from '../lib/funnel'
 import { useNamespaceMessages, useTranslations } from '../lib/i18n'
 import { getPageMessages } from '../lib/i18nLoader'
-import { PRICING_TOOL_GROUPS, BATCH_LIMITS, RETENTION_HOURS, MAX_FILE_MB, describeLimits, maxFilesFor } from '../lib/planLimits'
+import { TOOL_COUNT } from '../components/navData'
+import { PRICING_TOOL_GROUPS, RETENTION_HOURS, MAX_FILE_MB, describeLimits, maxFilesFor } from '../lib/planLimits'
 
 // ── Plan definitions ──────────────────────────────────────────────────────────
 // yearly = monthly × 10  (2 months free = ~17% off)
@@ -132,10 +133,10 @@ const COMPARE_ROW_DEFS = [
 
 // ── Per-tool limits — tool names stay in EN (they are brand names) ──────────
 const filesCell = (tool, plan) => {
-  const n = maxFilesFor(tool, plan)
-  if (n == null || n <= 1 && !BATCH_LIMITS[tool]) return '-'
-  if (n >= 999) return 'Unlimited'
   const d = describeLimits(tool, plan)
+  const n = d.maxFiles
+  if (n == null) return '-'
+  if (d.unlimitedFiles) return 'Unlimited'
   const base = n === 1 ? '1 file' : `${n} files`
   return plan === 'free' && d.ocrMaxPages ? `${base} · ${d.ocrMaxPages} pages · 1/day` : base
 }
@@ -147,9 +148,9 @@ const TOOL_GROUPS_DEF = PRICING_TOOL_GROUPS.map((g) => ({
   groupKey: g.groupKey,
   tools: g.tools.map(([name, key]) => ({
     name,
-    free:    { size: sizeCell(key, 'free'),    batch: BATCH_LIMITS[key] ? filesCell(key, 'free')    : '-' },
-    starter: { size: sizeCell(key, 'starter'), batch: BATCH_LIMITS[key] ? filesCell(key, 'starter') : '-' },
-    pro:     { size: `${MAX_FILE_MB} MB`,      batch: BATCH_LIMITS[key] ? filesCell(key, 'pro')     : '-' },
+    free:    { size: sizeCell(key, 'free'),    batch: filesCell(key, 'free') },
+    starter: { size: sizeCell(key, 'starter'), batch: filesCell(key, 'starter') },
+    pro:     { size: `${MAX_FILE_MB} MB`,      batch: filesCell(key, 'pro') },
   })),
 }))
 
@@ -659,7 +660,7 @@ export default function PricingPage() {
             {/* Stats strip */}
             <div className="mt-9 inline-flex flex-wrap justify-center divide-x divide-slate-200 rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur px-2 shadow-sm">
               {[
-                { value: '27',   label: t('pricing.stats.tools') },
+                { value: String(TOOL_COUNT),   label: t('pricing.stats.tools') },
                 { value: '14',    label: t('pricing.stats.languages') },
                 { value: '1h',   label: t('pricing.stats.autoDelete') },
                 { value: '256-bit', label: t('pricing.stats.encrypted') },
@@ -753,7 +754,7 @@ export default function PricingPage() {
         <section className="max-w-5xl mx-auto px-4 py-14">
           <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl border border-gray-100 p-8 md:p-10 text-center">
             <h2 className="text-xl font-extrabold text-gray-900 mb-2">{t('pricing.whatYouGet.title')}</h2>
-            <p className="text-sm text-gray-500 mb-8 max-w-lg mx-auto">{t('pricing.whatYouGet.subtitle')}</p>
+            <p className="text-sm text-gray-500 mb-8 max-w-lg mx-auto">{t('pricing.whatYouGet.subtitle', { count: TOOL_COUNT })}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
               {[
                 { icon: '📁', title: t('pricing.whatYouGet.items.bigger.title'), desc: t('pricing.whatYouGet.items.bigger.desc') },

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowRight, PenLine, ShieldCheck, X } from 'lucide-react'
+import ToolProgress from '../../components/ToolProgress'
+import useLocalPdfUsage from '../../hooks/useLocalPdfUsage'
 import Layout from '../../components/Layout'
 import SEOHead from '../../components/SEOHead'
 import HeaderAd from '../../components/HeaderAd'
@@ -98,6 +100,7 @@ function Ink({ labels: m, add, disabled }) {
 }
 
 function Editor({ doc, file, close, m }) {
+  const { countExport, DailyLimitGate } = useLocalPdfUsage('sign-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(signing.page)
   const [ready, setReady] = useState(0)
@@ -112,6 +115,7 @@ function Editor({ doc, file, close, m }) {
   useEffect(() => {
     if (signing.file === file) Object.assign(signing, { marks, page })
   }, [marks, page, file])
+  const [completed, setCompleted] = useState(0)
   const busy = status === 'saving'
   useEffect(() => {
     let stopped = false, task
@@ -157,9 +161,16 @@ function Editor({ doc, file, close, m }) {
     update(fit(mark, mark.w, mark.x + delta[0] * .005, mark.y + delta[1] * .005))
   }
   async function save() {
+    if (busy || !marks.length || ready !== page) return
+    setCompleted(0)
     setStatus('saving')
     try {
-      const result = await makeCopy(file, doc, marks)
+      const result = await makeCopy(file, doc, marks, setCompleted)
+      if (signing.file !== file) return
+      if (!await countExport(save)) {
+        setStatus('')
+        return
+      }
       if (signing.file !== file) return
       signing.result = result
       await router.push('/sign-pdf/download')
@@ -167,6 +178,7 @@ function Editor({ doc, file, close, m }) {
     catch { setStatus('error') }
   }
   return <section className={s.editor} data-clarity-mask="true">
+    {DailyLimitGate}
     <div className={s.toolbar}>
       <strong dir="auto">{file.name}</strong>
       <button onClick={() => { if (!marks.length || window.confirm(m.confirm)) close() }} disabled={busy}><X size={16}/>{m.reset}</button>
@@ -180,6 +192,8 @@ function Editor({ doc, file, close, m }) {
             disabled={busy} onChange={e => update(fit(active, +e.target.value / 100))} /></label>
           <button disabled={busy} onClick={() => { setMarks(marks.filter(item => item !== active)); select(null); setStatus('') }}>{m.remove}</button>
         </div>}
+        {busy && <ToolProgress label={completed < marks.length ? m.apply : undefined}
+          progress={completed < marks.length ? { phase: 'signing', fraction: completed / marks.length } : { phase: 'saving' }} />}
         <button className={s.save} onClick={save} disabled={!marks.length || busy || ready !== page}>
           <ArrowDownToLine size={18}/>{busy ? '…' : m.apply}
         </button>

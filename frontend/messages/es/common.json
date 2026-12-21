@@ -114,7 +114,7 @@
   },
   "footer": {
     "moreFreeTools": "Más herramientas gratuitas",
-    "description": "27 herramientas de PDF e imagen. Empieza gratis.",
+    "description": "{count} herramientas de PDF e imagen. Empieza gratis.",
     "pdfTools": "Herramientas PDF",
     "convert": "Convertir",
     "company": "Empresa",
@@ -373,6 +373,11 @@
     "policy": "Privacidad"
   },
   "resultTools": {
+    "before": "Antes",
+    "after": "Después",
+    "chooseOriginal": "Elegir original",
+    "next": "Siguiente paso",
+    "unavailable": "Vista previa no disponible",
     "workflow": "Pasos sugeridos",
     "question": "¿Te sirvió el resultado?",
     "yes": "Sí",

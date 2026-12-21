@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react'
+import { retentionSummary } from '../lib/planLimits'
 import Link from "next/link"
 import {
   Button, ComboBox, Disclosure, DisclosureGroup, DisclosurePanel, Heading, Input, Label,
@@ -174,6 +176,8 @@ function Tile({ tool, locale }) {
 
 export default function HomePage() {
   const { t, locale } = useTranslations()
+  const pickerRef = useRef(null)
+  const [hasSelection, setHasSelection] = useState(false)
   const { sections, story, faqs, premFeatures, premIncludes } = useNamespaceMessages('homepage')
 
   const tools = [
@@ -271,7 +275,7 @@ export default function HomePage() {
   ]
   const secItems = [
     { Icon: Shield, tone: "green", title: sections.sec1t, desc: sections.sec1d },
-    { Icon: Clock, tone: "blue", title: t("limits.privacy.inline"), desc: sections.sec2d },
+    { Icon: Clock, tone: "blue", title: t("limits.privacy.inline"), desc: retentionSummary(t) },
     { Icon: Lock, tone: "ink", title: sections.sec3t, desc: sections.sec3d },
     { Icon: Users, tone: "violet", title: sections.sec4t, desc: sections.sec4d },
   ]
@@ -301,7 +305,7 @@ export default function HomePage() {
                 <p className="mb-5 max-w-lg text-lg leading-relaxed text-[#14130F]/70">{sections.sub}</p>
 
                 <ul className="mb-6 flex flex-wrap gap-2">
-                  {[{ I: Shield, x: sections.pill1 }, { I: Zap, x: sections.pill2 }, { I: Clock, x: sections.pill3 }].map(({ I, x }, i) => (
+                  {[{ I: Shield, x: sections.pill1 }, { I: Zap, x: sections.pill2 }, { I: Clock, x: t('limits.privacy.inline') }].map(({ I, x }, i) => (
                     <li key={i} className="flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5 text-xs font-semibold">
                       <I aria-hidden="true" className="h-3.5 w-3.5" />{x}
                     </li>
@@ -347,9 +351,9 @@ export default function HomePage() {
                 </ul>
 
                 <div className="mb-8 flex flex-wrap items-center gap-3">
-                  <Link href="#tools" className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
+                  <button type="button" onClick={() => pickerRef.current?.click()} className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
                     <span>{sections.start}</span><ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                  </Link>
+                  </button>
                   <Link href="#tools" className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#14130F] px-5 py-3 text-sm font-semibold transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
                     {sections.viewAll}
                   </Link>
@@ -371,24 +375,25 @@ export default function HomePage() {
                       <span className="text-xs font-bold uppercase tracking-wider text-[#14130F]/50">smallpdf.us</span>
                       <span className="rounded-full bg-[#D5F1DE] px-2.5 py-0.5 text-[11px] font-bold text-[#0F8F4F]">{t('common.free')}</span>
                     </div>
-                    <HeroUpload />
-                    <ul className="mt-3 space-y-2">
-                      {[{ name: 'Q3-report-final-v2.pdf', size: '2.4 MB' }, { name: 'contract-draft3.docx', size: '340 KB' }].map((f) => (
-                        <li key={f.name} className="flex items-center gap-2.5 rounded-xl bg-[#F7F5F0] px-3 py-2">
-                          <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-[#D6293E]" />
-                          <span className="flex-1 truncate text-xs font-semibold">{f.name}</span>
-                          <span className="text-[11px] text-[#14130F]/50">{f.size}</span>
-                          <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0F8F4F]" />
-                        </li>
-                      ))}
-                    </ul>
+                    <HeroUpload pickerRef={pickerRef} onSelectionChange={setHasSelection} />
+                    {!hasSelection && <div className="mt-3 border-t pt-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                        <span className="rounded bg-[#FFE9B8] px-2 py-1 uppercase">{t('homepage.upload.demo')}</span>
+                        {sections.done}
+                      </div>
+                      <ul className="mt-2 space-y-2">
+                        {[{ name: 'Q3-report-final-v2.pdf', size: '2.4 MB' }, { name: 'contract-draft3.docx', size: '340 KB' }].map((f) => (
+                          <li key={f.name} className="flex items-center gap-2.5 rounded-xl bg-[#F7F5F0] px-3 py-2">
+                            <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-[#D6293E]" />
+                            <span className="flex-1 truncate text-xs font-semibold">{f.name}</span>
+                            <span className="text-[11px] text-[#14130F]/50">{f.size}</span>
+                            <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0F8F4F]" />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>}
+                    <p className="mt-3 text-xs leading-relaxed text-slate-600">{t('limits.privacy.inline')} · {retentionSummary(t)}</p>
                   </div>
-                </div>
-                <div className="absolute right-2 top-4 flex items-center gap-2 rounded-2xl border-2 border-[#14130F] bg-white px-3 py-2 text-xs font-bold shadow-lg sm:right-6">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F8F4F]"><Check aria-hidden="true" className="h-3.5 w-3.5 text-white" /></span>{sections.done}
-                </div>
-                <div className="absolute left-2 top-24 flex items-center gap-2 rounded-2xl border-2 border-[#14130F] bg-[#C6F432] px-3 py-2 text-xs font-bold shadow-lg sm:left-6">
-                  <Clock aria-hidden="true" className="h-4 w-4" />{sections.deleted}
                 </div>
               </div>
             </div>
@@ -486,7 +491,7 @@ export default function HomePage() {
                 <ShieldArt />
                 <span className="absolute right-0 top-6 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-white px-3 py-1.5 text-xs font-bold shadow-md"><Shield aria-hidden="true" className="h-3.5 w-3.5 text-[#0F8F4F]" />SSL 256-bit</span>
                 <span className="absolute bottom-8 left-0 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-white px-3 py-1.5 text-xs font-bold shadow-md"><Check aria-hidden="true" className="h-3.5 w-3.5 text-[#0F8F4F]" />{sections.badgeShare}</span>
-                <span className="absolute right-2 top-1/2 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-[#C6F432] px-3 py-1.5 text-xs font-bold shadow-md"><Clock aria-hidden="true" className="h-3.5 w-3.5" />{t('account.files.hour1')}</span>
+                <span className="absolute right-2 top-1/2 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-[#C6F432] px-3 py-1.5 text-xs font-bold shadow-md"><Clock aria-hidden="true" className="h-3.5 w-3.5" />{t('common.free')} · {t('account.files.hour1')}</span>
               </div>
               <div>
                 <h2 className="mb-3 text-2xl font-extrabold tracking-tight sm:text-4xl">{sections.secH}</h2>
@@ -509,9 +514,9 @@ export default function HomePage() {
             <div className="grid items-start gap-8 rounded-[36px] border-2 border-[#14130F] bg-white p-6 sm:p-10 md:grid-cols-[220px,1fr]">
               <figure className="mx-auto w-44 md:w-full">
                 <div className="overflow-hidden rounded-[28px] border-2 border-[#14130F] bg-[#DCE8FF]">
-                  <img src="/team/manikant.webp" alt="Manikant" width="480" height="480" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                  <img src="/team/manikant.webp" alt="Manikant Yadav" width="480" height="480" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
                 </div>
-                <figcaption className="mt-3 text-center text-sm font-bold">Manikant<span className="block text-xs font-medium text-[#14130F]/55">{t('homepage.authorLocation')}</span></figcaption>
+                <figcaption className="mt-3 text-center text-sm font-bold">Manikant Yadav<span className="block text-xs font-medium text-[#14130F]/55">{t('homepage.authorLocation')}</span></figcaption>
               </figure>
               <div className="space-y-5 text-[15px] leading-[1.8] text-[#14130F]/75" style={{ fontFamily: "'Instrument Sans',system-ui,sans-serif" }}>
                   {story.map((paragraph, i) => <p key={i}>{paragraph}</p>)}

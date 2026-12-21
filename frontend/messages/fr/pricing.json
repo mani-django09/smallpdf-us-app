@@ -152,7 +152,7 @@
       },
       {
         "q": "Y a-t-il une politique de remboursement ?",
-        "a": "Oui - si vous n'êtes pas satisfait dans les 7 jours suivant votre premier paiement, contactez-nous pour un remboursement complet. Sans questions."
+        "a": "Oui - si vous n'êtes pas satisfait dans les 5 jours suivant votre premier paiement, contactez-nous pour un remboursement complet. Sans questions."
       }
     ]
   },
@@ -170,7 +170,7 @@
   },
   "noCardRequired": "Aucune carte bancaire requise",
   "socialProof": {
-    "moneyBack": "Garantie satisfait ou remboursé de 7 jours",
+    "moneyBack": "Garantie satisfait ou remboursé de 5 jours",
     "cancelAnytime": "Résiliable à tout moment",
     "noHiddenFees": "Aucun frais caché"
   },
@@ -182,7 +182,7 @@
   },
   "whatYouGet": {
     "title": "Les mêmes outils. Sans les limites.",
-    "subtitle": "L'offre gratuite donne déjà accès aux 27 outils. Premium supprime les freins : fichiers plus volumineux, traitement par lot, aucune publicité et traitement prioritaire.",
+    "subtitle": "L'offre gratuite donne déjà accès aux {count} outils. Premium supprime les freins : fichiers plus volumineux, traitement par lot, aucune publicité et traitement prioritaire.",
     "items": {
       "bigger": {
         "title": "Fichiers plus volumineux",

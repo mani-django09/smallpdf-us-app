@@ -15,6 +15,7 @@ import useDailyLimit from '../hooks/useDailyLimit'
 import {
   RotateCw, RotateCcw, ArrowLeft, FileText, Play,
 } from "lucide-react"
+import { stashFiles } from '../lib/fileStash'
 import { goToDownload } from "../lib/fullPageNav"
 import { postWithProgress } from "../lib/postWithProgress"
 
@@ -96,7 +97,10 @@ export default function PdfUtilityPreview({ tool }) {
 
       setProgress(100)
       const absoluteUrl = data.downloadUrl.startsWith("http") ? data.downloadUrl : `${getApiUrl()}${data.downloadUrl}`
+      const previewKey = multi ? null : 'compare:' + data.downloadUrl
+      if (previewKey) await stashFiles(previewKey, files)
       sessionStorage.setItem(resultKey, JSON.stringify({
+        previewKey,
         guestDeleteToken: data.guestDeleteToken,
         downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: data.pageCount || pageCount, angle: rotation, emptyPages: data.emptyPages,
       }))

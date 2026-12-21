@@ -2,14 +2,17 @@ import { useTranslations } from '../lib/i18n'
 
 // Percentages belong to the named phase, never to an estimated job duration.
 // "File 2 / 3" means the second file is active, not that it has finished.
-export default function ToolProgress({ progress }) {
+export default function ToolProgress({ progress, label: customLabel }) {
   const { t } = useTranslations()
   const { phase = 'preparing', current, total, fraction, loaded } = progress || {}
   const done = progress === 100
-  const label = t('toolProgress.' + (done ? 'complete' : phase), { position: current })
+  const label = customLabel || t('toolProgress.' + (done ? 'complete' : phase), { position: current })
   const bytes = phase === 'upload' || phase === 'receiving'
   const counted = current > 0 && total > 0
-  const ratio = done ? 1 : bytes && total ? loaded / total : fraction
+  // Server counters identify the active item, so only earlier items are complete.
+  const units = counted && (total > 1 || Number.isFinite(fraction)) && ['file', 'page', 'scan', 'optimizing'].includes(phase)
+  const unitRatio = units ? (current - 1 + (fraction ?? 0)) / total : fraction
+  const ratio = done ? 1 : bytes && total ? loaded / total : unitRatio
   const measured = Number.isFinite(ratio)
   const percent = measured ? Math.floor(Math.min(1, Math.max(0, ratio)) * 100) : null
   const value = measured ? percent + '%' : bytes && loaded ? Math.ceil(loaded / 1024) + ' KB' : ''

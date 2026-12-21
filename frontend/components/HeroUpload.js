@@ -35,10 +35,12 @@ function kindOf(file) {
   return null
 }
 
-export default function HeroUpload({ compact = false }) {
+export default function HeroUpload({ compact = false, pickerRef, onSelectionChange }) {
   const { t } = useTranslations()
   const router = useLocalizedRouter()
-  const inputRef = useRef(null)
+  const localRef = useRef(null)
+  const inputRef = pickerRef || localRef
+  const [skipped, setSkipped] = useState([])
   const [files, setFiles] = useState([])
   const [drag, setDrag] = useState(false)
 
@@ -50,13 +52,19 @@ export default function HeroUpload({ compact = false }) {
   const pick = (list) => {
     const arr = Array.from(list || [])
     if (!arr.length) return
-    // Keep only files of the same kind as the first one — tools take one type.
-    const k = kindOf(arr[0])
-    setFiles(k ? arr.filter((f) => kindOf(f) === k) : arr.slice(0, 1))
+    const k = arr.map(kindOf).find(Boolean)
+    const selected = k ? arr.filter(f => kindOf(f) === k) : arr.slice(0, 1)
+    setSkipped(k ? arr.filter(f => kindOf(f) !== k) : [])
+    setFiles(selected)
+    onSelectionChange?.(true)
+    inputRef.current.value = ''
+    requestAnimationFrame(() => inputRef.current?.parentElement?.scrollIntoView({ block: 'nearest' }))
   }
 
   const reset = () => {
     setFiles([])
+    setSkipped([])
+    onSelectionChange?.(false)
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -118,6 +126,12 @@ export default function HeroUpload({ compact = false }) {
         </button>
       </div>
 
+      {skipped.length > 0 && (
+        <p role="alert" className="mb-3 break-words rounded-lg bg-amber-50 p-3 text-xs text-amber-950">
+          {t('homepage.upload.skipped', { count: skipped.length })}{' '}
+          {skipped.slice(0, 3).map(f => f.name).join(', ')}{skipped.length > 3 && '…'}
+        </p>
+      )}
       {tools.length ? (
         <>
           <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">
