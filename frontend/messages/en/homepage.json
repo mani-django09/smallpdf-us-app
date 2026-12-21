@@ -130,6 +130,7 @@
     "premH": "Need more? Upgrade takes 60 seconds.",
     "premBtn": "Get Premium Now",
     "premInc": "What is Included",
+    "noResults": "No tools found. Try another search or choose a popular tool below.",
     "search": "Search tools"
   },
   "photoName": "Photo for an application",

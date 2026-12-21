@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import { retentionSummary } from '../lib/planLimits'
+import { useAuth } from '../context/AuthContext'
+import { RetentionDetails } from '../components/PrivacyNotice'
 import Link from "next/link"
 import {
   Button, ComboBox, Disclosure, DisclosureGroup, DisclosurePanel, Heading, Input, Label,
-  ListBox, ListBoxItem, Popover,
+  ListBox, ListBoxItem, Popover, useFilter,
 } from "react-aria-components"
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
@@ -178,6 +180,12 @@ export default function HomePage() {
   const { t, locale } = useTranslations()
   const pickerRef = useRef(null)
   const [hasSelection, setHasSelection] = useState(false)
+  const { user, loading } = useAuth()
+  const planLabel = loading ? '…' : ({
+    starter: 'Starter', pro: 'Pro', agency: 'Agency', enterprise: 'Enterprise',
+  }[user?.plan] || t('common.free'))
+  const [query, setQuery] = useState('')
+  const { contains } = useFilter({ sensitivity: 'base' })
   const { sections, story, faqs, premFeatures, premIncludes } = useNamespaceMessages('homepage')
 
   const tools = [
@@ -235,11 +243,12 @@ export default function HomePage() {
   const router = useLocalizedRouter()
 
   const searchTools = tools.map((x, i) => ({ ...x, id: String(i) }))
+  const matches = searchTools.filter(x => contains(`${x.name} ${x.shortDesc}`, query.trim()))
 
   // Task shortcuts shown next to the search box + the full list grouped by job.
   const photoName = t('homepage.photoName')
   const photoDesc = t('homepage.photoDesc')
-  const byHref = (h) => tools.find((x) => x.href === h)
+  const byHref = (h) => searchTools.find((x) => x.href === h)
   const shortcuts = [
     byHref('/compress-pdf'),
     byHref('/merge-pdf'),
@@ -313,7 +322,8 @@ export default function HomePage() {
                 </ul>
 
                 <ComboBox
-                  defaultItems={searchTools}
+                  items={matches.length ? matches : shortcuts}
+                  onInputChange={setQuery}
                   menuTrigger="focus"
                   allowsEmptyCollection
                   onSelectionChange={(key) => { const x = searchTools.find((y) => y.id === key); if (x) router.push(x.href) }}
@@ -325,7 +335,12 @@ export default function HomePage() {
                     <Input placeholder={sections.search} className="h-12 w-full rounded-full border-2 border-[#14130F] bg-white pl-12 pr-4 text-base placeholder:text-[#14130F]/45 focus:outline-none data-[focus-visible]:ring-4 data-[focus-visible]:ring-[#C6F432]" />
                   </div>
                   <Popover className="w-[--trigger-width] overflow-hidden rounded-3xl border-2 border-[#14130F] bg-white shadow-[0_24px_60px_-20px_rgba(20,19,15,0.45)]">
-                    <ListBox className="max-h-72 overflow-auto p-2 outline-none" renderEmptyState={() => <div className="px-4 py-4 text-sm text-[#14130F]/60">-</div>}>
+                    {!matches.length && (
+                      <p role="status" className="border-b border-black/10 px-4 py-3 text-sm text-slate-700">
+                        {sections.noResults}
+                      </p>
+                    )}
+                    <ListBox className="max-h-72 overflow-auto p-2 outline-none">
                       {(x) => (
                         <ListBoxItem id={x.id} textValue={`${x.name} ${x.shortDesc}`} className="flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 outline-none data-[focused]:bg-[#F1EEE6]">
                           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TONES[TONE_BY_HREF[x.href] || "sand"].chip}`}><x.Icon aria-hidden="true" className="h-4 w-4" /></span>
@@ -361,7 +376,7 @@ export default function HomePage() {
                 </div>
 
                 <dl className="flex items-center gap-10 border-t border-[#14130F]/15 pt-6">
-                  {[{ v: String(tools.length), l: sections.statTools }, { v: "14", l: sections.statLang }, { v: t('common.free'), l: sections.statPlan }].map((s, i) => (
+                  {[{ v: String(tools.length), l: sections.statTools }, { v: "14", l: sections.statLang }, { v: planLabel, l: sections.statPlan }].map((s, i) => (
                     <div key={i}><dd className="text-2xl font-extrabold leading-none tracking-tight">{s.v}</dd><dt className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#14130F]/55">{s.l}</dt></div>
                   ))}
                 </dl>
@@ -373,7 +388,7 @@ export default function HomePage() {
                   <div className="rounded-[28px] border-2 border-[#14130F] bg-white p-5 shadow-[0_28px_60px_-24px_rgba(20,19,15,0.5)]">
                     <div className="mb-3 flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#14130F]/50">smallpdf.us</span>
-                      <span className="rounded-full bg-[#D5F1DE] px-2.5 py-0.5 text-[11px] font-bold text-[#0F8F4F]">{t('common.free')}</span>
+                      <span className="rounded-full bg-[#D5F1DE] px-2.5 py-0.5 text-[11px] font-bold text-green-800">{planLabel}</span>
                     </div>
                     <HeroUpload pickerRef={pickerRef} onSelectionChange={setHasSelection} />
                     {!hasSelection && <div className="mt-3 border-t pt-3">
@@ -392,7 +407,9 @@ export default function HomePage() {
                         ))}
                       </ul>
                     </div>}
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600">{t('limits.privacy.inline')} · {retentionSummary(t)}</p>
+                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                      {loading ? retentionSummary(t) : <RetentionDetails />}
+                    </p>
                   </div>
                 </div>
               </div>
