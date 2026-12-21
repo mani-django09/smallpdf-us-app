@@ -1,7 +1,14 @@
 # SmallPDF.us Python SDK
 
+Version 0.6.0 adds pdf_info (use json.loads(result.data)), thumbnail (page
+and size), extract_pages, delete_pages, reorder_pages (pages such as "2,1"),
+page_numbers (start and position), excel_to_pdf, ppt_to_pdf and convert_image
+(output_format jpg, png or webp). Pass the file path as the first argument.
+For compress and compress_image, set target_mode="strict" with target_kb to
+receive HTTP 422 TARGET_UNREACHABLE instead of a result above the limit.
+
 Python 3.10+ and httpx. Install the downloaded wheel with
-`python -m pip install ./smallpdf_us-0.5.0-py3-none-any.whl` or run
+`python -m pip install ./smallpdf_us-0.6.0-py3-none-any.whl` or run
 `python -m pip install ./sdk/python` from the repository root.
 Set SMALLPDF_API_KEY in the server environment.
 

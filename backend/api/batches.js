@@ -42,6 +42,7 @@ async function initBatches() {
 function describe(row) {
   const url = '/api/v1/batches/' + row.id
   return {
+    ...(row.period === 'sandbox' && { sandbox: true }),
     batch_id: row.id, endpoint: row.endpoint, status: row.status, total: row.total,
     completed: row.completed, failed: row.failed, progress: Math.floor(100 * (row.completed + row.failed) / row.total),
     created_at: row.created_at, finished_at: row.finished_at, expires_at: row.expires_at, retry_of: row.retry_of,
@@ -146,7 +147,7 @@ function create(jobs, submissions) {
           return res.status(409).json({ code: 'INVALID_RETRY', error: 'Resubmit only the failed items in order for the same operation.' })
         }
       }
-      const hook = req.query.webhook === 'true' && await dbGet('SELECT id FROM api_hooks WHERE user_id=?', [req.user.id])
+      const hook = req.query.webhook === 'true' && await require('./jobWebhooks').selectHook(dbGet, req.user.id, req.query.webhook_id)
       if (req.query.webhook === 'true' && !hook) return res.status(400).json({ code: 'NO_WEBHOOK', error: 'Configure a webhook first' })
       const now = Date.now()
       const id = res.get('X-Request-Id') || randomUUID()
@@ -154,7 +155,7 @@ function create(jobs, submissions) {
       const user = req.user.id
       const manifest = sizes.map(inputs => ({ id: randomUUID(), inputs }))
       const ids = manifest.map(item => item.id)
-      if (!await credits.reserve(req, res, ids)) return
+      if (!req.sandbox && !await credits.reserve(req, res, ids)) return
       try {
         await dbRun('INSERT INTO api_batches(id,user_id,key_id,endpoint,period,created_at,expires_at,total,manifest,retry_of,hook_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
           [id, user, req.apiKeyId, endpoint, period, now, now + jobs.lifetime, sizes.length, JSON.stringify(manifest),
@@ -174,11 +175,12 @@ function create(jobs, submissions) {
         }
         return { id: item.id, request, files: inputs }
       })
+      await require('./jobRecovery').remember(children).catch(report)
       accepted = true
       res.locals.asyncAccepted = true
       processItems(jobs, submissions.get(endpoint), children, now).catch(report)
       res.status(202).set('Location', '/api/v1/batches/' + id).set('Retry-After', '2').json(describe({
-        id, endpoint, status: 'queued', total: sizes.length, completed: 0, failed: 0, created_at: now,
+        id, period, endpoint, status: 'queued', total: sizes.length, completed: 0, failed: 0, created_at: now,
         expires_at: now + jobs.lifetime, retry_of: retry || null,
       }))
     } finally {
@@ -209,16 +211,18 @@ function register(router, submissions, jobs) {
     _removeFile(req, file, done) { fs.rm(file.path, { force: true }, done) },
   }
   const upload = multer({ storage, limits: { fileSize: limit, files: 100, fields: 32 } }).array('files', 100)
+  const testUpload = multer({ storage, limits: { fileSize: 2 * 1024 ** 2, files: 3, fields: 12, fieldSize: 4096 } }).array('files', 3)
   router.post('/batches/:operation', apiKeyAuth, (req, res, next) => {
     if (!req.apiKeyId || !submissions.has('/' + req.params.operation) || req.query.format || req.headers['x-response-format']) {
       return res.status(400).json({ code: 'BAD_INPUT', error: 'Use a direct API key, supported operation and binary output.' })
     }
     req.batchBytes = 0
-    upload(req, res, err => {
+    const receive = req.sandbox ? testUpload : upload
+    receive(req, res, err => {
       if (!err && req.batchBytes <= limit) return next()
       const large = req.batchBytes > limit || err?.code === 'LIMIT_FILE_SIZE'
       clean(req.files || []).then(() => res.status(large ? 413 : 400).json({
-        code: large ? 'BATCH_TOO_LARGE' : 'BAD_INPUT', error: 'Use up to 100 files and 100 MiB total.',
+        code: large ? 'BATCH_TOO_LARGE' : 'BAD_INPUT', error: req.sandbox ? 'Use up to 3 files of 2 MiB each.' : 'Use up to 100 files and 100 MiB total.',
       }))
     })
   }, virusScan, create(jobs, submissions))

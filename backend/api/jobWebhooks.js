@@ -20,6 +20,12 @@ async function publicAddress(url, resolve = dns.resolve4) {
   return addresses[0]
 }
 
+function selectHook(dbGet, user, id) {
+  if (id === undefined) return dbGet('SELECT id,url FROM api_hooks WHERE user_id=?', [user])
+  if (typeof id !== 'string' || !/^wh_[a-f0-9-]{36}$/.test(id)) return null
+  return dbGet('SELECT id,url FROM api_named_hooks WHERE user_id=? AND id=?', [user, id])
+}
+
 function secret(id) {
   return crypto.createHmac('sha256', process.env.WEBHOOK_SIGNING_KEY || process.env.JWT_SECRET)
     .update('smallpdf:webhook:v1:' + id).digest('hex')
@@ -35,13 +41,22 @@ async function deliver(job, send = post) {
     endpoint: job.endpoint, finished_at: job.finished_at, expires_at: job.expires_at,
     size: job.size, code: job.error_code,
   }
+  if (job.period === 'sandbox') {
+    event.test = true
+    event.event = 'sandbox.' + event.event
+  }
   return signedPost(job, event, send)
 }
 
-async function testDelivery(hook, send = post) {
+async function testDelivery(hook, send = post, scenario = 'ping') {
   const id = crypto.randomUUID()
   const start = Date.now()
   const event = { id, event: 'webhook.test', test: true, sent_at: start }
+  if (scenario !== 'ping') {
+    Object.assign(event, { event: 'sandbox.conversion.' + scenario, job_id: id, endpoint: '/compress',
+      status: scenario, finished_at: start, expires_at: start, simulated: true,
+      size: scenario === 'completed' ? 102400 : null, code: scenario === 'failed' ? 'BAD_INPUT' : null })
+  }
   try {
     const status = await signedPost({ id, hook_id: hook.id, url: hook.url }, event, send)
     return { event, delivered: true, status, duration_ms: Date.now() - start }
@@ -90,6 +105,9 @@ async function dispatch(db, send = deliver, table = 'api_jobs') {
     if (!claim.changes) return
     const job = await db.dbGet('SELECT j.*,h.url FROM ' + table + ' j LEFT JOIN api_hooks h ON h.user_id=j.user_id AND h.id=j.hook_id WHERE j.id=?', [id])
     if (!job) return
+    if (job.hook_id?.startsWith('wh_')) {
+      job.url = (await selectHook(db.dbGet, job.user_id, job.hook_id))?.url
+    }
     let state = 'cancelled', next = null
     if (job.url && job.expires_at > Date.now()) {
       try {
@@ -106,4 +124,4 @@ async function dispatch(db, send = deliver, table = 'api_jobs') {
   }))
 }
 
-module.exports = { destination, publicAddress, secret, deliver, dispatch, testDelivery }
+module.exports = { destination, publicAddress, secret, deliver, dispatch, testDelivery, selectHook }

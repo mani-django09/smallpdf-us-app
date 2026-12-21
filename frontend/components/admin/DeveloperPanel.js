@@ -3,7 +3,7 @@ import { Badge, Card, ErrorNote, Spinner, StatCard, fmtMoney, fmtNum, useAdminDa
 import { formatIST } from '../../lib/adminTime'
 import ApiOfferEditor from './ApiOfferEditor'
 
-const tabs = { customers: 'Customers', payments: 'Revenue & payments', plans: 'Subscription plans', packs: 'Pack prices', review: 'Usage review', audit: 'Audit log' }
+const tabs = { customers: 'Customers', payments: 'Revenue & payments', plans: 'Subscription plans', packs: 'Pack prices', review: 'Usage review', performance: 'Performance & costs', audit: 'Audit log' }
 const actionNames = { credits: 'Adjust credits', price: 'Change price', limit: 'Set monthly limit', block: 'Key access' }
 const btn = 'rounded-lg px-3 py-2 bg-blue-600 text-white text-xs font-semibold disabled:opacity-50'
 const secondary = 'rounded-lg px-3 py-2 bg-slate-100 text-slate-700 text-xs font-semibold disabled:opacity-50'
@@ -131,6 +131,16 @@ function Payments({ data }) {
       {!data.subscriptions?.length && <p className="mt-3 text-sm">No active subscriptions.</p>}
       {data.subscriptions?.map(s => <p key={s.currency} className="mt-3 text-sm"><strong>{s.currency} MRR · {money(s.mrr,s.currency)}</strong> · {s.active} active · {s.ending} ending</p>)}
     </div>
+    {!!data.products?.length && <Card title="Revenue by product">
+      <div className="overflow-auto"><table className="w-full whitespace-nowrap text-right text-sm">
+        <thead><tr>{['Product','Orders','Buyers','Gross','Refunds','Net','Net per buyer'].map(h => <th className="p-2" key={h}>{h}</th>)}</tr></thead>
+        <tbody>{data.products.map(p => <tr className="border-t" key={p.currency+p.pack}>
+          <td className="p-2">{p.currency} · {p.pack}</td><td>{p.orders}</td><td>{p.buyers}</td>
+          {[p.gross,p.refunds,p.net,Math.round(p.net / p.buyers)].map((v,i) => <td className="p-2" key={i}>{money(v,p.currency)}</td>)}
+        </tr>)}</tbody>
+      </table></div>
+      <p className="mt-2 text-xs">Paid orders in this period, including subsequent refunds. Each buyer counts once per product and currency.</p>
+    </Card>}
     {!!data.trend?.length && <div className="rounded-xl border bg-white p-4 text-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Monthly revenue · UTC</h3>
         <button className={secondary} onClick={() => {
@@ -151,11 +161,37 @@ function Payments({ data }) {
   </>
 }
 
+function Performance({ data }) {
+  const [rate, setRate] = useState('')
+  const total = data.rows.reduce((n, row) => n + row.ms, 0)
+  const cost = ms => rate && Number(rate) >= 0 ? '$' + (ms * Number(rate) / 3600000).toFixed(5) : '—'
+  return <Card title="API processing time & estimated cost">
+    <p className="mb-3">Last {data.days} UTC days · Live and sandbox · Includes failed work and batch items. Each workflow counts once.</p>
+    <div className="mb-4 flex flex-wrap gap-4 font-semibold">
+      <span>{(total / 3600000).toFixed(3)} worker hours</span>
+      <span>{(data.rss / 1048576).toFixed(1)} MiB API process memory</span>
+      <span>{data.queue?.running ?? '—'} running · {data.queue?.waiting ?? '—'} waiting</span>
+    </div>
+    <label>USD per occupied worker hour <input className={field} type="number" min="0" step="any" value={rate} onChange={e => setRate(e.target.value)}/></label>
+    <strong className="ml-3">Estimate {cost(total)}</strong>
+    <p className="my-3 text-xs text-slate-500">Processing time × your rate. Excludes queue wait, idle capacity, storage and network. This estimate does not affect customer charges.</p>
+    <div className="overflow-auto"><table className="w-full whitespace-nowrap text-right">
+      <thead><tr>{['Operation','Runs','Failed','Mean ms','Peak ms','Input MiB','Worker seconds','Est. USD'].map(label => <th className="p-2" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{data.rows.map(r => <tr key={r.endpoint} className="border-t">
+        {[r.endpoint, r.runs, r.failures, Math.round(r.ms / r.runs), r.peak, (r.bytes / 1048576).toFixed(2), (r.ms / 1000).toFixed(2), cost(r.ms)]
+          .map((v,i) => <td key={i} className="p-2">{v}</td>)}
+      </tr>)}</tbody>
+    </table></div>
+    {!data.rows.length && <p>No conversions recorded for this period.</p>}
+  </Card>
+}
+
 function Report({ api, token, onUnauthorized, path, tab, detail, edit, open, page, setPage }) {
   const { data, error, reload } = useAdminData(api, '/developer/' + path, token, { onUnauthorized })
   if (error) return <ErrorNote error={error} onRetry={reload} />
   if (!data) return <Spinner />
   if (detail) return <Customer data={data} edit={edit} />
+  if (tab === 'performance') return <Performance data={data}/>
   if (tab === 'plans') return <ApiOfferEditor {...{ api, token, onUnauthorized, data, reload }} />
   const { rows, more } = data
   function exportRows() {
@@ -217,6 +253,7 @@ export default function DeveloperPanel(props) {
   const [term, setTerm] = useState('')
   const [query, setQuery] = useState('')
   const [days, setDays] = useState('30')
+  const [performanceDays, setPerformanceDays] = useState('7')
   const [filter, setFilter] = useState('paid')
   const [detail, setDetail] = useState(null)
   const [edit, setEdit] = useState(null)
@@ -224,6 +261,7 @@ export default function DeveloperPanel(props) {
   const [revision, setRevision] = useState(0)
   const params = new URLSearchParams({ page })
   if (tab === 'customers') params.set('q', query)
+  if (tab === 'performance') params.set('days', performanceDays)
   if (tab === 'payments') { params.set('days', days); params.set('filter', filter) }
   const path = detail ? 'customers/' + detail : tab + '?' + params
   const refresh = () => setRevision(n => n + 1)
@@ -248,6 +286,9 @@ export default function DeveloperPanel(props) {
         </select>
       </div>}
     {notice && <p role="status" className="rounded-lg p-3 bg-emerald-50 text-emerald-800 break-all">Saved · {notice}</p>}
+    {tab === 'performance' && <select aria-label="Performance period" className={field} value={performanceDays} onChange={e => setPerformanceDays(e.target.value)}>
+      {[1,7,30,90].map(n => <option key={n} value={n}>{n} UTC days</option>)}
+    </select>}
     <Report key={path + ':' + revision} {...props} path={path} detail={detail} edit={setEdit} tab={tab}
       open={setDetail} page={page} setPage={setPage} />
     {edit && <ChangeDialog {...props} edit={edit} close={() => setEdit(null)}

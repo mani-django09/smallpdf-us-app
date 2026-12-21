@@ -20,9 +20,22 @@ export default function ApiPricing() {
       <div className="bg-slate-900 rounded-3xl p-7 sm:p-12 text-white">
         <Link href="/developers" className="text-emerald-300 font-semibold">Developer API</Link>
         <h1 className="text-3xl sm:text-4xl font-extrabold my-4">API plans &amp; pricing</h1>
-        <p className="text-slate-200">Website plans include monthly calls. API subscriptions and one-time packs add credits to a separate wallet shared by prepaid keys.</p>
+        <p className="max-w-2xl text-slate-200">Test for free, then go live with {data?.includedCalls ?? data?.monthlyCalls?.free} included calls per month. Scale with an API subscription or buy credits once. No paid PDF tools membership required.</p>
         <a className="mt-4 inline-block font-semibold text-emerald-300" href="#calculator">Estimate monthly costs ↓</a>
       </div>
+      <section aria-label="API billing modes" className="grid gap-4 md:grid-cols-3">
+        {[
+          ['Sandbox', 'Test key', '10 attempts per UTC day. Test conversions, background jobs and batches with up to three files of 2 MiB each, free of charge.', '/developers/console/#overview', 'Set up a test key'],
+          ['Monthly calls', 'Default for live keys', 'Live keys share a monthly allowance. Existing website benefits still apply. Calls stop at the limit and never switch to paid credits automatically.', '/developers/docs/usage/#quota', 'Check included calls'],
+          ['Prepaid credits', 'Opt in per live key', 'API subscriptions and one-time packs fund one wallet. Each successful output costs credits based on the operation. Monthly calls stay untouched.', '/developers/console/#billing', 'Manage wallet'],
+        ].map(([name, label, description, href, action]) =>
+          <div key={name} className="flex flex-col rounded-2xl border p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">{label}</p>
+            <h2 className="mt-2 text-xl font-bold">{name}</h2>
+            <p className="my-3 flex-1 text-sm leading-6 text-slate-600">{description}</p>
+            <Link href={href} className="text-sm font-semibold text-emerald-800 hover:underline">{action} →</Link>
+          </div>)}
+      </section>
       {data ? <ApiPlans data={data} /> : <p>{data === false ? 'Pricing unavailable. Please refresh.' : 'Loading current prices…'}</p>}
       <div id="calculator" className="scroll-mt-24">{data && <ApiCostCalculator data={data} />}</div>
     </div>

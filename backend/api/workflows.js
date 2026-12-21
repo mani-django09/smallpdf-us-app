@@ -11,11 +11,16 @@ const formats = {
   'resize-image': ['image', 'image'], 'compress-image': ['image', 'image'],
 }
 
+function valid(steps) {
+  return Array.isArray(steps) && steps.length >= 2 && steps.length <= 5 && new Set(steps).size === steps.length &&
+    steps.every((op, i) => typeof op === 'string' && Object.hasOwn(formats, op) && (!i || formats[steps[i-1]][1] === formats[op][0]))
+}
+
 function parse(req, res, next) {
+  if (req.savedWorkflowId) return next()
   const value = req.query.steps
   const steps = typeof value === 'string' ? value.split(',') : []
-  if (steps.length < 2 || steps.length > 5 || new Set(steps).size !== steps.length ||
-      steps.some((op, i) => !Object.hasOwn(formats, op) || (i && formats[steps[i-1]][1] !== formats[op][0]))) {
+  if (!valid(steps)) {
     return res.status(400).json({ code: 'BAD_WORKFLOW', error: 'Use 2–5 distinct, compatible operations in the steps query.' })
   }
   req.workflow = { steps, cost: steps.reduce((sum, op) => sum + rates['/' + op], 0) }
@@ -23,6 +28,9 @@ function parse(req, res, next) {
 }
 
 function prepare(req, res, next) {
+  for (const [field, value] of Object.entries(req.workflow.options || {})) {
+    if (req.body[field] === undefined) req.body[field] = value
+  }
   // Persist only validated operation names in the queue payload.
   req.body.workflowSteps = req.workflow.steps
   next()
@@ -72,4 +80,4 @@ function runner(handlers, makeWork, sendBinary) {
     }
   }
 }
-module.exports = { formats, parse, prepare, runner }
+module.exports = { formats, parse, prepare, runner, valid }

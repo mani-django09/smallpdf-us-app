@@ -18,6 +18,10 @@ for (const [i, [name, files, options, ext]] of cases.entries()) {
   const output = 'node-' + i + '.' + ext
   const input = Array.isArray(files) ? { files } : { file: files }
   const { target_kb: targetKb, page_size: pageSize, ...rest } = options
+  if (rest.output_format) {
+    rest.outputFormat = rest.output_format
+    delete rest.output_format
+  }
   const result = await client[method]({ ...input, ...rest, pageSize, targetKb, output })
   assert.equal(result.size, (await stat(output)).size)
   assert.equal(result.data, undefined)

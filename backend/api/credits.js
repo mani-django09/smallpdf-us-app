@@ -15,6 +15,9 @@ async function initBilling() {
   const sql = `
     BEGIN IMMEDIATE;
     CREATE TABLE IF NOT EXISTS api_checkout_environment (id INTEGER PRIMARY KEY CHECK(id=1), mode TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS api_dodo_pack_sessions (
+      intent TEXT PRIMARY KEY, session TEXT UNIQUE NOT NULL, product TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS api_credit_packs (
       id TEXT PRIMARY KEY, credits INTEGER NOT NULL, amount INTEGER NOT NULL CHECK(amount>=100)
     );
@@ -82,7 +85,7 @@ async function initBilling() {
     CREATE TRIGGER IF NOT EXISTS api_job_settled AFTER UPDATE OF status ON api_jobs
     WHEN OLD.finished_at IS NULL AND NEW.status IN ('completed','failed') BEGIN
       INSERT INTO api_usage(user_id,period,count) SELECT NEW.user_id,NEW.period,1
-        WHERE NEW.status='completed' AND NOT EXISTS(SELECT 1 FROM api_holds WHERE id=NEW.id)
+        WHERE NEW.status='completed' AND NEW.period!='sandbox' AND NOT EXISTS(SELECT 1 FROM api_holds WHERE id=NEW.id)
         ON CONFLICT(user_id,period) DO UPDATE SET count=count+1;
       UPDATE api_holds SET settled_at=NEW.finished_at WHERE id=NEW.id AND NEW.status='completed';
       DELETE FROM api_holds WHERE id=NEW.id AND NEW.status='failed';

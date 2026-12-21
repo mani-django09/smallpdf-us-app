@@ -40,7 +40,7 @@ async function startApi(t, mockCallback = false, billing = false) {
       PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: dir, TEMP: dir, TMP: dir,
       NODE_PATH: path.join(root, 'node_modules'), PORT: String(port), BIND_HOST: '127.0.0.1',
       ...(billing && { RAZORPAY_KEY_ID: 'rzp_test_local', RAZORPAY_KEY_SECRET: secret, RAZORPAY_WEBHOOK_SECRET: secret, API_CREDIT_CHECKOUT: 'test', API_SUBSCRIPTIONS: 'test', DODO_MODE: 'test', FRONTEND_URL: 'http://localhost:3000', DODO_API_KEY: 'dodo_test_fake', DODO_WEBHOOK_SECRET: secret, API_DODO_SUBSCRIPTIONS: 'test' }),
-      JWT_SECRET: secret, ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: adminPassword,
+      API_DODO_PACKS: 'test', JWT_SECRET: secret, ADMIN_USERNAME: 'test-admin', ADMIN_PASSWORD: adminPassword,
     },
   })
   let logs = ''
@@ -247,6 +247,14 @@ test('async conversions, account isolation, quota and result downloads', { timeo
     const report = await (await fetch(dashboard + '/analytics', { headers: auth })).json()
     assert.equal(report.usage.used, 1)
     assert.equal(report.ok, 1)
+    const remove = h => fetch(base + done.download_url, { method:'DELETE', headers:h })
+    assert.equal((await remove(other)).status, 404)
+    assert.equal((await remove(headers)).status, 204)
+    assert.equal((await remove(headers)).status, 204)
+    assert.equal((await fetch(base + done.download_url, { headers })).status, 410)
+    const deleted = await (await fetch(base + done.status_url, { headers })).json()
+    assert.ok(deleted.deleted_at)
+    assert.equal(deleted.download_url,null)
     await db.run('UPDATE api_jobs SET expires_at=0')
     assert.equal((await fetch(base + done.download_url, { headers })).status, 404)
   } finally { await db.close() }
@@ -564,6 +572,8 @@ test('admin API controls protect credits, keys, price snapshots, payment reports
     assert.equal(payments.trend[0].net, 9000)
     assert.equal(payments.trend[0].buyers, 1)
     assert.equal(payments.trend[0].recurring, 0)
+    assert.equal(payments.products[0].net, 9000)
+    assert.equal(payments.products[0].buyers, 1)
     assert.equal(payments.environment, 'test')
     assert.equal(payments.rows.length, 1)
     assert.equal((await get('payments?filter=pending')).rows.length, 1)
@@ -601,10 +611,11 @@ test('regional API catalogues and Dodo checkout, renewal, refund and cancellatio
     const plan = (await catalog('8.8.8.8')).plans.find(p => p.available)
     const create = { action: 'create', subscriptionId: null, id: plan.id }
     assert.equal((await post(url + '/subscription', { ...owner, 'x-forwarded-for': '49.36.0.1' }, create)).status, 409)
-    assert.equal((await (await post(url + '/subscription', owner, create)).json()).checkoutUrl, 'https://checkout.example.invalid/api')
+    const developer = { ...owner, 'x-forwarded-host': 'developers.smallpdf.us' }
+    assert.equal((await (await post(url + '/subscription', developer, create)).json()).checkoutUrl, 'https://checkout.example.invalid/api')
     assert.equal((await state()).balance, 0)
     const deliver = async (type, payment_id) => {
-      const event = { type, data: { subscription_id: 'sub_api', payment_id } }
+      const event = { type, data: { subscription_id: payment_id.startsWith('pay_pack') ? undefined : 'sub_api', payment_id } }
       const id = randomUUID(), ts = Math.floor(Date.now() / 1000)
       const signature = require('node:crypto').createHmac('sha256', secret).update([id, ts, JSON.stringify(event)].join('.')).digest('base64')
       return post('/api/dodo/webhook', { ...json, 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': 'v1,' + signature }, event)
@@ -619,6 +630,18 @@ test('regional API catalogues and Dodo checkout, renewal, refund and cancellatio
     assert.equal((await db.get('SELECT plan FROM users WHERE id=?', [lastID])).plan, 'free')
     assert.equal((await post(url + '/subscription', owner, { action: 'cancel', subscriptionId: account.recurring.subscription.id })).status, 200)
     assert.equal((await state()).recurring.subscription.ending, true)
+    const buy = { pack: 'small', expectedAmount: 149 }
+    assert.deepEqual((await state()).usdPacks.map(p => p.amount), [149,599,1499])
+    assert.equal((await post(url + '/dodo-packs', { ...owner, 'x-forwarded-for': '49.36.0.1' }, buy)).status, 409)
+    assert.equal((await post(url + '/dodo-packs', owner, { ...buy, expectedAmount: 1 })).status, 409)
+    assert.equal((await (await post(url + '/dodo-packs', owner, buy)).json()).checkoutUrl, 'https://checkout.example.invalid/pack')
+    assert.equal((await deliver('payment.succeeded', 'pay_pack_other')).status, 500)
+    assert.equal((await state()).balance, 3000)
+    for (let i=0;i<2;i++) assert.equal((await deliver('payment.succeeded', 'pay_pack')).status, 200)
+    assert.equal((await state()).balance, 3500)
+    fs.writeFileSync(path.join(dir, 'pack-refund.txt'), '1')
+    for (let i=0;i<2;i++) assert.equal((await deliver('refund.succeeded', 'pay_pack')).status, 200)
+    assert.equal((await state()).balance, 3000)
   } finally { await db.close() }
 })
 
@@ -739,6 +762,66 @@ test('organization invites, project permissions, shared spending and atomic mont
   } finally { await db.close() }
 })
 
+test('scoped keys and sandbox jobs isolate live usage and downloads', { timeout: 60000 }, async t => {
+  const { base, dir, secret, output } = await startApi(t, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID } = await db.run('INSERT INTO users(name,email,password_hash,plan) VALUES(?,?,?,?)',
+      ['Developer', randomUUID() + '@example.invalid', 'unused', 'free'])
+    const headers = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret, { expiresIn: '5m' }),
+      'Content-Type': 'application/json' }
+    const manage = (data, path = '') => fetch(base + '/api/keys' + path, {
+      method: path ? 'PUT' : 'POST', headers, body: JSON.stringify(data) })
+    const key = await (await manage({ environment: 'sandbox', allowedOperations: ['merge'] })).json()
+    if (process.env.PHP_TEST_BIN) {
+      const file = path.join(dir, 'sdk-test.pdf')
+      fs.writeFileSync(file, Buffer.from(await (await mergeForm()).get('files').arrayBuffer()))
+      const args = process.platform === 'win32' ? ['-d', 'extension_dir=' + path.join(path.dirname(process.env.PHP_TEST_BIN), 'ext'),
+        '-d', 'extension=curl', '-d', 'extension=fileinfo'] : []
+      await require('node:util').promisify(require('node:child_process').execFile)(process.env.PHP_TEST_BIN,
+        [...args, path.join(__dirname, 'sdk_php.php'), base + '/api/v1', file],
+        { env: { ...process.env, SMALLPDF_API_KEY: key.key }, windowsHide: true, timeout: 30000 })
+    }
+    const live = await (await manage({})).json()
+    const post = (path, body, token = key.key) => fetch(base + '/api/v1/' + path,
+      { method: 'POST', headers: { 'X-API-Key': token }, body })
+    assert.equal((await manage({ allowedOperations: [] })).status, 400)
+    assert.equal((await post('rotate')).status, 403)
+    assert.equal((await post('workflows?steps=rotate,compress')).status, 403)
+    assert.equal((await post('batches/rotate?sandbox_jobs=true')).status, 403)
+    assert.equal((await post('merge?async=true&sandbox_jobs=true', null, live.key)).status, 400)
+    const big = await mergeForm()
+    for (const file of (await mergeForm()).getAll('files')) big.append('files', file)
+    assert.equal((await post('batches/merge?sandbox_jobs=true', big)).status, 400)
+    for (const path of ['merge?async=true&sandbox_jobs=true', 'batches/merge?sandbox_jobs=true']) {
+      const form = await mergeForm()
+      form.append('groups', '2')
+      const response = await post(path, form)
+      assert.equal(response.status, 202, output())
+      const job = await response.json()
+      const get = (url, token = key.key) => fetch(base + url, { headers: { 'X-API-Key': token } })
+      assert.equal((await get(job.status_url, live.key)).status, 404)
+      let status
+      for (let n = 0; n < 100; n++) {
+        status = await (await get(job.status_url)).json()
+        if (status.finished_at) break
+        await pause(100)
+      }
+      assert.equal(status.status, 'completed', output())
+      const result = await get(status.download_url || status.zip_url)
+      assert.equal(result.status, 200)
+      assert.ok((await result.arrayBuffer()).byteLength)
+    }
+    for (const table of ['api_usage', 'api_holds', 'api_credit_ledger']) {
+      assert.equal((await db.get('SELECT count(*) n FROM ' + table + ' WHERE user_id=?', [lastID])).n, 0)
+    }
+    assert.equal((await manage({ allowedOperations: ['rotate'] }, '/' + live.id + '/permissions')).status, 200)
+    assert.equal((await post('merge', null, live.key)).status, 403)
+    assert.equal((await manage({ allowedOperations: null }, '/' + live.id + '/permissions')).status, 200)
+    assert.equal((await post('merge', await mergeForm(), live.key)).status, 200)
+  } finally { await db.close() }
+})
+
 test('sandbox conversions, log pagination and signed webhook tests stay separate from live usage', { timeout: 60000 }, async t => {
   const { base, dir, secret, output } = await startApi(t, true)
   const db = await openTestDb(path.join(dir, 'database.sqlite'))
@@ -809,6 +892,171 @@ test('sandbox conversions, log pagination and signed webhook tests stay separate
     assert.equal((await post('merge', await mergeForm())).status, 200)
     await send('/' + key.id, undefined, 'DELETE')
     assert.equal((await post('merge')).status, 401)
+  } finally { await db.close() }
+})
+
+test('PDF template generation enforces key scope, ownership, sandbox usage and page limits', { timeout: 90000 }, async t => {
+  const { base, dir, secret } = await startApi(t)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const account = async () => {
+      const {lastID} = await db.run('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)', ['Template',randomUUID()+'@example.invalid','unused'])
+      return { Authorization:'Bearer '+require('jsonwebtoken').sign({id:lastID},secret), 'Content-Type':'application/json' }
+    }
+    const auth = await account(), other = await account()
+    const post = (url,headers,body) => fetch(base+'/api/'+url,{method:'POST',headers,body:JSON.stringify(body)})
+    const key = async (headers,environment='live',op='templates/render') => (await (await post('keys',headers,{environment,allowedOperations:[op]})).json()).key
+    const live = await key(auth), testKey = await key(auth,'sandbox'), foreign = await key(other)
+    const render = (k,template_id,data,suffix='') => post('v1/templates/render'+suffix,{'X-API-Key':k,'Content-Type':'application/json'},{template_id,data})
+    const saved = await (await post('keys/templates',auth,{title:'Order',body:'Customer {{name}}'})).json()
+    assert.ok(saved.id)
+    const input = {name:'Sample'}
+    assert.equal((await render(foreign,saved.id,input)).status,404)
+    assert.equal((await render(await key(other,'live','merge'),saved.id,input)).status,403)
+    assert.equal((await render(live,saved.id,{})).status,400)
+    assert.equal((await render(live,saved.id,input,'?async=true')).status,400)
+    const long = await (await post('keys/templates',auth,{title:'Long',body:'{{name}}\n'.repeat(34)})).json()
+    assert.equal((await render(live,long.id,input)).status,400)
+    const pdf = await render(live,saved.id,input)
+    assert.equal(pdf.status,200)
+    assert.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(),1)
+    const demo = await render(testKey,'receipt',{customer:'Demo',amount:100,date:'Jan 1'},'?format=json')
+    assert.equal(demo.headers.get('X-API-Billing'),'sandbox')
+    assert.ok((await demo.json()).data.startsWith('JVBER'))
+    const paid = await (await post('keys',auth,{name:'Prepaid template'})).json()
+    const { user_id } = await db.get('SELECT user_id FROM api_keys WHERE id=?',[paid.id])
+    await db.run("INSERT INTO api_credit_ledger(user_id,delta,kind,ref,created_at) VALUES(?,2,'adjustment','template-test',?)",[user_id,Date.now()])
+    await db.run('INSERT INTO api_credit_keys VALUES(?)',[paid.id])
+    const balance = async () => (await (await fetch(base+'/api/keys/billing',{headers:auth})).json()).available
+    assert.equal((await render(paid.key,saved.id,{})).status,400)
+    assert.equal(await balance(),2)
+    const billed = await render(paid.key,saved.id,input)
+    assert.equal(billed.status,200)
+    assert.equal(billed.headers.get('X-Credit-Cost'),'1')
+    await billed.arrayBuffer()
+    assert.equal(await balance(),1)
+    assert.equal((await fetch(base+'/api/keys/templates/'+saved.id,{method:'DELETE',headers:other})).status,404)
+    assert.equal((await fetch(base+'/api/keys/templates/'+saved.id,{method:'DELETE',headers:auth})).status,204)
+    assert.equal((await render(live,saved.id,input)).status,404)
+    assert.equal((await (await fetch(base+'/api/keys/analytics',{headers:auth})).json()).usage.used,1)
+  } finally { await db.close() }
+})
+
+test('concurrent merge throughput on an isolated API', { timeout: 90000 }, async t => {
+  const { base, dir, secret } = await startApi(t)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const { lastID } = await db.run('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)', ['Load', randomUUID() + '@example.invalid', 'unused'])
+    const { key } = await (await fetch(base + '/api/keys', { method: 'POST', body: '{}', headers: {
+      Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id: lastID }, secret), 'Content-Type': 'application/json',
+    } })).json()
+    const forms = await Promise.all(Array.from({ length: 10 }, () => mergeForm()))
+    const start = performance.now()
+    const results = await Promise.all(forms.map(async body => {
+      const response = await fetch(base + '/api/v1/merge', { method: 'POST', headers: { 'X-API-Key': key }, body })
+      assert.equal(response.status, 200)
+      const bytes = await response.arrayBuffer()
+      return { ms: performance.now() - start, bytes }
+    }))
+    const times = results.map(r => r.ms).sort((a,b) => a-b)
+    t.diagnostic('10 concurrent merges p50=' + Math.round(times[4]) + 'ms p95=' + Math.round(times[9]) + 'ms throughput=' + (10000/times[9]).toFixed(2) + '/s')
+    for (const result of results) assert.deepEqual((await PDFDocument.load(result.bytes)).getPages().map(p => p.getWidth()), [320,480])
+  } finally { await db.close() }
+})
+
+test('saved workflow revisions, key scopes, named webhook routing and worker metrics', {timeout:90000}, async t => {
+  const { base, dir, secret, output, adminPassword } = await startApi(t, true)
+  const db = await openTestDb(path.join(dir, 'database.sqlite'))
+  try {
+    const account = async () => {
+      const { lastID } = await db.run('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)', ['Test', randomUUID() + '@example.invalid', 'unused'])
+      return { Authorization: 'Bearer ' + require('jsonwebtoken').sign({id:lastID},secret), 'Content-Type':'application/json' }
+    }
+    const auth = await account(), other = await account()
+    const manage = (path, body, method = 'POST', headers = auth) => fetch(base + '/api/keys' + path, { method, headers, body: JSON.stringify(body) })
+    const create = async (h, allowedOperations) => (await manage('', { allowedOperations }, 'POST', h)).json()
+    const key = await create(auth), restricted = await create(auth, ['rotate']), foreign = await create(other)
+    const value = { name: 'Publish', steps: ['rotate', 'watermark-pdf'], options: { angle: '180' } }
+    assert.equal((await manage('/workflows', { ...value, options: { password:'secret' } })).status,400)
+    assert.equal((await manage('/workflows', { ...value, options: { opacity:'101' } })).status,400)
+    assert.equal((await manage('/workflows', { ...value, options: { width:'500' } })).status,400)
+    const flow = await (await manage('/workflows',value)).json()
+    assert.equal(flow.cost,2)
+    assert.equal((await (await manage('/workflows',undefined,'GET',other)).json()).workflows.length,0)
+    const url = '/workflows/' + flow.id
+    const update = () => manage(url, { ...value, revision: 1 }, 'PUT')
+    assert.equal((await update()).status,200)
+    assert.equal((await update()).status,409)
+    async function submit(k, query='') {
+      const body = new FormData()
+      body.append('file', (await mergeForm()).get('files'), 'test.pdf')
+      return fetch(base + '/api/v1' + url + '/run' + query, { method:'POST', headers:{'X-API-Key': k.key}, body })
+    }
+    assert.equal((await submit(key,'?revision=1')).status,409)
+    assert.equal((await submit(restricted)).status,403)
+    assert.equal((await submit(foreign)).status,404)
+    const result = await submit(key,'?revision=2')
+    assert.equal(result.status,200,output())
+    assert.equal((await PDFDocument.load(await result.arrayBuffer())).getPages()[0].getRotation().angle,180)
+    const hook = await (await manage('/webhooks', { name:'Sales', url:'https://receiver.example.invalid/events' })).json()
+    assert.match(hook.id,/^wh_/)
+    assert.equal((await manage('/webhooks/'+hook.id,undefined,'DELETE',other)).status,404)
+    const queued = await submit(key,'?async=true&webhook=true&webhook_id='+hook.id)
+    assert.equal(queued.status,202,output())
+    const job = await queued.json()
+    for (let i=0;i<100;i++) {
+      if ((await db.get('SELECT delivery FROM api_jobs WHERE id=?',[job.job_id])).delivery === 'delivered') break
+      await pause(150)
+    }
+    const event = JSON.parse(fs.readFileSync(path.join(dir,'callback.json'),'utf8'))
+    assert.equal(JSON.parse(event.body).job_id,job.job_id)
+    assert.equal(event.headers['X-SmallPDF-Signature'], 'v1=' + require('node:crypto').createHmac('sha256',hook.secret)
+      .update(event.headers['X-SmallPDF-Timestamp']+'.'+event.body).digest('hex'))
+    assert.equal((await manage('/webhooks/'+hook.id,undefined,'DELETE')).status,204)
+    assert.equal((await submit(key,'?async=true&webhook=true&webhook_id='+hook.id)).status,400)
+    assert.equal((await manage(url+'?revision=2',undefined,'DELETE')).status,204)
+    assert.equal((await submit(key)).status,404)
+    const stats = base + '/api/admin/dash/developer/performance'
+    assert.equal((await fetch(stats,{headers:auth})).status,401)
+    const login = await fetch(base+'/api/admin/login',{ method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:'test-admin',password:adminPassword}) })
+    const report = await (await fetch(stats,{headers:{Authorization:'Bearer '+(await login.json()).token}})).json()
+    assert.equal(report.rows[0].runs,2)
+    assert.ok(report.rows[0].ms > 0 && report.rows[0].bytes > 0)
+  } finally { await db.close() }
+})
+
+test('job recovery reuses the original hold and never charges a missing input', {timeout:100000}, async t => {
+  const { base, dir, secret, output } = await startApi(t)
+  const db = await openTestDb(path.join(dir,'database.sqlite'))
+  try {
+    const { lastID } = await db.run("INSERT INTO users(name,email,password_hash) VALUES('Recover','recover@example.invalid','unused')")
+    const headers = { Authorization: 'Bearer ' + require('jsonwebtoken').sign({ id:lastID },secret), 'Content-Type':'application/json' }
+    const key = await (await fetch(base + '/api/keys', {method:'POST',headers,body:'{}'})).json()
+    const ids = [randomUUID(),randomUUID()]
+    const now = Date.now()
+    const file = Buffer.from(await (await mergeForm()).get('files').arrayBuffer())
+    const child = spawn(process.execPath,['-e','process.exit(0)'],{windowsHide:true})
+    await once(child,'close')
+    for (const id of ids) {
+      const name = id+'.pdf'
+      if (id === ids[0]) fs.writeFileSync(path.join(dir,'temp',name),file)
+      await db.run("INSERT INTO api_holds(id,user_id,key_id,endpoint,period,cost,created_at) VALUES(?,?,?,'/rotate','test',0,?)",[id,lastID,key.id,now])
+      await db.run("INSERT INTO api_jobs(id,user_id,key_id,endpoint,period,created_at,expires_at) VALUES(?,?,?,'/rotate','test',?,?)",[id,lastID,key.id,now,now+3300000])
+      const input = { files:[{name,dir:1,size:file.length,type:'application/pdf'}],body:{angle:'180'},multi:false }
+      await db.run('INSERT INTO api_job_recovery(id,host,pid,payload) VALUES(?,?,?,?)',[id,os.hostname(),child.pid,JSON.stringify(input)])
+    }
+    for (let n=0;n<100;n++) {
+      if ((await db.get('SELECT count(*) AS n FROM api_jobs WHERE finished_at IS NOT NULL')).n === 2) break
+      await pause(500)
+    }
+    const result = await fetch(base+'/api/v1/jobs/'+ids[0]+'/result',{headers:{'X-API-Key':key.key}})
+    assert.equal(result.status,200,output())
+    assert.equal((await PDFDocument.load(await result.arrayBuffer())).getPages()[0].getRotation().angle,180)
+    assert.equal((await db.get('SELECT error_code FROM api_jobs WHERE id=?',[ids[1]])).error_code,'INTERRUPTED')
+    assert.equal((await db.get("SELECT count FROM api_usage WHERE period='test'")).count,1)
+    assert.equal((await db.get('SELECT count(*) n FROM api_holds')).n,0)
+    assert.equal((await db.get('SELECT count(*) n FROM api_job_recovery')).n,0)
   } finally { await db.close() }
 })
 

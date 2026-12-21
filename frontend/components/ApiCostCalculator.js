@@ -36,8 +36,8 @@ export default function ApiCostCalculator({ data }) {
             <p><strong className="capitalize text-emerald-300">{plan.tier}</strong> · {amount(plan.amount, data.currency)} / month for {plan.credits.toLocaleString('en-US')} credits{data.checkout === 'test' ? ' (test price)' : ''}</p> :
             <p>No available monthly subscription covers this estimate. Check one-time packs.</p>}
         </div>
-        <p className="my-4 text-xs leading-5 text-slate-300">Estimate excludes your existing balance, website calls and applicable taxes. New live keys use monthly calls until you select “Use credits”.</p>
-        <Link href="/account/api#billing" className="font-semibold text-emerald-300">View billing options →</Link>
+        <p className="my-4 text-xs leading-5 text-slate-300">Estimate excludes your existing balance, included calls and applicable taxes. New live keys use monthly calls until you select “Use credits”.</p>
+        <Link href="/developers/console/#billing" className="font-semibold text-emerald-300">View billing options →</Link>
       </div>
     </div>
   </section>

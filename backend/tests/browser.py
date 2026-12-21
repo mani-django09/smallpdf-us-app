@@ -51,7 +51,10 @@ def frontend():
     url = f'http://localhost:{port}'
     env = dict(os.environ, BROWSER_TEST='1', NEXT_TELEMETRY_DISABLED='1',
                NEXT_PUBLIC_API_URL=Conversions.base, NEXT_PUBLIC_SITE_URL=url, NODE_ENV='development')
-    code = """const app = require('next')({dev:true, hostname:'127.0.0.1', port:PORT})
+    # Next forks a worker for getStaticPaths. Do not let it inherit the inline
+    # Node launcher (-e), which would start another server on the same port.
+    code = """process.execArgv = []
+const app = require('next')({dev:true, hostname:'127.0.0.1', port:PORT})
 app.prepare().then(() => require('http').createServer(app.getRequestHandler()).listen(PORT,'127.0.0.1'))"""
     log = Conversions.d / 'next.log'
     with log.open('wb') as f:

@@ -49,16 +49,26 @@ const handlers = new Map()
 const registerConversion = require('../middleware/conversionQueue').conversionQueue.register({
   post(route, ...steps) {
     const submit = steps.pop()
+    require('./jobRecovery').routes.set(route, submit)
     if (route !== '/workflows') submissions.set(route, submit)
     return router.post(route, ...steps, jobs.wrap(submit))
   },
 })
 function conversionPost(route, ...steps) {
-  handlers.set(route, steps[steps.length - 1])
-  return registerConversion(route, ...steps)
+  const handler = steps.pop()
+  handlers.set(route, handler)
+  return registerConversion(route, ...steps, require('./workerUsage').measure(route, handler))
 }
 router.get('/jobs/:id', apiJobAuth, jobs.lookup(false))
 router.get('/jobs/:id/result', apiJobAuth, jobs.lookup(true))
+router.delete('/jobs/:id/result', apiJobAuth, jobs.deleteResult)
+const templates = require('./pdfTemplates')
+router.get('/templates', apiJobAuth, (req, res) => res.json({ templates: templates.presets }))
+router.post('/templates/render', (req, res, next) => {
+  if (!req.is('application/json') || req.query.async === 'true' || req.query.webhook === 'true')
+    return res.status(400).json({ code: 'BAD_TEMPLATE', error: 'Use a synchronous JSON request.' })
+  next()
+}, apiKeyAuth, jobs.route(require('./workerUsage').measure('/templates/render', (req, res) => templates.render(req, res, sendPdf))))
 
 // Public OpenAPI spec — import this URL into RapidAPI / Postman / Swagger.
 router.get('/openapi.json', (req, res) => {
@@ -178,6 +188,15 @@ conversionPost('/protect', apiKeyAuth, upload.single('file'), virusScan, async (
 // Response headers: X-Original-Size, X-Compressed-Size, and with target_kb also
 // X-Target-KB, X-Target-Reached (true/false), X-Min-Size-KB (when unreachable).
 // Cloudflare cuts requests at 100 s, so the search stops at ~80 s.
+function invalidTargetMode(req, target) {
+  const mode = req.body?.target_mode
+  return mode != null && (mode !== 'best-effort' && (mode !== 'strict' || !target))
+}
+
+function missedTarget(res, size) {
+  return res.status(422).json({ code: 'TARGET_UNREACHABLE', error: 'Cannot meet this size limit. Increase target_kb or use best-effort mode.', best_size_bytes: size })
+}
+
 conversionPost('/compress', apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
   const p = req.file?.path
   const out = p ? p.replace(/\.pdf$/i, '') + '-min.pdf' : null
@@ -186,6 +205,7 @@ conversionPost('/compress', apiKeyAuth, upload.single('file'), virusScan, async 
   try {
     if (!isPdf(req.file)) { cleanup([p]); return res.status(400).json({ error: 'Provide a PDF in the "file" field.', code: 'BAD_INPUT' }) }
     const targetKb = parseTargetKb(req)
+    if (invalidTargetMode(req, targetKb)) { cleanup([p]); return res.status(400).json({ code: 'BAD_INPUT', error: 'Use best-effort or strict with target_kb.' }) }
     if (Number.isNaN(targetKb)) { cleanup([p]); return res.status(400).json({ error: 'target_kb must be a number between 5 and 500000.', code: 'BAD_INPUT' }) }
     try {
       await execFileP('qpdf', ['--compress-streams=y', '--object-streams=generate', '--recompress-flate', '--compression-level=9', '--linearize', p, out])
@@ -235,6 +255,7 @@ conversionPost('/compress', apiKeyAuth, upload.single('file'), virusScan, async 
     res.set('X-Original-Size', String(inSize))
     res.set('X-Compressed-Size', String(buf.length))
     res.set('Access-Control-Expose-Headers', 'X-Request-Id, X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Min-Size-KB')
+    if (req.body?.target_mode === 'strict' && buf.length > targetKb * 1024) return missedTarget(res, buf.length)
     await req.meterUsage()
     sendPdf(res, buf, 'compressed.pdf')
   } catch (err) {
@@ -267,6 +288,7 @@ conversionPost('/compress-image', apiKeyAuth, upload.single('file'), virusScan, 
     if (!fmt) return res.status(400).json({ error: 'Supported images: JPG, PNG, WebP.', code: 'BAD_INPUT' })
 
     const targetKb = parseTargetKb(req)
+    if (invalidTargetMode(req, targetKb)) return res.status(400).json({ code: 'BAD_INPUT', error: 'Use best-effort or strict with target_kb.' })
     if (Number.isNaN(targetKb)) return res.status(400).json({ error: 'target_kb must be a number between 5 and 500000.', code: 'BAD_INPUT' })
 
     let out
@@ -291,6 +313,7 @@ conversionPost('/compress-image', apiKeyAuth, upload.single('file'), virusScan, 
     if (out.width) res.set('X-Image-Width', String(out.width))
     if (out.height) res.set('X-Image-Height', String(out.height))
     res.set('Access-Control-Expose-Headers', 'X-Request-Id, X-Original-Size, X-Compressed-Size, X-Target-KB, X-Target-Reached, X-Image-Width, X-Image-Height')
+    if (req.body?.target_mode === 'strict' && out.buffer.length > targetKb * 1024) return missedTarget(res, out.buffer.length)
     await req.meterUsage()
     sendBinary(res, out.buffer, IMAGE_MIME[fmt], `compressed.${IMAGE_EXT[fmt]}`)
   } catch (err) {
@@ -533,12 +556,13 @@ conversionPost('/pdf-to-word', apiKeyAuth, upload.single('file'), virusScan, asy
   }
 })
 
-for (const operation of ['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf']) {
+for (const operation of ['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
+  ...require('./documentOperations').additions]) {
   conversionPost('/' + operation, apiKeyAuth, upload.single('file'), virusScan, async (req, res) => {
     let work
     try {
       work = makeWork()
-      const result = await require('./documentOperations').convert(operation, req.file, req.body || {}, work)
+      const result = await require('./documentOperations').convert(operation, req.file, req.body || {}, work, runLO)
       if (!result[0].length) throw new Error('Empty output')
       await req.meterUsage()
       sendBinary(res, ...result)
@@ -554,6 +578,12 @@ for (const operation of ['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text'
 }
 
 const workflows = require('./workflows')
+// Keep the canonical queue route, permissions and pricing for saved runs.
+router.post('/workflows/:workflowId/run', (req, res, next) => {
+  req.savedWorkflowId = req.params.workflowId
+  req.url = '/workflows' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')
+  next()
+})
 conversionPost('/workflows', workflows.parse, apiKeyAuth, upload.single('file'), virusScan, workflows.prepare,
   workflows.runner(handlers, makeWork, sendBinary))
 

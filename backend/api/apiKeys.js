@@ -15,18 +15,7 @@ const tools = require('./developerTools')
 const { requireAuth } = require('../middleware/authMiddleware')
 const { initAnalytics, report } = require('./requestAnalytics')
 
-// Monthly API call quota per plan. Free gets a small trial allowance.
-const PLAN_QUOTAS = {
-  free:       50,
-  starter:    1000,
-  pro:        10000,
-  agency:     100000,
-  enterprise: 500000,
-}
-
-function quotaForPlan(plan) {
-  return PLAN_QUOTAS[plan] ?? PLAN_QUOTAS.free
-}
+const { quotaForPlan, PLAN_QUOTAS } = require('./apiAllowance')
 
 function currentPeriod() {
   const d = new Date()
@@ -66,6 +55,13 @@ async function initApiTables() {
   await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)')
   await dbRun('CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash)')
   const columns = await dbAll('PRAGMA table_info(api_keys)')
+  if (!columns.some(column => column.name === 'allowed_operations')) {
+    try {
+      await dbRun('ALTER TABLE api_keys ADD COLUMN allowed_operations TEXT')
+    } catch (err) {
+      if (!/duplicate column name/i.test(err.message)) throw err
+    }
+  }
   if (!columns.some(column => column.name === 'blocked')) {
     try {
       await dbRun('ALTER TABLE api_keys ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0')
@@ -156,7 +152,7 @@ router.get('/analytics', requireAuth, async (req, res) => {
 router.get('/', requireAuth, async (req, res) => {
   try {
     const keys = await dbAll(
-      'SELECT id, name, key_prefix, revoked, blocked, quota_override, created_at, last_used_at FROM api_keys WHERE user_id = ? AND id NOT IN (SELECT key_id FROM org_keys) ORDER BY created_at DESC',
+      'SELECT id, name, key_prefix, revoked, blocked, quota_override, created_at, last_used_at, allowed_operations FROM api_keys WHERE user_id = ? AND id NOT IN (SELECT key_id FROM org_keys) ORDER BY created_at DESC',
       [req.user.id]
     )
     const plan = req.user.plan || 'free'
@@ -164,7 +160,7 @@ router.get('/', requireAuth, async (req, res) => {
     const used = await getUsage(req.user.id, period)
     res.json({
       success: true,
-      keys: keys.map(key => ({ ...key, environment: tools.isSandbox(key) ? 'sandbox' : 'live' })),
+      keys: keys.map(({ allowed_operations, ...key }) => ({ ...key, allowedOperations: JSON.parse(allowed_operations), environment: tools.isSandbox(key) ? 'sandbox' : 'live' })),
       usage: { used, quota: quotaForPlan(plan), period, plan },
     })
   } catch (err) {
@@ -173,10 +169,31 @@ router.get('/', requireAuth, async (req, res) => {
   }
 })
 
+const rates = require('./creditRates')
+function validOperations(list) {
+  return list === null || (Array.isArray(list) && list.length > 0 && list.length <= Object.keys(rates).length &&
+    new Set(list).size === list.length && list.every(op => typeof op === 'string' && Object.hasOwn(rates, '/' + op)))
+}
+
+router.put('/:id/permissions', requireAuth, async (req, res) => {
+  const list = req.body?.allowedOperations
+  if (!validOperations(list)) return res.status(400).json({ error: 'Choose at least one valid operation or allow all.' })
+  try {
+    const result = await dbRun('UPDATE api_keys SET allowed_operations=? WHERE id=? AND user_id=? AND revoked=0 AND id NOT IN (SELECT key_id FROM org_keys)',
+      [list && JSON.stringify(list), req.params.id, req.user.id])
+    if (!result.changes) return res.status(404).json({ error: 'Active key not found.' })
+    res.json({ success: true, allowedOperations: list })
+  } catch {
+    res.status(500).json({ error: 'Could not update permissions.' })
+  }
+})
+
 // Create a new key — returns the full secret exactly once.
 router.post('/', requireAuth, async (req, res) => {
   try {
     const environment = req.body?.environment ?? 'live'
+    const list = req.body?.allowedOperations ?? null
+    if (!validOperations(list)) return res.status(400).json({ error: 'Choose at least one valid operation or allow all.' })
     if (!['live', 'sandbox'].includes(environment)) return res.status(400).json({ error: 'Invalid environment' })
     const sandbox = environment === 'sandbox'
     const limit = sandbox ? 3 : 10
@@ -185,10 +202,10 @@ router.post('/', requireAuth, async (req, res) => {
     const prefix = rawKey.slice(0, 16) + '…'
 
     const created = await dbRun(
-      `INSERT INTO api_keys (user_id, name, key_hash, key_prefix)
-       SELECT ?,?,?,? WHERE (SELECT count(*) FROM api_keys WHERE user_id=? AND revoked=0
+      `INSERT INTO api_keys (user_id, name, key_hash, key_prefix, allowed_operations)
+       SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM api_keys WHERE user_id=? AND revoked=0
        AND id NOT IN (SELECT key_id FROM org_keys) AND (key_prefix GLOB 'sk_test_*')=?) < ?`,
-      [req.user.id, name, hashKey(rawKey), prefix, req.user.id, Number(sandbox), limit]
+      [req.user.id, name, hashKey(rawKey), prefix, list && JSON.stringify(list), req.user.id, Number(sandbox), limit]
     )
     if (!created.changes) return res.status(400).json({ success: false, error: `Key limit reached (max ${limit} active ${environment} keys). Revoke one first.` })
     res.set('Cache-Control', 'private, no-store')

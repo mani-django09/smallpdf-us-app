@@ -1,6 +1,6 @@
 export const sdkDownloads = {
-  'Python SDK': { file: 'smallpdf_us-0.5.0-py3-none-any.whl', command: 'python -m pip install', runtime: 'Python 3.10+' },
-  'Node SDK': { file: 'smallpdf-us-sdk-0.5.0.tgz', command: 'npm install', runtime: 'Node.js 20+' },
+  'Python SDK': { file: 'smallpdf_us-0.6.0-py3-none-any.whl', command: 'python -m pip install', runtime: 'Python 3.10+' },
+  'Node SDK': { file: 'smallpdf-us-sdk-0.6.0.tgz', command: 'npm install', runtime: 'Node.js 20+' },
 }
 export const languages = ['cURL', 'Node.js', 'Python', 'PHP', 'Laravel', ...Object.keys(sdkDownloads)]
 export const apiBase = 'https://smallpdf.us/api/v1'
@@ -39,9 +39,25 @@ export const operations = [
   ['pdf-to-png', 'PDF to PNG'],
   ['jpg-to-pdf', 'JPG to PDF', '.jpg,.jpeg', true],
   ['png-to-pdf', 'PNG to PDF', '.png', true],
+  ['pdf-info', 'PDF metadata'],
+  ['thumbnail', 'PDF thumbnail'],
+  ['extract-pages', 'Extract pages'],
+  ['delete-pages', 'Delete pages'],
+  ['reorder-pages', 'Reorder pages'],
+  ['page-numbers', 'Add page numbers'],
+  ['excel-to-pdf', 'Excel to PDF', '.xlsx,.xls,.ods'],
+  ['ppt-to-pdf', 'PowerPoint to PDF', '.pptx,.ppt,.odp'],
+  ['convert-image', 'Convert image', '.jpg,.jpeg,.png,.webp'],
 ].map(([id, title, accept = '.pdf', multi = false]) => ({ id, title, accept, multi }))
 
 export function optionsFor(id, values) {
+  if (id === 'thumbnail') return { page: values.page || '1', size: values.size || '320' }
+  if (id === 'page-numbers') return { start: values.start || '1', position: values.position || 'bottom-center' }
+  if (['extract-pages', 'delete-pages', 'reorder-pages'].includes(id)) return { pages: (values.pages || '').replace(/\s/g, '') }
+  if (id === 'convert-image') {
+    const output_format = values.output_format || 'webp'
+    return output_format === 'png' ? { output_format } : { output_format, quality: values.quality || '85' }
+  }
   if (id === 'html-to-pdf') return { page_size: values.page_size || 'a4' }
   if (id === 'ocr-pdf') return { language: values.language || 'eng' }
   if (id === 'resize-image') return {
@@ -53,7 +69,8 @@ export function optionsFor(id, values) {
   if (id === 'protect') return { password: values.password || '' }
   if (id === 'split' && values.pages?.trim()) return { pages: values.pages.replace(/\s/g, '') }
   if (id === 'pdf-to-jpg' || id === 'pdf-to-png') return { quality: values.quality || 'standard' }
-  if (id.startsWith('compress') && values.target_kb) return { target_kb: values.target_kb }
+  if (id.startsWith('compress') && values.target_kb) return { target_kb: values.target_kb,
+    ...(values.target_mode === 'strict' ? { target_mode: 'strict' } : {}) }
   if (id === 'compress-image') return { quality: values.quality || '75' }
   return {}
 }
@@ -65,6 +82,9 @@ export function fileExtension(op, file) {
 }
 
 export function outputName(id, options, type) {
+  if (id === 'pdf-info') return 'info.json'
+  if (id === 'thumbnail') return 'thumbnail.png'
+  if (id === 'convert-image') return 'result.' + ({ jpg: 'jpg', png: 'png', webp: 'webp' }[options.output_format] || 'webp')
   if (id === 'pdf-to-text') return 'result.txt'
   if (id === 'pdf-to-excel') return 'result.xlsx'
   if (id === 'resize-image' || id === 'compress-image') return 'result.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[type] || 'jpg')
@@ -108,7 +128,7 @@ export function example(op, options, files, language, suffix = '') {
       'const client = new SmallPDF()',
       'const result = await client.' + method + '({',
       '  ' + field + ': ' + JSON.stringify(op.multi ? names : names[0]) + ',',
-      ...params.map(([k,v]) => '  ' + (k === 'target_kb' ? 'targetKb' : k === 'page_size' ? 'pageSize' : k) + ': ' +
+      ...params.map(([k,v]) => '  ' + k.replace(/_([a-z])/g, (_, c) => c.toUpperCase()) + ': ' +
         (k === 'password' ? 'process.env.PDF_PASSWORD' : /^\d+$/.test(v) && k !== 'pages' ? String(Number(v)) : JSON.stringify(v)) + ','),
       '  output: "' + output + '",',
       '})',

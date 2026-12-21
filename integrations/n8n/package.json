@@ -1,0 +1,21 @@
+{
+  "name": "n8n-nodes-smallpdf-us",
+  "version": "0.1.0",
+  "description": "Render PDF templates with the SmallPDF.us API",
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "license": "UNLICENSED",
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "credentials/SmallPdfUsApi.credentials.js"
+    ],
+    "nodes": [
+      "nodes/SmallPdfUs.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

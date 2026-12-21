@@ -46,15 +46,29 @@ require.cache[require.resolve('razorpay')] = { loaded: true, exports: FakeGatewa
 
 // The test server loads its own source copy; replace only its outgoing Dodo transport.
 const dodo = require(require('node:path').join(process.cwd(), 'payments/dodoRoutes.js'))
-let checkout, ending = false
+let checkout, pack, ending = false
 dodo.dodoRequest = async (method, path, body) => {
   const ok = body => ({ status: 200, body })
+  if (path === '/products/pdt_test_small') return ok({ product_id: 'pdt_test_small',
+    price: { type: 'one_time_price', currency: 'USD', price: 149, tax_inclusive: true } })
+  if (path === '/checkouts' && body?.metadata?.purpose === 'developer_pack') {
+    if (body.product_cart[0].product_id !== 'pdt_test_small' || body.billing_currency !== 'USD' ||
+        body.return_url !== 'https://developers.smallpdf.us/console/#billing') throw Error('Pack mismatch')
+    pack = body
+    return ok({ session_id: 'cks_pack', checkout_url: 'https://checkout.example.invalid/pack' })
+  }
+  if (path === '/checkouts/cks_pack') return ok({ payment_id: 'pay_pack' })
+  if (path.startsWith('/payments/pay_pack')) return ok({ payment_id: path.split('/').pop(),
+    metadata: pack.metadata, status: 'succeeded', total_amount: 149, currency: 'USD', product_cart: pack.product_cart,
+    refunds: fs.existsSync('pack-refund.txt') ? [{ status: 'succeeded', amount: 149 }] : [] })
   if (path === '/products/pdt_apiStarter') return ok({ product_id: 'pdt_apiStarter', price: {
     type: 'recurring_price', currency: 'USD', price: 400, payment_frequency_interval: 'Month', payment_frequency_count: 1,
   } })
   if (path === '/checkouts' && method === 'POST') {
     if (body.billing_currency !== 'USD' || body.product_cart[0].product_id !== 'pdt_apiStarter' ||
         !body.customer.email || body.metadata.purpose !== 'developer_api' || body.feature_flags.allow_currency_selection) throw Error('Invalid checkout')
+    if (body.return_url !== 'https://developers.smallpdf.us/console/?checkout=dodo#subscriptions' ||
+        body.cancel_url !== 'https://developers.smallpdf.us/console/#subscriptions') throw Error('Invalid developer return URL')
     checkout = body
     return ok({ session_id: 'cks_api', checkout_url: 'https://checkout.example.invalid/api' })
   }

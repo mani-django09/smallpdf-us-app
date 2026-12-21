@@ -59,7 +59,9 @@ async function manage(req, res, current, plan) {
   if (await mode() !== env) return conflict('Checkout environment mismatch.')
   const customer = await dbGet('SELECT email,name FROM users WHERE id=?', [req.user.id])
   const intent = randomUUID()
-  const url = (process.env.FRONTEND_URL || 'https://smallpdf.us') + '/account/api/'
+  const url = req.hostname === 'developers.smallpdf.us'
+    ? 'https://developers.smallpdf.us/console/'
+    : (process.env.FRONTEND_URL || 'https://smallpdf.us') + '/account/api/'
   const hosted = await request('POST', '/checkouts', {
     product_cart: [{ product_id: plan.provider, quantity: 1 }],
     billing_currency: 'USD', customer: { email: customer.email, name: customer.name || customer.email },
@@ -94,7 +96,12 @@ async function handleEvent({ type, data }) {
     payment = await request('GET', '/payments/' + encodeURIComponent(data.payment_id))
     remoteId = payment.subscription_id
   }
-  if (!remoteId) return data.metadata?.purpose === 'developer_api'
+  if (!remoteId) {
+    if (type === 'payment.succeeded' || type === 'refund.succeeded') {
+      if (await require('./dodoPacks').settle(type, data.payment_id, payment)) return true
+    }
+    return data.metadata?.purpose === 'developer_api'
+  }
   const known = await dbGet('SELECT intent FROM api_dodo_sessions WHERE remote_id=?', [remoteId])
   // Subscription metadata may be absent on the first charge, before activation arrives.
   if (!known && data.product_id && !data.metadata?.intent && type.startsWith('subscription.')) return false

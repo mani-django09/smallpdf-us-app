@@ -4,6 +4,7 @@ import { useRouter } from 'next/router'
 import { sweepStash } from '../lib/fileStash'
 import { pageview } from '../lib/analytics'
 import { afterInteraction } from '../lib/afterInteraction'
+import { isApiPage } from '../lib/apiProduct.mjs'
 import { getApiUrl } from '../lib/getApiUrl'
 import ThemeProvider from '../components/ThemeProvider'
 import ClarityLoader from '../components/ClarityLoader'
@@ -22,6 +23,7 @@ const isDownloadPage = (pathname) => pathname.endsWith('/download')
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter()
+  const adFree = isApiPage(router.pathname) || router.pathname.startsWith('/admin')
 
   // IndexedDB survives tab closure. Clean old originals on return, even if
   // the visitor never starts another compression.
@@ -41,12 +43,16 @@ function MyApp({ Component, pageProps }) {
   // Anchor come from components/OutOfPageAds.js. gpt.js is ~1 s of main-thread work, so it is fetched after the page
   // has loaded and the browser is idle (max ~2.5 s) instead of right after hydration.
   useEffect(() => {
-    if (router.pathname.startsWith('/admin')) return   // no ads on admin
+    if (adFree) return
     if (typeof window === 'undefined' || window.__gptInit) return
-    window.__gptInit = true
+    let cancelled = false
+    let started = false
 
     window.googletag = window.googletag || { cmd: [] }
     const loadGpt = () => {
+      if (cancelled) return
+      started = true
+      window.__gptInit = true
       if (document.getElementById('gpt-js')) return
       const s = document.createElement('script')
       s.id = 'gpt-js'
@@ -57,17 +63,18 @@ function MyApp({ Component, pageProps }) {
     // 2026-12-09: gpt.js + its impl were ~1.4 s of main-thread work on mobile (Total Blocking Time
     // 830 ms, red in PageSpeed). Load on the first scroll/tap/key, or after 10 s for visitors who never interact.
     // Download pages don't wait (see isDownloadPage).
-    if (isDownloadPage(router.pathname)) loadGpt()
-    else afterInteraction(loadGpt)
+    const cancel = isDownloadPage(router.pathname) ? loadGpt() : afterInteraction(loadGpt)
 
     window.googletag.cmd.push(function () {
+      if (cancelled && !started) return
       const pubads = window.googletag.pubads()
       pubads.collapseEmptyDivs()
       pubads.setTargeting('site', 'smallpdfus')
       pubads.setTargeting('lang', document.documentElement.lang || 'en')
       window.googletag.enableServices()
     })
-  }, [])
+    return () => { cancelled = true; cancel?.() }
+  }, [adFree])
 
   // ── Google Analytics (gtag). The queue (dataLayer + gtag stub + config) is set up immediately so no
   // event or pageview is lost; only the ~0.9 s gtag.js download/execute waits for the first interaction
@@ -168,7 +175,7 @@ function MyApp({ Component, pageProps }) {
         <AuthProvider>
           <ThemeProvider>
             <Component {...pageProps} />
-            <OutOfPageAds />
+            {!adFree && <OutOfPageAds />}
             <ClarityLoader />
           </ThemeProvider>
         </AuthProvider>

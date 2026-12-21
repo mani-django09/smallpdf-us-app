@@ -1,7 +1,14 @@
 # SmallPDF.us Node.js SDK
 
+Version 0.6.0 adds pdfInfo (read JSON.parse(result.data.toString())), thumbnail
+(page and size), extractPages, deletePages, reorderPages (pages such as "2,1"),
+pageNumbers (start and position), excelToPdf, pptToPdf and convertImage
+(outputFormat jpg, png or webp). All take a file path in the file option.
+For compress and compressImage, set targetMode to "strict" with targetKb to
+receive HTTP 422 TARGET_UNREACHABLE instead of a result above the limit.
+
 Node.js 20+ with built-in fetch. Install the downloaded package using
-`npm install ./smallpdf-us-sdk-0.5.0.tgz` or run `npm install ./sdk/node`
+`npm install ./smallpdf-us-sdk-0.6.0.tgz` or run `npm install ./sdk/node`
 from the repository root. Set SMALLPDF_API_KEY in the server environment.
 
 ```js

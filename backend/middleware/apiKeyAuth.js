@@ -39,7 +39,7 @@ async function authenticate(req, res, next, readJob) {
     // key check + metering for these calls.
     const rapidSecret = process.env.RAPIDAPI_PROXY_SECRET
     const playground = res.locals.playground
-    if (!readJob && !playground && rapidSecret && req.headers['x-rapidapi-proxy-secret'] === rapidSecret) {
+    if (!readJob && !req.savedWorkflowId && !playground && rapidSecret && req.headers['x-rapidapi-proxy-secret'] === rapidSecret) {
       req.user = { id: null, plan: 'rapidapi', via: 'rapidapi' }
       req.meterUsage = async () => {}
       return next()
@@ -51,7 +51,7 @@ async function authenticate(req, res, next, readJob) {
     }
 
     const record = playground
-      ? await dbGet('SELECT id,user_id,quota_override,blocked,key_prefix FROM api_keys WHERE id=? AND user_id=? AND revoked=0',
+      ? await dbGet('SELECT id,user_id,quota_override,blocked,key_prefix,allowed_operations FROM api_keys WHERE id=? AND user_id=? AND revoked=0',
         [playground.keyId, playground.userId])
       : await findKeyRecord(rawKey)
     if (!record) {
@@ -71,10 +71,39 @@ async function authenticate(req, res, next, readJob) {
     if (!user) return res.status(401).json({ error: 'Account not found.', code: 'NO_USER' })
     if (user.is_banned) return res.status(403).json({ error: 'Account suspended.', code: 'BANNED' })
 
+    if (req.query.webhook_id !== undefined && req.query.webhook !== 'true') {
+      return res.status(400).json({ code: 'BAD_INPUT', error: 'Use webhook=true when selecting a receiver.' })
+    }
+    if ((req.savedWorkflowId || req.query.webhook_id !== undefined) &&
+        await dbGet('SELECT 1 FROM org_keys WHERE key_id=?', [record.id])) {
+      return res.status(403).json({ code: 'OPERATION_DENIED', error: 'Use a personal key for saved workflows and named receivers.' })
+    }
+    if (req.savedWorkflowId) {
+      const saved = await require('../api/savedWorkflows').get(db, record.user_id, req.savedWorkflowId)
+      if (!saved) return res.status(404).json({ code: 'WORKFLOW_NOT_FOUND', error: 'Saved workflow unavailable.' })
+      if (req.query.steps !== undefined || (req.query.revision !== undefined && req.query.revision !== String(saved.revision))) {
+        return res.status(409).json({ code: 'WORKFLOW_CHANGED', error: 'Check the revision and omit steps on a saved run.' })
+      }
+      req.workflow = saved
+    }
+    if (!readJob && record.allowed_operations != null) {
+      const allowed = new Set(JSON.parse(record.allowed_operations))
+      const requested = req.workflow?.steps || [req.params.operation || req.route.path.slice(1)]
+      if (!requested.every(op => allowed.has(op))) {
+        return res.status(403).json({ code: 'OPERATION_DENIED', error: 'This key does not allow every requested operation.' })
+      }
+    }
     if (tools.isSandbox(record)) {
       req.user = { id: user.id, plan: 'free' }
       req.apiKeyId = record.id
+      if (readJob) {
+        res.set('X-API-Billing', 'sandbox')
+        return next()
+      }
       return await tools.sandboxAuth(db, req, res, () => { touchKey(record.id); next() })
+    }
+    if (req.query.sandbox_jobs === 'true') {
+      return res.status(400).json({ code: 'SANDBOX_KEY_REQUIRED', error: 'Use a sandbox key for sandbox jobs.' })
     }
     if (readJob) {
       req.user = { id: user.id }

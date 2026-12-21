@@ -6,7 +6,6 @@ import ApiSubscription from './ApiSubscription'
 
 const button = 'rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50'
 
-const rupees = amount => '₹' + (amount / 100).toLocaleString('en-IN')
 const time = value => new Date(value).toLocaleString()
 
 async function loadCheckout() {
@@ -80,6 +79,11 @@ export default function ApiBilling({ keys, revision, data, onData }) {
     setBusy(true)
     setNotice('')
     try {
+      if (pack.currency === 'USD') {
+        const { checkoutUrl } = await request('/dodo-packs', { pack: pack.id, expectedAmount: pack.amount })
+        window.location.assign(checkoutUrl)
+        return
+      }
       await loadCheckout()
       const order = await request('/orders', { pack: pack.id, expectedAmount: pack.amount })
       const checkout = new window.Razorpay({
@@ -102,6 +106,7 @@ export default function ApiBilling({ keys, revision, data, onData }) {
       <h2 className="font-bold text-lg text-gray-900">Credits &amp; billing</h2>
       <button className="text-emerald-700 font-semibold" onClick={refresh}>Refresh balance</button>
     </div>
+    <p>Only live keys set to “Use credits” draw from this wallet. Buying credits leaves your monthly call allowance and key settings unchanged.</p>
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {data && <>
       <dl className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-emerald-50 gap-4 p-4">
@@ -109,7 +114,7 @@ export default function ApiBilling({ keys, revision, data, onData }) {
           <div key={title}><dt className="text-xs text-emerald-900">{title}</dt><dd className="text-xl font-bold tabular-nums">{n.toLocaleString()}</dd></div>)}
       </dl>
       {data.reserve > 0 && <p>{data.reserve.toLocaleString()} credits set aside for automatic top-ups.</p>}
-      <p>Each live key starts on your monthly plan. Prepaid keys share this wallet and stop when funds run out. Only successful conversions are charged.</p>
+      <p>Each live key starts with included monthly calls. Prepaid keys share this wallet and stop when funds run out. Only successful conversions are charged.</p>
       {keys.map(key => {
         const paid = data.prepaid.includes(key.id)
         return <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -123,11 +128,13 @@ export default function ApiBilling({ keys, revision, data, onData }) {
         <div className="grid sm:grid-cols-2 gap-x-6">{Object.entries(data.rates).map(([path, rate]) =>
           <div key={path} className="flex justify-between py-1"><code>{path}</code><span>{rate} credit{rate > 1 && 's'}</span></div>)}</div>
       </details>
-      <div className="grid gap-2 sm:grid-cols-3">{data.packs.map(pack =>
+      <h3 className="font-semibold">One-time credit packs · {data.usdPacks ? 'USD · Dodo Payments' : 'INR · Razorpay'}</h3>
+      <p className="text-xs">No automatic renewal. Credits are added after payment confirmation. Check your balance and payment history before retrying.</p>
+      <div className="grid gap-2 sm:grid-cols-3">{(data.usdPacks || data.packs).map(pack =>
         <div key={pack.id} className="rounded-lg border p-3 flex flex-wrap gap-2 items-center justify-between">
           <strong>{pack.credits.toLocaleString()} credits</strong>
           <button disabled={busy || data.checkout === 'off'} onClick={() => buy(pack)} className={button}>
-            {data.checkout === 'off' ? 'Preview' : data.checkout === 'test' ? 'Test' : 'Buy'} · {rupees(pack.amount)}
+            {data.checkout === 'off' ? 'Preview' : data.checkout === 'test' ? 'Test' : 'Buy'} · {formatAmount(pack.amount, pack.currency)}
           </button>
         </div>)}</div>
       {data.checkout === 'off' && <p className="text-xs">Proposed prices. Checkout is disabled.</p>}

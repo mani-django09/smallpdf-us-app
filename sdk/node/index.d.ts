@@ -1,4 +1,5 @@
 interface Single { file: string; output?: string }
+type PageOptions = { page?: number; size?: number; start?: number; position?: 'top-right' | 'top-center' | 'bottom-right' | 'bottom-center'; outputFormat?: 'jpg' | 'png' | 'webp'; targetMode?: 'strict' | 'best-effort' }
 interface Multiple { files: string[]; output?: string }
 interface Render extends Single { quality?: 'standard' | 'high' | 'maximum' }
 export interface Job {
@@ -55,13 +56,14 @@ export class SmallPDF {
   resizeImage(opts: Single & ({ width: number; height?: number } | { width?: number; height: number })): Promise<Result>
   watermarkPdf(opts: Single & Pick<DocumentOptions, 'text' | 'opacity'>): Promise<Result>
   batch(operation: Parameters<SmallPDF['submit']>[0], options: { files: string[]; groups?: number[]; retryOf?: string;
-    webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions): Promise<Batch>
+    webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions & PageOptions): Promise<Batch>
   getBatch(id: string): Promise<BatchStatus>
   downloadBatch(id: string, options?: { output?: string; report?: boolean }): Promise<Result>
-  submit(operation: 'html-to-pdf' | 'pdf-to-excel' | 'ocr-pdf' | 'pdf-to-text' | 'resize-image' | 'watermark-pdf' |
+  submit(operation: 'pdf-info' | 'thumbnail' | 'extract-pages' | 'delete-pages' | 'reorder-pages' | 'page-numbers' |
+    'excel-to-pdf' | 'ppt-to-pdf' | 'convert-image' | 'html-to-pdf' | 'pdf-to-excel' | 'ocr-pdf' | 'pdf-to-text' | 'resize-image' | 'watermark-pdf' |
     'merge' | 'rotate' | 'protect' | 'compress' | 'compress-image' | 'split' | 'pdf-to-jpg' |
     'pdf-to-png' | 'pdf-to-word' | 'word-to-pdf' | 'jpg-to-pdf' | 'png-to-pdf',
-    options: ({ file: string } | { files: string[] }) & { webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions): Promise<Job>
+    options: ({ file: string } | { files: string[] }) & { webhook?: boolean; angle?: number; password?: string; pages?: string; quality?: string | number; targetKb?: number } & DocumentOptions & PageOptions): Promise<Job>
   getJob(id: string): Promise<Job>
   download(id: string, options?: { output?: string }): Promise<Result>
   constructor(config?: { apiKey?: string; baseUrl?: string; timeoutMs?: number })
@@ -69,8 +71,17 @@ export class SmallPDF {
   split(opts: Single & { pages?: string }): Promise<Result>
   rotate(opts: Single & { angle?: 90 | 180 | 270 }): Promise<Result>
   protect(opts: Single & { password: string }): Promise<Result>
-  compress(opts: Single & { targetKb?: number }): Promise<Result>
-  compressImage(opts: Single & { targetKb?: number; quality?: number }): Promise<Result>
+  pdfInfo(opts: Single): Promise<Result>
+  thumbnail(opts: Single & Pick<PageOptions, 'page' | 'size'>): Promise<Result>
+  extractPages(opts: Single & { pages: string }): Promise<Result>
+  deletePages(opts: Single & { pages: string }): Promise<Result>
+  reorderPages(opts: Single & { pages: string }): Promise<Result>
+  pageNumbers(opts: Single & Pick<PageOptions, 'start' | 'position'>): Promise<Result>
+  excelToPdf(opts: Single): Promise<Result>
+  pptToPdf(opts: Single): Promise<Result>
+  convertImage(opts: Single & Pick<PageOptions, 'outputFormat'> & { quality?: number }): Promise<Result>
+  compress(opts: Single & { targetKb?: number } & Pick<PageOptions, 'targetMode'>): Promise<Result>
+  compressImage(opts: Single & { targetKb?: number; quality?: number } & Pick<PageOptions, 'targetMode'>): Promise<Result>
   pdfToWord(opts: Single): Promise<Result>
   wordToPdf(opts: Single): Promise<Result>
   pdfToJpg(opts: Render): Promise<Result>

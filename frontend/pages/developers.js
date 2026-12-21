@@ -1,5 +1,7 @@
 // pages/developers.js — professional PDF API documentation.
-import { useState } from "react"
+import { guides, guideLink } from "../lib/developerGuides"
+import { useRouter } from "next/router"
+import { useEffect, useState } from "react"
 import useDeveloperPlans from '../hooks/useDeveloperPlans'
 import DeveloperShell from "../components/DeveloperShell"
 import SEOHead from "../components/SEOHead"
@@ -19,7 +21,8 @@ function sample(ep, lang) {
   const op = operations.find(item => item.id === ep.id)
   const params = optionsFor(ep.id, {
     target_kb: ep.id === 'compress-image' ? '50' : '100',
-    pages: '1-3', quality: 'high',
+    pages: ep.id === 'reorder-pages' ? '3,1-2' : ep.id === 'delete-pages' ? '2' : '1-3',
+    quality: ep.id === 'convert-image' ? '85' : 'high',
   })
   return example(op, params, [], lang)
 }
@@ -27,9 +30,18 @@ function sample(ep, lang) {
 const ERRORS = [
   ['200', 'OK', 'Save the binary response. For size targets, check X-Target-Reached before accepting the result.'],
   ['400', 'BAD_INPUT', 'Check file type, multipart field name, page range and parameter values.'],
+  ['404', 'WORKFLOW_NOT_FOUND', 'Check the saved workflow ID and key owner.'],
+  ['409', 'WORKFLOW_CHANGED', 'Reload the saved revision and omit steps from the saved request.'],
   ['401', 'NO_API_KEY · BAD_API_KEY', 'Check the server environment and replace revoked keys.'],
   ['403', 'BANNED', 'Contact support about the account status.'],
+  ['403', 'OPERATION_DENIED', 'Review key permissions. Each batch operation and every workflow step needs access.'],
+  ['400', 'SANDBOX_SYNC_ONLY', 'Add sandbox_jobs=true for async or batch requests. Webhooks require a job.'],
+  ['400', 'SANDBOX_KEY_REQUIRED', 'Use a sandbox key with sandbox_jobs=true. Check billing before switching to live.'],
+  ['400', 'SANDBOX_UPLOAD', 'Check multipart fields and use up to three files of 2 MiB each.'],
+  ['429', 'SANDBOX_LIMIT', 'Wait until midnight UTC. Check Retry-After for the number of seconds remaining.'],
+  ['400', 'NO_WEBHOOK', 'Save an HTTPS receiver in Jobs & webhooks, then send a test event.'],
   ['422', 'MALWARE_DETECTED', 'The scanner rejected this upload. Stop processing and review the source file.'],
+  ['422', 'TARGET_UNREACHABLE', 'Strict mode could not meet the size limit. Increase target_kb or use best-effort. The failed output is not billed.'],
   ['402', 'INSUFFICIENT_CREDITS', 'Top up prepaid credits or switch to monthly calls before resubmitting.'],
   ['409', 'DUPLICATE_REQUEST', 'This prepaid request is pending or has been charged. Check the dashboard.'],
   ['429', 'QUOTA_EXCEEDED', 'Monthly quota exhausted. Wait for the next UTC month or change plans.'],
@@ -67,8 +79,8 @@ function DeveloperHero({ d, catalog }) {
           <h1 className="mt-5 text-5xl font-extrabold leading-[1.06] tracking-[-0.05em] sm:text-6xl xl:text-7xl">{d.heroTitle}</h1>
           <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">{d.heroDesc}</p>
           <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-            <Link href="/account/api#keys" className="inline-flex items-center gap-3 rounded-lg bg-emerald-700 px-5 py-3.5 text-white hover:bg-emerald-800">{d.heroCtaPrimary}<ArrowRight size={17}/></Link>
-            <a href="#quickstart" className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 hover:border-emerald-700">{d.heroCtaSecondary}</a>
+            <Link href="/developers/console/#overview" className="inline-flex items-center gap-3 rounded-lg bg-emerald-700 px-5 py-3.5 text-white hover:bg-emerald-800">{d.heroCtaPrimary}<ArrowRight size={17}/></Link>
+            <Link href="/developers/docs/start" className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 hover:border-emerald-700">{d.heroCtaSecondary}</Link>
           </div>
           <p className="mt-5 text-sm text-slate-600">{catalog?.monthlyCalls?.free != null && <>{catalog.monthlyCalls.free} free calls per month · </>}{operations.length} endpoints · REST API v1</p>
         </div>
@@ -95,7 +107,7 @@ function DeveloperHero({ d, catalog }) {
       </div>
       <div className="grid gap-6 border-t border-emerald-900/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          [Terminal, 'Try the playground', 'Run a 100 KB conversion', '/account/api?demo=100kb#playground'],
+          [Terminal, 'Try the playground', 'Run a 100 KB conversion', '/developers/console/?demo=100kb#playground'],
           [Boxes, 'Batch processing', 'Process files in one request', '#batches'],
           [Zap, 'Async jobs', 'Receive signed webhooks', '#async'],
           [Calculator, 'Estimate costs', 'Compare credits and plans', '/api-pricing#calculator'],
@@ -122,8 +134,15 @@ function CodeBlock({ code, label = "Request" }) {
 
 const CAT_ICON = { organize: Layers, convert: FileText, optimize: Gauge, secure: Lock }
 
-export default function Developers() {
+export default function Developers({ guide }) {
+  const chapter = guides[guide]
+  const show = id => !chapter || chapter.sections.includes(id)
+  const jump = id => show(id) ? '#' + id : guideLink(id)
   const [lang, setLang] = useState("cURL")
+  const requested = useRouter().query.lang
+  useEffect(() => {
+    if (languages.includes(requested)) setLang(requested)
+  }, [requested])
   const [query, setQuery] = useState("")
   const catalog = useDeveloperPlans()
   const d = useNamespaceMessages('developers')
@@ -200,6 +219,7 @@ export default function Developers() {
       params: [
         { n: "file", t: "file", req: true, d: "The PDF to compress." },
         { n: "target_kb", t: "int", req: false, ex: "100", d: "Optional. Maximum output size in KB (5 to 500000)." },
+        { n: "target_mode", t: "string", d: "best-effort (default) or strict with target_kb. Strict returns 422 if the size limit cannot be met." },
       ],
     },
     {
@@ -208,6 +228,7 @@ export default function Developers() {
       params: [
         { n: "file", t: "file", req: true, d: "The image (JPG, PNG or WebP)." },
         { n: "target_kb", t: "int", req: false, ex: "50", d: "Optional. Maximum output size in KB (5 to 500000)." },
+        { n: "target_mode", t: "string", d: "best-effort (default) or strict with target_kb. Strict returns 422 if the size limit cannot be met." },
         { n: "quality", t: "int", req: false, ex: null, d: "Used when target_kb is not set: 10 to 95, default 75." },
       ],
     },
@@ -220,6 +241,24 @@ export default function Developers() {
       ],
     },
     ...[
+      ['pdf-info', 'organize', 'info.json', 'Return JSON containing page_count, size_bytes, title, author, subject, producer and page dimensions in points with rotation in degrees. Up to 500 pages.', []],
+      ['thumbnail', 'convert', 'thumbnail.png', 'Render a single PDF page as a PNG preview. Up to 500 pages.', [
+        { n: 'page', t: 'int', d: 'Page number starting at 1. Default 1.' },
+        { n: 'size', t: 'int', d: 'Longest edge in pixels, 32–2048. Default 320.' }]],
+      ['extract-pages', 'organize', 'pages.pdf', 'Copy selected pages into a new PDF in the requested order. Up to 500 pages.', [
+        { n: 'pages', t: 'string', req: true, d: 'One-based list or ranges such as 3,1-2. No duplicates.' }]],
+      ['delete-pages', 'organize', 'pages.pdf', 'Create a PDF without the listed pages. Up to 500 pages.', [
+        { n: 'pages', t: 'string', req: true, d: 'Pages to remove, e.g. 2,4-6. Keep at least one page.' }]],
+      ['reorder-pages', 'organize', 'pages.pdf', 'Change the order of up to 500 PDF pages.', [
+        { n: 'pages', t: 'string', req: true, d: 'Include every page exactly once, e.g. 3,1-2 for a three-page PDF.' }]],
+      ['page-numbers', 'organize', 'numbered.pdf', 'Add visible page numbers to up to 500 PDF pages.', [
+        { n: 'start', t: 'int', d: 'First number, 1–999999. Default 1.' },
+        { n: 'position', t: 'string', d: 'bottom-center (default), bottom-right, top-center or top-right.' }]],
+      ['excel-to-pdf', 'convert', 'document.pdf', 'Convert an Excel or OpenDocument spreadsheet to PDF using its print settings.', []],
+      ['ppt-to-pdf', 'convert', 'document.pdf', 'Convert PowerPoint or OpenDocument slides to PDF.', []],
+      ['convert-image', 'convert', 'converted.webp', 'Convert a still JPEG, PNG or WebP image up to 50 megapixels. JPEG output uses a white background.', [
+        { n: 'output_format', t: 'string', d: 'webp (default), jpg or png.' },
+        { n: 'quality', t: 'int', d: 'JPEG and WebP quality from 10 to 100. Default 85.' }]],
       ['html-to-pdf', 'convert', 'document.pdf', 'Static UTF-8 HTML up to 2 MiB and 100 pages. Supports headings, tables and basic inline styles. Scripts, images, stylesheets and external resources are omitted.', [
         { n: 'page_size', t: 'string', d: 'a4 (default) or letter.' }]],
       ['pdf-to-excel', 'convert', 'tables.xlsx', 'Extract tables into an Excel workbook. Up to 100 pages. For scans, run OCR first.', []],
@@ -258,21 +297,43 @@ export default function Developers() {
   return (
     <DeveloperShell>
       <SEOHead
-        title={d.pageTitle}
+        title={chapter ? chapter.title + ' | SmallPDF.us API Docs' : d.pageTitle}
         description={d.pageDescription}
         keywords="pdf api, rest pdf api, merge pdf api, pdf to word api, compress pdf api, convert pdf api, document api"
         structuredData={structuredData}
       />
 
-      <DeveloperHero d={d} catalog={catalog} />
+      {!chapter && <DeveloperHero d={d} catalog={catalog} />}
       <div className="mx-auto max-w-6xl px-4 pt-12">
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">API reference</p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight">Documentation</h2>
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Developer documentation · v1</p>
+        {chapter ? <h1 className="mt-2 text-3xl font-bold tracking-tight">{chapter.title}</h1> :
+          <h2 className="mt-2 text-3xl font-bold tracking-tight">What are you building?</h2>}
+        {!chapter && <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            [Gauge, 'Meet upload limits', 'Compress PDFs to a target size and check whether the result fits.', 'compress', 'target_kb=100'],
+            [FileText, 'Generate reports', 'Turn HTML into a PDF for invoices, receipts and reports.', 'html-to-pdf', 'POST /html-to-pdf'],
+            [Layers, 'Automate documents', 'Watermark and compress a file with a single workflow request.', 'workflows', 'watermark-pdf → compress'],
+          ].map(([Icon, title, body, section, example]) =>
+            <Link key={section} href={guideLink(section)} className="group flex flex-col rounded-2xl border bg-white p-5 hover:border-emerald-600 hover:shadow-sm">
+              <div className="flex items-center justify-between text-emerald-700"><Icon size={23}/><ArrowRight size={17}/></div>
+              <h3 className="mt-5 text-lg font-bold group-hover:text-emerald-700">{title}</h3>
+              <p className="mb-5 mt-1 flex-1 text-sm leading-6 text-slate-600">{body}</p>
+              <code className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">{example}</code>
+            </Link>)}
+        </div>}
+        <Link href="/developers/templates" className="mt-5 block rounded-xl bg-emerald-50 p-4 font-semibold text-emerald-900">PDF Template API · Create invoices, receipts and certificates from JSON →</Link>
+        <nav aria-label="Documentation guides" className="mt-5 flex flex-wrap gap-2">
+          {Object.entries(guides).map(([slug, item]) =>
+            <Link key={slug} href={'/developers/docs/' + slug} aria-current={slug === guide ? 'page' : undefined}
+              className={'rounded-lg border px-3 py-2 text-sm font-semibold ' + (slug === guide ? 'bg-slate-900 text-white' : 'bg-white hover:border-emerald-600')}>
+              {item.title}
+            </Link>)}
+        </nav>
       </div>
       <div className="max-w-6xl mx-auto px-4 py-12 lg:grid lg:grid-cols-12 lg:gap-10">
         {/* Sticky TOC */}
-        <aside className="hidden lg:block lg:col-span-3">
-          <nav className="sticky top-24 space-y-1 text-sm">
+        <aside className="mb-6 lg:col-span-3">
+          <nav className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-1 text-sm">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{d.toc.label}</p>
             {[
               ["quickstart",   d.toc.quickstart   ],
@@ -288,11 +349,12 @@ export default function Developers() {
               ["endpoints",    d.toc.endpoints     ],
               ["quota",        d.toc.quota         ],
               ["errors",       d.toc.errors        ],
-            ].map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">{label}</a>
+              ["changelog", "Changelog"],
+            ].filter(([id]) => show(id)).map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="inline-block lg:block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">{label}</a>
             ))}
             <div className="pt-3">
-              <Link href="/account/api" className="block px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100 transition-colors">→ {d.toc.apiKeys}</Link>
+              <Link href="/developers/console/" className="block px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100 transition-colors">→ {d.toc.apiKeys}</Link>
               <a href={POSTMAN_URL} target="_blank" rel="noopener" className="mt-1 flex items-center gap-1.5 px-3 py-2 rounded-lg text-[#e35a26] font-semibold hover:bg-orange-50 transition-colors">
                 {d.heroCtaPostman} <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -304,7 +366,7 @@ export default function Developers() {
         <div className="lg:col-span-9 min-w-0 space-y-16">
 
           {/* Quick start */}
-          <section id="quickstart" className="scroll-mt-24">
+          {show("quickstart") && <section id="quickstart" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-5">{d.sections.quickstart}</h2>
             <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
               <h3 className="font-bold">Compress a PDF to under 100 KB</h3>
@@ -316,7 +378,7 @@ export default function Developers() {
               <CodeBlock label="Run with your server API key and the downloaded original" code={example(
                 operations.find(item => item.id === 'compress'), { target_kb: '100' }, [{ name: 'input.pdf' }], 'cURL'
               )} />
-              <Link className="inline-block font-semibold text-emerald-800 underline" href="/account/api?demo=100kb#playground">Run your first live call →</Link>
+              <Link className="inline-block font-semibold text-emerald-800 underline" href="/developers/console/?demo=100kb#playground">Run your first live call →</Link>
             </div>
             <div className="grid sm:grid-cols-3 gap-4 mb-6">
               {[
@@ -340,16 +402,25 @@ export default function Developers() {
               <p className="text-sm text-slate-600">Set <code>SMALLPDF_API_KEY</code> on the server. Use two sample PDFs named <code>input1.pdf</code> and <code>input2.pdf</code>. Protect PDF also reads <code>PDF_PASSWORD</code>.</p>
               <CodeBlock label={lang + ' · Merge PDFs'} code={sample(ENDPOINTS[0], lang)} />
               <div className="flex flex-wrap gap-4 text-sm text-emerald-700 font-semibold">
-                <Link href="/account/api#playground">Try the playground →</Link>
+                <Link href="/developers/console/#playground">Try the playground →</Link>
                 <a href={BASE + '/openapi.json'}>OpenAPI 3.0 JSON ↗</a>
-                <a href="#endpoints">Browse all {operations.length} endpoints ↓</a>
+                <Link href={jump("endpoints")}>Browse all {operations.length} endpoints →</Link>
               </div>
             </div>
-          </section>
+          </section>}
 
-          <section id="sdks" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-slate-900">Python &amp; Node.js SDKs</h2>
-            <p className="text-sm text-slate-600">Download version 0.5.0 and run the install command from the download folder. Both clients read <code>SMALLPDF_API_KEY</code> on your server. Each supports all 18 endpoints.</p>
+          {show("sdks") && <section id="sdks" className="scroll-mt-24 space-y-4">
+            <h2 className="text-2xl font-bold text-slate-900">Python, Node.js &amp; PHP SDKs</h2>
+            <div className="space-y-3 rounded-xl border p-4">
+              <h3 className="font-bold">PHP 8.1+ · SDK 0.1.0</h3>
+              <p>Enable curl and fileinfo. Extract the ZIP and set SMALLPDF_API_KEY on your server. Use local paths you control.</p>
+              <a href="/sdks/smallpdf-us-php-0.1.0.zip" download className="inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Download PHP SDK</a>
+              <CodeBlock label="PHP · merge" code={String.raw`require 'SmallPDF.php';
+$client = new \SmallPDFUs\SmallPDF();
+$pdf = $client->convert('merge', ['first.pdf', 'second.pdf']);
+file_put_contents('merged.pdf', $pdf);`}/>
+            </div>
+            <p className="text-sm text-slate-600">Download version 0.6.0 and run the install command from the download folder. Both clients read <code>SMALLPDF_API_KEY</code> on your server. Each supports all 27 endpoints.</p>
             <div className="grid md:grid-cols-2 gap-4">
               {Object.entries(sdkDownloads).map(([name, sdk]) => (
                 <div key={name} className="min-w-0 space-y-3 rounded-xl border border-slate-200 p-4">
@@ -357,33 +428,35 @@ export default function Developers() {
                   <a href={'/sdks/' + sdk.file} download className="inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Download {name}</a>
                   <CodeBlock label="Install" code={sdk.command + ' ./' + sdk.file} />
                   <CodeBlock label="Compress PDF" code={sample(ENDPOINTS.find(ep => ep.id === 'compress'), name)} />
-                  <a href="#endpoints" className="block text-sm font-semibold text-emerald-700" onClick={() => { setLang(name); setQuery('') }}>See all {name} examples →</a>
+                  <Link href={chapter ? { pathname: "/developers/docs/reference", query: { lang: name }, hash: "endpoints" } : "#endpoints"} className="block text-sm font-semibold text-emerald-700" onClick={() => { setLang(name); setQuery('') }}>See all {name} examples →</Link>
                 </div>
               ))}
             </div>
             <p className="text-sm text-slate-600">Omit <code>output</code> for in-memory bytes in <code>result.data</code>. With a path, the SDK streams the result to disk and replaces the destination after success. Catch <code>SmallPDFError</code> for API failures and check <code>status</code> and <code>code</code>.</p>
-          </section>
+          </section>}
 
           {/* Auth */}
-          <section id="authentication" className="scroll-mt-24">
+          {show("authentication") && <section id="authentication" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-3">{d.sections.authentication}</h2>
             <div className="mb-4 space-y-2 rounded-xl bg-indigo-50 p-4 text-sm leading-6 text-indigo-950">
               <h3 className="font-bold">Sandbox keys</h3>
-              <p>In <Link className="underline" href="/account/api#keys">API keys</Link>, select Sandbox when creating a key.
+              <p>In <Link className="underline" href="/developers/console/#keys">API keys</Link>, select Sandbox when creating a key.
                 Use the same endpoints and headers with <code>sk_test_</code> keys. They run real synchronous conversions without using live calls or credits.
                 Use sample files. Up to three keys share 10 attempts per account per UTC day, including invalid uploads. Limit 3 files per request, 2 MiB each.</p>
               <p>Check <code>X-API-Billing: sandbox</code>. HTTP 429 with <code>SANDBOX_LIMIT</code> resets at midnight UTC.
-                Async, batch and job requests require live keys. Filter <Link className="underline" href="/account/api#logs">request logs</Link> by environment to inspect results.</p>
+                For background tests use <code className="break-all">?async=true&amp;sandbox_jobs=true</code>. Batches accept <code>sandbox_jobs=true</code>.
+                Poll and download with the same key. Each submission uses one attempt. Filter <Link className="underline" href="/developers/console/#logs">request logs</Link> by environment.</p>
+              <p>In API keys, choose Permissions to limit new requests. Existing keys allow all operations until edited. This also applies to the playground, batch conversions and each workflow step.</p>
             </div>
             <p className="text-slate-600 mb-4">
               {d.auth.desc} <code className="bg-slate-100 px-1.5 py-0.5 rounded text-sm font-mono">X-API-Key</code> {d.auth.desc2}{" "}
-              <Link href="/account/api" className="text-emerald-600 font-medium">{d.auth.dashboard}</Link>. {d.auth.warning}
+              <Link href="/developers/console/" className="text-emerald-600 font-medium">{d.auth.dashboard}</Link>. {d.auth.warning}
             </p>
             <CodeBlock code={`X-API-Key: sk_live_xxxxxxxxxxxxxxxxxxxxxxxx`} />
-          </section>
+          </section>}
 
           {/* Base URL / responses */}
-          <section id="base-url" className="scroll-mt-24">
+          {show("base-url") && <section id="base-url" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-3">{d.sections.baseUrl}</h2>
             <p className="text-slate-600 mb-4">
               {d.baseUrl.desc} <code className="bg-slate-100 px-1.5 py-0.5 rounded text-sm font-mono">POST</code> {d.baseUrl.desc2}
@@ -395,9 +468,9 @@ export default function Developers() {
               <li className="flex flex-wrap items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" /> Quota headers after authentication <code className="bg-slate-100 px-1 rounded">X-RateLimit-Limit</code> / <code className="bg-slate-100 px-1 rounded">X-RateLimit-Remaining</code></li>
               <li className="flex items-start gap-2"><Shield className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" /> {d.baseUrl.bullet4}</li>
             </ul>
-          </section>
+          </section>}
 
-          <section id="integration" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+          {show("integration") && <section id="integration" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <h2 className="text-2xl font-bold text-slate-900">Integration guide</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="rounded-xl border border-slate-200 p-4">
@@ -413,7 +486,8 @@ export default function Developers() {
               </div>
               <div className="rounded-xl border border-slate-200 p-4">
                 <h3 className="font-bold mb-1">Compression targets</h3>
-                A 200 response can still exceed <code>target_kb</code>. Read <code>X-Target-Reached</code> and compare
+                For a hard limit, send <code>target_mode=strict</code> with <code>target_kb</code>. A missed limit returns HTTP 422 on synchronous requests and marks background jobs as failed.
+                In default mode a 200 response can still exceed <code>target_kb</code>. Read <code>X-Target-Reached</code> and compare
                 <code> X-Original-Size</code> with <code>X-Compressed-Size</code> in bytes. PDF responses may include <code>X-Min-Size-KB</code>.
               </div>
               <div className="rounded-xl border border-slate-200 p-4">
@@ -427,24 +501,36 @@ export default function Developers() {
             <CodeBlock label="HTTP 200 · application/json" code={JSON.stringify({
               success: true, filename: 'merged.pdf', contentType: 'application/pdf', size: 2048, data: 'JVBERi0...'
             }, null, 2)} />
-          </section>
+          </section>}
 
-          <section id="workflows" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+          {show("workflows") && <section id="workflows" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <h2 className="text-2xl font-bold text-slate-900">Workflow API</h2>
             <p>POST one multipart <code>file</code> to <code>/api/v1/workflows</code>. Set <code>steps</code> to 2–5 distinct operation names in order. Use the normal multipart options for each operation. Only the final file is returned.</p>
+            <h3 className="font-semibold">Saved workflows</h3>
+            <p>Save up to 50 workflows in the dashboard. Copy the saved URL and send a file with a key that allows every step. Saved settings include watermark text. Supply passwords at runtime. Multipart fields override saved settings for one run.</p>
+            <CodeBlock label="Run a saved revision" code={'curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" -F "file=@input.pdf" "' + BASE + '/workflows/$WORKFLOW_ID/run?revision=1" -o result.pdf'} />
+            <p>Omit revision to use the latest settings. A stale revision or a steps parameter returns HTTP 409. The same workflow billing rules apply.</p>
             <CodeBlock label="Watermark and compress" code={`curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" -F "file=@input.pdf" -F "text=DRAFT" -F "opacity=30" "${BASE}/workflows?steps=watermark-pdf,compress" -o result.pdf`} />
-            <CodeBlock label="Python SDK · 0.5.0" code={'from smallpdf_us import SmallPDF\nSmallPDF().workflow("input.pdf", ["watermark-pdf", "compress"], text="DRAFT", output="result.pdf")'} />
-            <CodeBlock label="Node SDK · 0.5.0" code={"import { SmallPDF } from '@smallpdf-us/sdk'\nawait new SmallPDF().workflow({ file: 'input.pdf', steps: ['watermark-pdf', 'compress'], text: 'DRAFT', output: 'result.pdf' })"} />
+            <CodeBlock label="Python SDK · 0.6.0" code={'from smallpdf_us import SmallPDF\nSmallPDF().workflow("input.pdf", ["watermark-pdf", "compress"], text="DRAFT", output="result.pdf")'} />
+            <CodeBlock label="Node SDK · 0.6.0" code={"import { SmallPDF } from '@smallpdf-us/sdk'\nawait new SmallPDF().workflow({ file: 'input.pdf', steps: ['watermark-pdf', 'compress'], text: 'DRAFT', output: 'result.pdf' })"} />
             <ul className="list-disc space-y-2 pl-5">
               <li>Start with a PDF or convert a document with <code>html-to-pdf</code> or <code>word-to-pdf</code>.</li>
               <li>Combine <code>rotate</code>, <code>ocr-pdf</code>, <code>watermark-pdf</code> and <code>compress</code>. Run OCR before adding text. You can finish with <code>protect</code>, <code>pdf-to-text</code> or <code>pdf-to-excel</code>.</li>
               <li>For images combine <code>resize-image</code> and <code>compress-image</code>. Each intermediate file must fit within 100 MiB.</li>
             </ul>
             <p>One successful workflow uses one monthly call or the sum of each step’s credit rate. Sandbox uses one attempt. Failed workflows release reserved funds. Live keys support <code>&amp;async=true</code> and webhooks. Batch mode is unavailable.</p>
-            <Link href="/account/api#workflows" className="font-semibold text-emerald-700 underline">Open workflow builder →</Link>
-          </section>
-          <section id="integrations" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+            <Link href="/developers/console/#workflows" className="font-semibold text-emerald-700 underline">Open workflow builder →</Link>
+          </section>}
+          {show("integrations") && <section id="integrations" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <h2 className="text-2xl font-bold text-slate-900">n8n &amp; WordPress</h2>
+            <div className="space-y-2 rounded-xl border p-4">
+              <h3 className="font-bold">Template automation · n8n and Zapier</h3>
+              <p>Download a self-hosted n8n node or a private Zapier CLI app. Follow the included README, create a credential with a sandbox key, then supply a template ID and a JSON object. Both integrations send data to SmallPDF.us and return a PDF. Zapier also stores the generated file for downstream steps.</p>
+              <div className="flex flex-wrap gap-4 font-semibold text-emerald-700 underline">
+                <a download href="/integrations/n8n-nodes-smallpdf-us-0.1.0.tgz">Download n8n node</a>
+                <a download href="/integrations/smallpdf-zapier-0.1.0.zip">Download Zapier source</a>
+              </div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <article className="space-y-3 rounded-xl border p-5">
                 <h3 className="font-bold">n8n workflow</h3>
@@ -459,9 +545,12 @@ export default function Developers() {
                 <a className="font-semibold text-emerald-700 underline" download href="/integrations/smallpdf-us.zip">Download WordPress ZIP</a>
               </article>
             </div>
-          </section>
-          <section id="async" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+          </section>}
+          {show("async") && <section id="async" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <h2 className="text-2xl font-bold text-slate-900">Async jobs &amp; webhooks</h2>
+            <p>To erase a completed standalone file early, send <code>DELETE /api/v1/jobs/{'{id}'}/result</code> with the original key. HTTP 204 confirms removal. Polling returns deleted_at in Unix milliseconds and a null download_url. Downloads return 410 until expiry. Charges, status and webhook processing remain unchanged. Batch items are excluded.</p>
+            <p>Configure a default receiver and up to five additional receivers in Jobs &amp; webhooks. Each has its own signing secret. Use <code className="break-all">webhook=true&amp;webhook_id=wh_…</code> on an async job or batch to select one receiver. Omit the ID to use the default.</p>
+            <p>After a local worker stops unexpectedly, eligible jobs can restart once on the same host with the original job ID and quota reservation. Recovery requires intact temporary files and excludes passwords and custom watermark text. Poll the original job before resubmitting. Distributed queues use their own recovery policy.</p>
             <p>Append <code>?async=true</code> to any conversion with a direct API key. Omit JSON output mode.
               After upload and validation, HTTP 202 returns a job ID. Keep the same key to poll or download, even if your quota is exhausted.</p>
             <CodeBlock label="1 · Submit" code={'curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" -F "file=@input.pdf" "' + BASE + '/compress?async=true"'} />
@@ -472,7 +561,7 @@ export default function Developers() {
             <p>Only completed conversions use a call. Status and download requests are free. A missing or expired job returns HTTP 404. A result that is unavailable returns 409.</p>
             <h3 className="font-bold">Signed callbacks</h3>
             <p>Choose “Send test event” in webhook settings to send a signed <code>webhook.test</code> with <code>test: true</code>, an event ID and a timestamp in milliseconds. Respond with HTTP 2xx. Tests do not create jobs or trigger retries.</p>
-            <p>Save a public HTTPS receiver in <Link className="underline text-emerald-700" href="/account/api#jobs">Webhook settings</Link> and store its one-time secret.
+            <p>Save a public HTTPS receiver in <Link className="underline text-emerald-700" href="/developers/console/#jobs">Webhook settings</Link> and store its one-time secret.
               Send <code>?async=true&amp;webhook=true</code> to receive a signed POST when the job finishes. The URL must resolve to public IPv4 on port 443 without redirects, credentials or a query.</p>
             <CodeBlock label="Event · abbreviated" code={JSON.stringify({ event: 'conversion.completed', job_id: '…', status: 'completed', endpoint: '/compress', size: 2048 }, null, 2)} />
             <p>Verify the signature against the raw request bytes before parsing JSON. Reject stale timestamps and deduplicate by the signed event ID.
@@ -488,9 +577,9 @@ function verify(headers, rawBody) {
     .update(ts + '.').update(rawBody).digest()
   return timingSafeEqual(mac, Buffer.from(sig.slice(3), 'hex'))
 }`} />
-          </section>
+          </section>}
 
-          <section id="batches" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+          {show("batches") && <section id="batches" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <h2 className="text-2xl font-bold text-slate-900">Batch API</h2>
             <p>POST to <code>/api/v1/batches/&#123;operation&#125;</code> with the same parameters as a single conversion.
               Repeat the multipart field <code>files</code> for each input. Up to 100 files and 100 MiB total.
@@ -510,26 +599,26 @@ curl --fail -H "X-API-Key: $SMALLPDF_API_KEY" "${BASE}/batches/$BATCH_ID/report.
               Re-upload just the failed inputs in order and supply the settings again. This creates a new batch.
               For a single signed event per batch, add <code>webhook=true</code> to the query.
               Expect <code>batch.completed</code>, <code>batch.partial</code> or <code>batch.failed</code>.</p>
-            <CodeBlock label="Python SDK · 0.5.0" code={`from smallpdf_us import SmallPDF
+            <CodeBlock label="Python SDK · 0.6.0" code={`from smallpdf_us import SmallPDF
 client = SmallPDF()
 batch = client.batch("rotate", ["first.pdf", "second.pdf"], angle=90)
 info = client.get_batch(batch["batch_id"])
 if info["zip_url"]:
     client.download_batch(info["batch_id"], output="results.zip")`} />
-            <CodeBlock label="Node.js SDK · 0.5.0" code={`import { SmallPDF } from '@smallpdf-us/sdk'
+            <CodeBlock label="Node.js SDK · 0.6.0" code={`import { SmallPDF } from '@smallpdf-us/sdk'
 const client = new SmallPDF()
 const batch = await client.batch('rotate', { files: ['first.pdf', 'second.pdf'], angle: 90 })
 const info = await client.getBatch(batch.batch_id)
 if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.zip' })`} />
-          </section>
+          </section>}
 
           {/* Endpoints */}
-          <section id="endpoints" className="scroll-mt-24">
+          {show("endpoints") && <section id="endpoints" className="scroll-mt-24">
             <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
               <h2 className="text-2xl font-bold text-slate-900">{d.sections.endpoints}</h2>
               {tabs}
             </div>
-            <p className="text-sm text-slate-600 mb-3">{setup[lang]} <a className="text-emerald-700 underline" href="#quickstart">Setup</a></p>
+            <p className="text-sm text-slate-600 mb-3">{setup[lang]} <Link className="text-emerald-700 underline" href={jump("quickstart")}>Setup</Link></p>
             <input type="search" aria-label="Search endpoints" placeholder="Search endpoints or parameters, e.g. target_kb"
               className="rounded-xl border border-slate-300 w-full px-4 py-3 mb-3 text-sm text-slate-900" value={query} onChange={e => setQuery(e.target.value)} />
             <div className="flex flex-wrap gap-2 mb-6" aria-live="polite">
@@ -553,6 +642,9 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
                             <span className="text-[11px] font-bold text-white bg-emerald-600 px-2 py-1 rounded">POST</span>
                             <a className="text-sm font-mono text-slate-800 hover:underline" href={'#' + ep.id}>/api/v1{ep.path}</a>
                             <span className="text-sm font-semibold text-slate-700 ml-auto">{ep.name}</span>
+                          {catalog?.rates?.[ep.path] && <span className="text-xs font-semibold text-emerald-800">
+                            {catalog.rates[ep.path]} prepaid credit{catalog.rates[ep.path] === 1 ? '' : 's'}
+                          </span>}
                           </div>
                           <p className="text-sm text-slate-600 mt-2">{ep.desc}</p>
                         </div>
@@ -588,17 +680,17 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
                 </div>
               )
             })}
-          </section>
+          </section>}
 
           {/* Quota */}
-          <section id="billing" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
+          {show("billing") && <section id="billing" className="scroll-mt-24 space-y-4 text-sm leading-6 text-slate-700">
             <p>See <Link href="/status" className="underline text-emerald-700">service status and recent incidents</Link>.
               Public monitoring endpoints are <code>GET /api/status</code> and <code>GET /api/status/ready</code>.
               Readiness returns HTTP 503 for an outage or stale data. Neither endpoint consumes credits.</p>
             <h2 className="text-2xl font-bold text-slate-900">Prepaid credits</h2>
-            <p>Live keys start on the monthly plan. Switch individual keys in <Link className="text-emerald-700 underline" href="/account/api/#billing">Credits &amp; billing</Link>.
+            <p>Live keys start with included monthly calls. API subscriptions fund a separate credit wallet. Switch individual keys in <Link className="text-emerald-700 underline" href="/developers/console/#billing">Credits &amp; billing</Link>.
               Prepaid keys share one balance and leave monthly calls untouched. The two modes never switch automatically.</p>
-            <p>PDF to Word, PDF to Excel and OCR cost 5 credits each. Word or HTML to PDF costs 3. PDF to JPG or PNG costs 2. Other operations cost 1.
+            <p>PDF to Word, PDF to Excel and OCR cost 5 credits each. Word, Excel, PowerPoint or HTML to PDF costs 3. PDF to JPG or PNG costs 2. Other operations cost 1.
               A ZIP counts as one conversion. Batches reserve the rate for every output group and charge only successful groups.
               Status, reports and downloads are free.</p>
             <p>Check <code>X-API-Billing</code> for the mode. On prepaid keys, <code>X-Credit-Cost</code> gives the rate
@@ -606,9 +698,9 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
             <p>Send an optional <code>Idempotency-Key</code> header (up to 128 characters) with prepaid POSTs.
               Reuse it for network retries of the same request. A duplicate while pending or after a charge returns HTTP 409.
               Use a fresh value for each new request, including retries of failed items from a partial batch.</p>
-          </section>
+          </section>}
 
-          <section id="quota" className="scroll-mt-24">
+          {show("quota") && <section id="quota" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-4">{d.sections.quota}</h2>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-sm">
@@ -635,10 +727,10 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
               <Clock className="w-4 h-4" /> {d.quota.note}{" "}
               <Link href="/api-pricing" className="text-emerald-600 font-medium ml-1">{d.quota.pricing} →</Link>
             </p>
-          </section>
+          </section>}
 
           {/* Errors */}
-          <section id="errors" className="scroll-mt-24">
+          {show("errors") && <section id="errors" className="scroll-mt-24">
             <h2 className="text-2xl font-bold text-slate-900 mb-4">{d.sections.errors}</h2>
             <div className="mb-4"><CodeBlock label="HTTP 401 · application/json" code={JSON.stringify({
               code: 'BAD_API_KEY', error: 'Invalid or revoked API key.'
@@ -654,7 +746,7 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
                 </thead>
                 <tbody>
                   {ERRORS.map((e) => (
-                    <tr key={e[0]} className="border-t border-slate-100">
+                    <tr key={e[1]} className="border-t border-slate-100">
                       <td className="px-4 py-3 font-mono text-slate-800">{e[0]}</td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-600">{e[1]}</td>
                       <td className="px-4 py-3 text-slate-600">{e[2]}</td>
@@ -663,13 +755,31 @@ if (info.zip_url) await client.downloadBatch(info.batch_id, { output: 'results.z
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>}
 
+          {show("changelog") && <section id="changelog" className="scroll-mt-24 space-y-4 text-sm leading-6">
+            <h2 className="text-2xl font-bold">Changelog</h2>
+            <h3 className="font-semibold">API v1 · PDF templates and early result deletion</h3>
+            <p>Send a JSON object to POST /templates/render or delete an individual completed job result with the submitting key.</p>
+            <h3 className="font-semibold">API v1 · Saved workflows and additional webhooks</h3>
+            <p>Use personal keys to run a saved workflow or choose a named webhook receiver. Project keys can continue using inline workflows and the default webhook.</p>
+            <h3 className="font-semibold">API v1 · Document tools and strict size limits</h3>
+            <p>Node and Python SDKs 0.6.0 support nine new endpoints for PDF metadata, previews, pages, spreadsheets, slides and images.
+              PDF and image compression now accept <code>target_mode=strict</code>. Existing requests still use best-effort compression.</p>
+            <h3 className="font-semibold">API v1 · Sandbox jobs and key permissions</h3>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Opt into background jobs and batches with sandbox_jobs=true. Existing synchronous requests work unchanged.</li>
+              <li>Sandbox webhooks include test=true and the sandbox. event prefix. Simulated deliveries also include simulated=true and have no downloadable result.</li>
+              <li>Restrict individual personal keys by operation. Denied requests return HTTP 403 with OPERATION_DENIED.</li>
+              <li>PHP SDK 0.1.0 adds conversions, background jobs and batch downloads. Node and Python 0.5.0 remain available.</li>
+            </ul>
+            <Link href="/developers/docs/usage/#errors" className="font-semibold text-emerald-700">Troubleshoot API errors →</Link>
+          </section>}
           {/* CTA */}
           <section className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl p-8 text-center text-white">
             <h2 className="text-2xl font-bold mb-2">{d.cta.title}</h2>
             <p className="text-emerald-100 mb-6">{d.cta.desc}</p>
-            <Link href="/account/api" className="inline-flex items-center gap-2 bg-white text-emerald-700 px-6 py-3 rounded-lg font-bold hover:bg-emerald-50 transition-colors">
+            <Link href="/developers/console/" className="inline-flex items-center gap-2 bg-white text-emerald-700 px-6 py-3 rounded-lg font-bold hover:bg-emerald-50 transition-colors">
               {d.cta.button} <ChevronRight className="w-4 h-4" />
             </Link>
           </section>

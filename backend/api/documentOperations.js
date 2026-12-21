@@ -98,14 +98,124 @@ async function searchable(doc, input, pages, work, language = 'eng') {
   return [Buffer.from(await doc.save()), 'application/pdf', 'searchable.pdf']
 }
 
-async function convert(op, file, options, work) {
+const additions = ['pdf-info', 'thumbnail', 'extract-pages', 'delete-pages', 'reorder-pages',
+  'page-numbers', 'excel-to-pdf', 'ppt-to-pdf', 'convert-image']
+
+async function office(op, file, work, runLO) {
+  const ext = path.extname(file.originalname).toLowerCase()
+  const formats = op === 'excel-to-pdf' ? ['.xlsx', '.xls', '.ods'] : ['.pptx', '.ppt', '.odp']
+  if (!formats.includes(ext)) invalid('Expected ' + formats.join(', ') + '.')
+  const handle = await fs.open(file.path, 'r')
+  const header = Buffer.alloc(8)
+  try { await handle.read(header, 0, 8, 0) } finally { await handle.close() }
+  if (!header.toString('hex').startsWith(['.xls', '.ppt'].includes(ext) ? 'd0cf11e0a1b11ae1' : '504b0304')) {
+    invalid('Invalid Office document.')
+  }
+  const input = path.join(work, 'document' + ext)
+  await fs.copyFile(file.path, input)
+  await runLO(input, 'pdf', work)
+  const pdf = await fs.readFile(path.join(work, 'document.pdf')).catch(err => {
+    if (err.code === 'ENOENT') invalid('Cannot convert this document. Check its format and remove password protection.')
+    throw err
+  })
+  if (!pdf.subarray(0, 5).equals(Buffer.from('%PDF-'))) invalid('No PDF generated.')
+  return [pdf, 'application/pdf', 'document.pdf']
+}
+
+async function changeImage(file, options) {
+  const format = options.output_format ?? 'webp'
+  if (!['jpg', 'png', 'webp'].includes(format)) invalid('Use jpg, png or webp.')
+  const quality = integer(options.quality ?? '85', 10, 100, 'quality')
+  const image = sharp(file.path, { limitInputPixels: 50000000 }).rotate()
+  const info = await image.metadata().catch(() => invalid('Invalid image.'))
+  if (!['jpeg', 'png', 'webp'].includes(info.format) || info.pages > 1) invalid('Expected a still JPEG, PNG or WebP.')
+  const out = format === 'jpg' ? image.flatten({ background: 'white' }).jpeg({ quality })
+    : format === 'png' ? image.png() : image.webp({ quality })
+  return [await out.toBuffer(), format === 'jpg' ? 'image/jpeg' : 'image/' + format, 'converted.' + format]
+}
+
+function pageSelection(raw, count) {
+  if (typeof raw !== 'string' || !raw || raw.length > 4096) invalid('Provide pages such as 3,1-2.')
+  const selected = new Set()
+  for (const token of raw.split(',')) {
+    if (!/^[1-9]\d{0,2}(-[1-9]\d{0,2})?$/.test(token.trim())) invalid('Invalid page list.')
+    const [start, end = start] = token.trim().split('-').map(Number)
+    if (start > end || end > count) invalid('Page range outside document or reversed.')
+    for (let page = start; page <= end; page++) {
+      if (selected.has(page - 1)) invalid('Do not repeat pages.')
+      selected.add(page - 1)
+    }
+  }
+  return selected
+}
+
+async function organize(op, doc, options) {
+  const count = doc.getPageCount()
+  const selected = pageSelection(options.pages, count)
+  if (op === 'reorder-pages' && selected.size !== count) invalid('List each page exactly once.')
+  const indices = op === 'delete-pages' ? doc.getPageIndices().filter(i => !selected.has(i)) : [...selected]
+  if (!indices.length) invalid('Keep at least one page.')
+  const result = await PDFDocument.create()
+  for (const page of await result.copyPages(doc, indices)) result.addPage(page)
+  return [Buffer.from(await result.save()), 'application/pdf', 'pages.pdf']
+}
+
+async function numberPages(doc, options) {
+  const start = integer(options.start ?? '1', 1, 999999, 'start')
+  const position = options.position ?? 'bottom-center'
+  if (!['bottom-center', 'bottom-right', 'top-center', 'top-right'].includes(position)) invalid('Invalid number position.')
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  for (const [i, page] of doc.getPages().entries()) {
+    const { x, y, width: w, height: h } = page.getCropBox()
+    const angle = (page.getRotation().angle % 360 + 360) % 360
+    const [width, height] = angle % 180 ? [h, w] : [w, h]
+    const label = String(start + i)
+    const size = Math.min(11, width / 10, height / 10)
+    const length = font.widthOfTextAtSize(label, size)
+    const u = position.endsWith('right') ? width - length - 2 * size : (width - length) / 2
+    const v = position.startsWith('top') ? height - 2 * size : 1.5 * size
+    const [dx, dy] = { 0: [u, v], 90: [w - v, u], 180: [w - u, h - v], 270: [v, h - u] }[angle]
+    page.drawText(label, { x: x + dx, y: y + dy, size, font, rotate: degrees(angle) })
+  }
+  return [Buffer.from(await doc.save()), 'application/pdf', 'numbered.pdf']
+}
+
+async function thumbnail(doc, file, options, work) {
+  const page = integer(options.page ?? '1', 1, doc.getPageCount(), 'page')
+  const max = integer(options.size ?? '320', 32, 2048, 'size')
+  const source = doc.getPage(page - 1)
+  const { width, height } = source.getCropBox()
+  const scale = max / Math.max(width, height)
+  if (!(width > 0 && height > 0 && Number.isFinite(scale) && scale > 0)) invalid('Invalid page dimensions.')
+  const dims = [width, height].map(n => Math.max(1, Math.round(n * scale)))
+  if (source.getRotation().angle % 180) dims.reverse()
+  const dest = path.join(work, 'thumb.png')
+  await exec(require('../services/pdf').getGhostscriptPath(), ['-dSAFER', '-dBATCH', '-dNOPAUSE', '-sDEVICE=png16m',
+    '-dUseCropBox', '-dFIXEDMEDIA', '-dPDFFitPage', '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+    '-g' + dims.join('x'), '-dFirstPage=' + page, '-dLastPage=' + page, '-sOutputFile=' + dest, file.path],
+  { timeout: 60000, windowsHide: true })
+  return [await fs.readFile(dest), 'image/png', 'thumbnail.png']
+}
+
+async function convert(op, file, options, work, runLO) {
   if (!file?.size) invalid('Provide a non-empty file in the file field.')
+  if (op === 'excel-to-pdf' || op === 'ppt-to-pdf') return office(op, file, work, runLO)
+  if (op === 'convert-image') return changeImage(file, options)
   if (op === 'resize-image') return resize(file, options)
   if (op === 'html-to-pdf') return python(op, file, work, options)
   const bytes = await fs.readFile(file.path)
-  const doc = await PDFDocument.load(bytes).catch(() => invalid('Provide a valid, unencrypted PDF.'))
+  const doc = await PDFDocument.load(bytes, { updateMetadata: op !== 'pdf-info' }).catch(() => invalid('Provide a valid, unencrypted PDF.'))
   const max = op === 'ocr-pdf' ? 20 : op === 'pdf-to-excel' ? 100 : 500
   if (!doc.getPageCount() || doc.getPageCount() > max) invalid('Provide a PDF with 1–' + max + ' pages.')
+  if (op === 'pdf-info') {
+    const info = { page_count: doc.getPageCount(), size_bytes: bytes.length, title: doc.getTitle() ?? null,
+      author: doc.getAuthor() ?? null, subject: doc.getSubject() ?? null, producer: doc.getProducer() ?? null,
+      pages: doc.getPages().map(p => ({ ...p.getSize(), rotation: p.getRotation().angle })) }
+    return [Buffer.from(JSON.stringify(info)), 'application/json', 'info.json']
+  }
+  if (op === 'thumbnail') return thumbnail(doc, file, options, work)
+  if (op === 'page-numbers') return numberPages(doc, options)
+  if (['extract-pages', 'delete-pages', 'reorder-pages'].includes(op)) return organize(op, doc, options)
   if (op === 'pdf-to-excel') return python(op, file, work, options)
   if (op === 'watermark-pdf') return watermark(doc, options)
   const { PDFParse } = require('pdf-parse')
@@ -118,4 +228,4 @@ async function convert(op, file, options, work) {
   return [Buffer.from(text), 'text/plain', 'document.txt']
 }
 
-module.exports = { convert }
+module.exports = { convert, additions }

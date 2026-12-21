@@ -15,6 +15,8 @@ def check(page, url):
     request_id = "49a9d016-97a0-4c46-adaf-72ff4c4c1406"
     calls = []
     jobs = []
+    workflows, receivers = [], []
+    designs = [dict(id='invoice',title='Invoice',body='For {{customer}}',fields=['customer'])]
     batches = []
     hook = {}
     offers = [dict(id=1, tier='starter', period='monthly', credits=2000, amount=29900, available=True),
@@ -25,6 +27,14 @@ def check(page, url):
 
     def respond(route):
         path = route.request.url
+        if path.endswith('/api/keys/templates'):
+            if route.request.method == 'POST':
+                designs.append(dict(route.request.post_data_json, id='custom', fields=['customer']))
+                return route.fulfill(json=designs[-1])
+            return route.fulfill(json=dict(templates=designs))
+        if path.endswith('/api/keys/playground/2/templates/render?expected_cost=0'):
+            assert route.request.post_data_json == dict(template_id='custom', data=dict(customer='Demo Co'))
+            return route.fulfill(body=b'%PDF-template', content_type='application/pdf')
         if path.endswith('/api/developer-plans'):
             return route.fulfill(json=dict(checkout='test', plans=offers, monthlyCalls={'free': 50}, rates={'/compress': 1}))
         if path.endswith('/api/keys/billing/subscription'):
@@ -47,7 +57,15 @@ def check(page, url):
             billing['prepaid'] = [1] if route.request.post_data_json['prepaid'] else []
             return route.fulfill(json=dict(success=True))
         if path.endswith('/api/keys/jobs'):
-            return route.fulfill(json=dict(jobs=jobs, batches=batches, webhook=hook.get('url')))
+            return route.fulfill(json=dict(jobs=jobs, batches=batches, webhook=hook.get('url'), receivers=receivers))
+        if path.endswith('/api/keys/workflows'):
+            if route.request.method == 'POST':
+                workflows.append(dict(route.request.post_data_json, id='demo', revision=1))
+                return route.fulfill(json=workflows[-1])
+            return route.fulfill(json=dict(workflows=workflows))
+        if path.endswith('/api/keys/webhooks'):
+            receivers.append(dict(route.request.post_data_json, id='wh_demo'))
+            return route.fulfill(json=dict(secret='extra-signing-secret'))
         if '/playground/1/batches/compress?' in path:
             assert route.request.post_data_buffer.count(b'name="files"') == 2
             batches.append(dict(batch_id='batch-example', endpoint='/compress', status='partial',
@@ -102,6 +120,9 @@ def check(page, url):
                 averageMs=123, endpoints=[dict(name='/merge', total=2, ok=1)],
                 keys=[dict(name=1, total=2, ok=1)],
                 recent=[dict(id=1, finished_at=1, endpoint='/merge', key_id=1, status=400, duration_ms=5)]))
+        if path.endswith('/api/keys/1/permissions'):
+            assert route.request.post_data_json == {'allowedOperations': ['merge']}
+            return route.fulfill(json=dict(success=True, allowedOperations=['merge']))
         if path.endswith('/api/keys') and route.request.method == 'POST':
             if route.request.post_data_json == {'name': 'Sandbox demo', 'environment': 'sandbox'}:
                 return route.fulfill(json=dict(success=True, key='test-only-sandbox-value', id=2))
@@ -119,13 +140,32 @@ def check(page, url):
     expect(page.get_by_text('50.0%', exact=True)).to_be_visible(timeout=30000)
     expect(page.get_by_text('400', exact=True)).to_be_visible()
     preview('console')
+    expect(page.get_by_role('button', name='Load sample PDF')).to_be_visible()
     page.get_by_text('Load advanced analytics').click()
     expect(page.locator('#analytics')).to_contain_text('Peak completion hour')
     page.get_by_label('Workflow key').select_option('2')
+    panel = page.locator('#templates')
+    panel.get_by_text('Create a custom template').click()
+    panel.get_by_label('Template title').fill('Test receipt')
+    panel.get_by_label('Template body').fill('Received from {{customer}}')
+    panel.get_by_text('Save template').click()
+    expect(panel).to_contain_text('Template created.')
+    panel.get_by_label('customer', exact=True).fill('Demo Co')
+    expect(panel).to_contain_text('Received from Demo Co')
+    panel.get_by_label('Template API key').select_option('2')
+    with page.expect_download() as document:
+        panel.get_by_text('Generate PDF', exact=True).click()
+    assert document.value.path().read_bytes() == b'%PDF-template'
     page.get_by_label('Workflow input').set_input_files(dict(name='test.pdf', mimeType='application/pdf', buffer=b'%PDF-test'))
     with page.expect_download() as flow:
         page.get_by_text('Run workflow', exact=True).click()
     assert flow.value.path().read_bytes() == b'%PDF-workflow'
+    page.get_by_label('Move step 1 down').click()
+    expect(page.get_by_label('Workflow step 1')).to_have_value('compress')
+    page.get_by_label('Move step 1 down').click()
+    page.get_by_label('Workflow name').fill('Publish')
+    page.get_by_text('Save workflow', exact=True).click()
+    expect(page.locator('#workflows code')).to_contain_text('/demo/run?revision=1')
     page.get_by_role('navigation', name='Console').get_by_text('API keys').click()
     page.get_by_text('Create new key', exact=True).click()
     page.get_by_label('Key name').fill('Conversion demo')
@@ -162,8 +202,16 @@ def check(page, url):
         page.once('dialog', lambda dialog: dialog.accept())
         page.get_by_text(button, exact=True).click()
         expect(page.locator('#playground')).to_contain_text(label)
-    assert page.locator('#playground select').first.locator('option').count() == 18
+    assert page.locator('#playground select').first.locator('option').count() == 27
     endpoint = page.locator('#playground select').first
+    for name, expected in [('pdf-info', 'info.json'), ('thumbnail', 'size=320'), ('convert-image', 'output_format=webp'),
+                           ('page-numbers', 'position=bottom-center'), ('excel-to-pdf', 'input.xlsx'), ('ppt-to-pdf', 'input.pptx')]:
+        endpoint.select_option(name)
+        expect(page.locator('#playground pre').first).to_contain_text(expected)
+    for name in ['extract-pages', 'delete-pages', 'reorder-pages']:
+        endpoint.select_option(name)
+        page.locator('#playground input[placeholder="3,1-2"]').fill('2,1')
+        expect(page.locator('#playground pre').first).to_contain_text('pages=2,1')
     for name, expected in [('html-to-pdf', 'page_size=a4'), ('pdf-to-excel', 'result.xlsx'),
                            ('ocr-pdf', 'language=eng'), ('pdf-to-text', 'result.txt'),
                            ('resize-image', 'width=800'), ('watermark-pdf', 'text=CONFIDENTIAL')]:
@@ -181,6 +229,7 @@ def check(page, url):
     expect(page.locator('#playground').get_by_label('Target KB')).to_have_value('100')
     page.get_by_text('Run request', exact=True).click()
     expect(page.get_by_text('Download result.pdf')).to_be_visible()
+    expect(page.locator('#playground')).to_contain_text('Request history & headers')
     page.locator('#playground input[type=file]').set_input_files(pdf)
     page.locator('#playground').get_by_label('Target KB').fill('200')
     page.get_by_text('Run request', exact=True).click()
@@ -195,6 +244,15 @@ def check(page, url):
     page.get_by_text('Send test event').click()
     expect(page.locator('#jobs')).to_contain_text('Delivered · HTTP 204')
     expect(page.locator('#jobs')).to_contain_text('webhook.test')
+    page.get_by_label('Receiver name').fill('Archive')
+    page.get_by_label('Receiver address').fill('https://example.com/extra')
+    page.get_by_text('Add receiver', exact=True).click()
+    expect(page.get_by_text('extra-signing-secret')).to_be_visible()
+    page.get_by_text('Hide secret').click()
+    page.get_by_label('Queue workflow').check()
+    page.get_by_label('Workflow webhook').select_option('wh_demo')
+    expect(page.locator('#workflows code')).to_contain_text('webhook_id=wh_demo')
+    page.get_by_label('Queue workflow').uncheck()
     page.get_by_label('Run in background').check()
     page.get_by_label('Notify my configured webhook').check()
     page.get_by_text('Run request', exact=True).click()
@@ -232,6 +290,15 @@ def check(page, url):
     expect(page.get_by_text('test-only-sandbox-value')).to_be_visible()
     expect(page.locator('#playground')).to_contain_text('No monthly calls or credits used')
     expect(page.locator('#playground').get_by_text('Run in background')).to_have_count(0)
+    page.get_by_label('Enable sandbox jobs').check()
+    page.get_by_label('Run in background').check()
+    expect(page.locator('#playground pre').first).to_contain_text('sandbox_jobs=true')
+    page.get_by_label('Enable sandbox jobs').uncheck()
+    page.get_by_text('Permissions · All operations').first.click()
+    page.get_by_label('Limit this key to selected operations').check()
+    page.locator('#keys').get_by_label('Merge PDFs').check()
+    page.get_by_role('button', name='Save permissions').click()
+    expect(page.locator('#keys')).to_contain_text('Permissions · 1 operation')
     expect(page.locator('#billing')).not_to_contain_text('Sandbox demo')
     logs = page.locator('#logs')
     logs.get_by_label('Log environment').select_option('sandbox')
@@ -243,6 +310,21 @@ def check(page, url):
         logs.get_by_text('Export page CSV').click()
     assert request_id in artifact.value.path().read_text()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    def empty_keys(route):
+        return route.fulfill(json=dict(success=True, usage=usage, keys=[]))
+
+    page.route('**/api/keys', empty_keys)
+    page.reload()
+    page.get_by_role('button', name='Create sandbox key').click()
+    expect(page.locator('#keys').get_by_label('Environment')).to_have_value('sandbox')
+    page.unroute('**/api/keys', empty_keys)
+    page.reload()
+    page.get_by_role('button', name='Load sample PDF').click()
+    expect(page.locator('#playground').get_by_label('Target KB')).to_have_value('100')
+    expect(page.locator('#playground')).to_contain_text('No monthly calls or credits used')
+    page.route('**/api/keys/requests?status=200', lambda route: route.fulfill(json=dict(rows=[dict(status=200)])))
+    page.reload()
+    expect(page.get_by_text('Ready for production', exact=True)).to_be_visible()
     page.goto(url + '/developers/', wait_until='domcontentloaded', timeout=300000)
     hero = page.locator('main > section').first
     expect(hero).to_contain_text('50 free calls', timeout=30000)
@@ -278,7 +360,26 @@ def check(page, url):
     expect(page.locator('#endpoints pre')).to_have_count(2)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
+    for guide, anchor in [('start', 'quickstart'), ('automation', 'workflows'), ('changelog', 'changelog'),
+                          ('usage', 'quota'), ('libraries', 'sdks')]:
+        page.goto(url + '/developers/docs/' + guide + '/#' + anchor, timeout=300000)
+        expect(page.locator('#' + anchor)).to_be_visible()
+        expect(page.locator('#endpoints')).to_have_count(0)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), guide
+    with page.expect_download() as php:
+        page.get_by_role('link', name='Download PHP SDK', exact=True).click()
+    assert php.value.path().read_bytes() == (FRONT / 'public/sdks/smallpdf-us-php-0.1.0.zip').read_bytes()
+    page.get_by_text('See all Python SDK examples', exact=False).click()
+    expect(page.locator('#merge pre')).to_contain_text('client.merge(', timeout=60000)
+    expect(page.locator('#compress')).to_contain_text('1 prepaid credit')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    page.goto(url + '/developers/templates/', wait_until='domcontentloaded', timeout=300000)
+    page.get_by_role('button', name='certificate', exact=True).click()
+    expect(page.locator('#guide pre')).to_contain_text('Alex Chen')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.goto(url + '/api-pricing/', wait_until='domcontentloaded', timeout=300000)
+    expect(page.get_by_label('API billing modes')).to_contain_text('Opt in per live key')
     expect(page.get_by_text('₹299', exact=True)).to_be_visible(timeout=30000)
     calculator = page.locator('#calculator')
     volume = calculator.get_by_label('Compress PDF monthly outputs')
@@ -291,6 +392,12 @@ def check(page, url):
     page.get_by_text('yearly', exact=True).click()
     expect(page.get_by_text('₹2,990', exact=True)).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_role('link', name='Choose plan').first.click()
+    page.wait_for_url('**/developers/console/?offer=2#subscriptions', timeout=90000)
+    expect(page.get_by_text('Selected on pricing page')).to_be_visible(timeout=30000)
+    expect(page.locator('#subscriptions')).to_contain_text('₹2,990')
+    assert not page.locator('#gpt-js').count()
+    page.goto(url + '/api-pricing/', wait_until='domcontentloaded')
     usd = [dict(p, currency='USD', amount=400 if p['period'] == 'monthly' else 4000) for p in offers]
     page.route('**/api/developer-plans', lambda route: route.fulfill(json=dict(
         checkout='test', currency='USD', plans=usd, monthlyCalls={'free': 50}, rates={'/compress': 1})))
@@ -374,7 +481,9 @@ def check(page, url):
             'dash/developer/audit': dict(rows=events),
             'dash/developer/plans': dict(rows=offers, history=[], mode='test'),
             'dash/developer/packs': dict(rows=[dict(id='small', amount=9900, credits=500)]),
+            'dash/developer/performance': dict(rows=[dict(endpoint='/merge', ms=3600000, peak=100, bytes=300, failures=1, runs=90000)], days=7, rss=5000000, queue={}),
             'dash/developer/payments': dict(rows=[], environment='test',
+                products=[dict(currency='INR',pack='starter',orders=2,buyers=1,gross=2000,refunds=100,net=1900)],
                 subscriptions=[dict(currency='INR',active=2,ending=0,mrr=59800)],
                 trend=[dict(currency='INR',month='2026-01',orders=1,buyers=1,net=9000,recurring=0)], totals=dict(gross=9900, refunds=900, net=9000, paid=1)),
             'dash/developer/review': dict(rows=[]),
@@ -400,6 +509,12 @@ def check(page, url):
                           ('Subscription plans', 'No plan revisions yet.')]:
         page.get_by_role('button', name=tab, exact=True).click()
         expect(page.get_by_text(expected, exact=True)).to_be_visible()
+        if tab == 'Revenue & payments':
+            expect(page.get_by_text('INR · starter')).to_be_visible()
+
+    page.get_by_role('button', name='Performance & costs', exact=True).click()
+    page.get_by_label('USD per occupied worker hour').fill('0.25')
+    expect(page.get_by_text('Estimate $0.25000')).to_be_visible()
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@ const router = require('express').Router()
 const { dbRun, dbGet, dbAll } = require('../database')
 const { requireAuth } = require('../middleware/authMiddleware')
 const { rates, wallet } = require('./credits')
+const usd = require('./dodoPacks')
 
 const packsForSale = () => dbAll('SELECT id,credits,amount FROM api_credit_packs ORDER BY credits')
 
@@ -44,8 +45,15 @@ router.get('/', route(async (req, res) => {
   const orders = await dbAll('SELECT id,pack,currency,payment_id,created_at,paid_at,amount,credits,refunded,reversed FROM api_credit_orders WHERE user_id=? ORDER BY created_at DESC LIMIT 20', [id])
   const { spent } = await dbGet("SELECT COALESCE(-sum(delta),0) AS spent FROM api_credit_ledger WHERE user_id=? AND kind='conversion' AND created_at>=?", [id, since])
   const subscriptions = require('./subscriptions')
-  res.json({ ...await wallet(id), spent, prepaid: prepaid.map(k => k.id), rates, packs: await packsForSale(), checkout: await checkoutMode(), ledger, orders,
-    recurring: await subscriptions.account(id, subscriptions.currencyFor(req)) })
+  const usdPacks = subscriptions.currencyFor(req) === 'USD' && process.env.API_CREDIT_PACKS !== 'off' ? await usd.catalog() : null
+  res.json({ ...await wallet(id), spent, prepaid: prepaid.map(k => k.id), rates, packs: await packsForSale(), checkout: process.env.API_CREDIT_PACKS === 'off' ? 'off' : await checkoutMode(), ledger, orders,
+    usdPacks, recurring: await subscriptions.account(id, subscriptions.currencyFor(req)) })
+}))
+
+router.post('/dodo-packs', route(async (req, res) => {
+  if (require('./subscriptions').currencyFor(req) !== 'USD' || process.env.API_CREDIT_PACKS === 'off' ||
+      await checkoutMode() === 'off') return res.status(409).json({ error: 'Refresh your regional prices.' })
+  return usd.create(req, res)
 }))
 
 router.put('/keys/:id', route(async (req, res) => {
@@ -60,7 +68,7 @@ router.put('/keys/:id', route(async (req, res) => {
 }))
 
 router.post('/orders', route(async (req, res) => {
-  if (mode() === 'off') return res.status(503).json({ error: 'Checkout disabled' })
+  if (process.env.API_CREDIT_PACKS === 'off' || mode() === 'off') return res.status(503).json({ error: 'Checkout disabled' })
   const pack = (await packsForSale()).find(p => p.id === req.body?.pack)
   if (!pack) return res.status(400).json({ error: 'Invalid credit pack' })
   if (req.body.expectedAmount !== undefined && pack.amount !== req.body.expectedAmount) {

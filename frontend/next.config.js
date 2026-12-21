@@ -597,7 +597,14 @@ const nextConfig = {
   },
 
   async rewrites() {
-    return [
+    return {
+      // The apex has its own index page, so match the developer host before filesystem routes.
+      beforeFiles: [{
+        source: '/',
+        has: [{ type: 'host', value: 'developers\\.smallpdf\\.us' }],
+        destination: '/developers/home/',
+      }],
+      afterFiles: [
       // Must come first — see comment above buildCompressImageTargetKbSubRewrites.
       ...buildCompressImageTargetKbSubRewrites(compressImage50kbSlugs),
       ...buildCompressImageTargetKbSubRewrites(compressImage100kbSlugs),
@@ -622,7 +629,8 @@ const nextConfig = {
       ...buildSameToolAliasRewrites('compress-image-to-50kb', 'compress-image'),
       ...buildSameToolAliasRewrites('compress-image-to-100kb', 'compress-image'),
       ...buildSameToolAliasRewrites('compress-image-to-20kb', 'compress-image'),
-    ]
+      ],
+    }
   },
 
   async redirects() {

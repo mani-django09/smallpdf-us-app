@@ -3,10 +3,21 @@
 // GET /api/v1/openapi.json — import this URL into RapidAPI (or any API
 // gateway / Postman) to publish the endpoints.
 
+const receiverParameter = { name: 'webhook_id', in: 'query', schema: { type: 'string' },
+  description: 'Optional named receiver ID with webhook=true. Omit to use the default receiver.' }
+
 const SERVER_URL = process.env.PUBLIC_API_URL || 'https://smallpdf.us/api/v1'
 
 // Compact endpoint catalogue. file/files → binary multipart fields.
+const documentFields = {
+  page: { type: 'integer', minimum: 1, maximum: 500, default: 1 },
+  size: { type: 'integer', minimum: 32, maximum: 2048, default: 320 },
+  start: { type: 'integer', minimum: 1, maximum: 999999, default: 1 },
+  position: { type: 'string', enum: ['bottom-center', 'bottom-right', 'top-center', 'top-right'], default: 'bottom-center' },
+  output_format: { type: 'string', enum: ['jpg', 'png', 'webp'], default: 'webp' },
+}
 const extraFields = {
+  target_mode: { type: 'string', enum: ['best-effort', 'strict'], default: 'best-effort', description: 'Strict requires target_kb and returns 422 TARGET_UNREACHABLE instead of an oversized file.' },
   page_size: { type: 'string', enum: ['a4', 'letter'], default: 'a4' },
   language: { type: 'string', enum: ['eng', 'eng+hin'], default: 'eng' },
   width: { type: 'integer', minimum: 1, maximum: 8192 },
@@ -16,6 +27,17 @@ const extraFields = {
 }
 
 const EPS = [
+  { id: 'pdf-info', tag: 'Organize', summary: 'PDF metadata', desc: 'Return JSON with page_count, size_bytes, metadata and page sizes in points. Up to 500 pages.', file: true, returns: 'application/json' },
+  { id: 'thumbnail', tag: 'Convert', summary: 'PDF thumbnail', desc: 'Render one PDF page as PNG. Size is the longest edge in pixels.', file: true, fields: { page: {}, size: {} }, returns: 'image/png' },
+  ...['extract-pages', 'delete-pages', 'reorder-pages'].map(id => ({
+    id, tag: 'Organize', summary: id.replace('-', ' '), file: true, returns: 'application/pdf',
+    desc: 'Up to 500 pages. Extract in listed order, delete a subset or reorder all pages.',
+    fields: { pages: { required: true, desc: 'One-based list or ascending ranges, e.g. 3,1-2. No duplicates.' } },
+  })),
+  { id: 'page-numbers', tag: 'Organize', summary: 'Add page numbers', desc: 'Number up to 500 PDF pages.', file: true, fields: { start: {}, position: {} }, returns: 'application/pdf' },
+  { id: 'excel-to-pdf', tag: 'Convert', summary: 'Excel to PDF', desc: 'Convert XLSX, XLS or ODS to PDF.', file: true, returns: 'application/pdf' },
+  { id: 'ppt-to-pdf', tag: 'Convert', summary: 'PowerPoint to PDF', desc: 'Convert PPTX, PPT or ODP to PDF.', file: true, returns: 'application/pdf' },
+  { id: 'convert-image', tag: 'Convert', summary: 'Convert image', desc: 'Convert a still JPEG, PNG or WebP image. JPEG uses white for transparent pixels.', file: true, fields: { output_format: {}, quality: { type: 'integer' } }, returns: 'image/jpeg' },
   { id: 'html-to-pdf', tag: 'Convert', summary: 'HTML to PDF', desc: 'Static UTF-8 .html or .htm file up to 2 MiB. Basic inline CSS and tables, no scripts, images or external resources. Up to 100 pages.', file: true, fields: { page_size: extraFields.page_size }, returns: 'application/pdf' },
   { id: 'pdf-to-excel', tag: 'Convert', summary: 'PDF to Excel', desc: 'Extract PDF tables to XLSX. Up to 100 pages. Run OCR on scans first.', file: true, returns: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
   { id: 'ocr-pdf', tag: 'Convert', summary: 'OCR PDF', desc: 'Make scanned pages searchable. Up to 20 pages. Pages with existing text are preserved.', file: true, fields: { language: extraFields.language }, returns: 'application/pdf' },
@@ -57,7 +79,7 @@ function successResponse(e) {
   const binary = { schema: { type: 'string', format: 'binary' } }
   const content = { [e.returns]: binary }
   if (e.id === 'split') content['application/pdf'] = binary
-  if (e.id === 'compress-image' || e.id === 'resize-image') {
+  if (['compress-image', 'resize-image', 'convert-image'].includes(e.id)) {
     content['image/png'] = binary
     content['image/webp'] = binary
   }
@@ -69,6 +91,13 @@ function successResponse(e) {
       data: { type: 'string', format: 'byte' },
     },
   } }
+  if (e.id === 'pdf-info') {
+    Object.assign(content['application/json'].schema.properties, {
+      page_count: { type: 'integer' }, size_bytes: { type: 'integer' },
+      pages: { type: 'array', items: { type: 'object' } },
+      ...Object.fromEntries(['title', 'producer', 'author', 'subject'].map(name => [name, { type: 'string', nullable: true }])),
+    })
+  }
   const headers = {
     ...billingHeaders,
     'X-RateLimit-Limit': { schema: { type: 'integer' } },
@@ -92,9 +121,12 @@ function buildSpec() {
       status_url: { type: 'string' }, download_url: { type: 'string', nullable: true },
       expires_at: { type: 'integer', format: 'int64', nullable: true, description: 'Unix milliseconds' },
       webhook: { type: 'string', nullable: true },
+      deleted_at: { type: 'integer', format: 'int64', description: 'Unix milliseconds when the result was deleted' },
     } } },
   } }
   const paths = {}
+  const sandboxJobs = { name: 'sandbox_jobs', in: 'query', schema: { type: 'boolean' },
+    description: 'Set true with a sandbox key for async or batch tests. Up to 3 files of 2 MiB each. Signed events use the sandbox. prefix.' }
   const idempotency = { name: 'Idempotency-Key', in: 'header', schema: { type: 'string', maxLength: 128 },
     description: 'Prepaid only. Use a unique value per request. Pending or charged duplicates return 409.' }
   for (const e of EPS) {
@@ -109,12 +141,13 @@ function buildSpec() {
       props.file = { type: 'string', format: 'binary', description: 'The input file.' }
       required.push('file')
     }
+    if (e.id.startsWith('compress')) props.target_mode = extraFields.target_mode
     for (const [k, v] of Object.entries(e.fields || {})) {
-      props[k] = extraFields[k] || { type: v.type || 'string', description: v.desc || '' }
+      props[k] = extraFields[k] || documentFields[k] || { type: v.type || 'string', description: v.desc || '' }
       if (k === 'password') Object.assign(props[k], { format: 'password', writeOnly: true, minLength: 1 })
       if (k === 'target_kb') Object.assign(props[k], { minimum: 5, maximum: 500000 })
       if (k === 'angle') Object.assign(props[k], { enum: ['90', '180', '270'], default: '90' })
-      if (k === 'quality') Object.assign(props[k], e.id === 'compress-image'
+      if (k === 'quality') Object.assign(props[k], e.id === 'convert-image' ? { minimum: 10, maximum: 100, default: 85 } : e.id === 'compress-image'
         ? { minimum: 10, maximum: 95, default: 75 }
         : { enum: ['standard', 'high', 'maximum'], default: 'standard' })
       if (v.required) required.push(k)
@@ -128,9 +161,10 @@ function buildSpec() {
         description: e.desc,
         operationId: e.id.replace(/-/g, '_'),
         parameters: [
-          idempotency,
+          idempotency, sandboxJobs,
           { in: 'query', name: 'async', schema: { type: 'boolean' }, description: 'Return HTTP 202 with a job ID. Direct API keys only. Omit JSON response mode.' },
           { in: 'query', name: 'webhook', schema: { type: 'boolean' }, description: 'With async=true, notify the configured dashboard webhook.' },
+          receiverParameter,
           { in: 'header', name: 'X-Response-Format', schema: { type: 'string', enum: ['json'] }, description: 'Optional. Request Base64 JSON instead of binary.' },
           { in: 'query', name: 'format', schema: { type: 'string', enum: ['json'] }, description: 'Alternative to X-Response-Format.' },
         ],
@@ -147,8 +181,8 @@ function buildSpec() {
           409: errorResponse('Duplicate prepaid request'),
           400: errorResponse('Invalid input.'),
           401: errorResponse('Missing or invalid API key.'),
-          403: errorResponse('Account suspended.'),
-          422: errorResponse('Upload rejected by scanner.'),
+          403: errorResponse('Account suspended, key blocked or operation denied by key permissions.'),
+          422: errorResponse(e.id.startsWith('compress') ? 'Strict size limit unreachable (TARGET_UNREACHABLE) or upload rejected by scanner.' : 'Upload rejected by scanner.'),
           429: errorResponse('Monthly quota or daily sandbox limit exceeded.'),
           500: errorResponse('Processing error.'),
           503: errorResponse('Conversion queue full or queue wait expired.'),
@@ -174,6 +208,15 @@ function buildSpec() {
     responses: { ...base.responses, 200: { ...base.responses[200], content: outputs }, 413: errorResponse('Intermediate too large') },
   } }
 
+  paths['/workflows/{workflowId}/run'] = { post: {
+    ...paths['/workflows'].post, operationId: 'run_saved_workflow', summary: 'Run a dashboard workflow',
+    description: 'Uses saved steps and defaults. Multipart settings override defaults. Billed like an inline workflow.',
+    parameters: [...base.parameters,
+      { name: 'workflowId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+      { name: 'revision', in: 'query', schema: { type: 'integer', minimum: 1 }, description: 'Require this revision or return 409.' }],
+    responses: { ...paths['/workflows'].post.responses, 404: errorResponse('Workflow unavailable'),
+      409: errorResponse('Workflow changed, steps supplied or conflicting request') },
+  } }
   const parameters = [{ in: 'path', name: 'id', required: true, schema: { type: 'string', format: 'uuid' } }]
   const batchSchema = {
     type: 'object',
@@ -194,8 +237,9 @@ function buildSpec() {
     operationId: 'submit_batch', summary: 'Submit an asynchronous batch (100 MiB total)',
     parameters: [
       { name: 'operationOrId', in: 'path', required: true, description: 'Conversion operation', schema: { type: 'string', enum: EPS.map(e => e.id) } },
-      idempotency,
+      idempotency, sandboxJobs,
       { name: 'webhook', in: 'query', schema: { type: 'boolean' }, description: 'One signed event when all items settle.' },
+      receiverParameter,
       { name: 'retry_of', in: 'query', schema: { type: 'string', format: 'uuid' }, description: 'Send replacements for the failed items in order.' },
     ],
     requestBody: { required: true, content: { 'multipart/form-data': { schema: {
@@ -204,12 +248,13 @@ function buildSpec() {
         groups: { type: 'string', description: 'Comma-separated group sizes. Required for merge, optional for image to PDF.', example: '2,3' },
         target_kb: { type: 'integer', minimum: 5, maximum: 500000 },
         pages: { type: 'string' }, quality: { type: 'string' }, angle: { type: 'integer' },
-        ...extraFields,
+        ...extraFields, ...documentFields,
         password: { type: 'string', format: 'password', writeOnly: true },
       },
     } } } },
     responses: { 202: { ...batchResponse, headers: billingHeaders }, 400: errorResponse('Invalid operation, input or group sizes'), 401: errorResponse('Invalid key'),
       402: errorResponse('Insufficient prepaid credits for the full batch'),
+      403: errorResponse('Operation denied by key permissions, account suspended or key blocked.'),
       404: errorResponse('Original batch missing'), 409: errorResponse('Invalid retry or duplicate request'), 413: errorResponse('Batch too large'),
       422: errorResponse('Upload rejected'), 429: errorResponse('Insufficient calls for this batch') },
   } }
@@ -227,12 +272,32 @@ function buildSpec() {
   paths['/jobs/{id}/result'] = { get: { operationId: 'download_job', summary: 'Download a completed job', parameters,
     responses: { 200: { description: 'Binary result', content: { '*/*': { schema: { type: 'string', format: 'binary' } } } },
       401: errorResponse('Invalid key'), 404: errorResponse('Missing or expired'), 409: errorResponse('No result available') } } }
+  paths['/jobs/{id}/result'].get.responses[410] = errorResponse('Result deleted')
+  paths['/jobs/{id}/result'].delete = { operationId: 'delete_result', summary: 'Delete a completed standalone result with the submitting key', parameters,
+    responses: { 204: { description: 'Result removed. Status and billing remain.' }, 401: errorResponse('Invalid key'),
+      404: errorResponse('Missing or expired'), 409: errorResponse('Not completed') } }
+  paths['/templates'] = { get: { operationId: 'list_template_presets', summary: 'List built-in templates',
+    responses: { 200: { description: 'Built-in IDs, titles and placeholder text' }, 401: errorResponse('Invalid key') } } }
+  paths['/templates/render'] = { post: {
+    operationId: 'render_template', summary: 'Create a one-page PDF from plain text fields',
+    'x-credits-per-output': require('./creditRates')['/templates/render'],
+    parameters: base.parameters.filter(p => ['Idempotency-Key','format','X-Response-Format'].includes(p.name)),
+    requestBody: { required: true, content: { 'application/json': { schema: {
+      type: 'object', required: ['template_id','data'], properties: {
+        template_id: { type: 'string', example: 'invoice' },
+        data: { type: 'object', additionalProperties: { oneOf: [{ type: 'string', maxLength: 240 },{ type: 'number' }] } },
+      },
+    }, example: { template_id: 'invoice', data: { number: 'INV-1', date: '2026-01-01', customer: 'Acme', amount: 'USD 100' } } } } },
+    responses: { 200: base.responses[200], 400: errorResponse('Invalid fields or page overflow'), 401: errorResponse('Invalid key'),
+      402: errorResponse('Insufficient credits'), 403: errorResponse('Operation denied'), 404: errorResponse('Unknown template'),
+      409: errorResponse('Duplicate request'), 429: errorResponse('Quota exceeded') },
+  } }
   return {
     openapi: '3.0.3',
     info: {
       title: 'SmallPDF.us PDF API',
-      version: '1.2.0',
-      description: 'Merge, split, rotate, compress, password-protect and convert PDF, Word and image files via a simple REST API. Authenticate with the X-API-Key header.',
+      version: '1.4.0',
+      description: 'Inspect and organize PDFs, generate previews, compress files and convert Word, Excel, PowerPoint and image files. Authenticate with the X-API-Key header.',
       contact: { name: 'SmallPDF.us', url: 'https://smallpdf.us/developers' },
     },
     servers: [{ url: SERVER_URL }],

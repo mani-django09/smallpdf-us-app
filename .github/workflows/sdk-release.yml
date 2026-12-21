@@ -1,0 +1,80 @@
+name: SDK release
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        type: choice
+        description: Verify packages or publish one SDK
+        options: [verify, npm, pypi]
+        default: verify
+        required: true
+      version:
+        type: string
+        description: Exact version of the Node and Python SDKs
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check versions and build packages
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import json, os, tomllib, pathlib
+          node = json.loads(pathlib.Path('sdk/node/package.json').read_text())
+          py = tomllib.loads(pathlib.Path('sdk/python/pyproject.toml').read_text())['project']
+          assert node['name'] == '@smallpdf-us/sdk' and py['name'] == 'smallpdf-us'
+          assert node['version'] == py['version'] == os.environ['VERSION']
+          PY
+          python -m pip install build twine
+          python -m build --wheel --outdir dist sdk/python
+          python -m twine check dist/*.whl
+          python -m pip install --no-deps dist/*.whl
+          python -m compileall -q sdk/python
+          npm pack ./sdk/node --pack-destination dist --ignore-scripts
+          npm publish dist/*.tgz --access public --dry-run --ignore-scripts
+          npm install --prefix "$RUNNER_TEMP/sdk" --ignore-scripts --no-audit --no-fund dist/*.tgz
+          node -e "require(process.env.RUNNER_TEMP + '/sdk/node_modules/@smallpdf-us/sdk')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: inputs.destination != 'verify' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    environment: sdk-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - uses: actions/setup-node@v4
+        if: inputs.destination == 'npm'
+        with:
+          node-version: 24
+      - if: inputs.destination == 'npm'
+        run: npm publish packages/*.tgz --access public --ignore-scripts
+      - if: inputs.destination == 'pypi'
+        run: mkdir dist && cp packages/*.whl dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: inputs.destination == 'pypi'

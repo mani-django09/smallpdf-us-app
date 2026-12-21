@@ -15,6 +15,26 @@ export function Parameters({ id, values, change }) {
     </select>
   </label>
   if (id === 'html-to-pdf') return select('Paper size', 'page_size', ['a4', 'letter'])
+  const number = (label, name, min, max, fallback) => <label className="block">{label}
+    <input type="number" min={min} max={max} placeholder={fallback} value={values[name] || ''}
+      className={input} onChange={e => change(name, e.target.value)}/>
+  </label>
+  if (id === 'thumbnail') return <div className="grid grid-cols-2 gap-3">
+    {number('Page', 'page', 1, 500, 1)}{number('Longest edge (px)', 'size', 32, 2048, 320)}
+  </div>
+  if (id === 'page-numbers') return <div className="space-y-3">
+    {number('First number', 'start', 1, 999999, 1)}
+    {select('Position', 'position', ['bottom-center', 'bottom-right', 'top-center', 'top-right'])}
+  </div>
+  if (id === 'convert-image') return <div className="space-y-3">
+    {select('Output format', 'output_format', ['webp', 'jpg', 'png'])}
+    {values.output_format !== 'png' && number('Quality', 'quality', 10, 100, 85)}
+  </div>
+  if (['extract-pages', 'delete-pages', 'reorder-pages'].includes(id)) return <label className="block">
+    {id === 'reorder-pages' ? 'New order · list every page once' : id === 'delete-pages' ? 'Pages to delete · keep at least one' : 'Pages to extract in order'}
+    <input className={input} required maxLength={4096} placeholder="3,1-2" value={values.pages || ''}
+      onChange={e => change('pages', e.target.value)}/>
+  </label>
   if (id === 'ocr-pdf') return select('OCR language (English or English + Hindi)', 'language', ['eng', 'eng+hin'])
   if (id === 'resize-image') return <div className="grid grid-cols-2 gap-3">
     {['width', 'height'].map(name => <label className="capitalize" key={name}>{name} (px)
@@ -41,6 +61,10 @@ export function Parameters({ id, values, change }) {
       onChange={e => change('pages', e.target.value)} />
   </label>
   if (id.startsWith('compress')) return <div className="grid grid-cols-2 gap-3">
+    {values.target_kb && <label className="col-span-2 flex items-center gap-2">
+      <input type="checkbox" checked={values.target_mode === 'strict'} onChange={e => change('target_mode', e.target.checked ? 'strict' : '')}/>
+      Strict limit · return an error if the file is too large
+    </label>}
     <label>Target KB (optional)
       <input type="number" min="5" max="500000" placeholder="5–500000" className={input}
         value={values.target_kb || ''} onChange={e => change('target_kb', e.target.value)} />
@@ -92,6 +116,16 @@ function Response({ result }) {
       result.job ? <div className="mt-2 break-all">Job accepted · {result.job}<a className="block text-emerald-700 underline" href="#jobs">View status and download</a></div> :
       <div className="mt-3 space-y-2">
         <p>{size(result.input)} → {size(result.bytes)} · {result.charge}</p>
+        {result.preview && <img src={result.url} alt="Converted preview" className="max-h-64 max-w-full rounded-lg border object-contain"/>}
+        {result.info && <div className="rounded-lg bg-slate-50 p-3 text-slate-800">
+          <p className="font-semibold">{result.info.page_count} pages · {size(result.info.size_bytes)}</p>
+          <dl className="mt-2 space-y-1 break-words">
+            {['title', 'author', 'subject', 'producer'].map(field => <div key={field}>
+              <dt className="inline font-semibold capitalize">{field} </dt>
+              <dd className="inline">{result.info[field] || '—'}</dd>
+            </div>)}
+          </dl>
+        </div>}
         {result.target && <p>{result.target === 'true' ? 'Size target reached' : 'Size target missed'}</p>}
         <a href={result.url} download={result.name} className="inline-flex gap-2 items-center font-semibold text-emerald-700">
           <Download size={16} /> Download {result.name}
@@ -100,7 +134,7 @@ function Response({ result }) {
   </div>
 }
 
-export default function ApiPlayground({ billing, keys, onComplete, retry, clearRetry, demo, initialKey }) {
+export default function ApiPlayground({ billing, keys, onComplete, retry, clearRetry, demo, initialKey, receivers = [] }) {
   const { authFetch } = useAuth()
   const [op, setOp] = useState(operations.find(o => '/' + o.id === retry?.endpoint) || operations[0])
   const [keyId, setKeyId] = useState(String(retry?.key_id || initialKey || ''))
@@ -116,6 +150,7 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
   const [busy, setBusy] = useState(false)
   const [background, setBackground] = useState(false)
   const [notify, setNotify] = useState(false)
+  const [receiver, setReceiver] = useState('')
   useEffect(() => {
     if (!demo && !sampleAttempt) return
     const controller = new AbortController()
@@ -138,7 +173,8 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
       .finally(() => { if (!controller.signal.aborted) setSampleLoading(false) })
     return () => controller.abort()
   }, [demo, sampleAttempt])
-  const suffix = background || batch ? '?async=true' + (notify ? '&webhook=true' : '') + (retry ? '&retry_of=' + retry.batch_id : '') : ''
+  const [advanced, setAdvanced] = useState(Boolean(retry))
+  const [history, setHistory] = useState([])
   const endpoint = batch ? 'batches/' + op.id : op.id
   const request = useRef(null)
   // Never silently switch a removed sandbox key to a billable key.
@@ -147,6 +183,9 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
     if (!keyId && selected) setKeyId(String(selected.id))
   }, [keyId, selected])
   const sandbox = selected?.environment === 'sandbox'
+  const denied = selected?.allowedOperations && !selected.allowedOperations.includes(op.id)
+  const suffix = background || batch ? '?async=true' + (sandbox ? '&sandbox_jobs=true' : '') +
+    (notify ? '&webhook=true' + (receiver ? '&webhook_id=' + receiver : '') : '') + (retry ? '&retry_of=' + retry.batch_id : '') : ''
   const rate = !sandbox && billing?.prepaid.includes(selected?.id) ? billing.rates['/' + op.id] : 0
   const options = optionsFor(op.id, values)
   if (batch && op.multi && groups) options.groups = groups.replace(/\s/g, '')
@@ -163,7 +202,7 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
 
   async function run(e) {
     e.preventDefault()
-    if (!selected || busy || !files.length) return
+    if (!selected || denied || busy || !files.length) return
     if (sandbox && (files.length > 3 || files.some(f => f.size > 2 * 1024 ** 2))) return setError('Sandbox accepts up to 3 files of 2 MiB each.')
     if (batch && bytes > 100 * 1024 ** 2) return setError('Choose up to 100 MiB in total.')
     if (batch && op.multi && (groups || op.id === 'merge')) {
@@ -192,6 +231,10 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
         { method: 'POST', body: form, signal: controller.signal })
       const status = response.status
       const requestId = response.headers.get("X-Request-Id")
+      const headers = ['content-type', 'x-api-billing', 'x-credit-cost', 'x-credits-available',
+        'x-ratelimit-remaining', 'retry-after', 'x-target-reached', 'x-min-size-kb']
+        .filter(h => response.headers.has(h)).map(h => [h, response.headers.get(h)])
+      setHistory(items => [{ endpoint, status, requestId, headers, sandbox, time: new Date().toLocaleTimeString() }, ...items].slice(0, 10))
       if (!response.ok) {
         const body = await response.json().catch(() => ({}))
         setResult({ status, requestId: requestId || body.request_id, ms: ms(), error: [body.code, body.error || response.statusText || 'Request failed'].filter(Boolean).join(' · ') })
@@ -204,14 +247,16 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
       }
       const blob = await response.blob()
       const mime = blob.type.split(';')[0]
-      const supported = ['application/pdf', 'application/zip', 'text/plain', 'image/jpeg', 'image/png', 'image/webp',
+      const supported = [...(op.id === 'pdf-info' ? ['application/json'] : []), 'application/pdf', 'application/zip', 'text/plain', 'image/jpeg', 'image/png', 'image/webp',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
       if (!blob.size || !supported.includes(mime)) {
         setResult({ status, requestId, ms: ms(), error: 'Unexpected response. No downloadable file received.' })
         return
       }
+      const info = op.id === 'pdf-info' && mime === 'application/json' ? JSON.parse(await blob.text()) : null
       if (!controller.signal.aborted) setResult({ status, requestId, ms: ms(), url: URL.createObjectURL(blob),
+        info, preview: ['thumbnail', 'convert-image'].includes(op.id) && mime.startsWith('image/'),
         bytes: blob.size, input: bytes, charge: sandbox ? 'Sandbox · No charge' : rate ? rate + (rate === 1 ? " credit" : " credits") : "1 monthly call", target: response.headers.get('X-Target-Reached'),
         name: outputName(op.id, options, blob.type) })
     } catch {
@@ -245,6 +290,8 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
           {keys.length ? <label className="block">API key
             <select className={input} disabled={!!retry} value={selected?.id || ''} onChange={e => {
               setKeyId(e.target.value)
+              setAdvanced(false)
+              if (sandbox) { setBackground(false); setBatch(false); setNotify(false); setFiles([]); setGroups('') }
               if (keys.find(k => String(k.id) === e.target.value)?.environment === 'sandbox') {
                 if (batch) setFiles([])
                 setBatch(false); setBackground(false); setNotify(false); setGroups('')
@@ -254,13 +301,22 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
               {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id} · {k.environment === 'sandbox' ? 'Sandbox' : 'Live'}</option>)}
             </select>
           </label> : <a className="block text-emerald-700 underline" href="#keys">Create an API key to run requests</a>}
-          {sandbox ? <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">Sandbox · 10 attempts per account per UTC day. Up to 3 files of 2 MiB each. Synchronous only.</p> : retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
+          {denied && <p role="alert" className="text-rose-700">This key cannot run {op.title}. Select another operation or edit <a href="#keys" className="underline">key permissions</a>.</p>}
+          {sandbox && <div className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">
+            10 attempts per UTC day · Up to 3 files of 2 MiB each
+            {!retry && <label className="mt-2 flex gap-2"><input type="checkbox" checked={advanced} onChange={e => {
+              setAdvanced(e.target.checked)
+              if (batch) setFiles([])
+              setBatch(false); setBackground(false); setNotify(false); setGroups('')
+            }}/>Enable sandbox jobs</label>}
+          </div>}
+          {retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
             Re-upload failed items in order ({failed.map(i => i.index).join(', ')}) and check conversion settings.
             {!selected && ' Original API key unavailable.'}
             <button type="button" className="block underline mt-2" onClick={clearRetry}>Exit retry</button>
-          </div> : <label className="flex gap-2 items-center"><input type="checkbox" checked={batch}
+          </div> : (!sandbox || advanced) && <label className="flex gap-2 items-center"><input type="checkbox" checked={batch}
             onChange={e => { setBatch(e.target.checked); setFiles([]); setGroups('') }} />Batch conversion</label>}
-          {batch && <p className="text-xs text-gray-600">Up to 100 files · 100 MiB total</p>}
+          {batch && !sandbox && <p className="text-xs text-gray-600">Up to 100 files · 100 MiB total</p>}
           <label className="block">Input {op.multi || batch ? 'files' : 'file'} · {op.accept}
             <input key={op.id + batch} type="file" multiple={op.multi || batch} accept={op.accept} required={!files.length}
               className="block w-full mt-2 p-3 rounded-xl border border-dashed border-gray-300 text-xs file:mr-2 file:border-0 file:bg-emerald-50 file:text-emerald-800 file:p-2"
@@ -273,15 +329,21 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
             <input className={input} value={groups} required={op.id === 'merge'} placeholder="2,3 for five inputs" onChange={e => setGroups(e.target.value)} />
           </label>}
           <Parameters id={op.id} values={values} change={(name, value) => setValues(v => ({ ...v, [name]: value }))} />
-          {!sandbox && !batch && <label className="flex items-center gap-2"><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} />Run in background</label>}
+          {(!sandbox || advanced) && !batch && <label className="flex items-center gap-2"><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} />Run in background</label>}
+          {sandbox && notify && (background || batch) && <p className="text-xs text-indigo-800">Sends a signed sandbox event to the saved account webhook.</p>}
           {(background || batch) && <label className="flex items-center gap-2"><input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} />Notify my configured webhook</label>}
+          {(background || batch) && notify && <select aria-label="Playground webhook" className={input} value={receiver} onChange={e=>setReceiver(e.target.value)}>
+            <option value="">Default webhook</option>
+            {receiver && !receivers.some(h => h.id === receiver) && <option disabled value={receiver}>Receiver unavailable</option>}
+            {receivers.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>}
         </fieldset>
         {error && <p role="alert" className="text-sm text-rose-700 mt-3">{error}</p>}
         <p className="text-xs text-gray-500 my-3">{sandbox ? 'Sandbox · No monthly calls or credits used' : !billing ? 'Waiting for billing details' : rate
           ? rate + ' credit' + (rate > 1 ? 's' : '') + ' per successful output · ' + billing.available + ' available'
           : 'Live conversion · 1 monthly call per successful output'}</p>
         <div className="flex gap-3">
-          <button disabled={(!billing && !sandbox) || !selected || !files.length || busy || sampleLoading} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
+          <button disabled={denied || (!billing && !sandbox) || !selected || !files.length || busy || sampleLoading} className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-700 text-white disabled:opacity-50">
             {busy ? <Loader2 className="animate-spin" size={16} /> : <Play size={16} />} {busy ? 'Running…' : 'Run request'}
           </button>
           {busy && <button type="button" onClick={() => request.current?.abort()}>Cancel</button>}
@@ -289,6 +351,15 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
       </form>
       <div className="min-w-0 space-y-4">
         <Response result={result} />
+        {history.length > 0 && <details className="rounded-xl border p-3 text-sm">
+          <summary className="cursor-pointer font-semibold">Request history &amp; headers ({history.length})</summary>
+          <p className="my-2 text-xs text-slate-600">Last 10 responses in this playground. File contents and keys are excluded.</p>
+          {history.map((row, i) => <details key={row.requestId || i} className="border-t py-2">
+            <summary className="cursor-pointer break-words">{row.time} · {row.sandbox ? 'Sandbox' : 'Live'} · /{row.endpoint} · {row.status}</summary>
+            <div className="whitespace-pre-wrap break-all py-2 font-mono text-xs">{[row.requestId, ...row.headers.map(pair => pair.join(': '))].filter(Boolean).join('\n')}</div>
+          </details>)}
+          <button onClick={() => setHistory([])} className="text-emerald-700 underline">Clear history</button>
+        </details>}
         <Snippet op={batch ? { ...op, id: endpoint, multi: true } : op} options={options} files={files} suffix={suffix} />
       </div>
     </div>

@@ -20,7 +20,7 @@ function BatchRow({ batch, download, onRetry }) {
   }, [open, batch, authFetch])
   return <article className="border rounded-xl p-4 space-y-2 text-sm">
     <div className="flex flex-wrap items-center gap-2">
-      <strong>{batch.endpoint}</strong>
+      <strong>{batch.sandbox && 'Sandbox · '}{batch.endpoint}</strong>
       <span className="capitalize">{batch.status}</span>
       <span className="ml-auto">{batch.progress}%</span>
     </div>
@@ -49,11 +49,12 @@ function BatchRow({ batch, download, onRetry }) {
   </article>
 }
 
-export default function ApiJobs({ revision, onRetry }) {
+export default function ApiJobs({ revision, onRetry, onReceivers }) {
   const { authFetch } = useAuth()
   const [data, setData] = useState(null)
   const [url, setUrl] = useState('')
   const [test, setTest] = useState(null)
+  const [scenario, setScenario] = useState('ping')
   const [secret, setSecret] = useState('')
   const [error, setError] = useState('')
   const [stale, setStale] = useState(false)
@@ -74,6 +75,7 @@ export default function ApiJobs({ revision, onRetry }) {
         const report = await res.json()
         if (controller.signal.aborted) return
         setData(report)
+        onReceivers?.(report.receivers || [])
         setStale(false)
         if ([...report.jobs, ...(report.batches || [])].some(j => !j.finished_at || j.webhook === 'pending')) delay = 2500
       } catch {
@@ -90,20 +92,40 @@ export default function ApiJobs({ revision, onRetry }) {
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', load)
     }
-  }, [authFetch, revision, refresh])
+  }, [authFetch, revision, refresh, onReceivers])
 
-  async function sendTest() {
+  async function sendTest(target) {
+    const url = target?.url || data.webhook
     setBusy(true)
     setError('')
     setTest(null)
     try {
       const res = await authFetch(base() + '/webhook/test', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.webhook }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, webhook_id: target?.id, scenario: target || scenario === 'ping' ? undefined : scenario }),
       })
       const result = await res.json()
       if (!res.ok) return setError(result.error || 'Could not send test.')
-      setTest({ ...result, url: data.webhook })
+      setTest({ ...result, url, receiver: target?.id })
     } catch { setError('Delivery status unknown. Check your receiver logs.') }
+    finally { setBusy(false) }
+  }
+
+  async function named(form, id) {
+    if (id && !confirm('Remove this receiver? Pending deliveries to it will be cancelled.')) return
+    setBusy(true)
+    setError('')
+    try {
+      const response = await authFetch(base() + '/webhooks' + (id ? '/' + id : ''), id ? { method: 'DELETE' } : {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      if (!response.ok) return setError((await response.json()).error || 'Receiver unavailable.')
+      if (!id) {
+        const result = await response.json()
+        setSecret(result.secret)
+        form.reset()
+      }
+      setRefresh(n => n + 1)
+    } catch { setError('Could not confirm the change. Refresh jobs.') }
     finally { setBusy(false) }
   }
 
@@ -159,11 +181,11 @@ export default function ApiJobs({ revision, onRetry }) {
       <table className="w-full text-left text-sm whitespace-nowrap">
         <thead><tr>{['Endpoint / Job ID', 'Status', 'Webhook', 'Expires', 'Result'].map(h => <th className="pr-4 py-2" key={h}>{h}</th>)}</tr></thead>
         <tbody>{data.jobs.map(j => <tr key={j.job_id} className="border-t">
-          <td className="pr-4 py-2">{j.endpoint}<div className="font-mono text-xs text-gray-500">{j.job_id}</div></td>
+          <td className="pr-4 py-2">{j.sandbox && 'Sandbox · '}{j.endpoint}<div className="font-mono text-xs text-gray-500">{j.job_id}</div></td>
           <td className="pr-4">{j.status}{j.queue_position ? ' #' + j.queue_position : ''}{j.code && ' · ' + j.code}</td>
           <td className="pr-4">{j.webhook || '—'}{j.attempts > 0 && ' (' + j.attempts + ')'}</td>
           <td className="pr-4">{j.expires_at ? new Date(j.expires_at).toLocaleTimeString() : '—'}</td>
-          <td>{j.download_url && <button className="text-emerald-700" onClick={() => download(j)}>Download</button>}</td>
+          <td>{j.deleted_at ? 'Result deleted' : j.download_url && <button className="text-emerald-700" onClick={() => download(j)}>Download</button>}</td>
         </tr>)}</tbody>
       </table>
     </div>}
@@ -174,16 +196,41 @@ export default function ApiJobs({ revision, onRetry }) {
       <form onSubmit={e => { e.preventDefault(); update(false) }} className="flex flex-wrap gap-2 mt-3">
         <input aria-label="Webhook URL" type="url" required maxLength={1024} value={url} onChange={e => setUrl(e.target.value)}
           className="border rounded-lg p-2 min-w-0 flex-auto" placeholder="https://example.com/hooks/smallpdf" />
-        <button disabled={!data || busy} className="rounded-lg bg-emerald-700 text-white px-3 py-2">{data?.webhook ? 'Replace webhook' : 'Save webhook'}</button>
+        <button disabled={!data || busy || !!secret} className="rounded-lg bg-emerald-700 text-white px-3 py-2">{data?.webhook ? 'Replace webhook' : 'Save webhook'}</button>
       </form>
       {data?.webhook && <div className="mt-4 rounded-xl border p-4">
-        <p>Send one signed <code>webhook.test</code> event to the saved URL above. No job, retry or charge. Wait 30 seconds between tests.</p>
-        <button type="button" disabled={busy || stale} onClick={sendTest} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-50">Send test event</button>
-        {test?.url === data.webhook && <div role="status" className="mt-3">
+        <p>Send a signed test to the saved URL. Simulated events have no downloadable result. No job, retry or charge. Wait 30 seconds between tests.</p>
+        <select aria-label="Webhook test scenario" value={scenario} disabled={busy}
+          className="mr-3 mt-3 max-w-full rounded-lg border bg-white p-2"
+          onChange={e => { setScenario(e.target.value); setTest(null) }}>
+          <option value="ping">Ping · webhook.test</option>
+          <option value="completed">Sandbox · conversion completed</option>
+          <option value="failed">Sandbox · conversion failed</option>
+        </select>
+        <button type="button" disabled={busy || stale} onClick={()=>sendTest()} className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-50">Send test event</button>
+        {test && !test.receiver && test.url === data.webhook && <div role="status" className="mt-3">
           <strong className={test.delivered ? 'text-emerald-700' : 'text-rose-700'}>{test.delivered ? 'Delivered' : 'Delivery failed'} · {test.status ? 'HTTP ' + test.status : 'No response'} · {test.duration_ms} ms</strong>
           <pre className="mt-2 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-white">{JSON.stringify(test.event, null, 2)}</pre>
         </div>}
       </div>}
+      <div className="mt-5 space-y-3 border-t pt-4">
+        <h3 className="font-semibold">Additional receivers · {data?.receivers?.length || 0}/5</h3>
+        <p className="text-xs text-slate-600">Choose one destination per job. Send webhook=true with webhook_id to use a named receiver. Omitting the ID keeps the default destination.</p>
+        {data?.receivers?.map(h => <div key={h.id} className="rounded-lg border p-3">
+          <strong className="break-all">{h.name}</strong>
+          <p className="break-all text-xs">{h.url}</p>
+          <code className="block select-all break-all py-2 text-xs">{h.id}</code>
+          <button disabled={busy || stale} onClick={()=>sendTest(h)} className="mr-4 text-emerald-700">Send ping</button>
+          <button disabled={busy || stale} onClick={()=>named(null,h.id)} className="text-rose-700">Remove receiver</button>
+          {test?.receiver === h.id && <p role="status">{test.delivered ? 'Delivered' : 'Delivery failed'} · {test.status || 'No response'}</p>}
+        </div>)}
+        <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault(); named(e.currentTarget)}}>
+          <input name="name" aria-label="Receiver name" placeholder="Receiver name" required maxLength={60} className="min-w-0 rounded-lg border p-2"/>
+          <input name="url" aria-label="Receiver address" placeholder="https://example.com/events" type="url" required maxLength={1024} className="min-w-0 flex-1 rounded-lg border p-2"/>
+          <button disabled={busy || stale || !!secret || data?.receivers?.length >= 5} className="rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-50">Add receiver</button>
+        </form>
+        {secret && <p className="text-xs">Save and hide the current signing secret before adding another receiver.</p>}
+      </div>
       {secret && <div className="bg-emerald-50 mt-3 p-3 rounded-xl">
         Save this signing secret now. It is shown only once.
         <code className="block my-2 break-all select-all">{secret}</code>

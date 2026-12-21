@@ -19,7 +19,9 @@ backend/output/
 !public/demos/input.pdf
 !public/demos/signal-report-100kb.pdf
 *.zip
+!public/sdks/smallpdf-us-php-*.zip
 !public/integrations/smallpdf-us.zip
+!public/integrations/smallpdf-zapier-*.zip
 *.dat
 *.exe
 *.dll

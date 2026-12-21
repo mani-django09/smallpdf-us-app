@@ -21,7 +21,12 @@ async function mode() {
 async function catalog(currency) {
   const checkout = currency === 'USD' ? await international.mode() : await mode()
   const plans = await dbAll('SELECT * FROM api_current_offers WHERE currency=? ORDER BY credits', [currency])
-  return { checkout, currency, monthlyCalls: require('./apiKeys').PLAN_QUOTAS, rates: require('./creditRates'), plans: plans.map(row => ({ ...terms(row), available: !!row.enabled && checkout !== 'off' })) }
+  const { includedCalls, websiteBenefits, PLAN_QUOTAS } = require('./apiAllowance')
+  return {
+    checkout, currency, includedCalls, websiteBenefits, monthlyCalls: PLAN_QUOTAS,
+    rates: require('./creditRates'),
+    plans: plans.map(row => ({ ...terms(row), available: !!row.enabled && checkout !== 'off' })),
+  }
 }
 
 async function account(user, currency) {

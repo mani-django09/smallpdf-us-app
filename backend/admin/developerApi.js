@@ -22,6 +22,12 @@ const route = handler => async (req, res) => {
 }
 const results = rows => ({ rows: rows.slice(0, size), more: rows.length > size })
 
+router.get('/performance', route(async (req, res) => {
+  const days = Number(req.query.days || 7)
+  if (![1, 7, 30, 90].includes(days)) return res.status(400).json({ error: 'Invalid period' })
+  res.json(await require('../api/workerUsage').report(days))
+}))
+
 router.get('/customers', route(async (req, res, offset) => {
   const search = String(req.query.q || '').trim().toLowerCase().slice(0, 120)
   const rows = await dbAll(`SELECT u.id,u.email,u.name,u.plan,u.plan_expires_at,u.is_banned,
@@ -73,7 +79,10 @@ router.get('/payments', route(async (req, res, offset) => {
     ROUND(SUM(CASE WHEN s.ending=1 THEN 0 WHEN o.period='yearly' THEN o.amount/12.0 ELSE o.amount END)) AS mrr
     FROM api_subscriptions s JOIN api_offers o ON o.id=s.offer_id WHERE s.status='active'
     AND (s.period_end IS NULL OR s.period_end>?) GROUP BY o.currency`, [Date.now()])
-  res.json({ ...results(rows), totals, currencies, trend, subscriptions, environment: env?.mode || 'off' })
+  const products = await dbAll(`SELECT currency,pack,COUNT(*) orders,COUNT(DISTINCT user_id) buyers,
+    SUM(amount) gross,SUM(refunded) refunds,SUM(amount-refunded) net FROM api_credit_orders
+    WHERE paid_at>=? GROUP BY currency,pack ORDER BY currency,net DESC`, [since])
+  res.json({ ...results(rows), totals, currencies, trend, subscriptions, products, environment: env?.mode || 'off' })
 }))
 
 router.get('/review', route(async (req, res, offset) => {

@@ -17,6 +17,9 @@ class SmallPDFError extends Error {
 }
 
 const types = {
+  'pdf-info': ['application/json'],
+  'thumbnail': ['image/png'],
+  'convert-image': ['image/jpeg', 'image/png', 'image/webp'],
   'pdf-to-text': ['text/plain'],
   'pdf-to-excel': ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
   'resize-image': ['image/jpeg', 'image/png', 'image/webp'],
@@ -80,14 +83,17 @@ class SmallPDF {
   }
 
   #submit(operation, opts, batch) {
-    if (!['html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
+    if (!['pdf-info', 'thumbnail', 'extract-pages', 'delete-pages', 'reorder-pages', 'page-numbers',
+      'excel-to-pdf', 'ppt-to-pdf', 'convert-image', 'html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
       'merge', 'rotate', 'protect', 'compress', 'compress-image', 'split', 'pdf-to-jpg',
       'pdf-to-png', 'pdf-to-word', 'word-to-pdf', 'jpg-to-pdf', 'png-to-pdf'].includes(operation)) {
       throw new TypeError('Unknown conversion')
     }
     const { angle, targetKb, quality, pages, password, width, height, pageSize, text, opacity, language } = opts
     const groups = batch && opts.groups ? opts.groups.join(',') : undefined
-    return this.#post(operation, opts, { angle, target_kb: targetKb, quality, pages, password, groups, width, height, page_size: pageSize, text, opacity, language }, true, batch)
+    return this.#post(operation, opts, { angle, target_kb: targetKb, quality, pages, password, groups, width, height,
+      page_size: pageSize, text, opacity, language, page: opts.page, size: opts.size, start: opts.start,
+      position: opts.position, output_format: opts.outputFormat, target_mode: opts.targetMode }, true, batch)
   }
 
   getJob(id) { return this.#read(id, false) }
@@ -182,8 +188,17 @@ class SmallPDF {
   split(opts) { return this.#post('split', opts, { pages: opts.pages }) }
   rotate(opts) { return this.#post('rotate', opts, { angle: opts.angle ?? 90 }) }
   protect(opts) { return this.#post('protect', opts, { password: opts.password }) }
-  compress(opts) { return this.#post('compress', opts, { target_kb: opts.targetKb }) }
-  compressImage(opts) { return this.#post('compress-image', opts, { target_kb: opts.targetKb, quality: opts.quality }) }
+  pdfInfo(opts) { return this.#post('pdf-info', opts) }
+  thumbnail(opts) { return this.#post('thumbnail', opts, { page: opts.page, size: opts.size }) }
+  extractPages(opts) { return this.#post('extract-pages', opts, { pages: opts.pages }) }
+  deletePages(opts) { return this.#post('delete-pages', opts, { pages: opts.pages }) }
+  reorderPages(opts) { return this.#post('reorder-pages', opts, { pages: opts.pages }) }
+  pageNumbers(opts) { return this.#post('page-numbers', opts, { start: opts.start, position: opts.position }) }
+  excelToPdf(opts) { return this.#post('excel-to-pdf', opts) }
+  pptToPdf(opts) { return this.#post('ppt-to-pdf', opts) }
+  convertImage(opts) { return this.#post('convert-image', opts, { output_format: opts.outputFormat, quality: opts.quality }) }
+  compress(opts) { return this.#post('compress', opts, { target_kb: opts.targetKb, target_mode: opts.targetMode }) }
+  compressImage(opts) { return this.#post('compress-image', opts, { target_kb: opts.targetKb, target_mode: opts.targetMode, quality: opts.quality }) }
   htmlToPdf(opts) { return this.#post('html-to-pdf', opts, { page_size: opts.pageSize }) }
   pdfToExcel(opts) { return this.#post('pdf-to-excel', opts) }
   ocrPdf(opts) { return this.#post('ocr-pdf', opts, { language: opts.language }) }

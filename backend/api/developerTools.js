@@ -23,15 +23,16 @@ async function claim(db, user, feature, now = Date.now()) {
 async function sandboxAuth(db, req, res, next) {
   res.set('X-API-Billing', 'sandbox')
   res.set('X-Credit-Cost', '0')
-  if (req.method !== 'POST' || req.route.path.startsWith('/batches/') ||
-      req.query.async === 'true' || req.query.webhook === 'true') {
-    return res.status(400).json({ code: 'SANDBOX_SYNC_ONLY', error: 'Use a synchronous conversion with a sandbox key.' })
+  const queued = req.route.path.startsWith('/batches/') || req.query.async === 'true'
+  if (req.method !== 'POST' || (queued && req.query.sandbox_jobs !== 'true') || (!queued && req.query.webhook === 'true')) {
+    return res.status(400).json({ code: 'SANDBOX_SYNC_ONLY', error: 'Use sandbox_jobs=true for async or batch tests. Webhooks require a job.' })
   }
   if (!await claim(db, req.user.id, 'sandbox')) {
     res.set('Retry-After', String(Math.ceil((DAY - Date.now() % DAY) / 1000)))
     return res.status(429).json({ code: 'SANDBOX_LIMIT', error: 'Daily sandbox limit reached. Resets at midnight UTC.' })
   }
   req.sandbox = true
+  if (queued) req.apiQuota = { period: 'sandbox' }
   req.meterUsage = async () => {}
   next()
 }

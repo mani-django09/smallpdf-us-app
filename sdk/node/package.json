@@ -1,6 +1,6 @@
 {
   "name": "@smallpdf-us/sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Node.js client for the SmallPDF.us v1 conversion API",
   "homepage": "https://smallpdf.us/developers/",
   "main": "index.js",

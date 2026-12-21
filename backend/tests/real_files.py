@@ -367,7 +367,20 @@ class Conversions(unittest.TestCase):
         auth = self.http.post(self.base + '/api/auth/login', timeout=20,
                               json={'email': 'batch@example.invalid', 'password': 'Fixture-927'})
         headers = {'Authorization': 'Bearer ' + auth.json()['token']}
-        key = self.http.post(self.base + '/api/keys', headers=headers, json={'name': 'Workflows'}, timeout=10).json()['key']
+        credential = self.http.post(self.base + '/api/keys', headers=headers, json={'name': 'Workflows'}, timeout=10).json()
+        key = credential['key']
+        design = self.http.post(self.base + '/api/keys/templates', headers=headers, timeout=10,
+                                json={'title':'Billing proof', 'body':'Order {{number}} for {{customer}}\nTotal {{amount}}'})
+        self.assertEqual(design.status_code, 201)
+        rendered = self.http.post(self.base + f'/api/keys/playground/{credential["id"]}/templates/render?expected_cost=0',
+                                  headers=headers, timeout=15, json={'template_id':design.json()['id'],
+                                  'data':{'customer':'Acme {{amount}}','number':1024,'amount':'USD 425'}})
+        self.assertEqual(rendered.status_code, 200, rendered.content[:120])
+        with fitz.open(stream=rendered.content, filetype='pdf') as document:
+            text = document[0].get_text()
+            self.assertIn('Billing proof', text)
+            self.assertIn('Order 1024 for Acme {{amount}}', text)
+            self.assertIn('Total USD 425', text)
         assets = ROOT.parent / 'frontend/public/integrations'
         with ZipFile(assets / 'smallpdf-us.zip') as package:
             self.assertIsNone(package.testzip())
@@ -406,6 +419,61 @@ class Conversions(unittest.TestCase):
         result = workflow('resize-image,compress-image', 'photo.jpg', {'width':'240','quality':'70'})
         with Image.open(io.BytesIO(result)) as image:
             self.assertEqual(image.width, 240)
+
+    def test_api_page_image_office_operations(self):
+        login = self.http.post(self.base + '/api/auth/login', timeout=20,
+                               json={'email': 'batch@example.invalid', 'password': 'Fixture-927'})
+        headers = {'Authorization': 'Bearer ' + login.json()['token']}
+        keys = self.base + '/api/keys'
+        key = self.http.post(keys, headers=headers, json={'name': 'Document operations'}, timeout=10).json()['key']
+
+        def run(op, name='pages.pdf', expected=200, **options):
+            with (self.d / name).open('rb') as source:
+                response = self.http.post(self.base + '/api/v1/' + op, files={'file': source}, data=options,
+                                          headers={'X-API-Key': key}, timeout=200)
+            self.assertEqual(response.status_code, expected, (op, response.content[:180], self.tail()))
+            return response
+
+        info = run('pdf-info').json()
+        self.assertEqual(info['page_count'], 2)
+        self.assertEqual(info['size_bytes'], (self.d / 'pages.pdf').stat().st_size)
+        with Image.open(io.BytesIO(run('thumbnail', page=2, size=240).content)) as thumb:
+            self.assertEqual(thumb.format, 'PNG')
+            self.assertEqual(max(thumb.size), 240)
+            self.assertLess(min(thumb.convert('L').getextrema()), 230)
+        self.pdf(run('extract-pages', pages='2').content, text='BETA')
+        self.pdf(run('delete-pages', pages='2').content, text='ALPHA')
+        with fitz.open(stream=run('reorder-pages', pages='2,1').content, filetype='pdf') as doc:
+            self.assertIn('BETA', doc[0].get_text())
+            self.assertIn('ALPHA', doc[1].get_text())
+        with fitz.open(stream=run('page-numbers', start=42, position='top-right').content, filetype='pdf') as doc:
+            self.assertIn('42', doc[0].get_text())
+            self.assertIn('43', doc[1].get_text())
+        for op, pages in [('extract-pages', '3'), ('delete-pages', '1-2'), ('reorder-pages', '1,1'), ('reorder-pages', '2')]:
+            self.assertEqual(run(op, pages=pages, expected=400).json()['code'], 'BAD_INPUT')
+        for fmt in ['jpg', 'png', 'webp']:
+            with Image.open(io.BytesIO(run('convert-image', 'photo.png', output_format=fmt).content)) as image:
+                self.assertEqual(image.format, 'JPEG' if fmt == 'jpg' else fmt.upper())
+        slides(self.d)
+        for op, name in [('excel-to-pdf', 'input.xlsx'), ('ppt-to-pdf', 'slides.pptx')]:
+            self.pdf(run(op, name).content, text='ALPHA')
+        run('compress-image', 'photo.png', target_mode='strict', expected=400)
+        result = run('compress', target_mode='strict', target_kb=500)
+        self.assertEqual(result.headers['X-Target-Reached'], 'true')
+        self.assertLessEqual(len(result.content), 500 * 1024)
+        with fitz.open() as form:
+            page = form.new_page()
+            widget = fitz.Widget()
+            widget.field_name = 'example'
+            widget.field_type = fitz.PDF_WIDGET_TYPE_TEXT
+            widget.rect = fitz.Rect(20, 20, 150, 45)
+            page.add_widget(widget)
+            form.embfile_add('payload.bin', os.urandom(12000))
+            form.save(self.d / 'oversize.pdf')
+        original = run('compress', 'oversize.pdf', target_kb=5)
+        self.assertEqual(original.headers['X-Target-Reached'], 'false')
+        rejected = run('compress', 'oversize.pdf', expected=422, target_kb=5, target_mode='strict')
+        self.assertEqual(rejected.json()['code'], 'TARGET_UNREACHABLE')
 
     def test_document_api_sandbox(self):
         auth = self.http.post(self.base + '/api/auth/login', timeout=20,

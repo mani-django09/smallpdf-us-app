@@ -25,6 +25,16 @@ test('signed payload uses exact bytes and excludes private fields', async t => {
   })
   const job = { id: randomUUID(), hook_id: randomUUID(), url: 'https://example.com/hook',
     status: 'completed', endpoint: '/merge', filename: 'private.pdf', password: 'private' }
+  await deliver({ ...job, period: 'sandbox' }, async (_, raw) => {
+    assert.equal(JSON.parse(raw).event, 'sandbox.conversion.completed')
+    assert.equal(JSON.parse(raw).test, true)
+  })
+  for (const scenario of ['completed', 'failed']) {
+    const result = await require('../api/jobWebhooks').testDelivery({ id: job.hook_id, url: job.url }, async () => 204, scenario)
+    assert.equal(result.event.event, 'sandbox.conversion.' + scenario)
+    assert.equal(result.event.simulated, true)
+    assert.equal(result.delivered, true)
+  }
   await deliver(job, async (url, raw, headers) => {
     const signed = headers['X-SmallPDF-Timestamp'] + '.' + raw
     const mac = createHmac('sha256', secret(job.hook_id)).update(signed).digest('hex')

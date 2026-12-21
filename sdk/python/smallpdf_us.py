@@ -35,6 +35,9 @@ class Result:
 
 
 _TYPES = {
+    "pdf-info": {"application/json"},
+    "thumbnail": {"image/png"},
+    "convert-image": {"image/jpeg", "image/png", "image/webp"},
     "pdf-to-text": {"text/plain"},
     "pdf-to-excel": {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
     "resize-image": {"image/jpeg", "image/png", "image/webp"},
@@ -105,11 +108,14 @@ class SmallPDF:
         return self._post("batches/" + str(UUID(batch_id)) + suffix, None, output)
 
     def _submit(self, operation, paths, webhook, params, *, batch=False, groups=None, retry_of=None):
-        if operation not in {'html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
+        if operation not in {'pdf-info', 'thumbnail', 'extract-pages', 'delete-pages', 'reorder-pages', 'page-numbers',
+                             'excel-to-pdf', 'ppt-to-pdf', 'convert-image',
+                             'html-to-pdf', 'pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'resize-image', 'watermark-pdf',
                              "merge", "rotate", "protect", "compress", "compress-image", "split",
                              "pdf-to-jpg", "pdf-to-png", "pdf-to-word", "word-to-pdf", "jpg-to-pdf", "png-to-pdf"}:
             raise ValueError("Unknown conversion")
-        if params.keys() - {"angle", "password", "quality", "target_kb", "pages", "width", "height", "text", "opacity", "page_size", "language"}:
+        if params.keys() - {"angle", "password", "quality", "target_kb", "pages", "width", "height", "text", "opacity", "page_size", "language",
+                            "page", "size", "start", "position", "output_format", "target_mode"}:
             raise ValueError("Unknown API parameter")
         if groups is not None:
             params["groups"] = ",".join(map(str, groups))
@@ -201,11 +207,38 @@ class SmallPDF:
     def protect(self, file, *, password, output=None):
         return self._post("protect", file, output, password=password)
 
-    def compress(self, file, *, target_kb=None, output=None):
-        return self._post("compress", file, output, target_kb=target_kb)
+    def pdf_info(self, file, *, output=None):
+        return self._post("pdf-info", file, output)
 
-    def compress_image(self, file, *, target_kb=None, quality=None, output=None):
-        return self._post("compress-image", file, output, target_kb=target_kb, quality=quality)
+    def thumbnail(self, file, *, page=1, size=320, output=None):
+        return self._post("thumbnail", file, output, page=page, size=size)
+
+    def extract_pages(self, file, *, pages, output=None):
+        return self._post("extract-pages", file, output, pages=pages)
+
+    def delete_pages(self, file, *, pages, output=None):
+        return self._post("delete-pages", file, output, pages=pages)
+
+    def reorder_pages(self, file, *, pages, output=None):
+        return self._post("reorder-pages", file, output, pages=pages)
+
+    def page_numbers(self, file, *, start=1, position="bottom-center", output=None):
+        return self._post("page-numbers", file, output, start=start, position=position)
+
+    def excel_to_pdf(self, file, *, output=None):
+        return self._post("excel-to-pdf", file, output)
+
+    def ppt_to_pdf(self, file, *, output=None):
+        return self._post("ppt-to-pdf", file, output)
+
+    def convert_image(self, file, *, output_format="webp", quality=None, output=None):
+        return self._post("convert-image", file, output, output_format=output_format, quality=quality)
+
+    def compress(self, file, *, target_kb=None, target_mode=None, output=None):
+        return self._post("compress", file, output, target_kb=target_kb, target_mode=target_mode)
+
+    def compress_image(self, file, *, target_kb=None, quality=None, target_mode=None, output=None):
+        return self._post("compress-image", file, output, target_kb=target_kb, quality=quality, target_mode=target_mode)
 
     def html_to_pdf(self, file, *, page_size="a4", output=None):
         return self._post("html-to-pdf", file, output, page_size=page_size)

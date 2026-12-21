@@ -6,11 +6,11 @@ import { useAuth } from '../context/AuthContext'
 
 export default function DeveloperShell({ children, dashboard = false }) {
   const { user } = useAuth()
-  const { pathname, asPath, locales, locale, push } = useRouter()
+  const { pathname, asPath, locales, locale, push, query } = useRouter()
   const [open, setOpen] = useState(false)
   const links = [
-    ['/developers', 'Overview'], ['/developers#quickstart', 'Docs'],
-    ['/developers#sdks', 'SDKs'], ['/developers#integrations', 'Integrations'], ['/api-pricing', 'Pricing'], ['/status', 'Status'],
+    ['/developers', 'Overview'], ['/developers/docs/start', 'Docs'],
+    ['/developers/docs/reference', 'API reference'], ['/developers/docs/libraries', 'SDKs & integrations'], ['/api-pricing', 'Pricing'], ['/status', 'Status'],
   ]
   // Keep the console palette local even when the tools site has a saved dark theme.
   return <div className="min-h-screen bg-white text-slate-950" style={{
@@ -25,28 +25,28 @@ export default function DeveloperShell({ children, dashboard = false }) {
           <Terminal size={32} className="rounded-lg bg-emerald-700 p-1.5 text-white"/>
           <span>SmallPDF<span className="text-emerald-700">.us</span> <span className="font-medium text-slate-500">API</span></span>
         </Link>
-        <nav aria-label="Developer platform" onClick={() => setOpen(false)}
-          className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-16 flex-col gap-5 border-b bg-white p-5 text-sm font-medium md:static md:flex md:flex-row md:items-center md:border-0 md:p-0'}>
-          {links.map(([href, text]) => <Link key={href} href={href}
-            className={pathname === href ? 'text-emerald-700' : 'text-slate-600 hover:text-emerald-700'}>{text}</Link>)}
-          <Link className="md:hidden" href="/">PDF tools ↗</Link>
+        <nav aria-label="Developer platform"
+          className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-16 flex-col gap-5 border-b bg-white p-5 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:border-0 lg:p-0'}>
+          {links.map(([href, text]) => <Link key={href} href={href} onClick={() => setOpen(false)}
+            className={asPath.split(/[?#]/)[0].replace(/\/$/, '') === href ? 'text-emerald-700' : 'text-slate-600 hover:text-emerald-700'}>{text}</Link>)}
+          <Link className="lg:hidden" href="/">PDF tools ↗</Link>
           {locales?.length > 1 && <select aria-label="Language" className="w-14 bg-transparent uppercase text-slate-600"
-            value={locale} onChange={e => push(asPath, asPath, { locale: e.target.value })} onClick={e => e.stopPropagation()}>
+            value={locale} onChange={e => push({ pathname, query }, asPath, { locale: e.target.value })} onClick={e => e.stopPropagation()}>
             {locales.map(l => <option key={l}>{l}</option>)}
           </select>}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href={dashboard ? '/account' : '/account/api'} className="inline-flex items-center gap-1 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 sm:text-sm">
+          <Link href={dashboard ? '/account' : '/developers/console/'} className="inline-flex items-center gap-1 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 sm:text-sm">
             {dashboard ? 'Account' : user ? 'Console' : 'Sign in'} <ArrowUpRight size={15}/>
           </Link>
-          <button aria-label="Navigation" aria-expanded={open} className="md:hidden" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+          <button aria-label="Navigation" aria-expanded={open} className="lg:hidden" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
         </div>
       </div>
     </header>
     <main id="main-content">{children}</main>
     <footer className="mx-auto flex max-w-7xl flex-wrap gap-5 border-t px-6 py-8 text-sm text-slate-600">
       <Link className="mr-auto font-semibold" href="/">← SmallPDF.us tools</Link>
-      <Link href="/developers#quickstart">Documentation</Link>
+      <Link href="/developers/docs/start">Documentation</Link>
       <Link href="/api-pricing">API pricing</Link>
       <Link href="/status">API status</Link>
     </footer>

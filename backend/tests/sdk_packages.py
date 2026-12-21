@@ -10,10 +10,19 @@ from zipfile import ZipFile
 
 import fitz
 from PIL import Image
-from real_files import Conversions, ROOT
+from real_files import Conversions, ROOT, slides
 
 archives = ROOT.parent / 'frontend/public/sdks'
 cases = [
+    ('pdf_info', 'pages.pdf', {}, 'json'),
+    ('thumbnail', 'pages.pdf', {'page': 2, 'size': 160}, 'png'),
+    ('extract_pages', 'pages.pdf', {'pages': '2'}, 'pdf'),
+    ('delete_pages', 'pages.pdf', {'pages': '1'}, 'pdf'),
+    ('reorder_pages', 'pages.pdf', {'pages': '2,1'}, 'pdf'),
+    ('page_numbers', 'one.pdf', {'start': 23, 'position': 'top-right'}, 'pdf'),
+    ('excel_to_pdf', 'input.xlsx', {}, 'pdf'),
+    ('ppt_to_pdf', 'slides.pptx', {}, 'pdf'),
+    ('convert_image', 'photo.jpg', {'output_format': 'png'}, 'png'),
     ('html_to_pdf', 'invoice.html', {'page_size': 'letter'}, 'pdf'),
     ('pdf_to_excel', 'table.pdf', {}, 'xlsx'),
     ('ocr_pdf', 'scan.pdf', {'language': 'eng'}, 'pdf'),
@@ -38,6 +47,7 @@ cases = [
 
 def check():
     Conversions.setUpClass()
+    slides(Conversions.d)
     d, base, http = Conversions.d, Conversions.base, Conversions.http
     (d / 'invoice.html').write_text('<h1>Invoice 123</h1><p>Customer</p><script>ignored()</script>')
     auth = http.post(base + '/api/auth/login', json={'email': 'batch@example.invalid', 'password': 'Fixture-927'}, timeout=20)
@@ -45,10 +55,10 @@ def check():
     key = http.post(base + '/api/keys', headers=headers, json={'name': 'SDK tests'}, timeout=10).json()['key']
     url = base + '/api/v1'
     subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--target', str(d / 'lib'),
-                    str(archives / 'smallpdf_us-0.5.0-py3-none-any.whl')], check=True, cwd=d)
+                    str(archives / 'smallpdf_us-0.6.0-py3-none-any.whl')], check=True, cwd=d)
     npm = shutil.which('npm.cmd' if sys.platform == 'win32' else 'npm')
     subprocess.run([npm, 'install', '--prefix', str(d), '--offline', '--ignore-scripts', '--no-fund', '--no-audit',
-                    str(archives / 'smallpdf-us-sdk-0.5.0.tgz')], check=True, cwd=d)
+                    str(archives / 'smallpdf-us-sdk-0.6.0.tgz')], check=True, cwd=d)
     sys.path.insert(0, str(d / 'lib'))
     from smallpdf_us import SmallPDF, SmallPDFError
     client = SmallPDF(key, base_url=url)
@@ -108,7 +118,7 @@ def check():
                 with fitz.open(path) as doc:
                     if name == 'protect':
                         assert doc.needs_pass and doc.authenticate('sample-test')
-                    assert len(doc) == (2 if name == 'merge' else 1)
+                    assert len(doc) == (2 if name in ('merge', 'reorder_pages') else 1)
                     if name == 'html_to_pdf':
                         assert doc[0].rect.width == 612 and 'Invoice 123' in doc[0].get_text()
                         assert 'ignored' not in doc[0].get_text()
@@ -118,6 +128,8 @@ def check():
                         assert 'ALPHA' in doc[0].get_text().upper()
                     if name == 'rotate':
                         assert doc[0].rotation == 180
+            elif ext == 'json':
+                assert json.loads(path.read_bytes())['page_count'] == 2
             elif ext == 'txt':
                 assert 'ALPHA' in path.read_text(encoding='utf8')
             elif ext == 'xlsx':
@@ -138,8 +150,8 @@ def check():
                     image.verify()
     usage = http.get(base + '/api/keys/analytics', headers=headers, timeout=10).json()
     assert usage['usage']['used'] == usage['ok'] == 2 * (3 * len(cases) + 2)
-    assert len(usage['endpoints']) == 19
-    print('Installed SDK checks passed for all 18 endpoints')
+    assert len(usage['endpoints']) == 28
+    print('Installed SDK checks passed for all 27 endpoints')
 
 
 if __name__ == '__main__':

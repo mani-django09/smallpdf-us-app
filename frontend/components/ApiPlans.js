@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { useRouter } from 'next/router'
+import { offerLink } from '../lib/apiProduct.mjs'
 import { useState } from 'react'
 
 export const amount = (n, currency = 'INR') => (currency === 'USD' ? '$' : '₹') + (n / 100).toLocaleString(currency === 'USD' ? 'en-US' : 'en-IN')
@@ -6,11 +8,16 @@ const button = 'rounded-lg bg-emerald-700 px-3 py-2 text-white font-semibold tex
 export const describe = plan => [plan.tier, plan.period, amount(plan.amount, plan.currency), plan.credits.toLocaleString() + ' credits'].join(' · ')
 
 export default function ApiPlans({ data, manage, busy }) {
-  const [period, setPeriod] = useState(data.subscription?.plan.period || 'monthly')
+  const { query } = useRouter()
+  const offer = manage && typeof query.offer === 'string' ? query.offer : null
+  const selected = data.plans.find(p => String(p.id) === offer)
+  const [choice, setPeriod] = useState(null)
+  const period = choice || selected?.period || data.subscription?.plan.period || 'monthly'
   const usd = data.currency === 'USD'
   const sub = data.subscription
   const yearly = period === 'yearly'
   return <div className="space-y-4 text-sm text-slate-700">
+    {offer && !selected && <p role="status" className="rounded-xl bg-amber-50 p-3">That offer is unavailable for this account. Review the current API plans below.</p>}
     <p className="font-semibold">{usd ? "International · USD · Dodo Payments" : "India · INR · Razorpay"}</p>
     <div className="flex flex-wrap gap-3 items-center justify-between">
       <div className="inline-flex gap-1 p-1 rounded-xl bg-slate-100">
@@ -33,18 +40,19 @@ export default function ApiPlans({ data, manage, busy }) {
       <div className="rounded-2xl border bg-white p-4 flex flex-col gap-3">
         <h3 className="font-bold text-slate-900">Free</h3>
         <div className="text-2xl font-bold">{amount(0, data.currency)}</div>
-        <p>{data.monthlyCalls?.free?.toLocaleString()} monthly calls on the free website plan. Paid website plans keep their existing limits.</p>
-        <Link className="mt-auto font-semibold text-emerald-700" href="/account/api/#keys">Manage keys →</Link>
+        <p>{(data.includedCalls ?? data.monthlyCalls?.free)?.toLocaleString()} included API calls per month. No paid subscription required. Existing higher allowances still apply.</p>
+        <Link className="mt-auto font-semibold text-emerald-700" href={manage ? '#keys' : '/developers/console/#overview'}>{manage ? 'Manage keys' : 'Start free'} →</Link>
       </div>
       {data.plans.filter(p => p.period === period).map(plan => {
         const current = sub?.plan.tier === plan.tier && sub.plan.period === period
         const canChange = !sub || (!usd && sub.status === 'active' && !sub.next && !sub.ending && !current)
         const action = sub ? 'Switch next cycle' : 'Subscribe'
-        return <div className={'rounded-2xl bg-white border p-4 flex flex-col gap-3 ' + (current ? 'border-emerald-500' : '')} key={plan.id}>
+        return <div className={'rounded-2xl bg-white border p-4 flex flex-col gap-3 ' + (selected === plan ? 'ring-2 ring-emerald-600' : current ? 'border-emerald-500' : '')} key={plan.id}>
+          {selected === plan && <span className="font-semibold text-emerald-800">Selected on pricing page</span>}
           <h3 className="capitalize font-bold text-slate-900">{plan.tier}</h3>
           <div><span className="text-2xl font-bold">{amount(plan.amount, plan.currency)}</span> / {yearly ? 'year' : 'month'}</div>
           <p><strong>{plan.credits.toLocaleString('en-IN')}</strong> credits per {yearly ? 'year' : 'month'}, issued together after payment.</p>
-          {!manage ? <Link href="/account/api/#subscriptions" className="mt-auto font-semibold text-emerald-700">{plan.available ? 'Choose plan' : 'Preview plan'} →</Link> :
+          {!manage ? <Link href={offerLink(plan.id)} className="mt-auto font-semibold text-emerald-700">{plan.available ? 'Choose plan' : 'Preview plan'} →</Link> :
             <button disabled={busy || !plan.available || !canChange} className={button + ' mt-auto'} onClick={() => manage(sub ? 'change' : 'create', plan)}>
               {current ? 'Current tier' : sub && usd ? 'End renewal to switch' : !plan.available ? 'Preview only' : action}
             </button>}

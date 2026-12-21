@@ -6,6 +6,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parent
+subprocess.run([sys.executable, str(root / 'build_php.py')], check=True)
 dest = root.parent / 'frontend' / 'public' / 'sdks'
 dest.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:

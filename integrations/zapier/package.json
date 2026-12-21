@@ -1,0 +1,9 @@
+{
+  "name": "smallpdf-us-zapier",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "zapier-platform-core": "19.4.0"
+  }
+}

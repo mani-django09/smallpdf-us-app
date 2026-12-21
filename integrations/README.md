@@ -1,5 +1,10 @@
 # Developer API integration checks
 
+Run `npm ci --ignore-scripts` inside `integrations/zapier`. From the repository root run
+`node --test integrations/automation.test.cjs` to check the Zapier app schema and mock both adapters.
+Run `python integrations/automation_release.py --build` to package the n8n node and Zapier CLI app.
+Omit --build to check download contents against the source. See each adapter's README for installation.
+
 Run `python integrations/release.py` from the repository root. It checks the
 published ZIP against the two plugin source files and checks the n8n webhook,
 connection, credentials configuration, upload and binary response settings.

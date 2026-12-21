@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Head from 'next/head'
-import Script from 'next/script'
+import GoogleSignIn from '../../components/GoogleSignIn'
 import { useAuth } from '../../context/AuthContext'
 import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -13,16 +13,7 @@ import { track, planInRedirect } from "../../lib/funnel"
 
 const PERK_ICONS = ['🚀', '🔐', '📦', '💳']
 
-function GoogleIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 18 18">
-      <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
-      <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.909-2.259c-.806.54-1.837.86-3.047.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
-      <path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
-      <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
-    </svg>
-  )
-}
+
 
 const strengthConfig = [
   { label: '', color: '' },
@@ -49,32 +40,11 @@ export default function SignupPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
-  const [googleReady, setGoogleReady] = useState(false)
   const [focused, setFocused] = useState('')
   const [showPass, setShowPass] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
-
-  useEffect(() => {
-    let cancelled = false, attempts = 0
-    const tryInit = () => {
-      if (cancelled) return true
-      const btn = document.getElementById('google-signup-btn')
-      if (!window.google || !btn) return false
-      try {
-        window.google.accounts.id.initialize({ client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID, callback: handleGoogleSuccess })
-        window.google.accounts.id.renderButton(btn, { theme: 'outline', size: 'large', width: 360, text: 'signup_with' })
-        if (!cancelled) setGoogleReady(true)
-      } catch (e) {}
-      return true
-    }
-    if (!tryInit()) {
-      const interval = setInterval(() => { attempts++; if (tryInit() || attempts >= 50) clearInterval(interval) }, 100)
-      return () => { cancelled = true; clearInterval(interval) }
-    }
-    return () => { cancelled = true }
-  }, [])
 
   const handleGoogleSuccess = async (response) => {
     setError(''); setLoading(true)
@@ -129,8 +99,6 @@ export default function SignupPage() {
           .auth-input:focus { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220,38,38,0.12) !important; background: #fff !important; outline: none; }
           .auth-btn { transition: all 0.2s; }
           .auth-btn:hover:not(:disabled) { background: #b91c1c !important; box-shadow: 0 4px 20px rgba(220,38,38,0.35) !important; transform: translateY(-1px); }
-          .google-btn-wrap { transition: all 0.2s; }
-          .google-btn-wrap:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important; }
           .feat-item { animation: fadeSlideIn 0.5s ease forwards; opacity: 0; }
           @keyframes fadeSlideIn { from { opacity:0; transform: translateX(-16px); } to { opacity:1; transform: translateX(0); } }
           .float-orb { animation: floatOrb 6s ease-in-out infinite; }
@@ -145,7 +113,6 @@ export default function SignupPage() {
           @media (max-width: 768px) { .panel-left { display: none !important; } .panel-right { width: 100% !important; } }
         `}</style>
       </Head>
-      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
 
       <div style={{ minHeight: '100vh', display: 'flex', background: '#f8fafc', fontFamily: "'DM Sans', system-ui, sans-serif" }}>
 
@@ -252,15 +219,7 @@ export default function SignupPage() {
                 )}
 
                 {/* Google */}
-                <div className="google-btn-wrap" style={{ borderRadius: 12, overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', marginBottom: 18 }}>
-                  <div id="google-signup-btn" style={{ width: '100%', minHeight: 48, display: 'flex', justifyContent: 'center', alignItems: 'center' }} />
-                  {!googleReady && (
-                    <div style={{ height: 48, background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                      <GoogleIcon />
-                      <span style={{ fontSize: 14, color: '#475569', fontWeight: 500 }}>{t('auth.signup.googleSignup')}</span>
-                    </div>
-                  )}
-                </div>
+                <GoogleSignIn mode="signup" onCredential={handleGoogleSuccess} />
 
                 {/* Divider */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0' }}>

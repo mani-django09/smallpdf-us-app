@@ -8,11 +8,38 @@ const { buildSpec } = require('../api/openapiSpec')
 const src = fs.readFileSync(path.join(__dirname, '../../frontend/lib/playground.js'))
 const helpers = import('data:text/javascript;base64,' + src.toString('base64'))
 
+test('page operations, Office, image conversion and strict size limits agree across the API and playground', async () => {
+  const { operations, optionsFor, outputName, example } = await helpers
+  const { paths } = buildSpec()
+  assert.equal(operations.length, 27)
+  for (const id of ['extract-pages', 'delete-pages', 'reorder-pages']) {
+    assert.ok(paths['/' + id].post.requestBody.content['multipart/form-data'].schema.required.includes('pages'))
+    assert.deepEqual(optionsFor(id, { pages: '2, 1' }), { pages: '2,1' })
+  }
+  for (const id of ['excel-to-pdf', 'ppt-to-pdf']) assert.equal(paths['/' + id].post['x-credits-per-output'], 3)
+  assert.equal(outputName('thumbnail', {}), 'thumbnail.png')
+  assert.equal(outputName('pdf-info', {}), 'info.json')
+  assert.equal(outputName('convert-image', { output_format: 'png' }), 'result.png')
+  assert.deepEqual(optionsFor('convert-image', { output_format: 'png' }), { output_format: 'png' })
+  for (const op of operations.filter(item => item.id.startsWith('compress'))) {
+    const options = optionsFor(op.id, { target_kb: '100', target_mode: 'strict' })
+    assert.match(example(op, options, [], 'Node SDK'), /targetMode: "strict"/)
+    assert.match(example(op, options, [], 'Python SDK'), /target_mode="strict"/)
+    assert.deepEqual(optionsFor(op.id, { target_kb: '100' }), { target_kb: '100' })
+  }
+})
+
 test('playground covers the published endpoints and multipart fields', async () => {
   const { operations, example, optionsFor, languages, laravelConfig } = await helpers
   assert.deepEqual(languages, ['cURL', 'Node.js', 'Python', 'PHP', 'Laravel', 'Python SDK', 'Node SDK'])
   const { paths } = buildSpec()
-  assert.deepEqual(operations.map(op => '/' + op.id).sort(), Object.keys(paths).filter(p => paths[p].post && p !== '/workflows' && !p.startsWith('/batches/')).sort())
+  assert.deepEqual(operations.map(op => '/' + op.id).sort(), Object.keys(paths).filter(p => paths[p].post && p !== '/templates/render' && !p.startsWith('/workflows') && !p.startsWith('/batches/')).sort())
+  assert.ok(paths['/templates/render'].post.requestBody.content['application/json'])
+  assert.ok(paths['/jobs/{id}/result'].delete.responses[204])
+  const saved = paths['/workflows/{workflowId}/run'].post
+  assert.equal(saved.operationId, 'run_saved_workflow')
+  assert.ok(saved.parameters.some(p => p.name === 'revision'))
+  assert.ok(!saved.parameters.some(p => p.name === 'steps'))
   assert.deepEqual(operations.map(op => op.id).sort(), paths['/batches/{operationOrId}'].post.parameters[0].schema.enum.sort())
   assert.ok(paths['/batches/{operationOrId}'].get.responses[200])
   for (const op of operations) {
@@ -50,10 +77,11 @@ test('OpenAPI documents alternate outputs, field limits and errors', () => {
   assert.ok(paths['/jobs/{id}/result'].get.responses[409])
   assert.ok(paths['/batches/{id}/report.csv'].get.responses[200].content['text/csv'])
   assert.ok(paths['/batches/{id}/result'].get.responses[200].content['application/zip'])
-  for (const { post } of Object.values(paths).filter(p => p.post && p.post.operationId !== 'submit_batch')) {
+  for (const { post } of Object.values(paths).filter(p => p.post && !['render_template','submit_batch'].includes(p.post.operationId))) {
     assert.ok(post.responses[202])
     if (post.operationId === 'run_workflow') assert.equal(post.parameters.find(p => p.name === 'steps').schema.maxItems, 5)
-    else assert.ok(post['x-credits-per-output'] > 0)
+    else if (post.operationId !== 'run_saved_workflow') assert.ok(post['x-credits-per-output'] > 0)
+    assert.ok(post.parameters.some(p => p.name === 'webhook_id'))
     assert.ok(post.responses[402] && post.responses[409])
     assert.ok(post.responses[202].headers['X-Credit-Cost'])
     assert.ok(post.parameters.some(p => p.name === 'Idempotency-Key'))
