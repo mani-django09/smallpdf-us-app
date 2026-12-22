@@ -13,4 +13,5 @@ export function middleware(request) {
   return NextResponse.redirect(url, 308)
 }
 
-export const config = { matcher: ['/((?!api/|_next/static|_next/image|.*\\..*).*)'] }
+// Require a slug so Next.js serves the locale homepages directly.
+export const config = { matcher: ['/((?!api/|_next/static|_next/image|.*\\..*).+)'] }
