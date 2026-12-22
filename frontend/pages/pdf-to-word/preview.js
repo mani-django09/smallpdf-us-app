@@ -6,8 +6,8 @@ import SEOHead from "@/components/SEOHead"
 import { FileText, ArrowLeft, CheckCircle2, Play, AlertCircle } from "lucide-react"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
-// FIX #8: Import the in-memory file store from the upload page
-import { pendingPdfFiles } from "./index"
+import { getWordPreview, clearWordPreview } from "../../lib/wordPreview"
+import { usePdfThumbnail } from "../../hooks/usePdfThumbnail"
 import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import LoadingPromo from "../../components/LoadingPromo"
@@ -35,37 +35,16 @@ export default function PreviewPdfToWord() {
     routerRef.current = router
   })
 
+  const { generateThumbnail } = usePdfThumbnail()
   useEffect(() => {
-    // Load file metadata from sessionStorage
-    const storedMeta = sessionStorage.getItem("uploadedPdfFiles")
-
-    if (storedMeta) {
-      try {
-        const parsed = JSON.parse(storedMeta)
-        const metaArray = Array.isArray(parsed) ? parsed : [parsed]
-
-        // FIX #8: If we have actual File objects in memory (same-session navigation),
-        // marry them up with the metadata so we can upload them directly.
-        if (pendingPdfFiles.current && pendingPdfFiles.current.length > 0) {
-          const enriched = metaArray.map((meta, idx) => ({
-            ...meta,
-            fileObject: pendingPdfFiles.current[idx] || null,
-          }))
-          setFiles(enriched)
-        } else {
-          // Page was reloaded: only the metadata survived, the File objects are
-          // gone. Showing the list anyway sent an EMPTY upload on "Convert"
-          // ("No PDF files uploaded" — ~45 times in two weeks). Re-select instead.
-          routerRef.current.push("/pdf-to-word")
-        }
-      } catch (err) {
-        console.error("Error parsing file data:", err)
-        routerRef.current.push("/pdf-to-word")
-      }
-    } else {
-      routerRef.current.push("/pdf-to-word")
-    }
-  }, [])
+    let active = true
+    getWordPreview(generateThumbnail).then(items => {
+      if (!active) return
+      if (items.length) setFiles(items)
+      else routerRef.current.replace("/pdf-to-word")
+    })
+    return () => { active = false }
+  }, [generateThumbnail])
 
   const handleConvert = async () => {
     if (files.length === 0) return
@@ -78,21 +57,7 @@ export default function PreviewPdfToWord() {
     try {
       const formData = new FormData()
 
-      for (const fileData of files) {
-        if (fileData.fileObject) {
-          // FIX #8: Use in-memory File object directly — no base64 round-trip needed
-          formData.append("files", fileData.fileObject)
-        } else if (fileData.data) {
-          // Legacy path: base64 data was stored (old behavior, kept for compatibility)
-          const response = await fetch(fileData.data)
-          const blob = await response.blob()
-          const file = new File([blob], fileData.name, { type: "application/pdf" })
-          formData.append("files", file)
-        } else {
-          // No file data available (e.g. after a hard refresh) — skip this file
-          console.warn(`No file data for: ${fileData.name}`)
-        }
-      }
+      for (const item of files) formData.append("files", item.file)
 
       // Call the conversion API
       const convertResponse = await postWithProgress(`${API_BASE_URL}/api/pdf-to-word`, {
@@ -113,6 +78,7 @@ export default function PreviewPdfToWord() {
         // Store the conversion result with jobId for the download page
         sessionStorage.setItem("pdfWordConvertResult", JSON.stringify(result))
 
+        clearWordPreview()
         // Navigate to download page
         setTimeout(() => {
           goToDownload(router, `/pdf-to-word/download?jobId=${result.jobId}`)
@@ -178,7 +144,7 @@ export default function PreviewPdfToWord() {
 
         <div className="relative max-w-5xl mx-auto px-4 py-5">
           <button
-            onClick={() => router.push("/pdf-to-word")}
+            onClick={() => router.push("/pdf-to-word?edit=1")}
             className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />

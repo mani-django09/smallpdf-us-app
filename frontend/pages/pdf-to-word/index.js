@@ -1,7 +1,7 @@
 import { openPdf } from '../../lib/signPdf'
 import { usePdfThumbnail } from '../../hooks/usePdfThumbnail'
 import NextImage from 'next/image'
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -14,9 +14,7 @@ import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import PlanLimitsNote from "../../components/PlanLimitsNote"
 
-// Module-level store for File objects — survives navigation within the session
-// but avoids bloating sessionStorage with base64 data (Bug #8 fix)
-export const pendingPdfFiles = { current: [] }
+import { prepareWordPreview, getWordPreview, clearWordPreview } from "../../lib/wordPreview"
 
 export default function PdfToWord() {
   const router = useLocalizedRouter()
@@ -30,6 +28,15 @@ export default function PdfToWord() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [previewModal, setPreviewModal] = useState({ open: false, file: null, pages: [] })
   const { generateThumbnail } = usePdfThumbnail()
+
+  useEffect(() => {
+    if (!router.isReady || router.query.edit !== '1') return
+    let active = true
+    getWordPreview(generateThumbnail).then(items => {
+      if (active) setFiles(items)
+    })
+    return () => { active = false }
+  }, [router.isReady, router.query.edit, generateThumbnail])
 
   const handleDrag = useCallback((e) => {
     e.preventDefault()
@@ -54,8 +61,9 @@ export default function PdfToWord() {
   }
 
   const processFiles = async (newFiles) => {
-    if (!checkFiles(newFiles)) return
-    if (!checkBatch(newFiles)) return
+    if (isProcessing || !checkFiles(newFiles)) return
+    if (!checkBatch([...files, ...newFiles])) return
+    setIsProcessing(true)
     const validFiles = []
     let hasError = false
 
@@ -81,9 +89,12 @@ export default function PdfToWord() {
     }
 
     if (!hasError && validFiles.length > 0) {
-      setFiles((prev) => [...prev, ...validFiles])
+      const selected = [...files, ...validFiles]
+      setFiles(selected)
       setError("")
+      if (!files.length) return handleContinue(selected)
     }
+    setIsProcessing(false)
   }
 
   const handleDrop = (e) => {
@@ -110,6 +121,7 @@ export default function PdfToWord() {
   }
 
   const removeFile = (id) => {
+    if (files.length === 1) clearWordPreview()
     setFiles((prev) => prev.filter((f) => f.id !== id))
   }
 
@@ -145,47 +157,13 @@ export default function PdfToWord() {
     } finally { await pdf?.destroy() }
   }
 
-  const handleContinue = async () => {
-    if (files.length === 0) {
-      setError(t("pdfToWord.errorNoFiles"))
-      return
-    }
-
+  const handleContinue = async (selected) => {
+    if (!selected.length || !checkBatch(selected)) return
     setIsProcessing(true)
-
     try {
-      // FIX #8: Store File objects in module-level variable (avoids sessionStorage overflow).
-      // Store only lightweight metadata in sessionStorage — no base64.
-      pendingPdfFiles.current = files.map((f) => f.file)
-
-      const metaArray = files.map((f) => ({
-        id: f.id,
-        name: f.name,
-        size: f.size,
-        pageCount: f.pageCount,
-        thumbnail: f.thumbnail, // thumbnails are small JPEG, safe to store
-      }))
-
-      try {
-        sessionStorage.setItem("uploadedPdfFiles", JSON.stringify(metaArray))
-      } catch (storageErr) {
-        // sessionStorage full (thumbnails still too large) — store without thumbnails
-        console.warn("sessionStorage full, storing without thumbnails:", storageErr)
-        const metaNoThumbs = metaArray.map(({ thumbnail, ...rest }) => rest)
-        try {
-          sessionStorage.setItem("uploadedPdfFiles", JSON.stringify(metaNoThumbs))
-        } catch (finalErr) {
-          // Extremely large batch — still navigate, preview page will use pendingPdfFiles
-          console.warn("sessionStorage unavailable, using in-memory only:", finalErr)
-          sessionStorage.setItem("uploadedPdfFiles", JSON.stringify([]))
-        }
-      }
-
-      setTimeout(() => {
-        router.push("/pdf-to-word/preview")
-      }, 800)
-    } catch (err) {
-      console.error("Error processing files:", err)
+      await prepareWordPreview(selected)
+      if (!await router.push("/pdf-to-word/preview")) setIsProcessing(false)
+    } catch {
       setError(t("pdfToWord.errorProcessing"))
       setIsProcessing(false)
     }
@@ -393,6 +371,14 @@ export default function PdfToWord() {
 
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
+              <input
+                type="file"
+                id="file-upload"
+                className="hidden"
+                accept=".pdf,application/pdf"
+                multiple
+                onChange={handleFileChange}
+              />
               {isProcessing ? (
                 <div className="py-10 text-center">
                   <div className="relative w-16 h-16 mx-auto mb-5">
@@ -419,7 +405,7 @@ export default function PdfToWord() {
                           {t("pdfToWord.yourDocuments").replace("{{count}}", files.length)}
                         </h3>
                         <button
-                          onClick={() => setFiles([])}
+                          onClick={() => { clearWordPreview(); setFiles([]) }}
                           className="text-xs text-[#14130F] hover:text-[#14130F] font-medium"
                         >
                           {t("pdfToWord.clearAll")}
@@ -492,14 +478,6 @@ export default function PdfToWord() {
  }`}
                       style={{ borderWidth: dragActive ? "4px" : "3px" }}
                     >
-                      <input
-                        type="file"
-                        id="file-upload"
-                        className="hidden"
-                        accept=".pdf,application/pdf"
-                        multiple
-                        onChange={handleFileChange}
-                      />
 <PlanLimitsNote tool="pdf-to-word" />
 
                       <div className="p-6 sm:p-10 text-center">
@@ -558,7 +536,7 @@ export default function PdfToWord() {
                       </button>
 
                       <button
-                        onClick={handleContinue}
+                        onClick={() => handleContinue(files)}
                         className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-102 flex items-center justify-center gap-2"
                       >
                         <FileText className="w-5 h-5" />

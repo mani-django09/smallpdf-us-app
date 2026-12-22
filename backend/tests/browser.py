@@ -138,24 +138,18 @@ def journey(page, url, tool, verify=None):
         button('^Preview ').click()
     elif tool.startswith('compress-image'):
         button('^Compress (1|to)').click()
-    elif tool == 'pdf-to-word':
-        # The selected-file card replaces the drop zone after thumbnail generation.
-        # Wait for the actual file and stable layout before clicking its action.
-        main = page.locator('#main-content')
-        expect(main.get_by_text(names[0], exact=True)).to_be_visible(timeout=60000)
-        submit = main.get_by_role('button', name='Convert 1 PDF to Word', exact=True)
-        page.evaluate('() => document.fonts.ready.then(() => true)')
-        submit.scroll_into_view_if_needed()
-        submit.click()
-        # The click immediately replaces the button with the preparing state.
-        # Report a missed click here, separately from a slow Next.js navigation.
-        expect(submit).to_be_hidden(timeout=5000)
     elif tool in ('pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf'):
         button('^Convert ').click()
     elif tool == 'split-pdf':
         button('^Select All$').click()
         button('^Extract [1-9]').click()
     page.wait_for_url('**/preview/**', wait_until='commit', timeout=60000)
+    if tool == 'pdf-to-word':
+        selected = page.locator('#main-content').get_by_text(names[0], exact=True)
+        expect(selected).to_be_visible()
+        page.reload(wait_until='domcontentloaded')
+        expect(selected).to_be_visible()
+        expect(page).to_have_url(re.compile('/pdf-to-word/preview/'))
     if tool in ('protect-pdf', 'unlock-pdf'):
         page.locator('input[type=password]').first.fill(PASSWORD)
         if tool == 'protect-pdf':
