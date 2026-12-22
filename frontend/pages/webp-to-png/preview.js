@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -17,7 +19,7 @@ import { webpToPngStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewWebpToPng() {
+function PreviewWebpToPng() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -55,6 +57,7 @@ export default function PreviewWebpToPng() {
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
     webpToPngStore.files = newFiles
+    updatePreview('webp-to-png', webpToPngStore)
 
     if (newFiles.length === 0) {
       router.push("/webp-to-png")
@@ -396,3 +399,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewWebpToPng, 'webp-to-png', webpToPngStore)

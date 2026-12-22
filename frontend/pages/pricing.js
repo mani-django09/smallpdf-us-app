@@ -670,7 +670,7 @@ export default function PricingPage() {
               {[
                 { value: String(TOOL_COUNT),   label: t('pricing.stats.tools') },
                 { value: '14',    label: t('pricing.stats.languages') },
-                { value: '1h',   label: t('pricing.stats.autoDelete') },
+                { value: RETENTION_HOURS.free + 'h', label: t('common.free') + ' · ' + t('pricing.stats.autoDelete') },
                 { value: '256-bit', label: t('pricing.stats.encrypted') },
               ].map(({ value, label }) => (
                 <div key={label} className="px-5 sm:px-7 py-3 text-center">

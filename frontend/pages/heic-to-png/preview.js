@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -17,7 +19,7 @@ import { heicToPngStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewHeicToPng() {
+function PreviewHeicToPng() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -54,6 +56,7 @@ export default function PreviewHeicToPng() {
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
     heicToPngStore.files = newFiles
+    updatePreview('heic-to-png', heicToPngStore)
     if (newFiles.length === 0) router.push("/heic-to-png")
   }
 
@@ -347,3 +350,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewHeicToPng, 'heic-to-png', heicToPngStore)

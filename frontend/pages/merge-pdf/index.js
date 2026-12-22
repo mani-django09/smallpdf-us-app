@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -94,12 +95,8 @@ const router = useLocalizedRouter()
 
       // Store File objects in memory — no base64 conversion, no sessionStorage size limit
       mergePdfStore.files = validFiles
-      // Set a lightweight flag so preview.js knows files are ready
-      sessionStorage.setItem("mergePdfReady", "1")
 
-      setTimeout(() => {
-        router.push("/merge-pdf/preview")
-      }, 600)
+      openToolPreview(router, 'merge-pdf', mergePdfStore)
     }
   }
 

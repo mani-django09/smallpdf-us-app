@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 // pages/edit-pdf/index.js — Edit PDF landing page + upload.
 // Picks a PDF, stores the File in memory, and routes to /edit-pdf/preview.
 
@@ -49,8 +50,7 @@ export default function EditPdf() {
     editPdfStore.file = f
     editPdfStore.name = f.name
     editPdfStore.size = f.size
-    sessionStorage.setItem("editPdfReady", "1")
-    setTimeout(() => router.push("/edit-pdf/preview"), 500)
+    openToolPreview(router, 'edit-pdf', editPdfStore)
   }
 
   const handleDrag = useCallback((e) => {

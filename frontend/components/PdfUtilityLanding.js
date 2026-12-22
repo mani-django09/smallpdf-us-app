@@ -1,3 +1,4 @@
+import { openToolPreview } from '../lib/previewSelection'
 import { pdfUtilities } from '../lib/pdfUtility'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../lib/useLocalizedRouter"
@@ -49,8 +50,7 @@ export default function PdfUtilityLanding({ tool }) {
     store.file = arr[0]
     store.name = arr[0].name
     store.size = arr.reduce((n, f) => n + f.size, 0)
-    sessionStorage.setItem(ns + "Ready", "1")
-    setTimeout(() => router.push("/" + tool + "/preview"), 500)
+    openToolPreview(router, tool, store)
   }
 
 

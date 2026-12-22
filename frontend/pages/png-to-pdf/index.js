@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -85,9 +86,7 @@ export default function PngToPdf() {
           data: URL.createObjectURL(f.file), // preview thumbnail + upload source
         }))
 
-        setTimeout(() => {
-          router.push("/png-to-pdf/preview")
-        }, 600)
+        openToolPreview(router, 'png-to-pdf', pngToPdfStore)
       } catch (err) {
         console.error("Error processing files:", err)
         setError(t('pngToPdf.errorProcessing'))

@@ -27,29 +27,75 @@ function injectInto(input, files) {
   input.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-// Poll for the tool page's file input for up to ~4s after navigation.
-function waitForInput(done) {
-  const started = Date.now()
-  const tick = () => {
-    const input = document.querySelector('input[type="file"]')
-    if (input) return done(input)
-    if (Date.now() - started < 4000) requestAnimationFrame(tick)
-  }
-  tick()
+// Keep the selection in memory only. Cancel it on navigation so it cannot
+// be delivered to a different tool's input.
+let cancelPending
+let waiting = null
+const listeners = new Set()
+
+export function subscribePending(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
 
-// router: the object from useLocalizedRouter() (push takes an English path).
-export function openToolWithFiles(router, enPath, fileList) {
+export function pendingNotice() {
+  return waiting
+}
+
+function showNotice(value) {
+  waiting = value
+  listeners.forEach(listener => listener())
+}
+
+export async function openToolWithFiles(router, enPath, fileList) {
+  cancelPending?.()
   const files = Array.from(fileList || [])
-  if (!files.length || typeof window === 'undefined') {
-    router.push(enPath)
-    return
+  if (!files.length || typeof window === 'undefined') return router.push(enPath)
+  const target = router.href(enPath).replace(/\/$/, '')
+  const onTarget = () => window.location.pathname.replace(/\/$/, '') === target
+  const { events } = router
+  let observer, timer
+  function stopWatching() {
+    observer?.disconnect()
+    clearTimeout(timer)
   }
-  const events = router.events
-  const onDone = () => {
-    events.off('routeChangeComplete', onDone)
-    waitForInput((input) => injectInto(input, files))
+  function cancel() {
+    stopWatching()
+    events.off('routeChangeStart', cancel)
+    if (cancelPending === cancel) {
+      cancelPending = null
+      showNotice(null)
+    }
   }
-  events.on('routeChangeComplete', onDone)
-  router.push(enPath).catch(() => events.off('routeChangeComplete', onDone))
+  function retry() {
+    if (!onTarget() || cancelPending !== cancel) return cancel()
+    showNotice(null)
+    function check() {
+      if (!onTarget()) return cancel()
+      const input = document.querySelector('#main-content input[type="file"]:not(:disabled)')
+      if (!input) return
+      stopWatching()
+      try {
+        injectInto(input, files)
+        cancel()
+      } catch {
+        showNotice({ retry, cancel })
+      }
+    }
+    observer = new MutationObserver(check)
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'type'] })
+    timer = setTimeout(() => {
+      stopWatching()
+      showNotice({ retry, cancel })
+    }, 15000)
+    check()
+  }
+  cancelPending = cancel
+  try {
+    if (!await router.push(enPath) || cancelPending !== cancel || !onTarget()) return cancel()
+    events.on('routeChangeStart', cancel)
+    retry()
+  } catch {
+    cancel()
+  }
 }

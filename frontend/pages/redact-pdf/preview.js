@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/redact-pdf/preview.js — draw black-out boxes over each page (or find text
@@ -182,7 +183,7 @@ function RedactCanvas({ page, boxes, matches, onAddBox, onRemoveBox, removeLabel
   )
 }
 
-export default function RedactPreview() {
+function RedactPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -517,3 +518,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(RedactPreview, 'redact-pdf', redactPdfStore)

@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import { inspectPdf } from '../../lib/inspectPdf'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
@@ -23,7 +24,7 @@ import { pdfToJpgStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewPDFToJPG() {
+function PreviewPDFToJPG() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -340,3 +341,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewPDFToJPG, 'pdf-to-jpg', pdfToJpgStore)

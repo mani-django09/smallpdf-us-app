@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useCallback } from "react"
@@ -121,9 +122,7 @@ export default function ExcelToPDF() {
         lastModified: fileToConvert.lastModified,
       }
 
-      setTimeout(() => {
-        router.push("/excel-to-pdf/preview")
-      }, 800)
+      openToolPreview(router, 'excel-to-pdf', excelToPdfStore)
     } catch (err) {
       console.error("Error storing file:", err)
       setError("Failed to process file. Please try again.")

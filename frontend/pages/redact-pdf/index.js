@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 // pages/redact-pdf/index.js — Redact PDF landing page + upload.
 // Picks a PDF, stores the File in memory, and routes to /redact-pdf/preview.
 
@@ -49,8 +50,7 @@ export default function RedactPdf() {
     redactPdfStore.file = f
     redactPdfStore.name = f.name
     redactPdfStore.size = f.size
-    sessionStorage.setItem("redactPdfReady", "1")
-    setTimeout(() => router.push("/redact-pdf/preview"), 500)
+    openToolPreview(router, 'redact-pdf', redactPdfStore)
   }
 
   const handleDrag = useCallback((e) => {

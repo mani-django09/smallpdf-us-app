@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import Link from "next/link"
 import ToolProgress from '../../components/ToolProgress'
 // pages/ocr-pdf/preview.js
@@ -21,7 +22,7 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function OcrPdfPreview() {
+function OcrPdfPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { user, authFetch } = useAuth()
@@ -335,3 +336,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(OcrPdfPreview, 'ocr-pdf', ocrPdfStore)

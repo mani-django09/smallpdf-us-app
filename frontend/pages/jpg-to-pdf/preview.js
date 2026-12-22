@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
@@ -18,7 +20,7 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewJpgToPdf() {
+function PreviewJpgToPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -82,6 +84,7 @@ export default function PreviewJpgToPdf() {
     // Update the in-memory store to keep it in sync
     const stored = jpgFileStore.get() || []
     jpgFileStore.set(jpgFileStore.get().filter((f) => f.id !== id))
+    updatePreview('jpg-to-pdf', jpgFileStore)
 
     if (newFiles.length === 0) {
       router.push("/jpg-to-pdf")
@@ -387,3 +390,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewJpgToPdf, 'jpg-to-pdf', jpgFileStore)

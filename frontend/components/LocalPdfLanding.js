@@ -1,3 +1,4 @@
+import { openToolPreview } from '../lib/previewSelection'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { Upload, Stamp, Layers, PenLine, ShieldCheck, FileText, ArrowRight, X, ChevronDown, Type, Image as Picture, CheckCircle2 } from 'lucide-react'
@@ -48,13 +49,14 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
     setError('')
     if (!checkFiles([f])) return
     setFile(f)
+    proceed(f)
   }
-  async function proceed() {
+  async function proceed(file) {
     if (!file || busy || !checkFiles([file])) return
     setBusy(true)
     store.reset()
     store.file = file
-    try { await router.push('/' + tool + '/preview') }
+    try { await openToolPreview(router, tool, store) }
     catch { setError(m.error) }
     finally { setBusy(false) }
   }
@@ -73,7 +75,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
               <div className="flex-1 min-w-0"><p className="font-bold truncate" dir="auto">{file.name}</p><p className="text-sm text-slate-600">{Math.max(1, Math.round(file.size / 1024))} KB · PDF</p></div>
               <button aria-label={m.remove} disabled={busy} className="p-2 rounded-lg text-red-700 hover:bg-red-50" onClick={() => setFile(null)}><X size={19}/></button>
             </div>
-            <button className={primary} disabled={busy} onClick={proceed}>{busy ? m.loading : m.review}<ArrowRight size={19}/></button>
+            <button className={primary} disabled={busy} onClick={() => proceed(file)}>{busy ? m.loading : m.review}<ArrowRight size={19}/></button>
           </div> : <div className={'border-2 border-dashed rounded-xl p-6 sm:p-10 transition-colors ' + (drag ? 'border-blue-600 bg-blue-50' : 'border-slate-300 bg-[#F7F5F0] hover:border-[#14130F]')}
             onDragOver={e => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
             onDrop={e => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files) }}>
@@ -141,7 +143,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
       </section>
       <section className="bg-[#14130F] text-center py-12 px-4">
         <h2 className="text-2xl text-white font-bold mb-5">{m.title}</h2>
-        <button className="inline-flex items-center gap-2 bg-white px-6 py-3 font-bold rounded-xl" onClick={() => { if (file) proceed(); else { document.getElementById('local-pdf-upload').scrollIntoView(); input.current.click() } }}><Upload size={18}/>{file ? m.review : m.choose}</button>
+        <button className="inline-flex items-center gap-2 bg-white px-6 py-3 font-bold rounded-xl" onClick={() => { if (file) proceed(file); else { document.getElementById('local-pdf-upload').scrollIntoView(); input.current.click() } }}><Upload size={18}/>{file ? m.review : m.choose}</button>
       </section>
       <RelatedTools current={tool} look="home"/>
     </div>

@@ -1,3 +1,4 @@
+import { openToolPreview } from '../lib/previewSelection'
 import { useFileBatch } from '../components/FileBatch'
 import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../lib/useLocalizedRouter"
@@ -105,9 +106,7 @@ export default function WordToPDF() {
         lastModified: fileToConvert.lastModified,
       }
 
-      setTimeout(() => {
-        router.push("/word-to-pdf/preview")
-      }, 800)
+      openToolPreview(router, 'word-to-pdf', wordToPdfStore)
     } catch (err) {
       console.error("Error storing file:", err)
       setError(t("wordToPdf.errorProcess"))

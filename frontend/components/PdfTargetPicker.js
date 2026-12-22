@@ -1,3 +1,4 @@
+import { normalizeDigits } from '../lib/numbers'
 import { useId } from 'react'
 import { useTranslations } from '../lib/i18n'
 
@@ -7,7 +8,8 @@ export const PDF_TARGETS = [20, 50, 100, 200, 500]
 // always authoritative, so it can never fall back to the previous preset.
 export function targetKB(choice) {
   if (typeof choice === 'number') return choice
-  const { value, unit } = choice
+  const { unit } = choice
+  const value = normalizeDigits(choice.value)
   const pattern = unit === 'MB' ? /^(?:\d+|\d*[.,]\d+)$/ : /^\d+$/
   if (!pattern.test(value)) return null
   const kb = Number(value.replace(',', '.')) * (unit === 'MB' ? 1024 : 1)

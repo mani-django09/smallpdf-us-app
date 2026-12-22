@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { discardPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import { recordConversion } from '../../lib/usage'
 import { useEffect, useRef, useState } from 'react'
@@ -179,6 +181,7 @@ function Editor({ doc, file, close, m }) {
       signing.elapsed = elapsed
       signing.result = result
       recordConversion()
+      discardPreview()
       await router.push('/sign-pdf/download')
     }
     catch { setStatus('error') }
@@ -233,7 +236,7 @@ function Editor({ doc, file, close, m }) {
   </section>
 }
 
-export default function Preview() {
+function Preview() {
   const router = useLocalizedRouter()
   const m = useNamespaceMessages('signPdf')
   const [doc, setDoc] = useState(null)
@@ -271,3 +274,5 @@ export default function Preview() {
     </div>
   </Layout>
 }
+
+export default withPreviewSelection(Preview, 'sign-pdf', signing)

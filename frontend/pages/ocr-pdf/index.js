@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useFileBatch } from '../../components/FileBatch'
 // pages/ocr-pdf/index.js
 // OCR PDF — Extract searchable text from scanned/image-based PDFs.
@@ -68,7 +69,7 @@ export default function OcrPdf() {
     setIsProcessing(true)
     setError("")
     ocrPdfStore.set(file)
-    setTimeout(() => router.push("/ocr-pdf/preview"), 500)
+    openToolPreview(router, 'ocr-pdf', ocrPdfStore)
   }
 
   const handleDrop = (e) => {

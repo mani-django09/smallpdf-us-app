@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -22,7 +24,7 @@ import { pdfToExcelStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewPdfToExcel() {
+function PreviewPdfToExcel() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const t = useNamespaceMessages("pdfToExcel")
@@ -61,6 +63,7 @@ export default function PreviewPdfToExcel() {
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
     pdfToExcelStore.files = newFiles
+    updatePreview('pdf-to-excel', pdfToExcelStore)
 
     if (newFiles.length === 0) {
       router.push("/pdf-to-excel")
@@ -340,3 +343,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewPdfToExcel, 'pdf-to-excel', pdfToExcelStore)

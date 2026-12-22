@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useRef, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -100,10 +101,13 @@ export default function PdfToPpt() {
           type: file.type,
         }))
 
-        setFiles((prev) => [...prev, ...filesWithIds])
+        if (errors.length) return
+        setFiles(filesWithIds)
+        pdfToPptStore.files = filesWithIds
+        openToolPreview(router, 'pdf-to-ppt', pdfToPptStore)
       }
     },
-    [files.length, checkFiles, checkBatch, t],
+    [files.length, checkFiles, checkBatch, t, router],
   )
 
   const handleDragOver = useCallback((e) => {
@@ -141,7 +145,7 @@ export default function PdfToPpt() {
     // the ~5 MB quota for anything over ~3.7 MB (most presentations), setItem
     // threw and "Convert" silently did nothing.
     pdfToPptStore.files = files.map((f) => ({ id: f.id, name: f.name, size: f.size, type: f.type, file: f.file }))
-    router.push("/pdf-to-ppt/preview")
+    openToolPreview(router, 'pdf-to-ppt', pdfToPptStore)
   }
 
   const formatFileSize = (bytes) => {

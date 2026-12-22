@@ -1,3 +1,4 @@
+import { searchText } from '../lib/numbers'
 import NextImage from 'next/image'
 import { useRef, useState } from 'react'
 import { retentionSummary } from '../lib/planLimits'
@@ -244,7 +245,8 @@ export default function HomePage() {
   const router = useLocalizedRouter()
 
   const searchTools = tools.map((x, i) => ({ ...x, id: String(i) }))
-  const matches = searchTools.filter(x => contains(`${x.name} ${x.shortDesc}`, query.trim()))
+  const normalizedQuery = searchText(query.trim())
+  const matches = searchTools.filter(x => contains(searchText(x.name + ' ' + x.shortDesc), normalizedQuery))
 
   // Task shortcuts shown next to the search box + the full list grouped by job.
   const photoName = t('homepage.photoName')

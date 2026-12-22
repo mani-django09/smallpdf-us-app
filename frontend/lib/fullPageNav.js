@@ -1,3 +1,4 @@
+import { discardPreview } from './previewSelection'
 import { saveReceipt } from './conversionReceipt'
 import { recordConversion } from './usage'
 import { bindResult } from './resultSession'
@@ -12,6 +13,7 @@ import { localePath } from './route-translations'
 
 export async function goToDownload(router, enPath) {
   if (typeof window === 'undefined') return router.push(enPath)
+  discardPreview()
   const bound = bindResult(enPath)
   let url = localePath(bound, router.locale || 'en')
   // trailingSlash: true — add it ourselves so the browser doesn't take an extra 308 hop

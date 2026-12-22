@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Keep at least one page.", "copy": "Copy link", "copied": "Link copied", "manual": "Copy failed. Copy this link manually.", "network": "Could not load the file. Check your connection.", "retry": "Try again", "pending": "The selected files are still waiting. Retry or cancel?", "cancel": "Cancel"},
   "batchRun": {"title": "Batch conversion", "start": "Convert files", "retry": "Retry failed files", "pages": "Pages", "invalid": "Unsupported file or conversion failed"},
   "toolProgress": {
     "queued": "Queue position: {position}",

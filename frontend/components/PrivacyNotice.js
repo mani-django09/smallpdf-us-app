@@ -5,20 +5,19 @@ import { getApiUrl } from '../lib/getApiUrl'
 import { ShieldCheck, Trash2, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTranslations } from '../lib/i18n'
-import { RETENTION_HOURS, retentionSummary } from '../lib/planLimits'
+import { retentionHoursFor } from '../lib/planLimits'
 import { localePath } from '../lib/route-translations'
 
 export function RetentionDetails() {
   const { t, locale } = useTranslations()
   const { user } = useAuth()
-  const hours = RETENTION_HOURS[user?.plan] || 1
+  const hours = retentionHoursFor(user?.plan)
 
   return (
     <>
-      {t('limits.privacy.banner')}{' '}
       {hours > 1
-        ? t('limits.privacy.saved', { duration: t('account.files.hours' + hours) })
-        : retentionSummary(t)}{' '}
+        ? t('limits.privacy.banner') + ' ' + t('limits.privacy.saved', { duration: t('account.files.hours' + hours) })
+        : t('limits.privacy.details')}{' '}
       <Link href={localePath('/privacy', locale) + '#retention'} locale={false} className="underline">
         {t('footer.privacy')}
       </Link>

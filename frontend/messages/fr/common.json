@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Gardez au moins une page.", "copy": "Copier le lien", "copied": "Lien copié", "manual": "Échec de la copie. Copiez ce lien manuellement.", "network": "Chargement impossible. Vérifiez votre connexion.", "retry": "Réessayer", "pending": "Les fichiers sont en attente. Réessayer ou annuler ?", "cancel": "Annuler"},
   "batchRun": {"title": "Conversion par lot", "start": "Convertir", "retry": "Réessayer les échecs", "pages": "Pages", "invalid": "Échec de la conversion"},
   "toolProgress": {
     "queued": "Position dans la file : {position}",

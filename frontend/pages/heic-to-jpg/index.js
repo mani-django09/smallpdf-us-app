@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -76,7 +77,7 @@ export default function HeicToJpg() {
           id: f.id, name: f.name, size: f.size, type: f.file.type, file: f.file,
           data: URL.createObjectURL(f.file), // thumbnail (Safari renders HEIC; others show an icon)
         }))
-        setTimeout(() => router.push("/heic-to-jpg/preview"), 600)
+        openToolPreview(router, 'heic-to-jpg', heicToJpgStore)
       } catch (err) {
         console.error("Error processing files:", err)
         setError(t("heicToJpg.errorProcessFailed"))

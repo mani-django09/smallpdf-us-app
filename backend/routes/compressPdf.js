@@ -28,6 +28,36 @@ module.exports = function registerCompressPdf({
         return res.status(400).json({ error: 'INVALID_TARGET_SIZE', message: 'Enter a whole number from 5 to 500000 KB.' })
       }
 
+      // Reject invalid edits before creating a result. Never return an untrimmed PDF.
+      let removedPages
+      if (req.body.removePages !== undefined) {
+        const rejectEdit = (status, error) => {
+          for (const file of req.files) {
+            try { fs.unlinkSync(file.path) } catch (_) {}
+          }
+          return res.status(status).json({ error })
+        }
+        const raw = req.body.removePages
+        if (req.files.length !== 1 || typeof raw !== 'string' || !/^[1-9][0-9]*(,[1-9][0-9]*)*$/.test(raw)) {
+          return rejectEdit(400, 'INVALID_PAGE_SELECTION')
+        }
+        const remove = new Set(raw.split(',').map(Number))
+        const file = req.files[0]
+        try {
+          const src = await PDFLibDocument.load(await fs.promises.readFile(file.path))
+          const count = src.getPageCount()
+          if ([...remove].some(n => n > count)) return rejectEdit(400, 'INVALID_PAGE_SELECTION')
+          if (remove.size >= count) return rejectEdit(400, 'KEEP_ONE_PAGE')
+          removedPages = [...remove]
+          const keep = src.getPageIndices().filter(i => !remove.has(i + 1))
+          const out = await PDFLibDocument.create()
+          for (const page of await out.copyPages(src, keep)) out.addPage(page)
+          await fs.promises.writeFile(file.path, await out.save())
+        } catch {
+          return rejectEdit(422, 'PAGE_EDIT_FAILED')
+        }
+      }
+
       logActivity({
         type: "upload",
         action: "pdfs_uploaded",
@@ -169,29 +199,6 @@ module.exports = function registerCompressPdf({
 
       const targetResults = []
       const targetMinSizes = [] // floors of files that could not reach the target
-
-      // Optional: drop pages first (form field removePages="2,5,7", 1-based, single PDF only).
-      // Lets someone shrink a PDF that cannot reach the target size as it is. The size
-      // reported as "original" stays the uploaded file's size (file.size is not touched).
-      if (typeof req.body.removePages === "string" && req.files.length === 1) {
-        const removeSet = new Set(req.body.removePages.split(",").map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= 100000))
-        if (removeSet.size) {
-          try {
-            const { PDFDocument: PageEditDoc } = require("pdf-lib")
-            const trimFile = req.files[0]
-            const srcDoc = await PageEditDoc.load(fs.readFileSync(trimFile.path))
-            const keep = [...Array(srcDoc.getPageCount()).keys()].filter((i) => !removeSet.has(i + 1))
-            if (keep.length > 0 && keep.length < srcDoc.getPageCount()) {
-              const outDoc = await PageEditDoc.create()
-              for (const pg of await outDoc.copyPages(srcDoc, keep)) outDoc.addPage(pg)
-              fs.writeFileSync(trimFile.path, await outDoc.save())
-              console.log(`  Removed ${srcDoc.getPageCount() - keep.length} page(s) before compressing`)
-            }
-          } catch (trimErr) {
-            console.warn(`  removePages skipped: ${trimErr.message}`)
-          }
-        }
-      }
 
       for (const [i, file] of req.files.entries()) {
         req.reportProgress?.('file', i + 1, req.files.length)
@@ -530,7 +537,7 @@ module.exports = function registerCompressPdf({
         fs.writeFileSync(path.join(compressedDir, ".meta.json"), JSON.stringify({
           createdAt: Date.now(), compressionLevel, totalOriginalSize, compressedSize: totalCompressedSize,
           savedPercentage, files: compressedFiles,
-          targetSizeKB, targetReached, minSizeKB,
+          targetSizeKB, targetReached, minSizeKB, removedPages,
         }))
       } catch (_) {}
 
@@ -557,7 +564,7 @@ module.exports = function registerCompressPdf({
         totalOriginalSize, compressedSize: totalCompressedSize,
         savedPercentage, compressionLevel,
         expectedReduction: settings.expectedReduction,
-        targetSizeKB, targetReached, minSizeKB,
+        targetSizeKB, targetReached, minSizeKB, removedPages,
         files: compressedFiles,
         damagedFiles: corruptFiles,
       })

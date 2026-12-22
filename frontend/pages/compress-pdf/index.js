@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -84,9 +85,7 @@ export default function CompressPdf() {
       // Store raw File objects in memory — zero size limit, no base64 conversion
       compressPdfStore.files = validFiles
 
-      setTimeout(() => {
-        router.push("/compress-pdf/preview")
-      }, 600)
+      openToolPreview(router, 'compress-pdf', compressPdfStore)
     }
   }
 

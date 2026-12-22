@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import PdfTargetPicker, { PDF_TARGETS, targetKB } from '../../components/PdfTargetPicker'
 import { useState, useEffect, useRef } from "react"
@@ -26,7 +28,7 @@ function getApiUrl() {
   return `${protocol}//${hostname}`
 }
 
-export default function PreviewCompressPdf() {
+function PreviewCompressPdf() {
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { handleApiError, PremiumGateModal } = useFileSizeGuard('compress-pdf')
@@ -69,6 +71,7 @@ export default function PreviewCompressPdf() {
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
     compressPdfStore.files = newFiles
+    updatePreview('compress-pdf', compressPdfStore)
 
     if (newFiles.length === 0) {
       router.push("/compress-pdf")
@@ -401,3 +404,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewCompressPdf, 'compress-pdf', compressPdfStore)

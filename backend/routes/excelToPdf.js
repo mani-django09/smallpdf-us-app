@@ -293,7 +293,7 @@ except Exception as e:
         if (/timed out/.test(lastConvError)) {
           return res.status(422).json({
             error: "CONVERSION_TIMEOUT",
-            message: "This spreadsheet is too large to convert in one go. Set a print area in Excel (or delete unused rows and columns), save it and try again.",
+            message: "The conversion timed out. Try again from this preview. If it keeps timing out, set a smaller print area in Excel and save a new copy.",
           })
         }
         return res.status(422).json({

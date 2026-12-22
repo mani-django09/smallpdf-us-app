@@ -1,3 +1,5 @@
+import { updatePreview } from '../../lib/previewSelection'
+import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -14,7 +16,7 @@ import useDailyLimit from '../../hooks/useDailyLimit'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewSplitPdf() {
+function PreviewSplitPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -36,7 +38,7 @@ export default function PreviewSplitPdf() {
   }, [])
 
   const handleSplit = async () => {
-    if (!fileData) return
+    if (!fileData?.selectedPages.length) return
 
     setSplitError("")
     setSplitting(true)
@@ -115,6 +117,12 @@ export default function PreviewSplitPdf() {
 
   const selectedPages = fileData.selectedPages || []
   const pageThumbnails = fileData.pageThumbnails || []
+  const selectPages = numbers => {
+    const next = { ...fileData, selectedPages: numbers }
+    setFileData(next)
+    splitPdfStore.fileData = next
+    updatePreview('split-pdf', splitPdfStore)
+  }
 
   return (
     <>
@@ -173,7 +181,7 @@ export default function PreviewSplitPdf() {
             className="mb-3 flex items-center gap-1.5 text-slate-600 hover:text-[#14130F] transition-colors text-xs font-medium group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>{t("splitPdf.previewChangeSelection")}</span>
+            <span>{t("splitPdf.uploadButton")}</span>
           </button>
 
           <div className="flex items-center gap-3">
@@ -240,7 +248,10 @@ export default function PreviewSplitPdf() {
                         <h3 className=" text-sm font-semibold text-[#14130F] mb-3">
                           {t("splitPdf.previewSelectedPagesTitle")}
                         </h3>
-                        
+                        <div className="mb-3 flex gap-4 text-sm underline">
+                          <button onClick={() => selectPages(pageThumbnails.map(p => p.pageNumber))}>{t("splitPdf.selectAll")}</button>
+                          <button onClick={() => selectPages([])}>{t("splitPdf.deselectAll")}</button>
+                        </div>
                         <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 max-h-64 overflow-y-auto p-1">
                           {pageThumbnails.map((page) => (
                             <div
@@ -248,20 +259,24 @@ export default function PreviewSplitPdf() {
                               className="relative group rounded-lg overflow-hidden border-2 border-[#14130F] shadow-md"
                             >
                               <div className="aspect-[3/4] bg-white relative overflow-hidden">
-                                <NextImage unoptimized width={300} height={400}
+                                {page.thumbnail && <NextImage unoptimized width={300} height={400}
                                   src={page.thumbnail}
                                   alt={`Page ${page.pageNumber}`}
                                   className="w-full h-full object-cover object-top"
-                                />
+                                />}
                                 
                                 {/* Overlay */}
                                 <div className="absolute inset-0 bg-white/10" />
                                 
-                                {/* Check badge */}
-                                <div className="absolute top-1 left-1 w-5 h-5 bg-[#14130F] rounded-full flex items-center justify-center">
-                                  <CheckCircle className="w-3 h-3 text-white" />
-                                </div>
-                                
+                                <button type="button" className="absolute inset-0 p-1 flex items-start"
+                                  aria-label={String(page.pageNumber)} aria-pressed={selectedPages.includes(page.pageNumber)}
+                                  onClick={() => selectPages(selectedPages.includes(page.pageNumber)
+                                    ? selectedPages.filter(number => number !== page.pageNumber)
+                                    : [...selectedPages, page.pageNumber].sort((a, b) => a - b))}>
+                                  <span className="bg-white rounded-full border border-black w-5 h-5">
+                                    {selectedPages.includes(page.pageNumber) && <CheckCircle className="w-full h-full bg-black rounded-full text-white" />}
+                                  </span>
+                                </button>
                                 {/* Preview button */}
                                 <button
                                   onClick={() => setPreviewModal({ open: true, page })}
@@ -300,7 +315,7 @@ export default function PreviewSplitPdf() {
 
                       {/* Split Button */}
                       <button
-                        onClick={handleSplit}
+                        onClick={handleSplit} disabled={!selectedPages.length}
                         className="w-full bg-[#14130F] text-white py-3.5 px-6 rounded-full font-semibold text-sm hover:bg-[#2B5BFF] hover: transition-all flex items-center justify-center gap-2"
                       >
                         <Scissors className="w-4 h-4" />
@@ -394,3 +409,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewSplitPdf, 'split-pdf', splitPdfStore)

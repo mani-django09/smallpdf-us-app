@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useCallback } from "react"
@@ -115,9 +116,7 @@ export default function PDFToJPG() {
         lastModified: fileToConvert.lastModified,
         file: fileToConvert,
       }
-      setTimeout(() => {
-        router.push("/pdf-to-jpg/preview")
-      }, 800)
+      openToolPreview(router, 'pdf-to-jpg', pdfToJpgStore)
     } catch (err) {
       console.error("Error storing file:", err)
       setError("Failed to process file. Please try again.")

@@ -1,3 +1,4 @@
+import { imageSelection, openToolPreview } from '../lib/previewSelection'
 import NextImage from 'next/image'
 import Link from "next/link"
 import { useState, useCallback } from "react"
@@ -59,8 +60,8 @@ export default function CompressImageTo50KB() {
       }
     }
     if (!hasError && validFiles.length > 0) {
-      setFiles((prev) => [...prev, ...validFiles])
       setError("")
+      handleContinue([...files, ...validFiles])
     }
   }
 
@@ -88,7 +89,7 @@ export default function CompressImageTo50KB() {
     })
   }
 
-  const handleContinue = async () => {
+  const handleContinue = async (files) => {
     if (files.length === 0) {
       setError(t("compressImage50kb.errorMinFiles"))
       return
@@ -96,22 +97,14 @@ export default function CompressImageTo50KB() {
     const rawFiles = files.map((f) => f.file)
     if (!checkFiles(rawFiles)) return
     if (!checkBatch(rawFiles)) return
+    setFiles(files)
     setIsProcessing(true)
     try {
-      const fileMetadata = files.map((f) => ({ id: f.id, name: f.name, size: f.size, type: f.file.type, preview: f.preview }))
-      sessionStorage.setItem("uploadedCompressImages", JSON.stringify(fileMetadata))
-      sessionStorage.setItem("compressImageDefaultTargetKB", String(TARGET_KB))
-      // Locale-independent flag — router.asPath contains the LOCALIZED slug
-      // (e.g. /de/bild-auf-50kb-komprimieren), not the literal English
-      // "compress-image-to-50kb", so preview/download can't detect the landing
-      // page by string-matching the URL. This flag survives across pages
-      // within the same tab session (cleared when a fresh /compress-image
-      // visit starts, via the tool's own reset points).
-      sessionStorage.setItem("compressImageLandingBase", "/compress-image-to-50kb")
-      if (typeof window !== "undefined") {
-        window.__compressFiles = files.map((f) => ({ id: f.id, file: f.file }))
-      }
-      setTimeout(() => router.push("/compress-image-to-50kb/preview"), 600)
+      imageSelection.files = files
+      imageSelection.target = TARGET_KB
+      imageSelection.landing = "/compress-image-to-50kb"
+      try { sessionStorage.setItem("compressImageLandingBase", imageSelection.landing) } catch {}
+      if (!await openToolPreview(router, "compress-image", imageSelection, "compress-image-to-50kb")) setIsProcessing(false)
     } catch (err) {
       console.error("Error processing files:", err)
       setError(t("compressImage50kb.errorGeneric"))
@@ -272,7 +265,7 @@ export default function CompressImageTo50KB() {
               </div>
 
               <button
-                onClick={handleContinue}
+                onClick={() => handleContinue(files)}
                 disabled={isProcessing}
                 className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
               >

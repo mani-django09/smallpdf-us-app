@@ -358,6 +358,13 @@ class Conversions(unittest.TestCase):
                         else:
                             self.check_password(z.read(name))
 
+    def test_compress_page_selection(self):
+        for pages, code in [('1,2', 'KEEP_ONE_PAGE'), ('3', 'INVALID_PAGE_SELECTION'), ('1x', 'INVALID_PAGE_SELECTION')]:
+            result = self.convert('compress-pdf-batch', 'pages.pdf', removePages=pages, expected_status=400)
+            self.assertEqual(result['error'], code)
+        data = self.convert('compress-pdf-batch', 'pages.pdf', removePages='1')
+        self.pdf(data, 1, text='BETA')
+
     def test_compress_pdf(self):
         data = self.convert('compress-pdf-batch', 'large.pdf', level='medium')
         self.assertLess(len(data), (self.d / 'large.pdf').stat().st_size)

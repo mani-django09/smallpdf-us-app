@@ -1,3 +1,4 @@
+import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -42,7 +43,7 @@ export default function DownloadPngToPdf() {
   const [convertResult, setConvertResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copied, handleCopyLink, copyLabel } = useCopyLink()
   const [mounted, setMounted] = useState(false)
 
   // Upsell — auth + india detection
@@ -110,13 +111,6 @@ export default function DownloadPngToPdf() {
     sessionStorage.removeItem("pdfSettings")
     sessionStorage.removeItem("pngToPdfResult")
     router.push("/png-to-pdf")
-  }
-
-  const handleCopyLink = () => {
-    const fullUrl = window.location.href
-    navigator.clipboard.writeText(fullUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const handlePrint = async () => {
@@ -375,7 +369,7 @@ export default function DownloadPngToPdf() {
                     </button>
                     <button
                       onClick={handleCopyLink}
-                      title="Copy link"
+                      aria-label={copyLabel} title={copyLabel}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       {copied ? <CheckCircle className="w-4 h-4 text-slate-700" /> : <Copy className="w-4 h-4" />}

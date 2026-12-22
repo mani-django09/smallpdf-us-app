@@ -1,3 +1,4 @@
+import { imageSelection, openToolPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import { useEffect, useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -66,8 +67,8 @@ export default function CompressImage() {
       }
     }
     if (!hasError && validFiles.length > 0) {
-      setFiles((prev) => [...prev, ...validFiles])
       setError("")
+      handleContinue([...files, ...validFiles])
     }
   }
 
@@ -102,7 +103,7 @@ export default function CompressImage() {
   }
 
   // ✅ FIXED handleContinue — no more base64 in sessionStorage
-  const handleContinue = async () => {
+  const handleContinue = async (files) => {
     if (files.length === 0) {
       setError(t("compressImage.errorMinFiles"))
       return
@@ -110,35 +111,14 @@ export default function CompressImage() {
     const rawFiles = files.map((f) => f.file)
     if (!checkFiles(rawFiles)) return
     if (!checkBatch(rawFiles)) return
+    setFiles(files)
     setIsProcessing(true)
     try {
-      // Store only lightweight metadata in sessionStorage (no base64 data)
-      const fileMetadata = files.map((f) => ({
-        id: f.id,
-        name: f.name,
-        size: f.size,
-        type: f.file.type,
-        preview: f.preview, // blob URL - valid within same tab session
-      }))
-
-      sessionStorage.setItem("uploadedCompressImages", JSON.stringify(fileMetadata))
-      // Clear any stale flag from an earlier /compress-image-to-*kb landing
-      // page visit in this tab session, so preview/download don't wrongly
-      // stay "branded".
-      sessionStorage.removeItem("compressImageLandingBase")
-
-      // ✅ Store actual File objects in window global — survives same-tab navigation
-      // This avoids the base64 → sessionStorage overflow that caused the error
-      if (typeof window !== "undefined") {
-        window.__compressFiles = files.map((f) => ({
-          id: f.id,
-          file: f.file,
-        }))
-      }
-
-      setTimeout(() => {
-        router.push("/compress-image/preview")
-      }, 600)
+      imageSelection.files = files
+      imageSelection.target = 100
+      imageSelection.landing = "/compress-image"
+      try { sessionStorage.setItem("compressImageLandingBase", imageSelection.landing) } catch {}
+      if (!await openToolPreview(router, "compress-image", imageSelection, "compress-image")) setIsProcessing(false)
     } catch (err) {
       console.error("Error processing files:", err)
       setError(t("compressImage.errorProcessFailed"))
@@ -353,7 +333,7 @@ export default function CompressImage() {
 
               {/* Compress Button */}
               <button
-                onClick={handleContinue}
+                onClick={() => handleContinue(files)}
                 disabled={isProcessing}
                 className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
               >

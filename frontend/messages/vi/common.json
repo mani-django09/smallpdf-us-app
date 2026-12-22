@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Giữ lại ít nhất một trang.", "copy": "Sao chép liên kết", "copied": "Đã sao chép liên kết", "manual": "Sao chép thất bại. Hãy sao chép thủ công.", "network": "Không tải được tệp. Hãy kiểm tra kết nối.", "retry": "Thử lại", "pending": "Các tệp đang chờ. Thử lại hay hủy?", "cancel": "Hủy"},
   "batchRun": {"title": "Chuyển đổi hàng loạt", "start": "Chuyển đổi", "retry": "Thử lại tệp lỗi", "pages": "Trang", "invalid": "Chuyển đổi thất bại"},
   "toolProgress": {
     "queued": "Vị trí trong hàng đợi: {position}",

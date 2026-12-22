@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -13,7 +15,7 @@ import { unlockPdfStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewUnlockPdf() {
+function PreviewUnlockPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -55,6 +57,7 @@ export default function PreviewUnlockPdf() {
     const newFiles = filesData.filter((f) => f.id !== id)
     setFilesData(newFiles)
     unlockPdfStore.files = newFiles
+    updatePreview('unlock-pdf', unlockPdfStore)
 
     setPasswords((prev) => {
       const newPasswords = { ...prev }
@@ -355,3 +358,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewUnlockPdf, 'unlock-pdf', unlockPdfStore)

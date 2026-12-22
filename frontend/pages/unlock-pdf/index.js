@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -89,9 +90,7 @@ export default function UnlockPdf() {
       try {
         unlockPdfStore.files = validFiles.map((f) => ({ id: f.id, name: f.name, size: f.size, file: f.file }))
 
-        setTimeout(() => {
-          router.push("/unlock-pdf/preview")
-        }, 600)
+        openToolPreview(router, 'unlock-pdf', unlockPdfStore)
       } catch (err) {
         console.error("Error processing files:", err)
         setError(t("unlockPdf.errorProcessing"))

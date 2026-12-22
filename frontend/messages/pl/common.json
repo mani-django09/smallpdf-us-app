@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Zostaw co najmniej jedną stronę.", "copy": "Kopiuj link", "copied": "Skopiowano link", "manual": "Nie udało się skopiować. Skopiuj link ręcznie.", "network": "Nie można wczytać pliku. Sprawdź połączenie.", "retry": "Spróbuj ponownie", "pending": "Pliki oczekują. Spróbować ponownie czy anulować?", "cancel": "Anuluj"},
   "batchRun": {"title": "Konwersja grupowa", "start": "Konwertuj", "retry": "Ponów nieudane", "pages": "Strony", "invalid": "Błąd konwersji"},
   "toolProgress": {
     "queued": "Pozycja w kolejce: {position}",

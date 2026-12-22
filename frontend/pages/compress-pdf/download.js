@@ -1,5 +1,7 @@
+import { getApiUrl } from '../../lib/getApiUrl'
+import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
@@ -41,13 +43,13 @@ export default function DownloadCompressPdf() {
   const { jobId } = router.query
   const { t, locale } = useTranslations()
 
-  const routerRef = useRef(router)
-  useEffect(() => { routerRef.current = router })
+  const [loadError, setLoadError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
   const [compressResult, setCompressResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copied, handleCopyLink, copyLabel } = useCopyLink()
   const [mounted, setMounted] = useState(false)
   const [printing, setPrinting] = useState(false)
   const output = useOutput()
@@ -64,38 +66,43 @@ export default function DownloadCompressPdf() {
 
   useEffect(() => {
     setMounted(true)
-    // On a reload / shared link the query is empty until the router is ready;
-    // redirecting before that sent every refresh back to the upload page.
     if (!router.isReady) return
-    // Only trust the stored result if it belongs to THIS job — an earlier
-    // compress in the same tab left a stale one that showed the wrong stats.
-    let result = null
-    try { result = JSON.parse(sessionStorage.getItem("pdfCompressResult") || "null") } catch (_) {}
-    if (!result?.jobId || result.jobId !== jobId) result = null
-    if (result) {
-      setCompressResult(result)
-      setTimeout(() => setShowSuccess(true), 100)
-    } else if (jobId) {
-      // Session lost (e.g. page refresh, shared link) — fetch metadata from API
-      const { hostname, protocol } = window.location
-      const API_URL = (hostname === 'localhost' || hostname === '127.0.0.1')
-        ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
-        : `${protocol}//${hostname}`
-      fetch(`${API_URL}/api/compress-meta/${jobId}`)
-        .then(r => r.ok ? r.json() : null)
-        .then(meta => {
-          if (meta) {
-            setCompressResult(meta)
-            setTimeout(() => setShowSuccess(true), 100)
-          } else {
-            routerRef.current.push("/compress-pdf")
-          }
-        })
-        .catch(() => routerRef.current.push("/compress-pdf"))
-    } else {
-      routerRef.current.push("/compress-pdf")
+    if (typeof jobId !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(jobId)) {
+      setLoadError('download.errorMessage')
+      return
     }
-  }, [jobId, router.isReady]) // eslint-disable-line react-hooks/exhaustive-deps
+    const controller = new AbortController()
+    let active = true
+    const timeout = setTimeout(() => controller.abort(), 15000)
+    async function load() {
+      let local
+      try { local = JSON.parse(sessionStorage.getItem('pdfCompressResult')) } catch {}
+      try {
+        // Revalidate on refresh too. A tab can outlive the server file.
+        const response = await fetch(getApiUrl() + '/api/compress-meta/' + jobId, {
+          signal: controller.signal, cache: 'no-store',
+        })
+        if (!active) return
+        if ([404, 410].includes(response.status)) {
+          setLoadError('download.errorMessage')
+          return
+        }
+        if (!response.ok) throw new Error('metadata unavailable')
+        const meta = await response.json()
+        if (meta?.jobId !== jobId || !meta.success) throw new Error('invalid metadata')
+        if (active) {
+          setCompressResult(local?.jobId === jobId ? local : meta)
+          setShowSuccess(true)
+        }
+      } catch {
+        if (active) setLoadError('recovery.network')
+      } finally {
+        clearTimeout(timeout)
+      }
+    }
+    load()
+    return () => { active = false; clearTimeout(timeout); controller.abort() }
+  }, [jobId, router.isReady, attempt])
 
   useEffect(() => {
     if (!jobId) return
@@ -113,6 +120,7 @@ export default function DownloadCompressPdf() {
 
   const handleDownload = async (mode) => {
     if (!jobId) return
+    setDownloadError("")
     setDownloading(true)
 
     try {
@@ -123,7 +131,7 @@ export default function DownloadCompressPdf() {
 
       const downloadUrl = `${API_URL}/api/download-compressed/${jobId}`
       const response = await output.read(downloadUrl)
-      if (response.status === 404) { setExpired(true); return }
+      if ([404, 410].includes(response.status)) { setExpired(true); return }
       if (!response.ok) throw new Error("Download failed")
 
       const blob = await response.blob()
@@ -157,13 +165,6 @@ export default function DownloadCompressPdf() {
     sessionStorage.removeItem("pdfCompressResult")
     sessionStorage.removeItem("compressionLevel")
     router.push("/compress-pdf")
-  }
-
-  const handleCopyLink = () => {
-    const fullUrl = window.location.href
-    navigator.clipboard.writeText(fullUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleShare = async () => {
@@ -213,7 +214,27 @@ export default function DownloadCompressPdf() {
     router.push("/compress-pdf")
   }
 
-  if (!compressResult && !jobId) {
+  if (loadError || expired) {
+    return (
+      <Layout>
+        <SEOHead title={t('download.errorHeading')} noIndex />
+        <section className="mx-auto max-w-lg px-5 py-20 text-center">
+          <h1 role="alert" className="mb-6 text-lg font-bold">{t(loadError || 'download.errorMessage')}</h1>
+          {loadError === 'recovery.network' && (
+            <button className="mb-4 rounded-full bg-black px-5 py-3 text-white"
+              onClick={() => { setLoadError(null); setAttempt(n => n + 1) }}>
+              {t('recovery.retry')}
+            </button>
+          )}
+          <button className="block mx-auto underline" onClick={() => router.replace('/compress-pdf')}>
+            {t('compressPdf.download.compressMore')}
+          </button>
+        </section>
+      </Layout>
+    )
+  }
+
+  if (!compressResult) {
     return (
       <Layout>
         <SEOHead
@@ -374,14 +395,9 @@ export default function DownloadCompressPdf() {
                     )}
                   </button>
 
-                  {(expired || downloadError) && (
+                  {downloadError && (
                     <div role="alert" className="mt-4 bg-[#FFDCDC] rounded-2xl p-4 text-sm font-medium text-[#14130F]">
-                      <p>{expired ? t('compressPdf.download.errorExpired') : downloadError}</p>
-                      {expired && (
-                        <button onClick={handleCompressAnother} className="mt-2 font-semibold underline">
-                          {t('compressPdf.download.compressMore')}
-                        </button>
-                      )}
+                      <p>{downloadError}</p>
                     </div>
                   )}
 
@@ -444,7 +460,7 @@ export default function DownloadCompressPdf() {
                       <span>{t('compressPdf.download.compressMore')}</span>
                     </button>
                     <button
-                      onClick={handleShare}
+                      onClick={handleShare} aria-label={t('resultTools.share')}
                       className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#14130F] transition-colors flex items-center justify-center gap-2"
                     >
                       <Share2 className="w-4 h-4" />
@@ -467,6 +483,7 @@ export default function DownloadCompressPdf() {
                     </button>
                     <button
                       onClick={handleCopyLink}
+                      aria-label={copyLabel} title={copyLabel}
                       className="py-3 px-4 rounded-full font-medium text-sm border-2 border-[#14130F]/15 hover:border-[#14130F] transition-colors flex items-center justify-center gap-2"
                     >
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}

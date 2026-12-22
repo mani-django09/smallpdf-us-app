@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useRef, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -98,10 +99,13 @@ export default function PdfToExcel() {
           size: file.size,
           type: file.type,
         }))
-        setFiles((prev) => [...prev, ...filesWithIds])
+        if (errors.length) return
+        setFiles(filesWithIds)
+        pdfToExcelStore.files = filesWithIds
+        openToolPreview(router, 'pdf-to-excel', pdfToExcelStore)
       }
     },
-    [files.length, checkFiles, checkBatch, t],
+    [files.length, checkFiles, checkBatch, t, router],
   )
 
   const handleDragOver = useCallback((e) => {
@@ -138,7 +142,7 @@ export default function PdfToExcel() {
     // ~5 MB quota for any PDF over ~3.7 MB, setItem threw, and the button
     // silently did nothing.
     pdfToExcelStore.files = files.map((f) => ({ id: f.id, name: f.name, size: f.size, type: f.type, file: f.file }))
-    router.push("/pdf-to-excel/preview")
+    openToolPreview(router, 'pdf-to-excel', pdfToExcelStore)
   }
 
   const formatFileSize = (bytes) => {

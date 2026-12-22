@@ -1,3 +1,4 @@
+import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
@@ -52,7 +53,7 @@ export default function DownloadPdfToWord() {
   const [convertResult, setConvertResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copied, handleCopyLink, copyLabel } = useCopyLink()
   const [mounted, setMounted] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [resultFileName, setResultFileName] = useState("")
@@ -128,13 +129,6 @@ export default function DownloadPdfToWord() {
     sessionStorage.removeItem("uploadedPdfFiles")
     sessionStorage.removeItem("pdfWordConvertResult")
     router.push("/pdf-to-word")
-  }
-
-  const handleCopyLink = () => {
-    const fullUrl = window.location.href
-    navigator.clipboard.writeText(fullUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleShare = async () => {
@@ -405,8 +399,8 @@ export default function DownloadPdfToWord() {
                     </button>
                     <button
                       onClick={handleCopyLink}
+                      aria-label={copyLabel} title={copyLabel}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
-                      title="Copy link"
                     >
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>

@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/edit-pdf/preview.js — click any text in the PDF and retype it directly.
@@ -453,7 +454,7 @@ function ToolbarButton({ onClick, disabled, active, title, children, className =
   )
 }
 
-export default function EditPreview() {
+function EditPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -1124,3 +1125,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(EditPreview, 'edit-pdf', editPdfStore)

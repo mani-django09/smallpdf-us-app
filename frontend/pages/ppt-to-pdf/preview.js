@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -15,7 +17,7 @@ import { pptToPdfStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewPptToPdf() {
+function PreviewPptToPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -52,6 +54,7 @@ export default function PreviewPptToPdf() {
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
     pptToPdfStore.files = newFiles
+    updatePreview('ppt-to-pdf', pptToPdfStore)
 
     if (newFiles.length === 0) {
       routerRef.current.push("/ppt-to-pdf")
@@ -409,3 +412,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewPptToPdf, 'ppt-to-pdf', pptToPdfStore)

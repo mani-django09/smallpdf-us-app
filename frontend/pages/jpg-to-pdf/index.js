@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -93,9 +94,7 @@ const router = useLocalizedRouter()
         // Store raw File objects in memory - no base64, no sessionStorage quota issues
       jpgFileStore.set(validFiles)
 
-        setTimeout(() => {
-          router.push("/jpg-to-pdf/preview")
-        }, 600)
+        openToolPreview(router, 'jpg-to-pdf', jpgFileStore)
       } catch (err) {
         console.error("Error processing files:", err)
         setError(t("jpgToPdf.index.errorProcessing"))

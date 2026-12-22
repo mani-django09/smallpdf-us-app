@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -16,7 +18,7 @@ import useDailyLimit from "../../hooks/useDailyLimit"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewMergePDF() {
+function PreviewMergePDF() {
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { authFetch } = useAuth()
@@ -72,6 +74,7 @@ export default function PreviewMergePDF() {
     const [removedFile] = newStore.splice(fromIndex, 1)
     newStore.splice(toIndex, 0, removedFile)
     mergePdfStore.files = newStore
+    updatePreview('merge-pdf', mergePdfStore)
   }
 
   const handleDragStart = (e, index) => {
@@ -94,6 +97,7 @@ export default function PreviewMergePDF() {
     const newMeta = filesData.filter((f) => f.id !== id)
     setFilesData(newMeta)
     mergePdfStore.files = mergePdfStore.files.filter((f) => f.id !== id)
+    updatePreview('merge-pdf', mergePdfStore)
 
     if (newMeta.length < 2) {
       router.push("/merge-pdf")
@@ -444,3 +448,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewMergePDF, 'merge-pdf', mergePdfStore)

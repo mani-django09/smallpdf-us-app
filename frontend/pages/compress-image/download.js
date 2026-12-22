@@ -1,3 +1,4 @@
+import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -49,7 +50,7 @@ export default function DownloadCompressImage() {
   const [downloading, setDownloading] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copied, handleCopyLink, copyLabel } = useCopyLink()
   const [mounted, setMounted] = useState(false)
   const [printing, setPrinting] = useState(false)
   const output = useOutput()
@@ -146,13 +147,6 @@ export default function DownloadCompressImage() {
       window.__compressFiles = null
     }
     router.push(toolBase)
-  }
-
-  const handleCopyLink = () => {
-    const fullUrl = window.location.href
-    navigator.clipboard.writeText(fullUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleShare = async () => {
@@ -447,6 +441,7 @@ export default function DownloadCompressImage() {
                     </button>
                     <button
                       onClick={handleCopyLink}
+                      aria-label={copyLabel} title={copyLabel}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}

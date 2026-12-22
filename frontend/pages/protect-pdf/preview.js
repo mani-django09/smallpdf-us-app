@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/protect-pdf/preview.js — set password, encrypt, then send to /download.
@@ -29,7 +30,7 @@ function strength(pw) {
   return Math.min(s, 3) // 0..3
 }
 
-export default function ProtectPreview() {
+function ProtectPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -216,3 +217,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(ProtectPreview, 'protect-pdf', protectPdfStore)

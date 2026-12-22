@@ -169,8 +169,9 @@ const retentionFields = {
 function applyRetentionCopy(messages) {
   const policy = messages.limits.privacy
   const hours = messages.account.files
-  const duration = 'Starter ' + hours.hours24 + ' · Pro ' + hours.hours48
+  const duration = 'Starter ' + hours.hours24 + ' · Pro / Agency / Enterprise ' + hours.hours48
   const full = policy.banner + ' ' + policy.saved.replace('{duration}', duration)
+  policy.details = full
   for (const [name, [details, badges]] of Object.entries(retentionFields)) {
     if (!messages[name]) continue
     for (const [fields, text] of [[details, full], [badges, policy.inline]]) {

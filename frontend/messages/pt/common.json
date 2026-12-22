@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Mantenha pelo menos uma página.", "copy": "Copiar link", "copied": "Link copiado", "manual": "Falha ao copiar. Copie o link manualmente.", "network": "Não foi possível carregar o arquivo. Verifique sua conexão.", "retry": "Tentar novamente", "pending": "Os arquivos estão aguardando. Tentar de novo ou cancelar?", "cancel": "Cancelar"},
   "batchRun": {"title": "Conversão em lote", "start": "Converter", "retry": "Tentar novamente", "pages": "Páginas", "invalid": "Erro de conversão"},
   "toolProgress": {
     "queued": "Posição na fila: {position}",

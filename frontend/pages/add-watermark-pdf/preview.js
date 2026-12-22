@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { discardPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import { recordConversion } from '../../lib/usage'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -91,6 +93,7 @@ function Studio({ doc, m }) {
       watermark.elapsed = elapsed
       watermark.result = result
       recordConversion()
+      discardPreview()
       await router.push('/add-watermark-pdf/download')
     } catch { setError(true) }
     finally { setProgress(null) }
@@ -146,7 +149,7 @@ function Studio({ doc, m }) {
   </div>
 }
 
-export default function WatermarkPreview() {
+function WatermarkPreview() {
   const m = useNamespaceMessages('watermark')
   const router = useLocalizedRouter()
   const [doc, setDoc] = useState(null)
@@ -179,3 +182,5 @@ export default function WatermarkPreview() {
     </div>
   </Layout>
 }
+
+export default withPreviewSelection(WatermarkPreview, 'add-watermark-pdf', watermark)

@@ -61,3 +61,83 @@ test('archive extraction reads multiple chunks, filters entries and supports can
   for (const file of files) assert.deepEqual(Buffer.from(await file.arrayBuffer()), bytes)
   await assert.rejects(zipFiles(archive, type, AbortSignal.abort()), { name: 'AbortError' })
 })
+
+test('page removal keeps earlier edits when compressing the original again', async () => {
+  const { removalPages } = await import('../lib/removalPages.js')
+  assert.deepEqual(removalPages([1, 3], [2, 1]), [1, 2, 3, 4])
+  assert.deepEqual(removalPages([2], []), [2])
+  assert.deepEqual(removalPages(undefined, [2]), [2])
+})
+
+test('Hindi digits in sizes and search', async () => {
+  const { normalizeDigits, searchText } = await import('../lib/numbers.js')
+  assert.equal(normalizeDigits('१.५'), '1.5')
+  assert.equal(searchText('५० केबी'), '50KB')
+  assert.equal(searchText('50 KB'), '50KB')
+})
+
+test('slow file input can retry the selection and navigation cancels delivery', async t => {
+  const { openToolWithFiles, pendingNotice } = await import('../lib/pendingUpload.js')
+  let timeout, input, check, navigating
+  const delivered = []
+  const router = {
+    href: path => '/hi' + path,
+    push: async () => true,
+    events: {
+      on: (_, handler) => { navigating = handler },
+      off: () => { navigating = null },
+    },
+  }
+  const mocks = {
+    window: { location: { pathname: '/hi/compress-pdf/' } },
+    document: { querySelector: () => input },
+    MutationObserver: class {
+      constructor(fn) { check = fn }
+      observe() {}
+      disconnect() { check = null }
+    },
+    DataTransfer: class {
+      files = []
+      items = { add: file => this.files.push(file) }
+    },
+  }
+  for (const [key, value] of Object.entries(mocks)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key)
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key])
+    globalThis[key] = value
+  }
+  t.mock.method(globalThis, 'setTimeout', fn => { timeout = fn })
+  const files = [new File(['pdf'], 'demo.pdf')]
+  await openToolWithFiles(router, '/compress-pdf', files)
+  assert.ok(check)
+  timeout()
+  assert.ok(pendingNotice())
+  input = { accept: '.pdf', dispatchEvent() { delivered.push(...this.files) } }
+  pendingNotice().retry()
+  assert.deepEqual(delivered, files)
+  assert.equal(pendingNotice(), null)
+  input = null
+  await openToolWithFiles(router, '/compress-pdf', files)
+  navigating()
+  assert.equal(check, null)
+  assert.equal(pendingNotice(), null)
+})
+
+test('localized PDF compression FAQ and features use the upload retention notice', async () => {
+  const cwd = process.cwd()
+  const { fileURLToPath } = await import('node:url')
+  try {
+    process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+    const { default: loader } = await import('../lib/i18nLoader.js')
+    for (const locale of ['en', 'hi', 'ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pl', 'pt', 'ru', 'tr', 'vi']) {
+      const { limits, compressPdf, account } = loader.getPageMessages(locale, ['compressPdf'])
+      assert.equal(compressPdf.faq5Answer, limits.privacy.details)
+      assert.equal(compressPdf.feature3Desc, limits.privacy.details)
+      for (const text of [limits.privacy.banner, account.files.hours24, account.files.hours48]) {
+        assert.ok(limits.privacy.details.includes(text), locale)
+      }
+    }
+  } finally {
+    process.chdir(cwd)
+  }
+})

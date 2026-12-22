@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { imageSelection, updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -16,17 +18,9 @@ import { stashFiles } from '../../lib/fileStash'
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewCompressImage() {
+function PreviewCompressImage() {
   const router = useLocalizedRouter()
-  // Keep the branded URL when arriving via the /compress-image-to-50kb landing
-  // page — it reuses this preview/download page via a next.config.js rewrite
-  // alias rather than a separate copy.
-  // Checking asPath for a literal English slug doesn't work once translated
-  // (e.g. German asPath is /de/bild-auf-50kb-komprimieren/vorschau, which
-  // doesn't contain "compress-image-to-50kb"), so a session flag set by the
-  // landing page (storing its own base path) is used instead —
-  // locale-independent and works for any /compress-image-to-*kb variant.
-  const toolBase = (typeof window !== "undefined" && sessionStorage.getItem("compressImageLandingBase")) || "/compress-image"
+  const toolBase = imageSelection.landing || "/compress-image"
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
   const [filesData, setFilesData] = useState([])
@@ -37,20 +31,7 @@ export default function PreviewCompressImage() {
   // Size targeting: "quality" uses the preset tiles below; "target" lets the
   // user pick/type an exact KB ceiling (e.g. for a form upload with a 100KB cap).
   const [sizeMode, setSizeMode] = useState("target")
-  // Landing pages like /compress-image-to-50kb pre-seed this via sessionStorage
-  // so the target-size preset matches what the user searched for/clicked.
-  // The initializer must stay side-effect free: React may call it twice (Strict
-  // Mode), and removing the key inside it made the 2nd call fall back to 100 —
-  // the 50 KB / 20 KB landing pages then opened with "≤100KB" selected.
-  const [targetSizeKB, setTargetSizeKB] = useState(() => {
-    if (typeof window === "undefined") return 100
-    const parsed = parseInt(sessionStorage.getItem("compressImageDefaultTargetKB"), 10)
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 100
-  })
-  useEffect(() => {
-    // Consume the landing-page preset once the page has mounted.
-    try { sessionStorage.removeItem("compressImageDefaultTargetKB") } catch (_) {}
-  }, [])
+  const [targetSizeKB, setTargetSizeKB] = useState(imageSelection.target || 100)
   const [customTargetInput, setCustomTargetInput] = useState("")
   const [error, setError] = useState("")
   const [transforms, setTransforms] = useState({})
@@ -67,19 +48,12 @@ export default function PreviewCompressImage() {
   })
 
   useEffect(() => {
-    const storedFiles = sessionStorage.getItem("uploadedCompressImages")
-    if (storedFiles) {
-      try {
-        const parsed = JSON.parse(storedFiles)
-        setFilesData(parsed)
-        setSelectedFiles(parsed.map((f) => f.id))
-      } catch (err) {
-        console.error("Error parsing file data:", err)
-        routerRef.current.push(toolBase)
-      }
-    } else {
-      routerRef.current.push(toolBase)
+    if (!imageSelection.files.length) {
+      routerRef.current.replace(toolBase)
+      return
     }
+    setFilesData(imageSelection.files)
+    setSelectedFiles(imageSelection.files.map(f => f.id))
   }, [toolBase])
 
   const toggleFileSelection = (id) => {
@@ -90,11 +64,8 @@ export default function PreviewCompressImage() {
     const newFiles = filesData.filter((f) => f.id !== id)
     setFilesData(newFiles)
     setSelectedFiles((prev) => prev.filter((fid) => fid !== id))
-    sessionStorage.setItem("uploadedCompressImages", JSON.stringify(newFiles))
-    // Also clean up from window global
-    if (typeof window !== "undefined" && window.__compressFiles) {
-      window.__compressFiles = window.__compressFiles.filter((wf) => wf.id !== id)
-    }
+    imageSelection.files = newFiles
+    updatePreview('compress-image', imageSelection)
     if (newFiles.length === 0) {
       router.push(toolBase)
     }
@@ -129,9 +100,9 @@ export default function PreviewCompressImage() {
         formData.append("quality", compressionLevel)
       }
 
-      // ✅ FIXED: Use real File objects from window.__compressFiles if available.
+
       // This avoids re-fetching from base64 which caused sessionStorage overflow errors.
-      const windowFiles = (typeof window !== "undefined" && window.__compressFiles) || []
+      const windowFiles = imageSelection.files
 
       let filesAttached = 0
       for (const fileData of filesToCompress) {
@@ -593,3 +564,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewCompressImage, 'compress-image', imageSelection)

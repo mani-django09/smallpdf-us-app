@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -81,9 +82,7 @@ const router = useLocalizedRouter()
           data: URL.createObjectURL(f.file), // preview thumbnail + upload source
         }))
 
-        setTimeout(() => {
-          router.push("/png-to-webp/preview")
-        }, 600)
+        openToolPreview(router, 'png-to-webp', pngToWebpStore)
       } catch (err) {
         console.error("Error processing files:", err)
         setError(t('pngToWebp.errorProcessFailed') || "Failed to process files. Please try again.")

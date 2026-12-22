@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
@@ -115,7 +116,7 @@ export default function SplitPdf() {
       if (analysis && analysis.handled) {
         // error already shown by analyzePdfWithBackend
       } else if (analysis && analysis.pageCount > 0) {
-        setFile({
+        const selected = {
           file: newFile,
           id: fileId,
           name: newFile.name,
@@ -123,7 +124,8 @@ export default function SplitPdf() {
           pageCount: analysis.pageCount,
           jobId: analysis.jobId,
           thumbnailToken: analysis.guestDeleteToken,
-        })
+        }
+        setFile(selected)
         
         const pageObjects = analysis.thumbnails && analysis.thumbnails.length > 0
           ? analysis.thumbnails.map((thumb, index) => ({
@@ -136,7 +138,9 @@ export default function SplitPdf() {
             }))
         
         setPages(pageObjects)
-        setSelectedPages(pageObjects.map(p => p.pageNumber))
+        const numbers = pageObjects.map(p => p.pageNumber)
+        setSelectedPages(numbers)
+        await handleContinue(selected, numbers, pageObjects)
         setError("")
       } else {
         setError(t("splitPdf.errorReadFailed"))
@@ -199,7 +203,7 @@ export default function SplitPdf() {
     setSelectedPages([])
   }
 
-  const handleContinue = async () => {
+  const handleContinue = async (file, selectedPages, pages) => {
     if (!file || selectedPages.length === 0) {
       setError(t("splitPdf.errorSelectPage"))
       return
@@ -232,9 +236,7 @@ export default function SplitPdf() {
         }))
       } catch (_) {}
 
-      setTimeout(() => {
-        router.push("/split-pdf/preview")
-      }, 600)
+      openToolPreview(router, 'split-pdf', splitPdfStore)
     } catch (err) {
       console.error("Error processing file:", err)
       setError(t("splitPdf.errorGeneral"))
@@ -582,7 +584,7 @@ export default function SplitPdf() {
 
                   {/* Extract Button */}
                   <button
-                    onClick={handleContinue}
+                    onClick={() => handleContinue(file, selectedPages, pages)}
                     disabled={selectedPages.length === 0}
                     className="w-full bg-[#14130F] text-white py-4 rounded-xl font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
                   >

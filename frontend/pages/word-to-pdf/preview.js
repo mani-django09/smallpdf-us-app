@@ -1,3 +1,4 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -25,7 +26,7 @@ function getApiUrl() {
   return `${protocol}//${hostname}`
 }
 
-export default function PreviewWordToPDF() {
+function PreviewWordToPDF() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -310,3 +311,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewWordToPDF, 'word-to-pdf', wordToPdfStore)

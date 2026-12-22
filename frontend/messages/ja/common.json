@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "少なくとも1ページ残してください。", "copy": "リンクをコピー", "copied": "コピーしました", "manual": "コピーできませんでした。手動でコピーしてください。", "network": "ファイルを読み込めません。接続を確認してください。", "retry": "再試行", "pending": "選択したファイルは待機中です。再試行しますか？", "cancel": "キャンセル"},
   "batchRun": {"title": "一括変換", "start": "変換する", "retry": "失敗したファイルを再試行", "pages": "ページ", "invalid": "変換に失敗しました"},
   "toolProgress": {
     "queued": "待ち順：{position} 番目",

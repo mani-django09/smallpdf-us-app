@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Mindestens eine Seite behalten.", "copy": "Link kopieren", "copied": "Link kopiert", "manual": "Kopieren fehlgeschlagen. Link manuell kopieren.", "network": "Datei konnte nicht geladen werden. Verbindung prüfen.", "retry": "Erneut versuchen", "pending": "Die ausgewählten Dateien warten noch. Erneut versuchen oder abbrechen?", "cancel": "Abbrechen"},
   "batchRun": {"title": "Stapelverarbeitung", "start": "Konvertieren", "retry": "Fehlgeschlagene erneut versuchen", "pages": "Seiten", "invalid": "Konvertierung fehlgeschlagen"},
   "toolProgress": {
     "queued": "Position in der Warteschlange: {position}",

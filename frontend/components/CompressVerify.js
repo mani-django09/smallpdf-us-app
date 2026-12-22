@@ -1,3 +1,4 @@
+import { removalPages } from '../lib/removalPages'
 import NextImage from 'next/image'
 // components/CompressVerify.js
 // "Check your result" card on the Compress PDF result page:
@@ -13,7 +14,7 @@ import { Check, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ExternalLink, Ref
 import { zipFiles } from '../lib/zipFiles'
 import Link from 'next/link'
 import { useTranslations } from '../lib/i18n'
-import { usePdfPages } from '../hooks/usePdfPages'
+import { openPdf } from '../lib/signPdf'
 import { getApiUrl } from '../lib/getApiUrl'
 import { stashFiles } from '../lib/fileStash'
 import { goToDownload } from '../lib/fullPageNav'
@@ -32,7 +33,6 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
   const { t } = useTranslations()
   const router = useLocalizedRouter()
 
-  const { ready, } = usePdfPages()
 
   const files = result?.files?.length ? result.files : []
   const target = Number(result?.targetSizeKB) || 0
@@ -78,17 +78,14 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
   useEffect(() => {
     const entry = pdfEntries[entryIdx]
-    if (!ready || !entry || !window.pdfjsLib) return
+    if (!entry) return
     let dead = false
-    let task
+    let doc
     setPdfDoc(null); setThumbs([]); setPage(1)
     ;(async () => {
       try {
-        const data = await entry.blob.arrayBuffer()
-        if (dead) return
-        task = window.pdfjsLib.getDocument({ data, isEvalSupported: false })
-        const doc = await task.promise
-        if (dead) return
+        doc = await openPdf(entry.blob)
+        if (dead) { await doc.destroy(); return }
         setPdfDoc(doc)
         // small thumbnails (also used to pick pages to remove); capped for very long files
         const out = []
@@ -106,8 +103,8 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
         if (!dead) setThumbs(out)
       } catch (_) { if (!dead) setLoadErr(true) }
     })()
-    return () => { dead = true; task?.destroy().catch(() => {}) }
-  }, [ready, pdfEntries, entryIdx])
+    return () => { dead = true; doc?.destroy().catch(() => {}) }
+  }, [pdfEntries, entryIdx])
 
   // main page, re-rendered for page / zoom changes
   useEffect(() => {
@@ -148,16 +145,18 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
   const canRedo = !!originals?.length
   const singleFile = originals?.length === 1
+  const invalidRemoval = remove.length > 0 && (!singleFile || !pdfDoc || remove.length >= pdfDoc.numPages)
   const toggleRemove = (n) => setRemove((r) => (r.includes(n) ? r.filter((x) => x !== n) : [...r, n]))
 
   const recompress = async () => {
-    if (!canRedo || busy || kb === null) return
+    if (!canRedo || busy || invalidRemoval || kb === null) return
     setProgress(0); setBusy(true); setErr('')
     try {
       const fd = new FormData()
       originals.forEach((f) => fd.append('files', f, f.name))
       fd.append('targetSizeKB', String(kb))
-      if (singleFile && remove.length && remove.length < (pdfDoc?.numPages || 0)) fd.append('removePages', remove.slice().sort((a, b) => a - b).join(','))
+      const removed = removalPages(result.removedPages, remove)
+      if (removed.length) fd.append('removePages', removed.join(','))
       const res = await postWithProgress(`${getApiUrl()}/api/compress-pdf-batch`, { method: 'POST', body: fd }, setProgress)
       const body = await res.json().catch(() => null)
       if (!res.ok || !body?.jobId) throw new Error(body?.message || 'failed')
@@ -280,9 +279,10 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                   </div>
                 )}
 
+                {invalidRemoval && <p role="alert" className="text-sm text-red-700">{t('recovery.keep')}</p>}
                 {err && <p role="alert" className="text-sm font-medium text-red-700">{err}</p>}
                 {busy && <ToolProgress progress={progress} />}
-                <button type="button" onClick={recompress} disabled={busy || kb === null}
+                <button type="button" onClick={recompress} disabled={busy || invalidRemoval || kb === null}
                   className="inline-flex items-center gap-2 rounded-full bg-[#14130F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#2B5BFF] disabled:opacity-60">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
                   {busy ? t('compressPdf.verification.working') : remove.length ? t('compressPdf.verification.removeBtn', { n: remove.length }) : t('compressPdf.verification.again')}

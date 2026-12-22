@@ -1,3 +1,4 @@
+import { openToolPreview } from '../../lib/previewSelection'
 // pages/protect-pdf/index.js — Protect PDF landing page + upload.
 // Picks a PDF, stores the File in memory, and routes to /protect-pdf/preview.
 
@@ -52,8 +53,7 @@ export default function ProtectPdf() {
     protectPdfStore.file = arr[0]
     protectPdfStore.name = arr[0].name
     protectPdfStore.size = arr.reduce((n, f) => n + f.size, 0)
-    sessionStorage.setItem("protectPdfReady", "1")
-    setTimeout(() => router.push("/protect-pdf/preview"), 500)
+    openToolPreview(router, 'protect-pdf', protectPdfStore)
   }
 
 

@@ -1,3 +1,4 @@
+import PendingUploadNotice from '../components/PendingUploadNotice'
 import DownloadGuard from '../components/DownloadGuard'
 import { useEffect } from 'react'
 import Head from 'next/head'
@@ -179,6 +180,7 @@ function MyApp({ Component, pageProps }) {
               <DownloadGuard key={router.asPath}><Component {...pageProps} /></DownloadGuard>
             ) : <Component {...pageProps} />}
             {!adFree && <OutOfPageAds />}
+            <PendingUploadNotice />
             <ClarityLoader />
           </ThemeProvider>
         </AuthProvider>

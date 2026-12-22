@@ -1,4 +1,5 @@
 {
+  "recovery": {"keep": "Sisakan setidaknya satu halaman.", "copy": "Salin tautan", "copied": "Tautan disalin", "manual": "Gagal menyalin. Salin tautan secara manual.", "network": "Gagal memuat berkas. Periksa koneksi Anda.", "retry": "Coba lagi", "pending": "Berkas masih menunggu. Coba lagi atau batal?", "cancel": "Batal"},
   "batchRun": {"title": "Konversi massal", "start": "Konversi file", "retry": "Coba lagi", "pages": "Halaman", "invalid": "Konversi gagal"},
   "toolProgress": {
     "queued": "Posisi antrean: {position}",

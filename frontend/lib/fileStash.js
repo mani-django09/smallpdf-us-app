@@ -78,3 +78,17 @@ export async function sweepStash() {
     })
   } catch (_) {}
 }
+
+// Preview records keep File objects and their tool-specific metadata together.
+// They share the same sweep and expiry as result-page originals.
+export async function savePreviewRecord(id, selection) {
+  await sweepStash()
+  await run('readwrite', store => store.put({ at: Date.now(), selection }, id))
+}
+
+export async function loadPreviewRecord(id) {
+  const entry = await run('readonly', store => store.get(id))
+  if (entry && Date.now() - entry.at < TTL_MS) return entry.selection
+  if (entry) await clearStash(id)
+  return null
+}

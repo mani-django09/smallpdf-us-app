@@ -1,3 +1,5 @@
+import withPreviewSelection from '../../components/withPreviewSelection'
+import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -17,7 +19,7 @@ import { pngToPdfStore } from "./index"
 import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
-export default function PreviewPngToPdf() {
+function PreviewPngToPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -70,6 +72,7 @@ export default function PreviewPngToPdf() {
     newFiles.splice(toIndex, 0, removed)
     setFilesData(newFiles)
     pngToPdfStore.files = newFiles
+    updatePreview('png-to-pdf', pngToPdfStore)
   }
 
   const handleDragStart = (e, index) => {
@@ -92,6 +95,7 @@ export default function PreviewPngToPdf() {
     const newFiles = filesData.filter((f) => f.id !== id)
     setFilesData(newFiles)
     pngToPdfStore.files = newFiles
+    updatePreview('png-to-pdf', pngToPdfStore)
 
     if (newFiles.length === 0) {
       router.push("/png-to-pdf")
@@ -461,3 +465,5 @@ export async function getStaticProps({ locale }) {
     revalidate: 86400,
   }
 }
+
+export default withPreviewSelection(PreviewPngToPdf, 'png-to-pdf', pngToPdfStore)

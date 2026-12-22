@@ -113,6 +113,13 @@ def journey(page, url, tool, verify=None):
         db.execute("DELETE FROM rate_limits WHERE bucket='conv-daily'")
         db.commit()
     before = outputs()
+    uploads = []
+    if tool in ('sign-pdf', 'add-watermark-pdf'):
+        # Inspect this tab, not the output directory shared with other test clients.
+        def track_upload(request):
+            if request.headers.get('content-type', '').startswith('multipart/form-data'):
+                uploads.append(request.url.split('?')[0])
+        page.on('request', track_upload)
     dialogs = []
     def dialog(d):
         dialogs.append(d.type)
@@ -123,33 +130,30 @@ def journey(page, url, tool, verify=None):
     def button(pattern):
         return page.locator('#main-content').get_by_role('button', name=re.compile(pattern, re.I)).first
     names = FILES.get(tool, ['photo.jpg' if tool.startswith('compress-image') else 'one.pdf'])
-    if tool == 'pdf-to-word':
-        # Next dev compiles this route on demand (81s on a cold Windows run).
-        # Compile it before selecting files so the real UI still has a 60s
-        # navigation deadline. This HTTP request does not execute page JS.
-        print('  compiling PDF-to-Word preview', flush=True)
-        preview = page.request.get(url + '/pdf-to-word/preview/', timeout=180000)
+    if tool in ('pdf-to-word', 'excel-to-pdf', 'ppt-to-pdf'):
+        # Compile the route first on slow Windows dev servers. This request
+        # does not execute page JS or populate any browser selection.
+        print('  compiling preview', flush=True)
+        preview = page.request.get(f'{url}/{tool}/preview/', timeout=180000)
         expect(preview).to_be_ok()
         preview.dispose()
     page.goto(url + '/' + tool + '/', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.next?.router?.isReady')
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
-    if tool in ('sign-pdf', 'add-watermark-pdf'):
-        button('^Preview ').click()
-    elif tool.startswith('compress-image'):
-        button('^Compress (1|to)').click()
-    elif tool in ('pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf'):
-        button('^Convert ').click()
-    elif tool == 'split-pdf':
-        button('^Select All$').click()
-        button('^Extract [1-9]').click()
     page.wait_for_url('**/preview/**', wait_until='commit', timeout=60000)
-    if tool == 'pdf-to-word':
-        selected = page.locator('#main-content').get_by_text(names[0], exact=True)
-        expect(selected).to_be_visible()
-        page.reload(wait_until='domcontentloaded')
-        expect(selected).to_be_visible()
-        expect(page).to_have_url(re.compile('/pdf-to-word/preview/'))
+    action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
+    for reload in (False, True):
+        if reload:
+            page.reload(wait_until='domcontentloaded')
+        expect(button(action)).to_be_visible(timeout=60000)
+        expect(page).to_have_url(re.compile('/preview/'))
+        if tool == 'pdf-to-word':
+            expect(page.locator('#main-content').get_by_text(names[0], exact=True)).to_be_visible()
+        print('  preview restored' if reload else '  first selection OK', flush=True)
+    if tool == 'split-pdf':
+        button('^1$').click()
+        expect(button('^1$')).to_have_attribute('aria-pressed', 'false')
+        button('^1$').click()
     if tool in ('protect-pdf', 'unlock-pdf'):
         page.locator('input[type=password]').first.fill(PASSWORD)
         if tool == 'protect-pdf':
@@ -173,7 +177,6 @@ def journey(page, url, tool, verify=None):
         page.get_by_placeholder('Your name').fill('Demo Tester')
         button('^Place signature$').click()
     print('  converting', flush=True)
-    action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
     button(action).click()
     page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 150000)
     if tool == 'merge-pdf':
@@ -184,11 +187,17 @@ def journey(page, url, tool, verify=None):
         return verify(page, tool)
     print('  downloading', flush=True)
     with page.expect_download(timeout=20000) as event:
-        button('^Download').click()
+        if tool in ('sign-pdf', 'add-watermark-pdf'):
+            page.locator('#main-content a[download]').first.click()
+        else:
+            button('^Download').click()
     path = event.value.path()
     print('  checking', event.value.suggested_filename, flush=True)
     check_download(path, tool)
     created = outputs() - before
+    if tool in ('sign-pdf', 'add-watermark-pdf'):
+        assert not uploads, f'Local editor sent a file: {uploads}'
+        return
     assert created, 'No stored output'
     delete = button('^Delete now$')
     delete.wait_for()
