@@ -1,7 +1,7 @@
 {
   "heroTitle": "Nén file PDF",
   "heroTitleHighlight": "online miễn phí",
-  "heroSubtitle": "Chọn dung lượng như 100 KB hoặc 200 KB và nhận PDF vừa dưới mức đó, với chất lượng tốt nhất có thể. Gói miễn phí cho tải lên tối đa 2 tệp mỗi lần.",
+  "heroSubtitle": "Chọn kích thước mong muốn. Nếu không đạt được, chúng tôi sẽ hiển thị kích thước nhỏ nhất đã nén được.",
   "uploadPrompt": "Thả các tệp PDF của bạn vào đây",
   "dropActive": "Thả ra để tải lên!",
   "dragHint": "Kéo và thả tệp PDF của bạn, hoặc nhấp vào nút bên dưới",

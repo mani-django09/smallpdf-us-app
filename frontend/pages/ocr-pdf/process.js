@@ -1,3 +1,4 @@
+import { useKoreanCopy } from "../../lib/i18n"
 // pages/ocr-pdf/process.js
 // Processing / results page for OCR PDF.
 
@@ -29,6 +30,7 @@ const STAGES_EN = [
 export default function OcrPdfProcess() {
   const router  = useLocalizedRouter()
   const { user, authFetch } = useAuth()
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const isPro   = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
@@ -222,7 +224,7 @@ export default function OcrPdfProcess() {
                     <AlertCircle className="w-9 h-9 text-[#D6293E]" />
                   </div>
                   <h1 className=" text-2xl font-extrabold tracking-tight text-[#14130F] mb-2">{t("ocrPdf.process.errorTitle")}</h1>
-                  <p className="text-sm text-slate-600 mb-6">{errMsg}</p>
+                  <p className="text-sm text-slate-600 mb-6">{ui(errMsg, 'Request failed')}</p>
                   <div className="space-y-3">
                     <button
                       onClick={() => router.push("/ocr-pdf")}

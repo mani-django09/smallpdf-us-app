@@ -1,3 +1,4 @@
+import { languageOptions, defaultOcrLanguage, ocrError } from '../../lib/ocrLanguages.mjs'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import Link from "next/link"
 import ToolProgress from '../../components/ToolProgress'
@@ -25,17 +26,32 @@ import { postWithProgress } from "../../lib/postWithProgress"
 function OcrPdfPreview() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
-  const { user, authFetch } = useAuth()
+  const { user } = useAuth()
   const { t, locale } = useTranslations()
   // Any paid plan gets the paid OCR limits + Word/TXT exports (matches the server)
   const isPro = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
 
-  const defaultLanguage = ({ hi: 'hin', vi: 'vie', ar: 'ara', tr: 'tur', ru: 'rus', pl: 'pol' })[locale] || 'eng'
+  const defaultLanguage = defaultOcrLanguage(locale)
   const [language, setLanguage] = useState(null)
   const [file, setFile] = useState(null)
   const [status, setStatus] = useState("ready") // ready | processing | error
   const [progress, setProgress] = useState(0)
   const [errMsg, setErrMsg] = useState("")
+
+  const [errorCode, setErrorCode] = useState('')
+  const [resetAt, setResetAt] = useState(null)
+  const [secondsLeft, setSecondsLeft] = useState(0)
+  useEffect(() => {
+    if (!resetAt) return
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((resetAt - Date.now()) / 1000))
+      setSecondsLeft(seconds)
+      if (!seconds) setResetAt(null)
+    }
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [resetAt])
 
   const didRun = useRef(false)
 
@@ -55,6 +71,8 @@ function OcrPdfPreview() {
     setStatus("processing")
     setProgress(0)
     setErrMsg("")
+    setResetAt(null)
+    setErrorCode("")
 
     try {
       const formData = new FormData()
@@ -67,8 +85,6 @@ function OcrPdfPreview() {
           ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:5011"
           : `${window.location.protocol}//${window.location.hostname}`
 
-      // authFetch attaches the stored JWT — `user.token` never existed, so paid
-      // users were always treated as free (1 OCR/day, 2 pages).
       const res = await postWithProgress(`${API_URL}/api/ocr-pdf`, {
         method: "POST",
         body: formData,
@@ -81,7 +97,11 @@ function OcrPdfPreview() {
           setProgress(0)
           return
         }
-        throw new Error(data.message || data.error || `Server error ${res.status}`)
+        setErrorCode(data.error)
+        if (data.error === 'DAILY_LIMIT_REACHED' && Number.isFinite(data.resetAt)) setResetAt(data.resetAt)
+        setErrMsg(ocrError(t, data.error))
+        setStatus("error")
+        return
       }
 
       const data = await res.json()
@@ -89,8 +109,8 @@ function OcrPdfPreview() {
       sessionStorage.setItem("ocrPdfResult", JSON.stringify(data))
       ocrPdfStore.clear()
       setTimeout(() => goToDownload(router, "/ocr-pdf/download"), 400)
-    } catch (err) {
-      setErrMsg(err.message || "Something went wrong. Please try again.")
+    } catch {
+      setErrMsg(t("recovery.network"))
       setStatus("error")
     }
   }
@@ -187,13 +207,7 @@ function OcrPdfPreview() {
                         {t("ocrPdf.preview.documentLanguage")}
                         <select value={language || defaultLanguage} onChange={e => setLanguage(e.target.value)}
                           className="mt-2 block w-full rounded-xl border border-[#14130F]/20 bg-white px-3 py-3 text-base font-normal">
-                          <option value="hin">हिंदी + English</option>
-                          <option value="eng">English</option>
-                          <option value="vie">Tiếng Việt + English</option>
-                          <option value="ara">العربية + English</option>
-                          <option value="tur">Türkçe + English</option>
-                          <option value="rus">Русский + English</option>
-                          <option value="pol">Polski + English</option>
+                          {languageOptions.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                         </select>
                       </label>
                       {!isPro && (
@@ -281,7 +295,11 @@ function OcrPdfPreview() {
                         <AlertCircle className="w-8 h-8 text-[#D6293E]" />
                       </div>
                       <h2 className="font-bold text-[#14130F] mb-2">{t("ocrPdf.preview.ocrFailed")}</h2>
-                      <p className="text-sm text-slate-600 mb-5">{errMsg}</p>
+                      <p role="alert" className="text-sm text-slate-600 mb-3">{errMsg}</p>
+                      {resetAt && <p className="mb-4 text-sm">
+                        {t('limits.daily.resets', { time: new Date(resetAt).toLocaleTimeString(locale) })}
+                        {' · '}<bdi dir="ltr" role="timer">{new Date(secondsLeft * 1000).toISOString().slice(11, 19)}</bdi>
+                      </p>}
                       <div className="space-y-3">
                         <button
                           onClick={() => { setStatus("ready"); setProgress(0) }}
@@ -289,7 +307,7 @@ function OcrPdfPreview() {
                         >
                           {t("ocrPdf.preview.tryAgain")}
                         </button>
-                        {!isPro && errMsg.toLowerCase().includes("limit") && (
+                        {!isPro && ['DAILY_LIMIT_REACHED', 'FILE_TOO_LARGE', 'PAGE_LIMIT_EXCEEDED'].includes(errorCode) && (
                           <Link
                             href="/pricing"
                             className="flex items-center justify-center gap-2 w-full border-2 border-[#14130F]/15 text-[#14130F] font-semibold py-3 rounded-xl hover:bg-[#F7F5F0] transition-colors text-sm"

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -18,6 +19,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 export const compressPdfStore = { files: [] }
 
 export default function CompressPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { checkFiles, handleApiError, PremiumGateModal } = useFileSizeGuard('compress-pdf')
@@ -199,8 +201,8 @@ export default function CompressPdf() {
       />
 
       <Layout
-        title="Compress PDF - Reduce PDF File Size"
-        description="Compress PDF files online for free with up to 90% size reduction."
+        title={ui("Compress PDF - Reduce PDF File Size")}
+        description={ui("Compress PDF files online for free with up to 90% size reduction.")}
       >
         {/* Homepage look (cream / ink / lime). Pilot page for the site-wide restyle, 2026-12-15. */}
         <div className="bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
@@ -227,11 +229,11 @@ export default function CompressPdf() {
         {/* Hero Section */}
         <section className="px-4 pt-8 pb-6 text-center sm:px-6 md:pt-12">
           <div className="max-w-3xl mx-auto">
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5 text-xs font-semibold">
+            <span className="mb-4 hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#14130F]/15 bg-white px-3 py-1.5 text-xs font-semibold">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#14130F] text-white"><Minimize2 aria-hidden="true" className="h-3 w-3" /></span>
               {t('compressPdf.badgeSmallerFiles')}
             </span>
-            <h1 className="mb-4 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
+            <h1 className="mb-4 text-[2rem] font-extrabold leading-tight sm:leading-[1.08] tracking-[-0.03em] sm:text-5xl">
               {t('compressPdf.heroTitle')} <span className="text-[#2B5BFF]">{t('compressPdf.heroTitleHighlight')}</span>
             </h1>
             <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#14130F]/70 sm:text-lg">
@@ -278,22 +280,22 @@ export default function CompressPdf() {
                     />
                     <PlanLimitsNote tool="compress-pdf" className="pt-3 px-3 !text-[#14130F]/60" />
 
-                    <div className="px-6 pb-8 pt-4 sm:px-10 sm:pb-10 text-center">
-                      <div className="mb-3 inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D5F1DE]">
+                    <div className="px-3 pb-5 sm:pt-4 sm:px-10 sm:pb-10 text-center">
+                      <div className="mb-3 hidden sm:inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D5F1DE]">
                         <Minimize2 className="w-7 h-7 sm:w-8 sm:h-8 text-[#0F8F4F] animate-bounce-slow" />
                       </div>
 
-                      <h3 className="text-xl font-bold mb-1.5">
+                      <h3 className="hidden sm:block text-xl font-bold mb-1.5">
                         {dragActive ? t('compressPdf.dropActive') : t('compressPdf.uploadPrompt')}
                       </h3>
-                      <p className="text-sm text-[#14130F]/60 mb-5">
+                      <p className="hidden sm:block text-sm text-[#14130F]/60 mb-5">
                         {t('compressPdf.dragHint')}
                       </p>
 
                       <button
                         type="button"
                         onClick={handleButtonClick}
-                        className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-7 sm:px-9 py-3.5 sm:py-4 text-base font-bold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
+                        className="group inline-flex w-full sm:w-auto justify-center min-h-12 items-center gap-2 rounded-full bg-[#14130F] px-3 sm:px-9 py-3.5 sm:py-4 text-base font-bold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
                       >
                         <Upload className="w-5 h-5" />
                         <span>{t('compressPdf.chooseButton')}</span>
@@ -321,7 +323,7 @@ export default function CompressPdf() {
               {error && (
                 <div role="alert" className="mt-4 bg-[#FFDCDC] rounded-2xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-[#14130F] font-medium">{error}</p>
+                  <p className="text-sm text-[#14130F] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
 
@@ -351,8 +353,8 @@ export default function CompressPdf() {
               ].map(({ Icon, title, desc }, i) => (
                 <li key={i} className="rounded-[28px] border-2 border-[#14130F]/10 bg-white p-6">
                   <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D5F1DE] text-[#0F8F4F]"><Icon aria-hidden="true" className="h-6 w-6" /></span>
-                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
-                  <p className="text-sm leading-relaxed text-[#14130F]/70">{desc}</p>
+                  <h3 className="mb-2 text-lg font-bold">{ui(title)}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/70">{ui(desc)}</p>
                 </li>
               ))}
             </ul>
@@ -375,8 +377,8 @@ export default function CompressPdf() {
               ].map(([title, desc], i) => (
                 <li key={i} className="rounded-[28px] bg-white p-6 text-[#14130F]">
                   <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#C6F432] text-lg font-extrabold">{i + 1}</span>
-                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
-                  <p className="text-sm leading-relaxed text-[#14130F]/65">{desc}</p>
+                  <h3 className="mb-2 text-lg font-bold">{ui(title)}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/65">{ui(desc)}</p>
                 </li>
               ))}
             </ol>
@@ -400,8 +402,8 @@ export default function CompressPdf() {
                 [t('compressPdf.dive6Title'), t('compressPdf.dive6Desc')],
               ].map(([title, desc], i) => (
                 <div key={i} className="rounded-[24px] border-2 border-[#14130F]/10 bg-white p-6 transition hover:border-[#14130F]">
-                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
-                  <p className="text-sm leading-relaxed text-[#14130F]/70">{desc}</p>
+                  <h3 className="mb-2 text-lg font-bold">{ui(title)}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/70">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -424,13 +426,13 @@ export default function CompressPdf() {
                     aria-expanded={openFaq === index}
                     className="group flex w-full items-center justify-between gap-4 py-5 text-left text-base font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F]"
                   >
-                    <span>{faq.question}</span>
+                    <span>{ui(faq.question)}</span>
                     <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#14130F]/25 transition ${openFaq === index ? "rotate-180 bg-[#14130F] text-white" : ""}`}>
                       <ChevronDown className="h-4 w-4" />
                     </span>
                   </button>
                   <div className={`overflow-hidden transition-all duration-300 ${openFaq === index ? "max-h-96" : "max-h-0"}`}>
-                    <p className="pb-5 pr-10 text-sm leading-relaxed text-[#14130F]/70">{faq.answer}</p>
+                    <p className="pb-5 pr-10 text-sm leading-relaxed text-[#14130F]/70">{ui(faq.answer)}</p>
                   </div>
                 </div>
               ))}

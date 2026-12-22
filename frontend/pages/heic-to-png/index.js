@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -18,6 +19,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 export const heicToPngStore = { files: [] }
 
 export default function HeicToPng() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('heic-to-png')
@@ -147,7 +149,7 @@ export default function HeicToPng() {
         structuredData={structuredData}
       />
 
-      <Layout title="HEIC to PNG - Convert iPhone Photos Online" description="Convert HEIC images to lossless PNG format instantly.">
+      <Layout title={ui("HEIC to PNG - Convert iPhone Photos Online")} description={ui("Convert HEIC images to lossless PNG format instantly.")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
         <div className="px-4 pt-5">
@@ -242,7 +244,7 @@ export default function HeicToPng() {
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
             </div>
@@ -268,8 +270,8 @@ export default function HeicToPng() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={f.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{f.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(f.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(f.desc)}</p>
                 </div>
               ))}
             </div>
@@ -291,8 +293,8 @@ export default function HeicToPng() {
               ].map((item) => (
                 <div key={item.step} className="text-center">
                   <div className={`w-14 h-14 ${item.color} text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg`}>{item.step}</div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{item.title}</h3>
-                  <p className=" text-sm text-slate-600">{item.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                  <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                 </div>
               ))}
             </div>
@@ -316,8 +318,8 @@ export default function HeicToPng() {
                 [t("heicToPng.dive6Title"), t("heicToPng.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -335,11 +337,11 @@ export default function HeicToPng() {
               {faqs.map((faq, i) => (
                 <div key={i} className="border border-[#14130F]/15 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
                   <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-6 py-4 text-left flex items-center justify-between bg-white hover:bg-[#F7F5F0] transition-colors">
-                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{ui(faq.question)}</span>
                     <ChevronDown className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
                   </button>
                   {openFaq === i && (
-                    <div className="px-6 pb-4"><p className=" text-slate-600 leading-relaxed">{faq.answer}</p></div>
+                    <div className="px-6 pb-4"><p className=" text-slate-600 leading-relaxed">{ui(faq.answer)}</p></div>
                   )}
                 </div>
               ))}

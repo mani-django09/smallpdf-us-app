@@ -1,3 +1,5 @@
+import { restoreCheckoutLocale } from '../lib/checkoutLocale'
+import { useKoreanCopy } from '../lib/i18n'
 // pages/pricing.js
 // Pricing page — Free · Starter · Pro — Monthly & Yearly billing
 // Razorpay checkout on CTA buttons.
@@ -153,6 +155,7 @@ const TOOL_GROUPS_DEF = PRICING_TOOL_GROUPS.map((g) => ({
 
 // "10 files", "1–5 files", "1 file · 2 pages · 1/day", "24 hours" → the visitor's language (sizes like "10 MB" stay).
 function localizeLimit(str, t) {
+  if (str === 'Unlimited') return t('pricing.compareTable.values.unlimited')
   if (typeof str !== 'string') return str
   return str
     .replace(/(\d+(?:–\d+)?) files\b/g, (_, n) => t('pricing.units.files', { n }))
@@ -213,6 +216,7 @@ function FAQ({ q, a }) {
 
 // ── Plan card ──────────────────────────────────────────────────────────────────
 function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, loading, isIndia, isIndonesia, t }) {
+  const ui = useKoreanCopy()
   const Icon = plan.icon
 
   const colorMap = {
@@ -297,7 +301,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
               {currency}{originalMonthly}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-sm shadow-emerald-500/30">
-              {percentOff}% OFF
+              {percentOff}{ui("% OFF")}
             </span>
           </div>
         )}
@@ -315,7 +319,7 @@ function PlanCard({ plan, interval, isCurrentPlan, onCheckout, onCheckoutInr, lo
               {isIdDiscount ? t('pricing.billing.billedAnnually', { total: annualTotal }) : <>{currency}{annualTotal} {t('pricing.billing.billedAnnually', { total: annualTotal }).replace(/[\$₹]\d+/g, '')}</>}
             </p>
             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${isPro ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-700'}`}>
-              {isIdDiscount ? t('pricing.billing.save', { amount: annualSaving.toFixed(2) }) : <>You save {currency}{annualSaving}/yr</>}
+              {isIdDiscount ? t('pricing.billing.save', { amount: annualSaving.toFixed(2) }) : <>{ui("You save")} {currency}{annualSaving}{ui("/yr")}</>}
             </span>
           </div>
         ) : (
@@ -476,6 +480,7 @@ function BillingToggle({ interval, onChange, t, isIndonesia }) {
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 export default function PricingPage() {
+  const ui = useKoreanCopy()
   const router     = useRouter()
   const { user }   = useAuth()
   const { startCheckout, startIntlCheckout, intlGateway, intlGatewayName, loading: busy, error } = useSubscription({ checkout: true })
@@ -551,9 +556,10 @@ export default function PricingPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.search.includes('cancelled=1')) {
+      if (restoreCheckoutLocale(router)) return
       setCancelled(true)
     }
-  }, [])
+  }, [router])
 
   const faqItems = useNamespaceMessages('pricing').faq?.items ?? []
 
@@ -632,7 +638,7 @@ export default function PricingPage() {
         {error && (
           <div className="bg-red-50 border-b border-red-200 py-3 px-4 text-center">
             <p className="text-sm text-red-700">
-              {error} -{' '}
+              {ui(error, 'Request failed')} -{' '}
               <Link href="/contact" className="underline font-medium">
                 {t('pricing.notices.contactSupport')}
               </Link>
@@ -669,13 +675,13 @@ export default function PricingPage() {
             <div className="mt-9 inline-flex flex-wrap justify-center divide-x divide-slate-200 rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur px-2 shadow-sm">
               {[
                 { value: String(TOOL_COUNT),   label: t('pricing.stats.tools') },
-                { value: '14',    label: t('pricing.stats.languages') },
+                { value: String(router.locales.length), label: t('pricing.stats.languages') },
                 { value: RETENTION_HOURS.free + 'h', label: t('common.free') + ' · ' + t('pricing.stats.autoDelete') },
                 { value: '256-bit', label: t('pricing.stats.encrypted') },
               ].map(({ value, label }) => (
                 <div key={label} className="px-5 sm:px-7 py-3 text-center">
                   <p className="text-2xl font-extrabold text-slate-900">{value}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{label}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{ui(label)}</p>
                 </div>
               ))}
             </div>
@@ -723,11 +729,11 @@ export default function PricingPage() {
             </span>
             {isIndia ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-3 py-1.5">
-                💳 UPI · Debit/Credit Card · Net Banking
+                {ui("💳 UPI · Debit/Credit Card · Net Banking")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-3 py-1.5">
-                💳 Card · Apple Pay · Google Pay
+                {ui("💳 Card · Apple Pay · Google Pay")}
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-3 py-1.5">
@@ -767,8 +773,8 @@ export default function PricingPage() {
               {[
                 { icon: '📁', title: t('pricing.whatYouGet.items.bigger.title'), desc: (
                   <>
-                    Starter · Pro · {t('planNote.perFile', { n: MAX_FILE_MB })}<br />
-                    Starter · {t('nav.mergePdf')} · {t('planNote.total', { n: describeLimits('merge-pdf', 'starter').totalMb })}
+                    {ui("Starter · Pro ·")} {t('planNote.perFile', { n: MAX_FILE_MB })}<br />
+                    {ui("Starter ·")} {t('nav.mergePdf')} · {t('planNote.total', { n: describeLimits('merge-pdf', 'starter').totalMb })}
                   </>
                 ) },
                 { icon: '⚡', title: t('pricing.whatYouGet.items.batch.title'), desc: t('pricing.whatYouGet.items.batch.desc') },
@@ -776,8 +782,8 @@ export default function PricingPage() {
               ].map(({ icon, title, desc }) => (
                 <div key={title} className="bg-white rounded-xl p-5 border border-gray-100">
                   <div className="text-2xl mb-3">{icon}</div>
-                  <h3 className="text-sm font-bold text-gray-900 mb-1">{title}</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed">{desc}</p>
+                  <h3 className="text-sm font-bold text-gray-900 mb-1">{ui(title)}</h3>
+                  <p className="text-xs text-gray-500 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -844,7 +850,7 @@ export default function PricingPage() {
                   <table className="w-full min-w-[600px]">
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-200">
-                        <th className="py-3 px-5 text-left text-xs font-bold text-gray-500 w-[30%]">Tool</th>
+                        <th className="py-3 px-5 text-left text-xs font-bold text-gray-500 w-[30%]">{ui("Tool")}</th>
                         <th className="py-3 px-4 text-center text-xs font-bold text-gray-500 w-[20%]">
                           <div>{t('pricing.plans.free.name')}</div>
                           <div className="font-normal text-gray-400 normal-case">{t('pricing.toolLimits.colSize')}</div>
@@ -862,7 +868,7 @@ export default function PricingPage() {
                     <tbody>
                       {group.tools.map((tool, i) => (
                         <tr key={tool.name} className={`border-t border-gray-100 ${i % 2 !== 0 ? 'bg-gray-50/40' : ''}`}>
-                          <td className="py-3 px-5 text-sm font-semibold text-gray-800">{tool.name}</td>
+                          <td className="py-3 px-5 text-sm font-semibold text-gray-800">{ui(tool.name)}</td>
                           <td className="py-3 px-4 text-center">
                             <div className="text-xs text-gray-700 font-medium"><SizeCell limits={tool.free.size} t={t} /></div>
                             <div className="text-xs text-gray-400 mt-0.5">{localizeLimit(tool.free.batch, t)}</div>

@@ -1,7 +1,8 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { discardPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
-import { recordConversion } from '../../lib/usage'
+import { recordConversion } from '../../lib/usage.mjs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Layers, ShieldCheck } from 'lucide-react'
 import ToolProgress from '../../components/ToolProgress'
@@ -24,6 +25,7 @@ const input = 'mt-1 w-full min-w-0 rounded-lg border border-slate-300 bg-white p
 const primary = 'flex items-center justify-center gap-2 rounded-xl bg-[#14130F] text-white font-bold p-4 hover:bg-[#2B5BFF] disabled:opacity-40'
 
 function Sheet({ doc, page, art, options, included, m }) {
+  const ui = useKoreanCopy()
   const ref = useRef(null)
   const [ratio, setRatio] = useState(0)
   useEffect(() => {
@@ -42,7 +44,7 @@ function Sheet({ doc, page, art, options, included, m }) {
     return () => { canceled = true; task?.cancel() }
   }, [doc, page])
   return <>
-    {ratio <= 0 && <p role="status" className="p-6">{ratio ? m.error : m.loading}</p>}
+    {ratio <= 0 && <p role="status" className="p-6">{ratio ? ui(m.error) : m.loading}</p>}
     <div className="relative mx-auto shadow-lg bg-white" hidden={ratio <= 0} style={{ maxWidth: ratio > 0 ? ratio * 790 : undefined }}>
       <canvas ref={ref} className="block w-full"/>
       {included && ratio > 0 && boxes(options, art, ratio).map((b, i) =>
@@ -53,6 +55,7 @@ function Sheet({ doc, page, art, options, included, m }) {
 }
 
 function Studio({ doc, m }) {
+  const ui = useKoreanCopy()
   const { countExport, DailyLimitGate } = useLocalPdfUsage('add-watermark-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(watermark.page)
@@ -135,10 +138,10 @@ function Studio({ doc, m }) {
             aria-label={m.position + ' ' + (i+1)} aria-pressed={o.position === i} onClick={() => patch({ position: i })}>{'↖↑↗←•→↙↓↘'[i]}</button>)}</div></div>}
       <label className="block">{m.pages}
         <input dir="ltr" className={input} maxLength={240} placeholder="1, 3-5" value={o.range} onChange={e => patch({ range:e.target.value })}/>
-        <span className="block mt-1 text-xs font-normal text-slate-600">{m.hint}</span>
+        <span className="block mt-1 text-xs font-normal text-slate-600">{ui(m.hint)}</span>
       </label>
       {!pages && <p className="text-red-700" role="alert">{m.invalid}</p>}
-      {error && <p className="text-red-700" role="alert">{m.error}</p>}
+      {error && <p className="text-red-700" role="alert">{ui(m.error)}</p>}
       {busy && pages && <ToolProgress label={progress < pages.size ? m.apply : undefined}
         progress={progress < pages.size ? { phase: 'watermark', fraction: progress / pages.size } : { phase: 'saving' }} />}
       <button className={primary + ' w-full'} disabled={!art || !pages || reading || busy} onClick={save}>

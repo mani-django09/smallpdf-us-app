@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { imageSelection, updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -19,6 +20,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewCompressImage() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const toolBase = imageSelection.landing || "/compress-image"
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
@@ -150,7 +152,7 @@ function PreviewCompressImage() {
       }
 
       if (filesAttached === 0) {
-        throw new Error("No files could be prepared for upload. Please go back and re-select your images.")
+        throw new Error(ui("No files could be prepared for upload. Please go back and re-select your images."))
       }
 
       const API_URL = getApiUrl()
@@ -234,7 +236,7 @@ function PreviewCompressImage() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={`${t("compressImage.previewTitle")} | SmallPDF.us`}
-          description="Review and compress your images."
+          description={ui("Review and compress your images.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -256,7 +258,7 @@ function PreviewCompressImage() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={`${t("compressImage.previewTitle")} | SmallPDF.us`}
-        description="Review and compress your images."
+        description={ui("Review and compress your images.")}
         noIndex={true}
       />
       <div className="min-h-screen bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] py-8 px-4">
@@ -332,8 +334,8 @@ function PreviewCompressImage() {
  : "border-slate-200 hover:border-slate-300 bg-white"
  }`}
                             >
-                              <div className=" text-sm font-bold text-[#14130F]">{option.label}</div>
-                              <div className=" text-xs text-slate-500 mt-0.5">{option.desc}</div>
+                              <div className=" text-sm font-bold text-[#14130F]">{ui(option.label)}</div>
+                              <div className=" text-xs text-slate-500 mt-0.5">{ui(option.desc)}</div>
                               <div
                                 className={` text-xs font-bold mt-1 ${
  compressionLevel === option.value ? "text-[#14130F]" : "text-slate-400"
@@ -472,7 +474,7 @@ function PreviewCompressImage() {
                     {error && (
                       <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-3 flex items-start gap-2">
                         <span className="text-[#D6293E] text-lg leading-none mt-0.5">⚠</span>
-                        <p className="text-sm text-[#D6293E] font-medium">{error}</p>
+                        <p className="text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                       </div>
                     )}
 
@@ -507,7 +509,7 @@ function PreviewCompressImage() {
                             : compressionOptions.find((o) => o.value === compressionLevel)?.reduction}
                         </div>
                         <div className=" text-xs text-slate-500">
-                          {sizeMode === "target" ? "Target" : t("compressImage.previewReduction")}
+                          {sizeMode === "target" ? ui("Target") : t("compressImage.previewReduction")}
                         </div>
                       </div>
                     </div>

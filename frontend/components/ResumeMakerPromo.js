@@ -1,11 +1,13 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { FileEdit } from "lucide-react"
 
 // House-ad-style card sized to slot into an empty ~300x250 ad rectangle
 // 
 export default function ResumeMakerPromo({ className = "" }) {
+  const ui = useKoreanCopy()
   return (
     <div className={`rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden ${className}`} style={{ width: 300, maxWidth: "100%" }}>
-      <p className="text-[10px] text-center text-slate-400 pt-2 pb-1 uppercase tracking-wide">Sponsored</p>
+      <p className="text-[10px] text-center text-slate-400 pt-2 pb-1 uppercase tracking-wide">{ui("Sponsored")}</p>
       <a
         href="https://resumes-maker.com?utm_source=smallpdf.us&utm_medium=house-ad&utm_campaign=download-sidebar"
         target="_blank"
@@ -16,13 +18,13 @@ export default function ResumeMakerPromo({ className = "" }) {
           <FileEdit className="w-7 h-7 text-white" />
         </div>
         <p className="text-base font-bold text-slate-900 leading-snug">
-          Build a Professional Resume in Minutes
+          {ui("Build a Professional Resume in Minutes")}
         </p>
         <p className="text-xs text-slate-500 mt-1.5 mb-4">
-          Free templates. ATS-friendly. No sign-up required.
+          {ui("Free templates. ATS-friendly. No sign-up required.")}
         </p>
         <span className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold group-hover:bg-indigo-700 transition-colors">
-          Learn more
+          {ui("Learn more")}
         </span>
       </a>
     </div>

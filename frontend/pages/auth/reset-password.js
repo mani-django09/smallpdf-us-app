@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/reset-password.js
 
 import { useState } from 'react'
@@ -9,6 +10,7 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
 export default function ResetPasswordPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { resetPassword } = useAuth()
   const { t } = useTranslations()
@@ -42,7 +44,7 @@ export default function ResetPasswordPage() {
         <div style={styles.card}>
           <div style={styles.logo}>
             <Link href="/" style={{ textDecoration: 'none', color: '#DC2626', fontWeight: 700, fontSize: 22 }}>
-              📄 SmallPDF.us
+              {ui("📄 SmallPDF.us")}
             </Link>
           </div>
 
@@ -50,7 +52,7 @@ export default function ResetPasswordPage() {
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
               <h2 style={{ color: '#111827', margin: '0 0 10px' }}>{t('auth.resetPassword.successTitle')}</h2>
-              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>{success}</p>
+              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>{ui(success)}</p>
               <Link href="/auth/login">
                 <button style={styles.btn}>{t('auth.resetPassword.successGoLogin')}</button>
               </Link>
@@ -60,7 +62,7 @@ export default function ResetPasswordPage() {
               <h1 style={styles.title}>{t('auth.resetPassword.heading')}</h1>
               <p style={styles.subtitle}>{t('auth.resetPassword.subheading')}</p>
 
-              {error && <div style={styles.errorBox}>{error}</div>}
+              {error && <div style={styles.errorBox}>{ui(error, 'Request failed')}</div>}
               {!token && <div style={styles.errorBox}>{t('auth.resetPassword.invalidLink')}</div>}
 
               <form onSubmit={handleSubmit} style={styles.form}>

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { inspectPdf } from '../../lib/inspectPdf'
 import ToolProgress from '../../components/ToolProgress'
@@ -25,6 +26,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPDFToJPG() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -117,7 +119,7 @@ function PreviewPDFToJPG() {
   }
 
   return (
-    <Layout title="Preview & Convert - PDF to JPG" description="Preview your PDF and convert to JPG images">
+    <Layout title={ui("Preview & Convert - PDF to JPG")} description={ui("Preview your PDF and convert to JPG images")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload page, no static indexable content */}
       <SEOHead title={t("pdfToJpg.previewPageTitle")} noIndex={true} />
@@ -220,9 +222,9 @@ function PreviewPDFToJPG() {
  : "border-slate-200 hover:border-slate-300"
  }`}
                             >
-                              <div className=" text-xs font-semibold text-[#14130F]">{option.label}</div>
+                              <div className=" text-xs font-semibold text-[#14130F]">{ui(option.label)}</div>
                               <div className="text-xs text-amber-600 font-medium">{option.dpi}</div>
-                              <div className="text-xs text-slate-500 mt-0.5">{option.desc}</div>
+                              <div className="text-xs text-slate-500 mt-0.5">{ui(option.desc)}</div>
                             </button>
                           ))}
                         </div>
@@ -249,7 +251,7 @@ function PreviewPDFToJPG() {
                         <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                           <span className="text-[#D6293E] mt-0.5">⚠</span>
                           <div className="flex-1">
-                            <p className=" text-sm text-[#D6293E]">{convertError}</p>
+                            <p className=" text-sm text-[#D6293E]">{ui(convertError, 'Request failed')}</p>
                             <button
                               onClick={() => setConvertError("")}
                               className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"

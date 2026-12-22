@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -37,6 +38,7 @@ import { printBlob, printFile } from "../../lib/fileActions"
 // Covers all 8 supported locales — no new JSON keys needed
 
 export default function DownloadExcelToPDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
 
@@ -126,7 +128,7 @@ export default function DownloadExcelToPDF() {
     } catch (err) {
       console.error("Download error:", err)
       setError(
-        `${t("excelToPdf.resultLabels.downloadFailedPrefix")}${err.message}`
+        `${t("excelToPdf.resultLabels.downloadFailedPrefix")}${ui(err.message, 'Request failed')}`
       )
     } finally {
       setDownloading(false)
@@ -179,7 +181,7 @@ export default function DownloadExcelToPDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("excelToPdf.downloadTitle")}
-          description="Download your converted PDF file."
+          description={ui("Download your converted PDF file.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -204,7 +206,7 @@ export default function DownloadExcelToPDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("excelToPdf.downloadTitle")}
-        description="Download your converted PDF file."
+        description={ui("Download your converted PDF file.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -265,7 +267,7 @@ export default function DownloadExcelToPDF() {
             <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[#D6293E]">{error}</p>
+                <p className="font-medium text-[#D6293E]">{ui(error, 'Request failed')}</p>
                 <button
                   onClick={() => setError("")}
                   className="text-sm text-[#D6293E] hover:text-[#D6293E] mt-1"
@@ -380,7 +382,7 @@ export default function DownloadExcelToPDF() {
                   className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
                 >
                   {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
-                  <span>Print</span>
+                  <span>{ui("Print")}</span>
                 </button>
                 <button
                   onClick={handleReset}
@@ -438,11 +440,11 @@ export default function DownloadExcelToPDF() {
           {process.env.NODE_ENV === "development" && (
             <div className="mt-4 p-4 bg-gray-100 rounded-lg text-xs font-mono">
               <p>
-                <strong>Debug Info:</strong>
+                <strong>{ui("Debug Info:")}</strong>
               </p>
-              <p>downloadUrl: {result.downloadUrl}</p>
-              <p>convertedName: {result.convertedName}</p>
-              <p>originalName: {result.originalName}</p>
+              <p>{ui("downloadUrl:")} {result.downloadUrl}</p>
+              <p>{ui("convertedName:")} {result.convertedName}</p>
+              <p>{ui("originalName:")} {result.originalName}</p>
             </div>
           )}
           </div>{/* end main-column */}

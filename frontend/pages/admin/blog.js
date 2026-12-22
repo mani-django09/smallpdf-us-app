@@ -1,3 +1,5 @@
+import { useKoreanCopy } from "../../lib/i18n"
+import { useRouter } from "next/router"
 import NextImage from 'next/image'
 import { useState, useEffect } from "react"
 import { formatISTDate } from "../../lib/adminTime"
@@ -23,6 +25,8 @@ import {
 } from "lucide-react"
 
 export default function AdminBlog() {
+  const ui = useKoreanCopy()
+  const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [token, setToken] = useState(null)
   const [showEditor, setShowEditor] = useState(false)
@@ -229,14 +233,14 @@ export default function AdminBlog() {
               <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <FileText className="w-8 h-8 text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">Blog Admin</h1>
-              <p className="text-slate-600 text-sm mt-2">Please login to manage blog posts</p>
+              <h1 className="text-2xl font-bold text-slate-900">{ui("Blog Admin")}</h1>
+              <p className="text-slate-600 text-sm mt-2">{ui("Please login to manage blog posts")}</p>
             </div>
             <button
-              onClick={() => (window.location.href = "/admin")}
+              onClick={() => router.push("/admin")}
               className="w-full bg-gradient-to-r from-red-600 to-orange-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all"
             >
-              Go to Admin Login
+              {ui("Go to Admin Login")}
             </button>
           </div>
         </div>
@@ -580,5 +584,5 @@ export default function AdminBlog() {
 
 // Layout (nav/footer) needs the common messages; without this the header shows raw keys.
 export async function getStaticProps({ locale }) {
-  return { props: { messages: getPageMessages(locale, []) } }
+  return { props: { messages: getPageMessages(locale, [], false, 'admin') } }
 }

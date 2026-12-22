@@ -147,21 +147,6 @@ function MyApp({ Component, pageProps }) {
 
   // Web Vitals are reported via the exported reportWebVitals() below — no duplicate observers needed
 
-  // Prefetch common pages — only on fast connections to avoid burning mobile data
-  useEffect(() => {
-    const prefetchPages = [
-      '/merge-pdf', '/split-pdf', '/compress-pdf',
-      '/pdf-to-word', '/word-to-pdf', '/jpg-to-pdf', '/pdf-to-jpg',
-    ]
-    // Skip prefetch on slow connections (2G/3G/save-data)
-    const conn = navigator?.connection || navigator?.mozConnection || navigator?.webkitConnection
-    if (conn?.saveData || (conn?.effectiveType && ['slow-2g', '2g', '3g'].includes(conn.effectiveType))) return
-    const timeout = setTimeout(() => {
-      prefetchPages.forEach((page) => router.prefetch(page))
-    }, 5000) // after 5s - well after page is interactive
-    return () => clearTimeout(timeout)
-  }, [router])
-
   return (
     <>
       {isDownloadPage(router.pathname) && (

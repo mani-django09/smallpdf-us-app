@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // components/ContinueWith.js
 // "Continue with this file" row on download pages: sends the result straight
 // into the next tool, so the user doesn't have to download and re-upload it.
@@ -10,11 +11,11 @@
 // ZIP results (several pages/images) are unpacked here and passed as a batch.
 import { useState } from 'react'
 import { ArrowRight, Loader2 } from 'lucide-react'
-import { zipFiles } from '../lib/zipFiles'
+import { zipFiles } from '../lib/zipFiles.mjs'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
 import { useTranslations } from '../lib/i18n'
 import { toolLabel } from '../lib/toolLabel'
-import { openToolWithFiles } from '../lib/pendingUpload'
+import { openToolWithFiles } from '../lib/pendingUpload.mjs'
 import { filenameFromDisposition } from '../lib/fileActions'
 import { getApiUrl } from '../lib/getApiUrl'
 
@@ -65,6 +66,7 @@ async function resultFiles(blob, url, fallbackName) {
 }
 
 export default function ContinueWith({ current, blob, getUrl, fileName }) {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const [busy, setBusy] = useState(null)
@@ -94,8 +96,8 @@ export default function ContinueWith({ current, blob, getUrl, fileName }) {
 
   return (
     <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left">
-      <p className="text-sm font-bold text-slate-900">{title}</p>
-      <p className="mb-3 text-xs text-slate-600">{sub}</p>
+      <p className="text-sm font-bold text-slate-900">{ui(title)}</p>
+      <p className="mb-3 text-xs text-slate-600">{ui(sub)}</p>
       <div className="flex flex-wrap gap-2">
         {targets.map((slug, index) => (
           <button

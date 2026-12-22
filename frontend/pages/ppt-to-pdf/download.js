@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
@@ -38,8 +39,9 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPptToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
   const { jobId } = router.query
   const [convertResult, setConvertResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
@@ -122,7 +124,7 @@ export default function DownloadPptToPdf() {
       setTimeout(() => setDownloadComplete(false), 3000)
     } catch (error) {
       console.error("Download error:", error)
-      alert(`Failed to download file: ${error.message}`)
+      alert(`${locale === 'ko' ? '' : 'Failed to download file: '}${ui(error.message, 'Request failed')}`)
     } finally {
       setDownloading(false)
     }
@@ -138,8 +140,8 @@ export default function DownloadPptToPdf() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "My Converted PDF Document",
-          text: "Check out my converted PowerPoint to PDF",
+          title: ui("My Converted PDF Document"),
+          text: ui("Check out my converted PowerPoint to PDF"),
           url: window.location.href,
         })
       } catch (err) {
@@ -439,8 +441,8 @@ export default function DownloadPptToPdf() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -467,8 +469,8 @@ export default function DownloadPptToPdf() {
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('pptToPdf.tryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

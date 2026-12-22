@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -19,6 +20,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewMergePDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { authFetch } = useAuth()
@@ -201,7 +203,7 @@ function PreviewMergePDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t('mergePdf.preview.pageTitle')}
-          description="Review and merge your PDF files into one document."
+          description={ui("Review and merge your PDF files into one document.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -226,7 +228,7 @@ function PreviewMergePDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t('mergePdf.preview.pageTitle')}
-        description="Review and merge your PDF files into one document."
+        description={ui("Review and merge your PDF files into one document.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -314,7 +316,7 @@ function PreviewMergePDF() {
                       {/* Error Display */}
                       {error && (
                         <div className="mb-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4">
-                          <p className="text-sm text-[#D6293E] font-medium">{error}</p>
+                          <p className="text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                         </div>
                       )}
 

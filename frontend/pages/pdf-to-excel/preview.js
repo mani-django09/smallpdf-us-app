@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
@@ -25,6 +26,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPdfToExcel() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const t = useNamespaceMessages("pdfToExcel")
@@ -126,7 +128,7 @@ function PreviewPdfToExcel() {
       }
     } catch (error) {
       console.error("Error:", error)
-      setError((t.conversionErrorAlert || "Conversion error: ") + (error.message || ""))
+      setError((t.conversionErrorAlert || "Conversion error: ") + (ui(error.message, 'Request failed') || ""))
       setConverting(false); setProgress(0)
     }
   }
@@ -289,7 +291,7 @@ function PreviewPdfToExcel() {
                     <>
                     {error && (
                       <div role="alert" className="mb-3 bg-[#FFDCDC] border border-[#D6293E]/30 text-[#D6293E] text-sm rounded-lg p-3">
-                        {error}
+                        {ui(error, 'Request failed')}
                       </div>
                     )}
                     <button

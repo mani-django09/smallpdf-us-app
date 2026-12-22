@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -27,6 +28,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 export const mergePdfStore = { files: [] }
 
 export default function MergePDF() {
+  const ui = useKoreanCopy()
 const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('merge-pdf')
@@ -261,11 +263,11 @@ const router = useLocalizedRouter()
         </div>
 
         {/* Upload Section */}
-        <div className="bg-[#F7F5F0] py-8 px-4">
+        <div className="bg-[#F7F5F0] py-4 sm:py-8 px-4">
           <div className="max-w-3xl mx-auto">
               {/* Main Upload Area */}
               <div className="w-full">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-3 sm:p-6">
                   {isProcessing ? (
                     <div className="py-10 text-center">
                       <div className="relative w-16 h-16 mx-auto mb-5">
@@ -298,32 +300,32 @@ const router = useLocalizedRouter()
                           multiple
                           onChange={handleFileChange}
                         />
-<PlanLimitsNote tool="merge-pdf" />
+                        <PlanLimitsNote tool="merge-pdf" />
 
-                        <div className="p-6 sm:p-10 text-center">
-                          <div className="mb-3">
-                            <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
+                        <div className="px-3 pb-4 sm:p-10 text-center">
+                          <div className="hidden sm:block mb-3">
+                            <div className="hidden sm:inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                               <Layers className="w-8 h-8 text-white animate-bounce-slow" />
                             </div>
                           </div>
 
-                          <h3 className=" text-xl font-bold text-[#14130F] mb-2">
+                          <h3 className="hidden sm:block  text-xl font-bold text-[#14130F] mb-2">
                             {dragActive ? t("mergePdf.dropActive") : t("mergePdf.uploadPrompt")}
                           </h3>
-                          <p className=" text-sm text-slate-500 mb-3 sm:mb-4">
+                          <p className="hidden sm:block  text-sm text-slate-500 mb-3 sm:mb-4">
                             {t("mergePdf.dragHint")}
                           </p>
 
                           <button
                             type="button"
                             onClick={handleButtonClick}
-                            className="inline-flex items-center gap-2 bg-[#14130F] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
+                            className="inline-flex w-full sm:w-auto justify-center min-h-12 items-center gap-2 bg-[#14130F] text-white px-3 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base hover:bg-[#2B5BFF] transition-all duration-300 hover: transform hover:scale-105"
                           >
                             <Upload className="w-5 h-5" />
                             <span>{t("mergePdf.chooseButton")}</span>
                           </button>
 
-                          <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
+                          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs text-slate-500">
                             <div className="flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5 text-[#14130F]" />
                               <span>{t("mergePdf.badgePdfFormat")}</span>
@@ -347,7 +349,7 @@ const router = useLocalizedRouter()
                   {error && (
                     <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                       <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                      <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                      <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                     </div>
                   )}
 
@@ -414,8 +416,8 @@ const router = useLocalizedRouter()
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -458,8 +460,8 @@ const router = useLocalizedRouter()
                     >
                       {item.step}
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{item.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(item.desc)}</p>
                   </div>
                 </div>
               ))}
@@ -542,8 +544,8 @@ const router = useLocalizedRouter()
                 [t("mergePdf.dive6Title"), t("mergePdf.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-[#14130F]/15">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -568,7 +570,7 @@ const router = useLocalizedRouter()
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{faq.question}</h3>
+                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{ui(faq.question)}</h3>
                     <ChevronDown
                       className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "rotate-180" : ""
@@ -577,7 +579,7 @@ const router = useLocalizedRouter()
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className=" text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-sm text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   )}
                 </div>

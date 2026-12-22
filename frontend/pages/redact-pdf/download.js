@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 // pages/redact-pdf/download.js — final step: download the redacted PDF.
 import { useState, useEffect, useRef } from "react"
@@ -18,6 +19,7 @@ import { Download, CheckCircle, EyeOff, RefreshCw, Printer, RotateCcw, Lock } fr
 import { printBlob, printFile } from "../../lib/fileActions"
 
 export default function RedactDownload() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const [result, setResult] = useState(null)
@@ -45,7 +47,7 @@ export default function RedactDownload() {
     setDownloading(true); setError("")
     try {
       const resp = await output.read(result.downloadUrl)
-      if (!resp.ok) throw new Error("Download failed")
+      if (!resp.ok) throw new Error(ui("Download failed"))
       const blob = await resp.blob()
       setDownloadedBlob(blob)
       const url = window.URL.createObjectURL(blob)
@@ -85,7 +87,7 @@ export default function RedactDownload() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("redactPdf.download.pageTitle")} description="Download your redacted PDF." noIndex={true} />
+        <SEOHead title={t("redactPdf.download.pageTitle")} description={ui("Download your redacted PDF.")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="w-10 h-10 border-3 border-slate-200 border-t-slate-700 rounded-full animate-spin" />
         </div>
@@ -97,7 +99,7 @@ export default function RedactDownload() {
   return (
     <Layout title={t("redactPdf.download.pageTitle")} description={t("redactPdf.download.subheading")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-      <SEOHead title={t("redactPdf.download.pageTitle")} description="Download your redacted PDF." noIndex={true} />
+      <SEOHead title={t("redactPdf.download.pageTitle")} description={ui("Download your redacted PDF.")} noIndex={true} />
 
 
       <div className="bg-white py-4 px-4 border-b border-slate-200">
@@ -136,7 +138,7 @@ export default function RedactDownload() {
                   : (<><Download className="w-5 h-5" /><span>{t("redactPdf.download.downloadBtn")}</span></>)}
               </button>
 
-              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
+              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{ui(error, 'Request failed')}</p>}
 
               <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
               <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="redact-pdf" blob={downloadedBlob} />

@@ -1,12 +1,12 @@
 // Homepage hero dropzone. Accepts a file, works out which tools can take it,
-// and hands the file straight to the chosen tool page (lib/pendingUpload.js)
+// and hands the file straight to the chosen tool page (lib/pendingUpload.mjs)
 // so the visitor doesn't have to pick the file a second time.
 
 import { useRef, useState } from 'react'
 import { Upload, FileText, ChevronRight, X } from 'lucide-react'
 import { useTranslations } from '../lib/i18n'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
-import { openToolWithFiles } from '../lib/pendingUpload'
+import { openToolWithFiles } from '../lib/pendingUpload.mjs'
 
 // First tool in each list is the most common intent for that file type.
 const TOOLS_BY_KIND = {

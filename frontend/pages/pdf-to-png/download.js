@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
@@ -36,6 +37,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPDFtoPNG() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { jobId } = router.query
   const { t, locale } = useTranslations()
@@ -92,7 +94,7 @@ export default function DownloadPDFtoPNG() {
       const response = await output.read(downloadUrl)
 
       if (!response.ok) {
-        throw new Error('Download failed')
+        throw new Error(ui('Download failed'))
       }
 
       const blob = await response.blob()
@@ -182,7 +184,7 @@ export default function DownloadPDFtoPNG() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pdfToPng.downloadPageTitle') || "Download PNG Images | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pdfToPng.downloadPageTitle') || ui("Download PNG Images | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
@@ -204,7 +206,7 @@ export default function DownloadPDFtoPNG() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion download page, no static indexable content */}
       <SEOHead
-        title={t('pdfToPng.downloadPageTitle') || "Download PNG Images | SmallPDF.us"}
+        title={t('pdfToPng.downloadPageTitle') || ui("Download PNG Images | SmallPDF.us")}
         noIndex={true}
       />
         <style jsx global>{`
@@ -312,12 +314,12 @@ export default function DownloadPDFtoPNG() {
                       <div className="bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                         <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <p className=" text-sm text-[#D6293E]">{downloadError}</p>
+                          <p className=" text-sm text-[#D6293E]">{ui(downloadError, 'Request failed')}</p>
                           <button
                             onClick={() => setDownloadError("")}
                             className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                           >
-                            {t('pdfToPng.dismiss') || "Dismiss"}
+                            {t('pdfToPng.dismiss') || ui("Dismiss")}
                           </button>
                         </div>
                       </div>
@@ -484,8 +486,8 @@ export default function DownloadPDFtoPNG() {
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('pdfToPng.downloadTryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

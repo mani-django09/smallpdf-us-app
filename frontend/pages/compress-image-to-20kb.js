@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { imageSelection, openToolPreview } from '../lib/previewSelection'
 import NextImage from 'next/image'
 import Link from "next/link"
@@ -17,6 +18,7 @@ import { Upload, AlertCircle, ChevronDown, Trash2, Minimize2 } from "lucide-reac
 const TARGET_KB = 20
 
 export default function CompressImageTo20KB() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard("compress-image")
@@ -217,7 +219,7 @@ export default function CompressImageTo20KB() {
             {error && (
               <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
               </div>
             )}
           </div>
@@ -285,7 +287,7 @@ export default function CompressImageTo20KB() {
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
             </div>
@@ -307,8 +309,8 @@ export default function CompressImageTo20KB() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -333,8 +335,8 @@ export default function CompressImageTo20KB() {
                     <div className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center text-white text-2xl font-bold mb-4 shadow-lg`}>
                       {item.step}
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{item.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(item.desc)}</p>
                   </div>
                 </div>
               ))}
@@ -359,8 +361,8 @@ export default function CompressImageTo20KB() {
                 [t("compressImage20kb.dive6Title"), t("compressImage20kb.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-[#14130F]/15">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -380,12 +382,12 @@ export default function CompressImageTo20KB() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{faq.q}</h3>
+                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{ui(faq.q)}</h3>
                     <ChevronDown className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${openFaq === index ? "rotate-180" : ""}`} />
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className=" text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+                      <p className=" text-sm text-slate-600 leading-relaxed">{ui(faq.a)}</p>
                     </div>
                   )}
                 </div>

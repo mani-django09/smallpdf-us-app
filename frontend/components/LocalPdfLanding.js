@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { openToolPreview } from '../lib/previewSelection'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
@@ -17,6 +18,7 @@ const sectionTitle = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-ce
 
 
 export default function LocalPdfLanding({ tool, namespace, store }) {
+  const ui = useKoreanCopy()
   const m = useNamespaceMessages(namespace)
   const { checkFiles, PremiumGateModal } = useFileSizeGuard(tool)
   const isWatermark = tool === 'add-watermark-pdf'
@@ -60,12 +62,12 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
     catch { setError(m.error) }
     finally { setBusy(false) }
   }
-  return <Layout title={m.title} description={m.intro}>
+  return <Layout title={ui(m.title)} description={m.intro}>
     <SEOHead title={m.title + ' | SmallPDF.us'} description={m.intro} keywords={m.heading} structuredData={structuredData} />
     <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <div className="px-4 pt-5"><div className="max-w-4xl mx-auto">{process.env.NODE_ENV === 'production' && <HeaderAd />}</div></div>
       <section id="local-pdf-upload" className="max-w-4xl mx-auto px-4 pt-5 pb-12 text-center">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3"><span className="text-[#2B5BFF]">{['hi','ja','tr'].includes(router.locale) && m.online + ' '}</span>{m.heading}{!['hi','ja','tr'].includes(router.locale) && <span className="text-[#2B5BFF]"> {m.online}</span>}</h1>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3"><span className="text-[#2B5BFF]">{['hi','ja','tr'].includes(router.locale) && m.online + ' '}</span>{ui(m.heading)}{!['hi','ja','tr'].includes(router.locale) && <span className="text-[#2B5BFF]"> {m.online}</span>}</h1>
         <p className="text-base text-slate-600 max-w-2xl mx-auto mb-6">{m.intro}</p>
         <div className="bg-white rounded-2xl shadow-xl border-2 border-slate-100 p-4 sm:p-6 max-w-2xl mx-auto">
           <input ref={input} hidden type="file" accept=".pdf,application/pdf" onChange={e => { choose(e.target.files); e.target.value = '' }} />
@@ -88,7 +90,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
             </div>
           </div>}
           <p className="flex justify-center items-center gap-2 text-sm mt-4 text-emerald-800"><ShieldCheck size={17}/>{m.local}</p>
-          {error && <p role="alert" className="text-red-700 mt-3">{error}</p>}
+          {error && <p role="alert" className="text-red-700 mt-3">{ui(error, 'Request failed')}</p>}
         </div>
       </section>
       <section className="bg-white px-4 py-14">
@@ -110,7 +112,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
             <p className="text-slate-600 leading-7">{[m.byHand,m.byName,m.byImage][i]}</p>
           </article>)}
         </div>
-        <aside className="mt-5 p-6 rounded-2xl bg-[#E5EBFF]"><h3 className="font-bold text-lg mb-1">{m.tip}</h3><p className="leading-7">{m.advice}</p></aside>
+        <aside className="mt-5 p-6 rounded-2xl bg-[#E5EBFF]"><h3 className="font-bold text-lg mb-1">{ui(m.tip)}</h3><p className="leading-7">{m.advice}</p></aside>
       </section>
       <section className="bg-white px-4 py-14">
         <div className="max-w-4xl mx-auto">
@@ -142,7 +144,7 @@ export default function LocalPdfLanding({ tool, namespace, store }) {
         </details>)}
       </section>
       <section className="bg-[#14130F] text-center py-12 px-4">
-        <h2 className="text-2xl text-white font-bold mb-5">{m.title}</h2>
+        <h2 className="text-2xl text-white font-bold mb-5">{ui(m.title)}</h2>
         <button className="inline-flex items-center gap-2 bg-white px-6 py-3 font-bold rounded-xl" onClick={() => { if (file) proceed(file); else { document.getElementById('local-pdf-upload').scrollIntoView(); input.current.click() } }}><Upload size={18}/>{file ? m.review : m.choose}</button>
       </section>
       <RelatedTools current={tool} look="home"/>

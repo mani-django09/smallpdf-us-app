@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "पेज नहीं मिला",
+    "description": "इस पेज का पता बदल गया है या इसे हटा दिया गया है।",
+    "home": "होम पेज पर जाएँ",
+    "server": "सर्वर में गड़बड़ी",
+    "retry": "कृपया फिर से कोशिश करें।"
+  },
+  "skipToContent": "मुख्य सामग्री पर जाएँ",
+  "ocrDaily": "दिन में {n} बार OCR",
+  "ocrLocked": "पहले PDF का पासवर्ड हटाएँ।",
+  "ocrInvalid": "PDF पढ़ी नहीं जा सकी। दूसरी फ़ाइल चुनें।",
+  "ocrUnavailable": "इस भाषा में OCR उपलब्ध नहीं है। दूसरी भाषा चुनें।",
   "recovery": {"keep": "कम से कम एक पन्ना रखें।", "copy": "लिंक कॉपी करें", "copied": "लिंक कॉपी हो गया", "manual": "लिंक कॉपी नहीं हुआ। नीचे से खुद कॉपी करें।", "network": "फ़ाइल लोड नहीं हुई। अपना इंटरनेट कनेक्शन जाँचें।", "retry": "फिर कोशिश करें", "pending": "चुनी गई फ़ाइलें अभी नहीं खुलीं। फिर कोशिश करें या रद्द करें।", "cancel": "रद्द करें"},
   "batchRun": {"title": "एक साथ कई फ़ाइलें", "start": "कन्वर्ट करें", "retry": "असफल फ़ाइलें फिर आज़माएँ", "pages": "पृष्ठ", "invalid": "फ़ाइल समर्थित नहीं है या कन्वर्ज़न विफल हुआ"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "फ्री PDF टूल्स: Merge, Split, Compress | SmallPDF.us",
-      "description": "PDF और इमेज के 27 फ्री ऑनलाइन टूल। PDF merge, split, compress, convert, edit और unlock सेकंड में करें।",
+      "description": "PDF और इमेज के 31 फ्री ऑनलाइन टूल। PDF merge, split, compress, convert, edit और unlock सेकंड में करें।",
       "keywords": "फ़्री pdf टूल, pdf कन्वर्टर, pdf कंप्रेस, pdf छोटी करें, pdf जोड़ें, pdf से word, word से pdf, pdf अलग करें, ऑनलाइन pdf एडिटर"
     }
   },

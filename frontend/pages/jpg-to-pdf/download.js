@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect } from "react"
@@ -36,6 +37,7 @@ import RelatedTools from "../../components/RelatedTools"
 import { printBlob, printFile, filenameFromDisposition } from "../../lib/fileActions"
 
 export default function DownloadJpgToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
 
@@ -115,7 +117,7 @@ export default function DownloadJpgToPdf() {
     setTimeout(() => setDownloadComplete(false), 3000)
   } catch (error) {
     console.error("Download error:", error)
-    alert(t("jpgToPdf.download.downloadFailed").replace("{{error}}", error.message))
+    alert(t("jpgToPdf.download.downloadFailed").replace("{{error}}", ui(error.message, 'Request failed')))
   } finally {
     setDownloading(false)
   }
@@ -181,7 +183,7 @@ export default function DownloadJpgToPdf() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("jpgToPdf.download.layoutTitle")}
-          description="Download your converted PDF file."
+          description={ui("Download your converted PDF file.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -205,7 +207,7 @@ export default function DownloadJpgToPdf() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("jpgToPdf.download.layoutTitle")}
-        description="Download your converted PDF file."
+        description={ui("Download your converted PDF file.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -362,7 +364,7 @@ export default function DownloadJpgToPdf() {
                     </button>
                     <button
                       onClick={handleShare}
-                      title="Share"
+                      title={ui("Share")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-[#F7F5F0] hover:bg-[#F7F5F0] transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <Share2 className="w-4 h-4" />
@@ -413,8 +415,8 @@ export default function DownloadJpgToPdf() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -446,8 +448,8 @@ export default function DownloadJpgToPdf() {
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t("jpgToPdf.download.tryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import NextImage from 'next/image'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -11,6 +12,7 @@ import PromoBanner from "../../components/PromoBanner"
 import { goToDownload } from "../../lib/fullPageNav"
 
 export default function PreviewPDFtoPNG() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const [conversionResult, setConversionResult] = useState(null)
@@ -104,7 +106,7 @@ export default function PreviewPDFtoPNG() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("pdfToPng.previewPageTitle") || "Preview PNG Images - PDF to PNG | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t("pdfToPng.previewPageTitle") || ui("Preview PNG Images - PDF to PNG | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
@@ -124,7 +126,7 @@ export default function PreviewPDFtoPNG() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload preview page, no static indexable content */}
       <SEOHead
-        title={t('pdfToPng.previewPageTitle') || "Preview PNG Images - PDF to PNG | SmallPDF.us"}
+        title={t('pdfToPng.previewPageTitle') || ui("Preview PNG Images - PDF to PNG | SmallPDF.us")}
         noIndex={true}
       />
         <style jsx global>{`
@@ -272,12 +274,12 @@ export default function PreviewPDFtoPNG() {
                           <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                             <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                             <div className="flex-1">
-                              <p className=" text-sm text-[#D6293E]">{downloadError}</p>
+                              <p className=" text-sm text-[#D6293E]">{ui(downloadError, 'Request failed')}</p>
                               <button
                                 onClick={() => setDownloadError("")}
                                 className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                               >
-                                {t('pdfToPng.dismiss') || "Dismiss"}
+                                {t('pdfToPng.dismiss') || ui("Dismiss")}
                               </button>
                             </div>
                           </div>

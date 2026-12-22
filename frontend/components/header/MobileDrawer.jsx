@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // Lazy chunk: the mobile menu drawer (React Aria Modal: focus trap, Esc, scroll lock). Loaded when the hamburger is used.
 import Link from "next/link"
 import { ArrowRight, ChevronDown, LogOut, Settings, X } from "lucide-react"
@@ -5,17 +6,18 @@ import { Button, Dialog, Disclosure, DisclosureGroup, DisclosurePanel, Heading, 
 import { localePath } from "../../lib/route-translations"
 import LanguageSwitcher from "../LanguageSwitcher"
 
-const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl"]
+const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl", "ko", "nl"]
 const hrefFor = (href, locale) => (LOCALIZED.includes(locale) ? localePath(href, locale) : href)
 
 export default function MobileDrawer({ nav, t, locale, isActive, user, loading, logout, redirect, onClose, logo }) {
+  const ui = useKoreanCopy()
   return (
     <ModalOverlay isOpen onOpenChange={(v) => { if (!v) onClose() }} isDismissable className="pointer-events-auto fixed inset-0 z-50 bg-[#14130F]/50 backdrop-blur-sm lg:hidden">
       <Modal className="fixed bottom-0 right-0 top-0 w-[min(88vw,380px)] overflow-y-auto bg-[#F7F5F0] shadow-2xl outline-none">
-        <Dialog aria-label="Menu" className="flex min-h-full flex-col outline-none">
+        <Dialog aria-label={ui("Menu")} className="flex min-h-full flex-col outline-none">
           <div className="flex h-[72px] items-center justify-between px-4">
             {logo}
-            <Button onPress={onClose} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-full outline-none hover:bg-[#14130F]/[0.07] data-[focus-visible]:ring-2 data-[focus-visible]:ring-[#14130F]">
+            <Button onPress={onClose} aria-label={ui("Close menu")} className="flex h-11 w-11 items-center justify-center rounded-full outline-none hover:bg-[#14130F]/[0.07] data-[focus-visible]:ring-2 data-[focus-visible]:ring-[#14130F]">
               <X className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
@@ -24,7 +26,7 @@ export default function MobileDrawer({ nav, t, locale, isActive, user, loading, 
               {nav.filter((n) => n.type === "link").map((n) => (
                 <li key={n.id}>
                   <Link href={hrefFor(n.href, locale)} locale={false} onClick={onClose} className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#14130F] ${isActive(n.href) ? "bg-[#14130F] text-white" : "hover:bg-[#14130F]/[0.06]"}`}>
-                    {n.Icon && <n.Icon className="h-4 w-4 text-[#B86A00]" aria-hidden="true" />}{n.label}
+                    {n.Icon && <n.Icon className="h-4 w-4 text-[#B86A00]" aria-hidden="true" />}{ui(n.label)}
                   </Link>
                 </li>
               ))}
@@ -34,7 +36,7 @@ export default function MobileDrawer({ nav, t, locale, isActive, user, loading, 
                 <Disclosure key={g.heading} id={g.heading}>
                   <Heading className="m-0">
                     <Button slot="trigger" className="group flex w-full items-center justify-between px-3 py-3.5 text-left text-sm font-bold uppercase tracking-wide outline-none data-[focus-visible]:ring-2 data-[focus-visible]:ring-[#14130F]">
-                      {g.heading}
+                      {ui(g.heading)}
                       <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-aria-expanded:rotate-180" />
                     </Button>
                   </Heading>

@@ -9,6 +9,7 @@
 // (rendered on every page) depends on them.
 
 const fs = require('fs')
+const { pageLabels } = require('./pageLabels.cjs')
 const path = require('path')
 
 const MESSAGES_DIR = path.join(process.cwd(), 'messages')
@@ -107,7 +108,7 @@ const NAMESPACE_SOURCES = {
  * @param {string} locale
  * @param {string[]} namespaces - extra namespace keys beyond common.json's own
  */
-function getPageMessages(locale, namespaces = []) {
+function getPageMessages(locale, namespaces = [], developer = false, section = namespaces[0]) {
   const loc = locale || 'en'
   const common = loadJSON(loc, 'common.json')
   const result = { ...common }
@@ -123,6 +124,39 @@ function getPageMessages(locale, namespaces = []) {
     }
   }
 
+  if (loc === 'ko') {
+    result.koLabels = { ...require('./koLabels.json') }
+    if (developer) Object.assign(result.koLabels, require('./koDeveloper.json'))
+  }
+  if (loc === 'nl') {
+    result.nlLabels = { ...require('./nlLabels.json') }
+    if (developer) Object.assign(result.nlLabels, require('./nlDeveloper.json'))
+  }
+  if (loc === 'ko' || loc === 'nl') {
+    const labelKey = loc + 'Labels'
+    const source = NAMESPACE_SOURCES[namespaces[0]]
+    const entry = typeof developer === 'string' ? developer
+      : namespaces[0] === 'homepage' ? 'index'
+      : typeof source === 'string' ? source.replace(/\.json$/, '') : null
+    result[labelKey] = pageLabels(loc, result[labelKey], entry)
+  }
+  // Load only the current route's UI text. Keep existing localized labels
+  // when present, including Korean error messages and Dutch form feedback.
+  const group = ['developers/home', 'developers/templates'].includes(developer)
+    ? developer : developer === 'api-pricing' ? developer : section
+  if (loc !== 'en' && ['admin', 'auth', 'pricing', 'status', 'extension-privacy', 'developers',
+    'developers/home', 'developers/templates', 'api-pricing'].includes(group)) {
+    const entries = require('./pageCopy/' + loc + '.json')[group]
+    const labelKey = loc + 'Labels'
+    if (!result[labelKey]) result.pageCopy = entries
+    else {
+      const labels = { ...result[labelKey] }
+      for (const [key, text] of Object.entries(entries)) {
+        if (!labels[key] || labels[key] === key) labels[key] = text
+      }
+      result[labelKey] = labels
+    }
+  }
   applyRetentionCopy(result)
   return result
 }

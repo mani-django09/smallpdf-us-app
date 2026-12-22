@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
@@ -39,6 +40,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadSplitPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { jobId } = router.query
@@ -111,7 +113,7 @@ export default function DownloadSplitPdf() {
       setTimeout(() => setDownloadComplete(false), 4000)
     } catch (error) {
       console.error("Download error:", error)
-      alert(t("splitPdf.errorDownloadFailed").replace("{message}", error.message))
+      alert(t("splitPdf.errorDownloadFailed").replace("{message}", ui(error.message, 'Request failed')))
     } finally {
       setDownloading(false)
     }
@@ -381,7 +383,7 @@ export default function DownloadSplitPdf() {
                     <button
                       onClick={handleShare}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
-                      title="Share"
+                      title={ui("Share")}
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -451,8 +453,8 @@ export default function DownloadSplitPdf() {
                       <div className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-md`}>
                         <item.icon className="w-5 h-5 text-white" />
                       </div>
-                      <h4 className=" font-semibold text-[#14130F] mb-1">{item.title}</h4>
-                      <p className=" text-sm text-slate-600">{item.desc}</p>
+                      <h4 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h4>
+                      <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                     </div>
                   ))}
                 </div>
@@ -478,8 +480,8 @@ export default function DownloadSplitPdf() {
                         <div className={`w-10 h-10 ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}>
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t("splitPdf.downloadTryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

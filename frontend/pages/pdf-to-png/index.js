@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { postWithProgress } from '../../lib/postWithProgress'
@@ -28,6 +29,7 @@ import {
 import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 export default function PDFtoPNG() {
+  const ui = useKoreanCopy()
 const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('pdf-to-png')
@@ -231,8 +233,8 @@ const router = useLocalizedRouter()
       />
 
       <Layout
-        title="PDF to PNG - Convert PDF to Images Online"
-        description="Convert PDF pages to high-quality PNG images instantly."
+        title={ui("PDF to PNG - Convert PDF to Images Online")}
+        description={ui("Convert PDF pages to high-quality PNG images instantly.")}
       >
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         {/* Header Ad */}
@@ -366,7 +368,7 @@ const router = useLocalizedRouter()
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
 
@@ -422,8 +424,8 @@ const router = useLocalizedRouter()
                   >
                     <feature.icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.description}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.description)}</p>
                 </div>
               ))}
             </div>
@@ -465,8 +467,8 @@ const router = useLocalizedRouter()
                   >
                     {item.step}
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{item.title}</h3>
-                  <p className=" text-sm text-slate-600">{item.description}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                  <p className=" text-sm text-slate-600">{ui(item.description)}</p>
                 </div>
               ))}
             </div>
@@ -506,8 +508,8 @@ const router = useLocalizedRouter()
                 [t('pdfToPng.dive6Title'), t('pdfToPng.dive6Desc')],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -532,7 +534,7 @@ const router = useLocalizedRouter()
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{ui(faq.question)}</span>
                     <ChevronDown
                       className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "rotate-180" : ""
@@ -541,7 +543,7 @@ const router = useLocalizedRouter()
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className=" text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   )}
                 </div>
@@ -567,7 +569,7 @@ const router = useLocalizedRouter()
                   href={tool.href}
                   className="px-5 py-2.5 bg-[#F7F5F0] text-[#14130F] rounded-full hover:bg-[#F7F5F0] hover:text-[#14130F] transition-colors font-medium text-sm"
                 >
-                  {tool.name}
+                  {ui(tool.name)}
                 </a>
               ))}
             </div>

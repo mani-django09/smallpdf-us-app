@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Page not found",
+    "description": "This page has moved or no longer exists.",
+    "home": "Back to home",
+    "server": "Server error",
+    "retry": "Please try again."
+  },
+  "skipToContent": "Skip to content",
+  "ocrDaily": "{n} OCR per day",
+  "ocrLocked": "Unlock this PDF first.",
+  "ocrInvalid": "Cannot read this PDF. Try another file.",
+  "ocrUnavailable": "This OCR language is unavailable. Choose another.",
   "recovery": {"keep": "Keep at least one page.", "copy": "Copy link", "copied": "Link copied", "manual": "Copy failed. Copy this link manually.", "network": "Could not load the file. Check your connection.", "retry": "Try again", "pending": "The selected files are still waiting. Retry or cancel?", "cancel": "Cancel"},
   "batchRun": {"title": "Batch conversion", "start": "Convert files", "retry": "Retry failed files", "pages": "Pages", "invalid": "Unsupported file or conversion failed"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Free Online PDF Tools: Merge, Split, Convert | SmallPDF.us",
-      "description": "30 free online PDF and image tools. Merge, split, compress, convert, edit and unlock PDFs in seconds.",
+      "description": "31 free online PDF and image tools. Merge, split, compress, convert, edit and unlock PDFs in seconds.",
       "keywords": "free pdf tools, pdf converter, compress pdf, merge pdf, pdf to word, word to pdf, split pdf, pdf editor online"
     }
   },

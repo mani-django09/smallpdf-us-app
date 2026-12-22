@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
@@ -29,6 +30,7 @@ function getApiUrl() {
 }
 
 function PreviewCompressPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { handleApiError, PremiumGateModal } = useFileSizeGuard('compress-pdf')
@@ -161,7 +163,7 @@ function PreviewCompressPdf() {
       <Layout>
         <SEOHead
           title={`${t("compressPdf.preview.readyToCompress")} | SmallPDF.us`}
-          description="Review and compress your PDF files."
+          description={ui("Review and compress your PDF files.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
@@ -178,10 +180,10 @@ function PreviewCompressPdf() {
   }
 
   return (
-    <Layout title="Preview & Compress - PDF Compressor" description="Review your PDF files and compress them">
+    <Layout title={ui("Preview & Compress - PDF Compressor")} description={ui("Review your PDF files and compress them")}>
       <SEOHead
         title={`${t("compressPdf.preview.readyToCompress")} | SmallPDF.us`}
-        description="Review and compress your PDF files."
+        description={ui("Review and compress your PDF files.")}
         noIndex={true}
       />
       {/* Homepage look (cream / ink), same as the compress-pdf upload page. 2026-12-15 */}
@@ -306,7 +308,7 @@ function PreviewCompressPdf() {
                                   e.stopPropagation()
                                   removeFile(f.id)
                                 }}
-                                aria-label="Remove"
+                                aria-label={ui("Remove")}
                                 className="p-1.5 bg-white rounded-full border border-[#14130F]/15 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
                               >
                                 <Trash2 className="w-4 h-4 text-[#D6293E]" />
@@ -318,7 +320,7 @@ function PreviewCompressPdf() {
 
                       {error && (
                         <div role="alert" className="mb-3 bg-[#FFDCDC] text-[#14130F] text-sm font-medium rounded-2xl p-3">
-                          {error}
+                          {ui(error, 'Request failed')}
                         </div>
                       )}
 

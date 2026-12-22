@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Página não encontrada",
+    "description": "Esta página foi movida ou excluída.",
+    "home": "Voltar ao início",
+    "server": "Erro no servidor",
+    "retry": "Tente novamente."
+  },
+  "skipToContent": "Ir para o conteúdo",
+  "ocrDaily": "{n} OCR por dia",
+  "ocrLocked": "Desbloqueie o PDF primeiro.",
+  "ocrInvalid": "Não foi possível ler o PDF. Escolha outro arquivo.",
+  "ocrUnavailable": "Idioma indisponível. Escolha outro.",
   "recovery": {"keep": "Mantenha pelo menos uma página.", "copy": "Copiar link", "copied": "Link copiado", "manual": "Falha ao copiar. Copie o link manualmente.", "network": "Não foi possível carregar o arquivo. Verifique sua conexão.", "retry": "Tentar novamente", "pending": "Os arquivos estão aguardando. Tentar de novo ou cancelar?", "cancel": "Cancelar"},
   "batchRun": {"title": "Conversão em lote", "start": "Converter", "retry": "Tentar novamente", "pages": "Páginas", "invalid": "Erro de conversão"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Ferramentas PDF Grátis: Juntar, Dividir | SmallPDF.us",
-      "description": "27 ferramentas online grátis para PDF e imagens. Junte, divida, comprima, converta, edite e desbloqueie PDF em segundos.",
+      "description": "31 ferramentas online grátis para PDF e imagens. Junte, divida, comprima, converta, edite e desbloqueie PDF em segundos.",
       "keywords": "ferramentas pdf gratis, comprimir pdf, converter pdf, juntar pdf, dividir pdf, pdf para word, pdf para jpg, pdf online gratis"
     }
   },

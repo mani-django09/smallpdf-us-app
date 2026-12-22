@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { pendingNotice, subscribePending } from '../lib/pendingUpload'
+import { pendingNotice, subscribePending } from '../lib/pendingUpload.mjs'
 import { useTranslations } from '../lib/i18n'
 
 export default function PendingUploadNotice() {

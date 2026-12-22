@@ -8,7 +8,7 @@
     "title": "OCR PDF online:",
     "titleHighlight": "ekstrak teks",
     "titleSuffix": "dari PDF hasil scan",
-    "subtitle": "Ubah PDF berbasis gambar, hasil pindai, atau hasil foto kamera menjadi dokumen yang bisa dicari dan teksnya bisa disalin. Lebih dari 100 bahasa, tanpa perlu menginstal apa pun."
+    "subtitle": "Cari dan salin teks dari PDF hasil pemindaian."
   },
   "upload": {
     "dropActive": "Letakkan PDF Anda di sini",
@@ -36,8 +36,8 @@
         "desc": "Pengenalan multi-pass menangani font campuran, halaman yang diputar, scan yang rusak, dan tata letak multi-kolom. Dokumen sumber bersih di 300 DPI+ secara konsisten menghasilkan hasil yang tajam dan sangat akurat."
       },
       {
-        "title": "100+ Bahasa Terdeteksi Otomatis",
-        "desc": "Latin, Sirilik, Arab, Ibrani, CJK (Cina, Jepang, Korea), Devanagari, Thai, dan lainnya - model karakter yang tepat diterapkan secara otomatis per halaman."
+        "title": "16 bahasa",
+        "desc": "Pilih bahasa dokumen. Bahasa Inggris juga dikenali pada halaman dwibahasa."
       },
       {
         "title": "PDF Dapat Dicari Non-Destruktif",
@@ -68,8 +68,8 @@
       },
       {
         "title": "Mesin OCR Memproses Halaman",
-        "desc": "Setiap halaman diluruskan, dihilangkan noise-nya, dideteksi bahasanya, dan diproses oleh model pengenalan karakter multibahasa kami. Koordinat teks dipetakan kembali ke geometri asli.",
-        "badge": "Deteksi bahasa otomatis"
+        "desc": "OCR menambahkan lapisan teks yang dapat dicari pada halaman hasil pemindaian.",
+        "badge": "Bahasa dokumen"
       },
       {
         "title": "Unduh PDF yang Dapat Dicari",
@@ -100,7 +100,7 @@
       },
       {
         "title": "Dokumen Multibahasa",
-        "desc": "Proses kontrak berbahasa asing, dokumen imigrasi, atau korespondensi internasional dengan penuh keyakinan dalam 100+ bahasa OCR yang didukung."
+        "desc": "Cari teks dalam kontrak dan surat internasional."
       },
       {
         "title": "Teknik & Arsitektur",
@@ -144,7 +144,7 @@
       },
       {
         "q": "Bahasa apa yang didukung OCR?",
-        "a": "Mesin OCR kami mendukung 100+ bahasa termasuk Inggris, Spanyol, Prancis, Jerman, Italia, Portugis, Belanda, Rusia, Arab, Cina (Sederhana & Tradisional), Jepang, Korea, Hindi, dan banyak lagi. Bahasa terdeteksi otomatis dari sampel halaman, tetapi pengguna berbayar juga dapat menentukan bahasa secara manual."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "Bisakah saya melakukan OCR pada PDF multi-halaman?",
@@ -165,7 +165,7 @@
     "p1": "OCR (Pengenalan Karakter Optik) adalah teknologi yang menjembatani kesenjangan antara PDF flat berbasis gambar dan dokumen yang hidup dan interaktif. Saat Anda men-scan kontrak kertas, memfoto kuitansi, atau menyimpan laporan tercetak sebagai PDF, file tersebut pada dasarnya adalah gambar - komputer melihat pola piksel, bukan huruf. OCR mengubah itu.",
     "p2": "Hasilnya adalah <strong>PDF yang dapat dicari</strong>: secara visual identik dengan aslinya, tetapi dengan lapisan teks tak kasat mata yang sejajar sempurna di bawah gambar. Anda sekarang dapat mencari dalam kontrak 200 halaman dengan Ctrl+F, menyorot dan menyalin paragraf, atau membiarkan alat aksesibilitas menceritakan konten kepada pembaca tunanetra. Pengguna Pro melangkah lebih jauh, mengunduh teks yang diekstrak sebagai <strong>file Word .docx</strong> yang dapat diedit atau <strong>file .txt</strong> mentah.",
     "h3": "Bagaimana SmallPDF.us Menghasilkan Hasil OCR yang Akurat",
-    "p3": "Akurasi dalam pemrosesan dokumen tidak dapat dikompromikan. Pipeline OCR kami melewati empat tahap yang terdefinisi dengan baik. Pertama, <strong>pra-pemrosesan</strong>: setiap halaman dianalisis untuk rotasi, noise, kontras, dan disegmentasi menjadi wilayah teks dan gambar non-teks. Kedua, <strong>deteksi bahasa</strong>: scan sampel mengidentifikasi apakah Anda bekerja dalam Latin, Sirilik, Arab, CJK, atau skrip lain dari 100+ yang didukung. Ketiga, <strong>mesin pengenalan</strong> menjalankan analisis karakter demi karakter. Terakhir, <strong>pasca-pemrosesan</strong> merekonstruksi kata dan kalimat sebelum menyematkan lapisan teks ke dalam PDF Anda.",
+    "p3": "Pilih <strong>bahasa dokumen</strong>. Untuk <strong>halaman dwibahasa</strong>, pilih misalnya <strong>Bahasa Indonesia + English</strong>. PDF akan memiliki <strong>lapisan teks yang dapat dicari</strong>.",
     "p4": "Untuk hasil optimal, pastikan dokumen sumber Anda di-scan pada 300 DPI atau lebih tinggi dengan pencahayaan merata dan bebas bayangan. Dokumen pada 150 DPI atau di bawahnya, tekstur latar belakang berat, atau kemiringan ekstrem dapat menghasilkan akurasi yang lebih rendah. Dalam setiap kasus, visual asli dalam PDF Anda tetap sepenuhnya tidak tersentuh."
   },
   "cta": {

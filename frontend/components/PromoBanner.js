@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // PromoBanner — 300x250 house banners that promote the owner's other sites. They replace the sidebar
 // ad rectangles on the preview + download pages (those AdX rectangles earned <$1 eCPM).
 //
@@ -30,12 +31,13 @@ const headline = (color, size = 20) => ({
 })
 
 function Cta({ label, bg, fg }) {
+  const ui = useKoreanCopy()
   return (
     <span
       className="inline-block transition-transform duration-150 group-hover:-translate-y-px"
       style={{ background: bg, color: fg, fontFamily: UI, fontWeight: 700, fontSize: 13, lineHeight: 1, padding: '10px 14px', borderRadius: 8 }}
     >
-      {label}
+      {ui(label)}
     </span>
   )
 }
@@ -44,6 +46,7 @@ const domainStyle = (color) => ({ fontFamily: UI, fontWeight: 500, fontSize: 11,
 
 // 1 ─ ShrinkVideos: the "original size" ghost frame next to the small solid one --------------------
 function ShrinkVideos() {
+  const ui = useKoreanCopy()
   const ink = '#0A1F33', blue = '#0B5FFF'
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#E8F1FA', padding: '16px 16px 0' }}>
@@ -59,9 +62,9 @@ function ShrinkVideos() {
         <path d="M150 30 C 178 30, 190 40, 214 46" fill="none" stroke={ink} strokeWidth="1.7" strokeLinecap="round" />
         <path d="M207 41.5 L215.5 46.3 L207.5 52" fill="none" stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <h3 style={{ ...headline(ink, 21), marginTop: 14 }}>Make video files small enough to send.</h3>
+      <h3 style={{ ...headline(ink, 21), marginTop: 14 }}>{ui("Make video files small enough to send.")}</h3>
       <div style={{ position: 'absolute', left: 16, right: 16, bottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Cta label="Compress a video" bg={blue} fg="#fff" />
+        <Cta label={ui("Compress a video")} bg={blue} fg="#fff" />
         <span style={domainStyle('#4B6178')}>shrinkvideos.com</span>
       </div>
     </div>
@@ -70,10 +73,11 @@ function ShrinkVideos() {
 
 // 2 ─ AI Humanizer: a redline edit — the stiff sentence struck out, the human one written in ----------
 function Humanizer() {
+  const ui = useKoreanCopy()
   const ink = '#1B1233', violet = '#5B2EE6'
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#EFE9FF', padding: 16 }}>
-      <h3 style={headline(ink, 21)}>Make AI writing sound like you wrote it.</h3>
+      <h3 style={headline(ink, 21)}>{ui("Make AI writing sound like you wrote it.")}</h3>
       <div
         style={{
           marginTop: 12, background: '#fff', borderRadius: 10, padding: '10px 12px 11px',
@@ -81,17 +85,17 @@ function Humanizer() {
         }}
       >
         <p style={{ margin: 0, fontFamily: UI, fontSize: 11.5, lineHeight: 1.35, color: '#8C85A0', textDecoration: 'line-through', textDecorationColor: '#D7365E', textDecorationThickness: 1.5 }}>
-          It is important to note that this text was generated.
+          {ui("It is important to note that this text was generated.")}
         </p>
         <p style={{ margin: '7px 0 0', fontFamily: SERIF, fontStyle: 'italic', fontSize: 15, lineHeight: 1.25, color: ink }}>
-          This reads like a person wrote it.
+          {ui("This reads like a person wrote it.")}
         </p>
         <svg width="132" height="6" viewBox="0 0 132 6" aria-hidden="true" style={{ display: 'block', marginTop: 3 }}>
           <path d="M1 3 Q4.5 0 8 3 T15 3 T22 3 T29 3 T36 3 T43 3 T50 3 T57 3 T64 3 T71 3 T78 3 T85 3 T92 3 T99 3 T106 3 T113 3 T120 3 T127 3" fill="none" stroke={violet} strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       </div>
       <div style={{ position: 'absolute', left: 16, right: 16, bottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Cta label="Humanize my text" bg={violet} fg="#fff" />
+        <Cta label={ui("Humanize my text")} bg={violet} fg="#fff" />
         <span style={domainStyle('#6A5F8C')}>texthumanizer.site</span>
       </div>
     </div>
@@ -100,18 +104,19 @@ function Humanizer() {
 
 // 3 ─ Invoiceo: an invoice with the tax line highlighted, bleeding off the corner ------------------
 function Invoiceo() {
+  const ui = useKoreanCopy()
   const row = (name, amt) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 7, fontSize: 9.5, color: '#41524D' }}>
-      <span>{name}</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>{amt}</span>
+      <span>{ui(name)}</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>{amt}</span>
     </div>
   )
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#0D3B33', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 16, top: 18, width: 128 }}>
-        <h3 style={headline('#F2FFF9', 19)}>Invoices that work out the tax for you.</h3>
+        <h3 style={headline('#F2FFF9', 19)}>{ui("Invoices that work out the tax for you.")}</h3>
       </div>
       <div style={{ position: 'absolute', left: 16, bottom: 16 }}>
-        <Cta label="Make an invoice" bg="#FFD84A" fg="#15221F" />
+        <Cta label={ui("Make an invoice")} bg="#FFD84A" fg="#15221F" />
         <div style={{ ...domainStyle('#8FB8AD'), marginTop: 9 }}>invoiceo.app</div>
       </div>
       <div
@@ -122,7 +127,7 @@ function Invoiceo() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#0D3B33' }}>
-          <span>Invoice</span><span style={{ color: '#8AA19B', fontWeight: 500 }}>#0042</span>
+          <span>{ui("Invoice")}</span><span style={{ color: '#8AA19B', fontWeight: 500 }}>#0042</span>
         </div>
         <div style={{ height: 1, background: '#E4ECE9', marginTop: 8 }} />
         {row('Design work', '1,000')}
@@ -132,7 +137,7 @@ function Invoiceo() {
           <span>GST 18%</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>270</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 11, fontSize: 12.5, fontWeight: 700, color: '#0D3B33' }}>
-          <span>Total</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>1,770</span>
+          <span>{ui("Total")}</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>1,770</span>
         </div>
       </div>
     </div>
@@ -141,11 +146,12 @@ function Invoiceo() {
 
 // 4 ─ Resumes-Maker: a resume page tipped on the bottom-left corner ---------------------------------
 function ResumesMaker() {
+  const ui = useKoreanCopy()
   const bar = (w, c = '#D9DDEA', h = 3.5, mt = 6) => ({ height: h, width: w, background: c, borderRadius: 2, marginTop: mt })
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#14193F', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 16, right: 16, top: 16 }}>
-        <h3 style={headline('#fff', 21)}>Build a resume that gets past the ATS.</h3>
+        <h3 style={headline('#fff', 21)}>{ui("Build a resume that gets past the ATS.")}</h3>
       </div>
       <div
         aria-hidden="true"
@@ -171,11 +177,11 @@ function ResumesMaker() {
       </div>
       <div style={{ position: 'absolute', left: 150, right: 16, top: 84 }}>
         <p style={{ margin: 0, fontFamily: UI, fontSize: 12.5, lineHeight: 1.4, color: '#B9C0F0' }}>
-          AI writing help and a live preview while you type. Free to build.
+          {ui("AI writing help and a live preview while you type. Free to build.")}
         </p>
       </div>
       <div style={{ position: 'absolute', left: 150, bottom: 16 }}>
-        <Cta label="Build my resume" bg="#3DDBC0" fg="#0B1230" />
+        <Cta label={ui("Build my resume")} bg="#3DDBC0" fg="#0B1230" />
         <div style={{ ...domainStyle('#8E97D6'), marginTop: 9 }}>resumes-maker.com</div>
       </div>
     </div>
@@ -184,12 +190,13 @@ function ResumesMaker() {
 
 // 5 ─ GIF Maker: a filmstrip where the dot moves a little in every frame ----------------------------
 function GifMaker() {
+  const ui = useKoreanCopy()
   const ink = '#17171C', pink = '#FF4F7B'
   const frames = [0, 1, 2, 3, 4, 5]
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#FFD23F', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 16, right: 16, top: 14 }}>
-        <h3 style={headline(ink, 21)}>Make a GIF from any video.</h3>
+        <h3 style={headline(ink, 21)}>{ui("Make a GIF from any video.")}</h3>
       </div>
       <div aria-hidden="true" style={{ position: 'absolute', left: -14, right: -14, top: 70, transform: 'rotate(-3deg)', background: ink, padding: '7px 0' }}>
         <div style={{ height: 4, backgroundImage: 'repeating-linear-gradient(90deg, #FFD23F 0 7px, transparent 7px 14px)', opacity: 0.9 }} />
@@ -204,10 +211,10 @@ function GifMaker() {
         <div style={{ height: 4, backgroundImage: 'repeating-linear-gradient(90deg, #FFD23F 0 7px, transparent 7px 14px)', opacity: 0.9 }} />
       </div>
       <p style={{ position: 'absolute', left: 16, right: 16, top: 160, margin: 0, fontFamily: UI, fontWeight: 500, fontSize: 12.5, lineHeight: 1.35, color: '#3A3320' }}>
-        Shows the file size before you make it.
+        {ui("Shows the file size before you make it.")}
       </p>
       <div style={{ position: 'absolute', left: 16, right: 16, bottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Cta label="Make a GIF" bg={ink} fg="#FFD23F" />
+        <Cta label={ui("Make a GIF")} bg={ink} fg="#FFD23F" />
         <span style={domainStyle('#5E5322')}>onlinegifmaker.app</span>
       </div>
     </div>

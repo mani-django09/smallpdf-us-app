@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
@@ -18,6 +19,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPdfToPpt() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -123,7 +125,7 @@ function PreviewPdfToPpt() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pdfToPpt.previewTitle') || "Preview & Convert - PDF to PPT | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pdfToPpt.previewTitle') || ui("Preview & Convert - PDF to PPT | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
@@ -142,7 +144,7 @@ function PreviewPdfToPpt() {
     <Layout title={t('pdfToPpt.previewTitle')}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload page, no static content for search engines */}
-      <SEOHead title={t('pdfToPpt.previewTitle') || "Preview & Convert - PDF to PPT | SmallPDF.us"} noIndex={true} />
+      <SEOHead title={t('pdfToPpt.previewTitle') || ui("Preview & Convert - PDF to PPT | SmallPDF.us")} noIndex={true} />
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Manrope', sans-serif; }
@@ -260,7 +262,7 @@ function PreviewPdfToPpt() {
                       <button
                         onClick={() => removeFile(file.id)}
                         className="p-2 text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC] rounded-lg transition-all"
-                        title="Remove file"
+                        title={ui("Remove file")}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
@@ -275,12 +277,12 @@ function PreviewPdfToPpt() {
                     <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                       <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                       <div className="flex-1">
-                        <p className=" text-sm text-[#D6293E]">{convertError}</p>
+                        <p className=" text-sm text-[#D6293E]">{ui(convertError, 'Request failed')}</p>
                         <button
                           onClick={() => setConvertError("")}
                           className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                         >
-                          {t('pdfToPpt.dismiss') || "Dismiss"}
+                          {t('pdfToPpt.dismiss') || ui("Dismiss")}
                         </button>
                       </div>
                     </div>

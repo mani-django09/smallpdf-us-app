@@ -8,7 +8,7 @@
     "title": "OCR PDF online:",
     "titleHighlight": "extraer texto",
     "titleSuffix": "de un PDF escaneado",
-    "subtitle": "Convierte PDF basados en imágenes, escaneados o fotografiados en documentos con búsqueda y texto copiable. Más de 100 idiomas, sin nada que instalar."
+    "subtitle": "Busca y copia el texto de tus PDF escaneados."
   },
   "upload": {
     "dropActive": "Suelta tu PDF aquí",
@@ -36,8 +36,8 @@
         "desc": "El reconocimiento multipaso maneja fuentes mixtas, páginas giradas, escaneos degradados y diseños multicolumna. Los documentos fuente limpios a 300 DPI+ producen consistentemente resultados nítidos y muy precisos."
       },
       {
-        "title": "100+ idiomas detectados automáticamente",
-        "desc": "Latino, cirílico, árabe, hebreo, CJK (chino, japonés, coreano), devanagari, tailandés y más - el modelo de caracteres correcto se aplica automáticamente por página."
+        "title": "16 idiomas",
+        "desc": "Selecciona el idioma del documento. El inglés también se reconoce en páginas bilingües."
       },
       {
         "title": "PDF buscable no destructivo",
@@ -68,8 +68,8 @@
       },
       {
         "title": "El motor OCR procesa las páginas",
-        "desc": "Cada página se endereza, elimina ruido, detecta idioma y se procesa mediante nuestro modelo de reconocimiento de caracteres multilingüe. Las coordenadas de texto se reasignan a la geometría original.",
-        "badge": "Detección automática de idioma"
+        "desc": "El OCR añade una capa de texto que permite hacer búsquedas en el documento.",
+        "badge": "Idioma del documento"
       },
       {
         "title": "Descarga el PDF buscable",
@@ -100,7 +100,7 @@
       },
       {
         "title": "Documentos multilingües",
-        "desc": "Procesa contratos en idiomas extranjeros, papeles de inmigración o correspondencia internacional con total confianza en 100+ idiomas OCR compatibles."
+        "desc": "Busca texto en contratos y cartas internacionales."
       },
       {
         "title": "Ingeniería y arquitectura",
@@ -144,7 +144,7 @@
       },
       {
         "q": "¿Qué idiomas admite el OCR?",
-        "a": "Nuestro motor OCR admite 100+ idiomas incluyendo inglés, español, francés, alemán, italiano, portugués, holandés, ruso, árabe, chino (simplificado y tradicional), japonés, coreano, hindi y muchos más. El idioma se detecta automáticamente de una muestra de la página, pero los usuarios de pago también pueden especificar un idioma manualmente."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "¿Puedo hacer OCR de un PDF de varias páginas?",
@@ -165,7 +165,7 @@
     "p1": "El OCR (Reconocimiento Óptico de Caracteres) es la tecnología que cierra la brecha entre un PDF plano basado en imágenes y un documento vivo e interactivo. Cuando escaneas un contrato en papel, fotografías un recibo o guardas un informe impreso como PDF, el archivo es esencialmente una imagen - el ordenador ve patrones de píxeles, no letras. El OCR cambia eso.",
     "p2": "El resultado es un <strong>PDF buscable</strong>: visualmente idéntico al original, pero con una capa de texto invisible y perfectamente alineada debajo de las imágenes. Ahora puedes buscar en un contrato de 200 páginas con Ctrl+F, resaltar y copiar un párrafo, o dejar que las herramientas de accesibilidad narren el contenido para lectores con discapacidad visual. Los usuarios Pro van más allá descargando el texto extraído como un <strong>archivo Word .docx</strong> editable o un <strong>archivo .txt</strong> sin procesar.",
     "h3": "Cómo SmallPDF.us ofrece resultados OCR precisos",
-    "p3": "La precisión en el procesamiento de documentos no es negociable. Nuestro pipeline OCR pasa por cuatro etapas bien definidas. Primero, el <strong>preprocesamiento</strong>: cada página se analiza para rotación, ruido, contraste y se segmenta en regiones de texto y figuras no textuales. Segundo, la <strong>detección de idioma</strong>: un escaneo de muestra identifica si estás trabajando en latino, cirílico, árabe, CJK u otro de los 100+ scripts admitidos. Tercero, el <strong>motor de reconocimiento</strong> ejecuta análisis carácter por carácter. Finalmente, el <strong>postprocesamiento</strong> reconstruye palabras y oraciones antes de integrar la capa de texto en tu PDF.",
+    "p3": "Elige el <strong>idioma del documento</strong>. Para <strong>páginas bilingües</strong>, selecciona por ejemplo <strong>Español + English</strong>. Se añade una <strong>capa de texto para búsquedas</strong>.",
     "p4": "Para resultados óptimos, asegúrate de que tu documento fuente se escaneó a 300 DPI o más con iluminación uniforme y sin sombras. Los documentos a 150 DPI o menos, las texturas de fondo pesadas o la inclinación extrema pueden producir menor precisión. En todos los casos, los visuales originales en tu PDF permanecen completamente intactos."
   },
   "cta": {

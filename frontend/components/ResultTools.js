@@ -5,7 +5,7 @@ import ComparePreview from './ComparePreview'
 import { ExternalLink, Share2 } from 'lucide-react'
 import { useTranslations } from '../lib/i18n'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
-import { openToolWithFiles } from '../lib/pendingUpload'
+import { openToolWithFiles } from '../lib/pendingUpload.mjs'
 import { toolLabel } from '../lib/toolLabel'
 
 const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:border-blue-500 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600'

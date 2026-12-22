@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Page introuvable",
+    "description": "Cette page a été déplacée ou supprimée.",
+    "home": "Retour à l’accueil",
+    "server": "Erreur du serveur",
+    "retry": "Veuillez réessayer."
+  },
+  "skipToContent": "Aller au contenu",
+  "ocrDaily": "{n} OCR par jour",
+  "ocrLocked": "Déverrouillez d’abord le PDF.",
+  "ocrInvalid": "PDF illisible. Choisissez un autre fichier.",
+  "ocrUnavailable": "Langue indisponible. Choisissez-en une autre.",
   "recovery": {"keep": "Gardez au moins une page.", "copy": "Copier le lien", "copied": "Lien copié", "manual": "Échec de la copie. Copiez ce lien manuellement.", "network": "Chargement impossible. Vérifiez votre connexion.", "retry": "Réessayer", "pending": "Les fichiers sont en attente. Réessayer ou annuler ?", "cancel": "Annuler"},
   "batchRun": {"title": "Conversion par lot", "start": "Convertir", "retry": "Réessayer les échecs", "pages": "Pages", "invalid": "Échec de la conversion"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Outils PDF gratuits : fusionner, diviser | SmallPDF.us",
-      "description": "27 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF.",
+      "description": "31 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF.",
       "keywords": "outils pdf gratuits, compresser pdf, convertir pdf, fusionner pdf, diviser pdf, pdf en word, pdf en jpg, pdf en ligne gratuit"
     }
   },

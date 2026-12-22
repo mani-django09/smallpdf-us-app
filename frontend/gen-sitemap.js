@@ -68,7 +68,7 @@ function assertSlugsMatchRouteTranslations() {
     for (const p of m[2].matchAll(/(\w+):\s*'([^']+)'/g)) entry[p[1]] = p[2]
     routes[m[1]] = entry
   }
-  const locales = ['de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl']
+  const locales = ['de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl']
   const problems = []
   for (const row of [...TOOLS, ...STATIC_PAGES]) {
     const actual = routes[row.en]
@@ -109,6 +109,8 @@ function hreflangBlock(tool) {
     `<xhtml:link rel="alternate" hreflang="tr" href="${SITE_URL}/tr/${tool.tr}/"/>`,
     `<xhtml:link rel="alternate" hreflang="ru" href="${SITE_URL}/ru/${tool.ru}/"/>`,
     `<xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/pl/${tool.pl}/"/>`,
+    `<xhtml:link rel="alternate" hreflang="ko" href="${SITE_URL}/ko/${tool.en}/"/>`,
+    `<xhtml:link rel="alternate" hreflang="nl" href="${SITE_URL}/nl/${tool.en}/"/>`,
   ].join('')
 }
 
@@ -174,15 +176,15 @@ for (const row of [...TOOLS, ...STATIC_PAGES]) {
   const cf = row.changefreq || 'weekly'
   xml += urlEntry(`${SITE_URL}/${row.en}/`,    pr, cf, hreflang, pageInputs(row.en, 'en'), 'en')
   xml += urlEntry(`${SITE_URL}/ja/${row.en}/`, pr, cf, hreflang, pageInputs(row.en, 'ja'), 'ja')
-  for (const loc of ['de','fr','es','it','id','pt','vi','hi','ar','tr', 'ru', 'pl']) {
-    xml += urlEntry(`${SITE_URL}/${loc}/${row[loc]}/`, pr, cf, hreflang, pageInputs(row.en, loc), loc)
+  for (const loc of ['de','fr','es','it','id','pt','vi','hi','ar','tr', 'ru', 'pl', 'ko', 'nl']) {
+    xml += urlEntry(`${SITE_URL}/${loc}/${(['ko', 'nl'].includes(loc) ? row.en : row[loc])}/`, pr, cf, hreflang, pageInputs(row.en, loc), loc)
   }
 }
 
-// Homepages — English + all 11 locale homepages, as one hreflang cluster.
+// Homepages — English + all locale homepages, as one hreflang cluster.
 // (Previously only "/" was listed, with no alternates, although every page's
 // hreflang points at /ja/, /de/, … — those roots were missing from the sitemap.)
-const HOME_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl']
+const HOME_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl']
 const homeHreflang = [
   `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/"/>`,
   `<xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/"/>`,

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Check, ArrowRight } from 'lucide-react'
@@ -6,6 +7,7 @@ import { getApiUrl } from '../lib/getApiUrl'
 
 // Use server history so a successful request from an SDK counts on every device.
 export default function DeveloperSetup({ keys, revision, start, locked }) {
+  const ui = useKoreanCopy()
   const { authFetch } = useAuth()
   const [history, setHistory] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -35,28 +37,28 @@ export default function DeveloperSetup({ keys, revision, start, locked }) {
     : !done[1] ? 'Load sample PDF' : 'Create live key'
   return <div className="mb-5 rounded-2xl bg-slate-900 p-5 text-white sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-semibold">{step === -1 ? 'Ready for production' : 'Set up your integration'}</h2>
-      <Link href="/developers/docs/start" className="text-sm text-emerald-300 hover:underline">Quickstart guide ↗</Link>
+      <h2 className="text-lg font-semibold">{step === -1 ? ui('Ready for production') : ui('Set up your integration')}</h2>
+      <Link href="/developers/docs/start" className="text-sm text-emerald-300 hover:underline">{ui("Quickstart guide ↗")}</Link>
     </div>
     <ol className="my-4 grid gap-3 text-sm sm:grid-cols-3">
       {['Get an API key', 'Successful conversion · 90 days', 'Enable live access'].map((label, index) =>
         <li key={label} className="flex items-center gap-2">
           <span className={'grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ' + (done[index] ? 'bg-emerald-300 text-slate-900' : 'border border-slate-500')}>
-            {done[index] ? <Check size={15} aria-label="Complete"/> : index + 1}
-          </span>{label}
+            {done[index] ? <Check size={15} aria-label={ui("Complete")}/> : index + 1}
+          </span>{ui(label)}
         </li>)}
     </ol>
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-sm">
       <div className="max-w-lg text-slate-300" aria-live="polite">
-        {history === false ? <button onClick={() => setAttempt(n => n + 1)} className="underline">Could not verify conversions. Retry</button>
-          : !history ? 'Checking request history…'
-          : step === -1 ? 'Keep live keys on your server. Review the billing mode for each key before sending traffic.'
-          : step === 2 ? 'Live keys use monthly calls by default. You can switch individual keys to credits.'
-          : 'Try the 100 KB PDF sample in the sandbox. No live calls or credits used.'}
-        {history?.sandbox && <div className="mt-1 text-xs text-emerald-300">Sandbox · {history.sandbox.remaining}/{history.sandbox.limit} attempts left today · Resets at 00:00 UTC</div>}
+        {history === false ? <button onClick={() => setAttempt(n => n + 1)} className="underline">{ui("Could not verify conversions. Retry")}</button>
+          : !history ? ui('Checking request history…')
+          : step === -1 ? ui('Keep live keys on your server. Review the billing mode for each key before sending traffic.')
+          : step === 2 ? ui('Live keys use monthly calls by default. You can switch individual keys to credits.')
+          : ui('Try the 100 KB PDF sample in the sandbox. No live calls or credits used.')}
+        {history?.sandbox && <div className="mt-1 text-xs text-emerald-300">{ui("Sandbox ·")} {history.sandbox.remaining}/{history.sandbox.limit} {ui("attempts left today · Resets at 00:00 UTC")}</div>}
       </div>
-      {step === -1 ? <a className="font-semibold text-emerald-300" href="#billing">Review billing →</a>
-        : locked ? <a className="text-emerald-300" href="#keys">Finish key setup →</a>
+      {step === -1 ? <a className="font-semibold text-emerald-300" href="#billing">{ui("Review billing →")}</a>
+        : locked ? <a className="text-emerald-300" href="#keys">{ui("Finish key setup →")}</a>
         : history && <button className="inline-flex items-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-200"
             onClick={() => start(step === 1 ? test?.id : null, step !== 2)}>{action}<ArrowRight size={16}/></button>}
     </div>

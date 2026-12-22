@@ -1,7 +1,7 @@
 {
   "heroTitle": "Comprimir PDF",
   "heroTitleHighlight": "online grátis",
-  "heroSubtitle": "Escolha um tamanho como 100 KB ou 200 KB e receba um PDF logo abaixo dele, com a melhor qualidade que cabe. Envie até 2 arquivos de uma vez no plano gratuito.",
+  "heroSubtitle": "Escolha o tamanho desejado. Se não for possível alcançá-lo, mostraremos o menor tamanho obtido.",
   "uploadPrompt": "Solte seus PDFs aqui",
   "dropActive": "Solte agora!",
   "dragHint": "Arraste e solte seus arquivos PDF ou clique no botão",

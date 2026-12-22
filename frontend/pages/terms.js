@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
 import { useTranslations } from "../lib/i18n"
@@ -7,6 +8,7 @@ import { FileText, Shield, AlertCircle, CheckCircle, ChevronRight, Lock, Server,
 import { useState, useEffect } from "react"
 
 export default function Terms() {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const lp = (path) => localePath(path, locale).replace(/\/?$/, '/')
   const [activeSection, setActiveSection] = useState(0)
@@ -80,7 +82,7 @@ export default function Terms() {
               {t('terms.heroTagline')}
             </p>
             <p className="text-slate-400 text-xs max-w-xl mx-auto mt-2">
-              {t('terms.operatedBy')} <span className="text-slate-300 font-semibold">Manikant Yadav ({t('terms.operatorType')})</span> - District Lakhisarai, Bihar 811310, India
+              {t('terms.operatedBy')} <span className="text-slate-300 font-semibold">{ui("Manikant Yadav (")}{t('terms.operatorType')})</span> - District Lakhisarai, Bihar 811310, India
             </p>
           </div>
         </div>
@@ -141,7 +143,7 @@ export default function Terms() {
                       }`}>
                         {s.num}
                       </span>
-                      <span className="truncate">{s.label}</span>
+                      <span className="truncate">{ui(s.label)}</span>
                     </a>
                   ))}
                 </nav>
@@ -185,7 +187,7 @@ export default function Terms() {
                       <div key={i} className="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-100">
                         <span className="text-base leading-none mt-0.5 flex-shrink-0">{row.icon}</span>
                         <div>
-                          <span className="text-xs font-black text-gray-900">{row.label} </span>
+                          <span className="text-xs font-black text-gray-900">{ui(row.label)} </span>
                           <span className="text-xs text-gray-600 leading-relaxed">{row.value}</span>
                         </div>
                       </div>
@@ -247,8 +249,8 @@ export default function Terms() {
                   <p className="text-sm text-gray-600 leading-relaxed">{t('terms.s10Para')}</p>
                   <div className="mt-4 bg-gray-50 border border-gray-200 rounded-xl p-4">
                     <p className="text-xs font-black text-gray-500 uppercase tracking-wider mb-1">{t('terms.legalOperator')}</p>
-                    <p className="text-sm font-bold text-gray-900">Manikant Yadav ({t('terms.operatorType')})</p>
-                    <p className="text-sm text-gray-600">District Lakhisarai, Bihar 811310, India</p>
+                    <p className="text-sm font-bold text-gray-900">{ui("Manikant Yadav (")}{t('terms.operatorType')})</p>
+                    <p className="text-sm text-gray-600">{ui("District Lakhisarai, Bihar 811310, India")}</p>
                   </div>
                 </section>
 
@@ -333,12 +335,13 @@ export default function Terms() {
 
 // ─── Section Heading component ────────────────────────────────────────────────
 function SectionHeading({ num, title, icon: Icon, color, gradient }) {
+  const ui = useKoreanCopy()
   return (
     <div className="flex items-center gap-3 mb-4">
       <div className={`w-9 h-9 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
         <span className="text-white font-black text-sm">{num}</span>
       </div>
-      <h2 className="text-lg font-black text-gray-900">{title}</h2>
+      <h2 className="text-lg font-black text-gray-900">{ui(title)}</h2>
     </div>
   )
 }

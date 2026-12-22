@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/account/subscription.js — subscription management (Razorpay, Lemon Squeezy, PayPal)
 
 import { useEffect, useState } from 'react'
@@ -15,9 +16,9 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useRouter } from 'next/router'
 
-function fmt(isoDate) {
+function fmt(isoDate, locale) {
   if (!isoDate) return '-'
-  return new Date(isoDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(isoDate).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 function fmtAmount(amount, currency = 'inr') {
@@ -56,10 +57,11 @@ function StatusBadge({ status, t }) {
 }
 
 export default function SubscriptionPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const { status, loading, error, cancelSubscription, fetchStatus } = useSubscription()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
 
   const [cancelConfirm, setCancelConfirm] = useState(false)
   const [cancelMsg,     setCancelMsg]     = useState('')
@@ -112,14 +114,14 @@ export default function SubscriptionPage() {
         {error && (
           <div className="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
             <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            {error}
+            {ui(error, 'Request failed')}
           </div>
         )}
 
         {cancelMsg && (
           <div className="mb-6 flex items-start gap-3 bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-700">
             <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            {cancelMsg}
+            {ui(cancelMsg)}
           </div>
         )}
 
@@ -138,8 +140,8 @@ export default function SubscriptionPage() {
                 {sub?.status === 'active' && sub.currentPeriodEnd && (
                   <p className="text-sm text-gray-500 mt-0.5">
                     {sub.cancelAtPeriodEnd
-                      ? `${t('auth.subscription.cancelsOn')} ${fmt(sub.currentPeriodEnd)}`
-                      : `${t('auth.subscription.renewsOn')} ${fmt(sub.currentPeriodEnd)}`}
+                      ? `${t('auth.subscription.cancelsOn')} ${fmt(sub.currentPeriodEnd, locale)}`
+                      : `${t('auth.subscription.renewsOn')} ${fmt(sub.currentPeriodEnd, locale)}`}
                   </p>
                 )}
                 {!isPaid && (
@@ -162,7 +164,7 @@ export default function SubscriptionPage() {
           {sub?.cancelAtPeriodEnd && (
             <div className="mt-4 flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-700">
               <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              {t('auth.subscription.cancelAtPeriodEndWarning')} {fmt(sub.currentPeriodEnd)}. {t('auth.subscription.cancelAtPeriodEndSuffix')}
+              {t('auth.subscription.cancelAtPeriodEndWarning')} {fmt(sub.currentPeriodEnd, locale)}. {t('auth.subscription.cancelAtPeriodEndSuffix')}
             </div>
           )}
         </div>
@@ -185,8 +187,8 @@ export default function SubscriptionPage() {
                 <dt className="text-gray-500">{t('auth.subscription.nextBillingDate')}</dt>
                 <dd className="font-medium text-gray-800">
                   {sub.cancelAtPeriodEnd
-                    ? <span className="text-red-500">{t('auth.subscription.cancelsOn')} {fmt(sub.currentPeriodEnd)}</span>
-                    : fmt(sub.currentPeriodEnd)}
+                    ? <span className="text-red-500">{t('auth.subscription.cancelsOn')} {fmt(sub.currentPeriodEnd, locale)}</span>
+                    : fmt(sub.currentPeriodEnd, locale)}
                 </dd>
               </div>
               <div className="flex justify-between text-sm">
@@ -231,7 +233,7 @@ export default function SubscriptionPage() {
                   <div className="bg-red-50 border border-red-200 rounded-xl p-4">
                     <p className="text-sm font-semibold text-red-900 mb-1">{t('auth.subscription.cancelConfirmTitle')}</p>
                     <p className="text-xs text-red-700 mb-3">
-                      {t('auth.subscription.cancelConfirmDesc')} {fmt(sub.currentPeriodEnd)}, {t('auth.subscription.cancelConfirmSuffix')}
+                      {t('auth.subscription.cancelConfirmDesc')} {fmt(sub.currentPeriodEnd, locale)}, {t('auth.subscription.cancelConfirmSuffix')}
                     </p>
                     <div className="flex gap-2">
                       <button
@@ -268,12 +270,12 @@ export default function SubscriptionPage() {
                 <div key={inv.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
                   <div>
                     <p className="text-sm font-medium text-gray-800">{fmtAmount(inv.amount, inv.currency)}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{fmt(inv.date)}</p>
+                    <p className="text-xs text-gray-400 mt-0.5">{fmt(inv.date, locale)}</p>
                   </div>
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                     inv.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
                   }`}>
-                    {inv.status}
+                    {ui(inv.status)}
                   </span>
                 </div>
               ))}
@@ -302,7 +304,7 @@ export default function SubscriptionPage() {
 
 export async function getStaticProps({ locale }) {
   return {
-    props: { messages: getPageMessages(locale, ["auth"]) },
+    props: { messages: getPageMessages(locale, ["auth"], 'account/subscription') },
     revalidate: 86400,
   }
 }

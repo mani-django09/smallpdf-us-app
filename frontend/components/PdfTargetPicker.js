@@ -1,4 +1,4 @@
-import { normalizeDigits } from '../lib/numbers'
+import { normalizeDigits } from '../lib/numbers.mjs'
 import { useId } from 'react'
 import { useTranslations } from '../lib/i18n'
 

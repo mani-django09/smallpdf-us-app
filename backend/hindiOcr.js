@@ -1,19 +1,36 @@
-const fs = require('node:fs/promises')
 const path = require('node:path')
 const os = require('node:os')
+const fs = require('node:fs/promises')
+const gunzip = require('node:util').promisify(require('node:zlib').gunzip)
 const { createWorker } = require('tesseract.js')
 const { beginText, endText, setFontAndSize, rotateAndSkewTextDegreesAndTranslate, showText, PDFHexString } = require('pdf-lib')
 
-// Both packaged models must share a directory. Never replace the English
-// cache used by the other tools or fetch language files during a conversion.
-async function createHindiWorker(logger = () => {}) {
-  const langPath = await fs.mkdtemp(path.join(os.tmpdir(), 'ocr-hin-'))
+function createHindiWorker(logger) {
+  return createLocalWorker('eng+hin', logger)
+}
+
+async function createLocalWorker(model, logger = () => {}) {
+  if (!/^[a-z]{3}(?:\+[a-z]{3})?$/.test(model)) throw new Error('Invalid OCR model')
+  // Verify each packaged gzip before starting a worker. A truncated stream
+  // inside Tesseract's worker can otherwise leave initialization pending.
+  const langPath = await fs.mkdtemp(path.join(os.tmpdir(), 'ocr-model-'))
   try {
-    for (const lang of ['hin', 'eng']) {
-      const file = lang + '.traineddata.gz'
-      await fs.copyFile(require.resolve(`@tesseract.js-data/${lang}/4.0.0_best_int/${file}`), path.join(langPath, file))
+    for (const code of model.split('+')) {
+      const file = require.resolve(`@tesseract.js-data/${code}/4.0.0_best_int/${code}.traineddata.gz`)
+      const data = await gunzip(await fs.readFile(file))
+      // These packaged horizontal models request optional files that are
+      // absent in Tesseract.js. Comment only the directive in the temporary
+      // config block, keeping the binary section offsets and weights intact.
+      const optional = { jpn: 'tessedit_load_sublangs jpn_vert', ita: 'user_words_suffix special-words' }[code]
+      if (optional) {
+        const config = Number(data.readBigInt64LE(4))
+        if (config >= 0 && data.toString('ascii', config, config + optional.length) === optional) {
+          data[config] = 35 // '#'
+        }
+      }
+      await fs.writeFile(path.join(langPath, code + '.traineddata'), data)
     }
-    return await createWorker('eng+hin', 1, { langPath, logger, cacheMethod: 'none', errorHandler: console.error })
+    return await createWorker(model, 1, { langPath, gzip: false, logger, cacheMethod: 'none', errorHandler: console.error })
   } finally {
     await fs.rm(langPath, { recursive: true, force: true })
   }
@@ -78,4 +95,4 @@ function cleanHindiText(text) {
   return text.replace(/\u094d[\u200c\u200d](?=[\u0900-\u097f])/g, '\u094d')
 }
 
-module.exports = { createHindiWorker, hindiTextLayer, cleanHindiText }
+module.exports = { createLocalWorker, createHindiWorker, hindiTextLayer, cleanHindiText }

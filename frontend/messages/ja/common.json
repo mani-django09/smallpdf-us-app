@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "ページが見つかりません",
+    "description": "このページは移動または削除されました。",
+    "home": "ホームに戻る",
+    "server": "サーバーエラー",
+    "retry": "もう一度お試しください。"
+  },
+  "skipToContent": "本文へ移動",
+  "ocrDaily": "OCR は1日{n}回",
+  "ocrLocked": "先にPDFのロックを解除してください。",
+  "ocrInvalid": "PDFを読み取れません。別のファイルを選んでください。",
+  "ocrUnavailable": "この言語は利用できません。別の言語を選んでください。",
   "recovery": {"keep": "少なくとも1ページ残してください。", "copy": "リンクをコピー", "copied": "コピーしました", "manual": "コピーできませんでした。手動でコピーしてください。", "network": "ファイルを読み込めません。接続を確認してください。", "retry": "再試行", "pending": "選択したファイルは待機中です。再試行しますか？", "cancel": "キャンセル"},
   "batchRun": {"title": "一括変換", "start": "変換する", "retry": "失敗したファイルを再試行", "pages": "ページ", "invalid": "変換に失敗しました"},
   "toolProgress": {
@@ -126,13 +138,13 @@
     "privacy": "プライバシーポリシー",
     "terms": "利用規約",
     "refund": "返金ポリシー",
-    "copyright": "© 2026 SmallPDF.us - All rights reserved",
+    "copyright": "© 2026 SmallPDF.us - 無断転載を禁じます。",
     "madeWith": "世界中のPDF愛好家のために ❤ を込めて"
   },
   "seo": {
     "home": {
       "title": "無料PDFツール：結合・分割・圧縮 | SmallPDF.us",
-      "description": "PDFと画像の無料オンラインツール27種。PDFの結合・分割・圧縮・変換・編集・ロック解除が数秒で完了。",
+      "description": "PDFと画像の無料オンラインツール31種。PDFの結合・分割・圧縮・変換・編集・ロック解除が数秒で完了。",
       "keywords": "無料PDFツール, PDF変換, PDF圧縮, PDF結合, PDFをWordに, WordをPDFに, PDF分割, オンラインPDF"
     }
   },

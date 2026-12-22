@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 // pages/edit-pdf/download.js — final step: download the edited PDF.
 import { useState, useEffect, useRef } from "react"
@@ -18,6 +19,7 @@ import { Download, CheckCircle, PenLine, RefreshCw, Printer, RotateCcw, Type } f
 import { printBlob, printFile } from "../../lib/fileActions"
 
 export default function EditDownload() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const [result, setResult] = useState(null)
@@ -45,7 +47,7 @@ export default function EditDownload() {
     setDownloading(true); setError("")
     try {
       const resp = await output.read(result.downloadUrl)
-      if (!resp.ok) throw new Error("Download failed")
+      if (!resp.ok) throw new Error(ui("Download failed"))
       const blob = await resp.blob()
       setDownloadedBlob(blob)
       const url = window.URL.createObjectURL(blob)
@@ -85,7 +87,7 @@ export default function EditDownload() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("editPdf.download.pageTitle")} description="Download your edited PDF." noIndex={true} />
+        <SEOHead title={t("editPdf.download.pageTitle")} description={ui("Download your edited PDF.")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="w-10 h-10 border-3 border-slate-200 border-t-slate-700 rounded-full animate-spin" />
         </div>
@@ -97,7 +99,7 @@ export default function EditDownload() {
   return (
     <Layout title={t("editPdf.download.pageTitle")} description={t("editPdf.download.subheading")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-      <SEOHead title={t("editPdf.download.pageTitle")} description="Download your edited PDF." noIndex={true} />
+      <SEOHead title={t("editPdf.download.pageTitle")} description={ui("Download your edited PDF.")} noIndex={true} />
 
       <div className="bg-white py-4 px-4 border-b border-slate-200">
         <div className="max-w-6xl mx-auto">
@@ -140,7 +142,7 @@ export default function EditDownload() {
                   : (<><Download className="w-5 h-5" /><span>{t("editPdf.download.downloadBtn")}</span></>)}
               </button>
 
-              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
+              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{ui(error, 'Request failed')}</p>}
 
               <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
               <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="edit-pdf" blob={downloadedBlob} />

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // components/UpgradeBanner.jsx
 // Sticky bottom banner shown to free users on tool pages.
 // Encourages upgrade to Pro without blocking the tool.
@@ -62,6 +63,7 @@ const TRIGGER_COPY = {
 const IDLE_DELAY_MS = 18000
 
 export default function UpgradeBanner({ toolName, trigger = 'idle', show: showProp }) {
+  const ui = useKoreanCopy()
   const { user } = useAuth()
   const [visible,   setVisible]   = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -107,7 +109,7 @@ export default function UpgradeBanner({ toolName, trigger = 'idle', show: showPr
   return (
     <div
       role="complementary"
-      aria-label="Upgrade to Pro"
+      aria-label={ui("Upgrade to Pro")}
       className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 pointer-events-none"
     >
       <div
@@ -133,7 +135,7 @@ export default function UpgradeBanner({ toolName, trigger = 'idle', show: showPr
             {copy.headline}
           </p>
           <p className="text-xs text-gray-500 mt-0.5 leading-snug truncate">
-            {copy.sub}
+            {ui(copy.sub)}
           </p>
         </div>
 
@@ -164,14 +166,14 @@ export default function UpgradeBanner({ toolName, trigger = 'idle', show: showPr
           "
         >
           <Zap className="w-3.5 h-3.5" />
-          Go Pro
+          {ui("Go Pro")}
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
 
         {/* Dismiss */}
         <button
           onClick={handleDismiss}
-          aria-label="Dismiss upgrade banner"
+          aria-label={ui("Dismiss upgrade banner")}
           className="flex-shrink-0 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
         >
           <X className="w-3.5 h-3.5 text-gray-500" />

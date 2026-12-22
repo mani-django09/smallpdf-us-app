@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // components/ToolPage.js
 import { useState, useCallback } from 'react';
 import SEOHead from './SEOHead';
@@ -34,6 +35,7 @@ export default function ToolPage({
   additionalContent = null,
   tips = []
 }) {
+  const ui = useKoreanCopy()
   const [file, setFile] = useState(null);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,7 @@ export default function ToolPage({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file && files.length === 0) { setError('Please select a file'); return; }
+    if (!file && files.length === 0) { setError(ui('Please select a file')); return; }
     setLoading(true);
     setError(null);
     try {
@@ -108,7 +110,7 @@ export default function ToolPage({
         trackError(errMsg, title);
       }
     } catch (err) {
-      setError('Failed to process file. Please check your connection and try again.');
+      setError(ui('Failed to process file. Please check your connection and try again.'));
       trackError(err.message, title);
       console.error('Upload error:', err);
     } finally {
@@ -178,7 +180,7 @@ export default function ToolPage({
     <>
       <SEOHead
         title={seoTitle || `${title} - Free Online Tool | SmallPDF.us`}
-        description={seoDescription || description}
+        description={seoDescription || ui(description)}
         canonical={canonicalUrl}
         keywords={keywords}
         structuredData={toolStructuredData}
@@ -189,10 +191,10 @@ export default function ToolPage({
           <Icon className="w-8 h-8 sm:w-10 sm:h-10 text-white" aria-hidden="true" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3 tracking-tight">
-          {title}
+          {ui(title)}
         </h1>
         <p className="text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed">
-          {description}
+          {ui(description)}
         </p>
       </div>
 
@@ -225,10 +227,10 @@ export default function ToolPage({
                   />
                   <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" aria-hidden="true" />
                   <p className="text-lg font-semibold text-gray-700 mb-1">
-                    Drop your file{multiple ? 's' : ''} here
+                    {ui("Drop your file")}{multiple ? 's' : ''} {ui("here")}
                   </p>
                   <p className="text-sm text-gray-500">
-                    or click to browse - {acceptedFormats.join(', ')} supported
+                    {ui("or click to browse -")} {acceptedFormats.join(', ')} {ui("supported")}
                   </p>
                 </div>
 
@@ -260,7 +262,7 @@ export default function ToolPage({
                 {error && (
                   <div className="mt-4 flex items-center gap-2 text-red-600 bg-red-50 rounded-lg px-4 py-3" role="alert">
                     <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                    <p className="text-sm font-medium">{error}</p>
+                    <p className="text-sm font-medium">{ui(error, 'Request failed')}</p>
                   </div>
                 )}
 
@@ -270,9 +272,9 @@ export default function ToolPage({
                   className="mt-6 w-full bg-gradient-to-r from-red-600 to-orange-500 text-white py-4 rounded-xl font-bold text-base hover:shadow-xl hover:shadow-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
                 >
                   {loading ? (
-                    <><Loader className="w-5 h-5 animate-spin" aria-hidden="true" /><span>Processing…</span></>
+                    <><Loader className="w-5 h-5 animate-spin" aria-hidden="true" /><span>{ui("Processing…")}</span></>
                   ) : (
-                    <><Zap className="w-5 h-5" aria-hidden="true" /><span>Convert Now - Free</span></>
+                    <><Zap className="w-5 h-5" aria-hidden="true" /><span>{ui("Convert Now - Free")}</span></>
                   )}
                 </button>
               </form>
@@ -286,26 +288,26 @@ export default function ToolPage({
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                   <CheckCircle className="w-8 h-8 text-green-600" aria-hidden="true" />
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900">Done!</h2>
-                <p className="text-gray-500 mt-1">Your file is ready to download.</p>
+                <h2 className="text-2xl font-bold text-gray-900">{ui("Done!")}</h2>
+                <p className="text-gray-500 mt-1">{ui("Your file is ready to download.")}</p>
               </div>
 
               {result.originalSize && result.compressedSize && (
                 <div className="bg-gray-50 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 text-center gap-4">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Original Size</p>
+                    <p className="text-sm text-gray-600 mb-1">{ui("Original Size")}</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-900">
                       {(result.originalSize / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Saved</p>
+                    <p className="text-sm text-gray-600 mb-1">{ui("Saved")}</p>
                     <p className="text-xl sm:text-2xl font-bold text-green-600">
                       {(((result.originalSize - result.compressedSize) / result.originalSize) * 100).toFixed(0)}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">New Size</p>
+                    <p className="text-sm text-gray-600 mb-1">{ui("New Size")}</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-900">
                       {(result.compressedSize / 1024 / 1024).toFixed(2)} MB
                     </p>
@@ -321,13 +323,13 @@ export default function ToolPage({
                   className="flex-1 bg-gradient-to-r from-red-600 to-orange-500 text-white py-4 rounded-xl font-bold hover:shadow-xl hover:shadow-red-500/20 transition-all flex items-center justify-center space-x-2 active:scale-[0.98]"
                 >
                   <Download className="w-5 h-5" aria-hidden="true" />
-                  <span>Download File</span>
+                  <span>{ui("Download File")}</span>
                 </a>
                 <button
                   onClick={resetForm}
                   className="flex-1 bg-white text-gray-900 py-4 rounded-xl font-semibold border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all active:scale-[0.98]"
                 >
-                  Convert Another File
+                  {ui("Convert Another File")}
                 </button>
               </div>
             </div>
@@ -336,7 +338,7 @@ export default function ToolPage({
           {howToSteps.length > 0 && (
             <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">
-                How to {title}
+                {ui("How to")} {ui(title)}
               </h2>
               <ol className="space-y-5">
                 {howToSteps.map((step, idx) => (
@@ -345,8 +347,8 @@ export default function ToolPage({
                       {idx + 1}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-bold text-gray-900 mb-2 text-lg">{step.title}</h3>
-                      <p className="text-gray-600 leading-relaxed">{step.description}</p>
+                      <h3 className="font-bold text-gray-900 mb-2 text-lg">{ui(step.title)}</h3>
+                      <p className="text-gray-600 leading-relaxed">{ui(step.description)}</p>
                     </div>
                   </li>
                 ))}
@@ -357,7 +359,7 @@ export default function ToolPage({
           {whyUsePoints.length > 0 && (
             <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">
-                Why Use Our {title} Tool?
+                {ui("Why Use Our")} {ui(title)} {ui("Tool?")}
               </h2>
               <div className="space-y-4">
                 {whyUsePoints.map((point, idx) => (
@@ -374,13 +376,13 @@ export default function ToolPage({
             <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl border border-blue-100 p-6 sm:p-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                 <Zap className="w-6 h-6 text-blue-600" aria-hidden="true" />
-                Pro Tips
+                {ui("Pro Tips")}
               </h2>
               <ul className="space-y-3">
                 {tips.map((tip, idx) => (
                   <li key={idx} className="flex gap-3 text-gray-700">
                     <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                    <span>{tip}</span>
+                    <span>{ui(tip)}</span>
                   </li>
                 ))}
               </ul>
@@ -396,13 +398,13 @@ export default function ToolPage({
           {faqs.length > 0 && (
             <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">
-                Frequently Asked Questions
+                {ui("Frequently Asked Questions")}
               </h2>
               <div className="space-y-6">
                 {faqs.map((faq, idx) => (
                   <div key={idx} className="border-b border-gray-100 last:border-0 pb-6 last:pb-0">
-                    <h3 className="font-bold text-gray-900 mb-2 text-lg">{faq.question}</h3>
-                    <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                    <h3 className="font-bold text-gray-900 mb-2 text-lg">{ui(faq.question)}</h3>
+                    <p className="text-gray-600 leading-relaxed">{ui(faq.answer)}</p>
                   </div>
                 ))}
               </div>
@@ -413,16 +415,16 @@ export default function ToolPage({
         {/* Sidebar */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white rounded-2xl shadow-lg p-6 lg:sticky lg:top-24">
-            <h3 className="font-bold text-gray-900 mb-5 text-lg">Key Features</h3>
+            <h3 className="font-bold text-gray-900 mb-5 text-lg">{ui("Key Features")}</h3>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <Shield className="w-5 h-5 text-green-600" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 text-sm mb-1">100% Secure</p>
+                  <p className="font-semibold text-gray-900 text-sm mb-1">{ui("100% Secure")}</p>
                   <p className="text-xs text-gray-600 leading-relaxed">
-                    Standard files are removed within an hour. Saved results and failed conversions have separate retention periods.
+                    {ui("Standard files are removed within an hour. Saved results and failed conversions have separate retention periods.")}
                   </p>
                 </div>
               </div>
@@ -432,9 +434,9 @@ export default function ToolPage({
                   <Zap className="w-5 h-5 text-yellow-600" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 text-sm mb-1">Fast Processing</p>
+                  <p className="font-semibold text-gray-900 text-sm mb-1">{ui("Fast Processing")}</p>
                   <p className="text-xs text-gray-600 leading-relaxed">
-                    Process files in seconds with optimized servers.
+                    {ui("Process files in seconds with optimized servers.")}
                   </p>
                 </div>
               </div>
@@ -445,8 +447,8 @@ export default function ToolPage({
                     <feature.icon className={`w-5 h-5 ${feature.iconColor || 'text-gray-600'}`} aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900 text-sm mb-1">{feature.title}</p>
-                    <p className="text-xs text-gray-600 leading-relaxed">{feature.description}</p>
+                    <p className="font-semibold text-gray-900 text-sm mb-1">{ui(feature.title)}</p>
+                    <p className="text-xs text-gray-600 leading-relaxed">{ui(feature.description)}</p>
                   </div>
                 </div>
               ))}
@@ -455,7 +457,7 @@ export default function ToolPage({
 
           {relatedTools.length > 0 && (
             <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h3 className="font-bold text-gray-900 mb-4 text-lg">Related Tools</h3>
+              <h3 className="font-bold text-gray-900 mb-4 text-lg">{ui("Related Tools")}</h3>
               <div className="space-y-2">
                 {relatedTools.map((tool, idx) => (
                   <Link
@@ -463,8 +465,8 @@ export default function ToolPage({
                     href={tool.href}
                     className="block p-3 rounded-lg hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-200"
                   >
-                    <p className="font-semibold text-sm text-gray-900 mb-1">{tool.name}</p>
-                    <p className="text-xs text-gray-500">{tool.description}</p>
+                    <p className="font-semibold text-sm text-gray-900 mb-1">{ui(tool.name)}</p>
+                    <p className="text-xs text-gray-500">{ui(tool.description)}</p>
                   </Link>
                 ))}
               </div>
@@ -473,23 +475,23 @@ export default function ToolPage({
 
           {/* Stats — removed fabricated "4.8/5 average rating" and "100M+ users" claims */}
           <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-2xl p-6 border border-gray-100">
-            <h4 className="font-bold text-gray-900 mb-4 text-sm">Why SmallPDF.us</h4>
+            <h4 className="font-bold text-gray-900 mb-4 text-sm">{ui("Why SmallPDF.us")}</h4>
             <div className="space-y-3 text-xs text-gray-600">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />
-                <span>Fast &amp; secure processing</span>
+                <span>{ui("Fast & secure processing")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />
-                <span>Automatic file cleanup</span>
+                <span>{ui("Automatic file cleanup")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />
-                <span>No account required</span>
+                <span>{ui("No account required")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" aria-hidden="true" />
-                <span>Never shared or sold</span>
+                <span>{ui("Never shared or sold")}</span>
               </div>
             </div>
           </div>

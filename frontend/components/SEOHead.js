@@ -18,10 +18,12 @@ const LOCALE_LANG_MAP = {
   tr: 'tr',
   ru: 'ru',
   pl: 'pl',
+  ko: 'ko',
+  nl: 'nl',
 }
 
 // Locales that use translated URL slugs (ja uses English slugs under /ja/)
-const LOCALIZED_LOCALES = ['de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl']
+const LOCALIZED_LOCALES = ['de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl']
 
 export default function SEOHead({
   title,
@@ -109,7 +111,7 @@ export default function SEOHead({
           height: 512,
         },
         description:
-          locale === 'ja'
+          locale === 'nl' ? 'Converteer, bewerk, combineer en comprimeer PDF-bestanden online.' : locale === 'ko' ? 'PDF를 무료로 변환하고 편집하세요. 여러 문서를 합치거나 분할하고 파일 용량을 줄일 수 있습니다.' : locale === 'ja'
             ? '無料のオンラインPDF変換・編集ツール。PDFの変換、結合、分割、圧縮を簡単に。'
             : 'Free online PDF conversion and editing tools. Convert, merge, split, and compress PDFs with ease.',
         foundingDate: '2024',
@@ -157,9 +159,9 @@ export default function SEOHead({
         '@type': 'WebSite',
         '@id': `${baseUrl}/#website`,
         url: baseUrl,
-        name: 'SmallPDF.us - ' + (locale === 'ja' ? '無料PDFツール' : 'Free PDF Tools'),
+        name: 'SmallPDF.us - ' + (locale === 'nl' ? 'Gratis PDF-tools' : locale === 'ko' ? '무료 PDF 도구' : locale === 'ja' ? '無料PDFツール' : 'Free PDF Tools'),
         description:
-          locale === 'ja' ? '誰でも使える無料PDFツール' : 'Free online PDF tools for everyone',
+          locale === 'ko' ? '누구나 무료로 사용할 수 있는 온라인 PDF 도구' : locale === 'ja' ? '誰でも使える無料PDFツール' : 'Free online PDF tools for everyone',
         publisher: { '@id': `${baseUrl}/#organization` },
         inLanguage: LOCALE_LANG_MAP[locale] || 'en',
         // SearchAction omitted: requires a working /?s= search endpoint.
@@ -192,7 +194,7 @@ export default function SEOHead({
         // aggregateRating removed: must reflect real verified user reviews.
         // Add back when you have a genuine review/rating collection mechanism.
         featureList:
-          locale === 'ja'
+          locale === 'nl' ? 'Converteer, bewerk, combineer en comprimeer PDF-bestanden online.' : locale === 'ko' ? 'PDF를 무료로 변환하고 편집하세요. 여러 문서를 합치거나 분할하고 파일 용량을 줄일 수 있습니다.' : locale === 'ja'
             ? [
                 'PDFからWordへ変換',
                 'PDFファイルの結合',
@@ -231,7 +233,7 @@ export default function SEOHead({
           {
             '@type': 'ListItem',
             position: 1,
-            name: locale === 'ja' ? 'ホーム' : 'Home',
+            name: locale === 'ko' ? '홈' : locale === 'ja' ? 'ホーム' : 'Home',
             item: locale === 'en' ? `${baseUrl}/` : `${baseUrl}/${locale}/`,
           },
           // Add the tool page as position 2 when we're on a sub-page or tool page
@@ -256,13 +258,13 @@ export default function SEOHead({
           {
             '@type': 'Question',
             name:
-              locale === 'ja'
+              locale === 'ko' ? 'SmallPDF.us는 무료인가요?' : locale === 'ja'
                 ? 'SmallPDF.usは無料で使えますか？'
                 : 'Is SmallPDF.us free to use?',
             acceptedAnswer: {
               '@type': 'Answer',
               text:
-                locale === 'ja'
+                locale === 'ko' ? '네. 무료 요금제에서는 파일 크기와 일괄 처리 수에 제한이 있습니다. 더 큰 파일을 처리하려면 유료 요금제를 이용하세요.' : locale === 'ja'
                   ? 'はい、SmallPDF.usは無料で使えます。無料プランでは主要ツールをすべて利用でき、ファイルサイズや処理数に制限があります。より大きなファイルや無制限の処理が必要な場合は有料プランをご利用ください。'
                   : 'Yes, SmallPDF.us offers a free plan that lets you use all core tools with file size and batch limits. For unlimited conversions, larger files, and priority processing, a paid Starter or Pro plan is available. No account needed for free use.',
             },
@@ -270,13 +272,13 @@ export default function SEOHead({
           {
             '@type': 'Question',
             name:
-              locale === 'ja'
+              locale === 'ko' ? '업로드한 파일은 어떻게 보호되나요?' : locale === 'ja'
                 ? 'アップロードしたファイルのセキュリティはどうなっていますか？'
                 : 'How secure are my files when I upload them?',
             acceptedAnswer: {
               '@type': 'Answer',
               text:
-                locale === 'ja'
+                locale === 'ko' ? '전송 중에는 256비트 SSL 암호화로 파일을 보호합니다. 일반 파일은 처리 후 1시간 이내에 자동으로 삭제됩니다.' : locale === 'ja'
                   ? 'アップロードされたファイルは256ビットSSL暗号化で保護され、処理後1時間以内に自動削除されます。'
                   : 'Every file is protected with 256-bit SSL encryption during transfer and automatically deleted from our servers within 1 hour after processing.',
             },
@@ -284,13 +286,13 @@ export default function SEOHead({
           {
             '@type': 'Question',
             name:
-              locale === 'ja'
+              locale === 'ko' ? 'SmallPDF.us를 사용하려면 계정을 만들어야 하나요?' : locale === 'ja'
                 ? 'アカウントを作成する必要がありますか？'
                 : 'Do I need to create an account to use SmallPDF.us?',
             acceptedAnswer: {
               '@type': 'Answer',
               text:
-                locale === 'ja'
+                locale === 'ko' ? '아니요. 원하는 도구를 선택하고 파일을 업로드하면 바로 사용할 수 있습니다.' : locale === 'ja'
                   ? 'アカウント作成は不要です。サイトにアクセスし、ツールを選択するだけで使えます。'
                   : 'No account creation is required. Simply visit the site, choose your tool, upload your file, and start immediately.',
             },
@@ -298,13 +300,13 @@ export default function SEOHead({
           {
             '@type': 'Question',
             name:
-              locale === 'ja'
+              locale === 'ko' ? '어떤 파일 형식을 지원하나요?' : locale === 'ja'
                 ? 'どのファイル形式をサポートしていますか？'
                 : 'What file formats does SmallPDF.us support?',
             acceptedAnswer: {
               '@type': 'Answer',
               text:
-                locale === 'ja'
+                locale === 'ko' ? 'PDF, Word(DOC, DOCX), Excel(XLS, XLSX), PowerPoint(PPT, PPTX), JPG, PNG, WebP를 지원합니다.' : locale === 'ja'
                   ? 'PDF、Word（DOC/DOCX）、Excel（XLS/XLSX）、PowerPoint（PPT/PPTX）、JPG、PNG、WebPなどをサポートしています。'
                   : 'We support PDF, Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX), and image formats including JPG, PNG, and WebP.',
             },
@@ -361,7 +363,7 @@ export default function SEOHead({
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content="SmallPDF.us" />
-      <meta property="og:locale" content={locale === 'ja' ? 'ja_JP' : locale === 'pt' ? 'pt_BR' : locale === 'de' ? 'de_DE' : locale === 'fr' ? 'fr_FR' : locale === 'es' ? 'es_ES' : locale === 'it' ? 'it_IT' : locale === 'id' ? 'id_ID' : locale === 'vi' ? 'vi_VN' : locale === 'hi' ? 'hi_IN' : locale === 'ar' ? 'ar_AR' : locale === 'tr' ? 'tr_TR' : locale === 'ru' ? 'ru_RU' : locale === 'pl' ? 'pl_PL' : 'en_US'} />
+      <meta property="og:locale" content={locale === 'ja' ? 'ja_JP' : locale === 'pt' ? 'pt_BR' : locale === 'de' ? 'de_DE' : locale === 'fr' ? 'fr_FR' : locale === 'es' ? 'es_ES' : locale === 'it' ? 'it_IT' : locale === 'id' ? 'id_ID' : locale === 'vi' ? 'vi_VN' : locale === 'hi' ? 'hi_IN' : locale === 'ar' ? 'ar_AR' : locale === 'tr' ? 'tr_TR' : locale === 'ru' ? 'ru_RU' : locale === 'pl' ? 'pl_PL' : locale === 'nl' ? 'nl_NL' : locale === 'ko' ? 'ko_KR' : 'en_US'} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

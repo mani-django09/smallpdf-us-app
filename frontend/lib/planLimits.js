@@ -22,6 +22,7 @@ export const MAX_FILE_BYTES = MAX_FILE_MB * MB
 export const FREE_DAILY_CONVERSIONS = 5
 
 // OCR PDF: free plan is capped by page count (paid = no page cap).
+export const OCR_FREE_DAILY = 1
 export const OCR_FREE_MAX_PAGES = 2
 
 // How long finished files stay available (hours). Matches backend/myFiles.js.
@@ -149,6 +150,8 @@ export function describeLimits(tool, plan) {
     unlimitedFiles: maxFiles != null && maxFiles >= 999,
     retentionHours: local ? null : retentionHoursFor(plan),
     ocrMaxPages: tool === 'ocr-pdf' && plan === 'free' ? OCR_FREE_MAX_PAGES : null,
-    dailyConversions: plan === 'free' ? FREE_DAILY_CONVERSIONS : null,
+    dailyConversions: plan === 'free'
+      ? (tool === 'ocr-pdf' ? OCR_FREE_DAILY : FREE_DAILY_CONVERSIONS)
+      : null,
   }
 }

@@ -9,8 +9,9 @@ function setup() {
   let xhr, stream, subscribe
   const changes = []
   const source = fs.readFileSync(path.join(__dirname, '../lib/postWithProgress.js'), 'utf8')
-    .replace(/^import .*$/m, '').replace('export function', 'function')
+    .replace(/^import .*$/gm, '').replace('export function', 'function')
   const context = {
+    performance, finishRequest: () => {},
     getClientId: () => 'test', localStorage: { getItem: () => null },
     location: new URL('https://example.test/'), URL, Headers, Response, DOMException,
     crypto: require('node:crypto').webcrypto,

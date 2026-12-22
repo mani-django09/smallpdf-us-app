@@ -1,3 +1,4 @@
+import { useKoreanCopy } from "../../lib/i18n"
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
@@ -18,6 +19,7 @@ import { postWithProgress } from "../../lib/postWithProgress"
 function PreviewUnlockPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
 
   const [filesData, setFilesData] = useState([])
@@ -150,7 +152,7 @@ function PreviewUnlockPdf() {
       if (error.message.includes("password") || error.message.includes("incorrect")) {
         alert(t("unlockPdf.previewPasswordErrorMsg"))
       } else {
-        alert(t("unlockPdf.previewUnlockErrorMsg").replace("{message}", error.message))
+        alert(t("unlockPdf.previewUnlockErrorMsg").replace("{message}", ui(error.message, 'Request failed')))
       }
     }
   }

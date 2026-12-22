@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useCallback } from "react"
@@ -37,6 +38,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPdfToPpt() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { jobId } = router.query
@@ -117,7 +119,7 @@ export default function DownloadPdfToPpt() {
     } catch (error) {
       console.error("Download error:", error)
       // Show error inline — no alert(), uses i18n, doesn't block UI
-      setDownloadError(t('pdfToPpt.downloadFailed') || `Failed to download file: ${error.message}`)
+      setDownloadError(t('pdfToPpt.downloadFailed') || `Failed to download file: ${ui(error.message, 'Request failed')}`)
     } finally {
       setDownloading(false)
     }
@@ -178,7 +180,7 @@ export default function DownloadPdfToPpt() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pdfToPpt.downloadPageTitle') || "Download PowerPoint | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pdfToPpt.downloadPageTitle') || ui("Download PowerPoint | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
@@ -200,7 +202,7 @@ export default function DownloadPdfToPpt() {
     <Layout title={t('pdfToPpt.downloadPageTitle')} description={t('pdfToPpt.downloadPageDescription')}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion page, no static content for search engines */}
-      <SEOHead title={t('pdfToPpt.downloadPageTitle') || "Download PowerPoint | SmallPDF.us"} noIndex={true} />
+      <SEOHead title={t('pdfToPpt.downloadPageTitle') || ui("Download PowerPoint | SmallPDF.us")} noIndex={true} />
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
         .font-display { font-family: 'Manrope', sans-serif; }
@@ -334,12 +336,12 @@ export default function DownloadPdfToPpt() {
                     <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                       <span className="text-[#D6293E] font-bold flex-shrink-0">⚠</span>
                       <div className="flex-1">
-                        <p className=" text-sm text-[#D6293E]">{downloadError}</p>
+                        <p className=" text-sm text-[#D6293E]">{ui(downloadError, 'Request failed')}</p>
                         <button
                           onClick={() => setDownloadError("")}
                           className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                         >
-                          {t('pdfToPpt.dismiss') || "Dismiss"}
+                          {t('pdfToPpt.dismiss') || ui("Dismiss")}
                         </button>
                       </div>
                     </div>
@@ -447,8 +449,8 @@ export default function DownloadPdfToPpt() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -480,8 +482,8 @@ export default function DownloadPdfToPpt() {
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('pdfToPpt.tryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

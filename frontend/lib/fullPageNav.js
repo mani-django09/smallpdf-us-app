@@ -1,7 +1,7 @@
 import { discardPreview } from './previewSelection'
 import { saveReceipt } from './conversionReceipt'
-import { recordConversion } from './usage'
-import { bindResult } from './resultSession'
+import { recordConversion } from './usage.mjs'
+import { bindResult } from './resultSession.mjs'
 // Navigate to a tool's download page with a FULL page load instead of router.push.
 //
 // Why: AdSense counts one page view per document load and its vignette (full-screen)

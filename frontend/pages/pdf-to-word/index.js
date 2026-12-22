@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openPdf } from '../../lib/signPdf'
 import { usePdfThumbnail } from '../../hooks/usePdfThumbnail'
 import NextImage from 'next/image'
@@ -17,6 +18,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 import { prepareWordPreview, getWordPreview, clearWordPreview } from "../../lib/wordPreview"
 
 export default function PdfToWord() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('pdf-to-word')
@@ -203,7 +205,7 @@ export default function PdfToWord() {
         "@type": "WebApplication",
         name: "PDF to Word Converter - SmallPDF.us",
         // url is intentionally omitted here — SEOHead adds the correct localized WebPage URL
-        description: "Transform PDF files into fully editable Word documents online for free",
+        description: ui("Transform PDF files into fully editable Word documents online for free"),
         applicationCategory: "BusinessApplication",
         operatingSystem: "Any",
         offers: {
@@ -240,19 +242,19 @@ export default function PdfToWord() {
           {
             "@type": "HowToStep",
             name: "Upload PDF Documents",
-            text: "Select a PDF file from your device. On the free plan you can convert one file at a time, up to 5MB (up to 10 files at 20MB each on Starter).",
+            text: ui("Select a PDF file from your device. On the free plan you can convert one file at a time, up to 5MB (up to 10 files at 20MB each on Starter)."),
             position: 1,
           },
           {
             "@type": "HowToStep",
             name: "Automatic Processing",
-            text: "Our system analyzes your PDF structure, identifying text blocks, images, and formatting to reconstruct in Word format.",
+            text: ui("Our system analyzes your PDF structure, identifying text blocks, images, and formatting to reconstruct in Word format."),
             position: 2,
           },
           {
             "@type": "HowToStep",
             name: "Download Word Files",
-            text: "Download your fully editable Word documents. Open them in Microsoft Word, Google Docs, or any word processor.",
+            text: ui("Download your fully editable Word documents. Open them in Microsoft Word, Google Docs, or any word processor."),
             position: 3,
           },
         ],
@@ -434,14 +436,14 @@ export default function PdfToWord() {
                                 <button
                                   onClick={() => openPreview(f)}
                                   className="p-2 bg-white rounded-lg shadow-lg hover:bg-[#F7F5F0] transition-colors"
-                                  title="Preview"
+                                  title={ui("Preview")}
                                 >
                                   <Eye className="w-4 h-4 text-[#14130F]" />
                                 </button>
                                 <button
                                   onClick={() => removeFile(f.id)}
                                   className="p-2 bg-white rounded-lg shadow-lg hover:bg-[#FFDCDC] transition-colors"
-                                  title="Remove"
+                                  title={ui("Remove")}
                                 >
                                   <Trash2 className="w-4 h-4 text-[#D6293E]" />
                                 </button>
@@ -554,7 +556,7 @@ export default function PdfToWord() {
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
 
@@ -621,8 +623,8 @@ export default function PdfToWord() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -669,8 +671,8 @@ export default function PdfToWord() {
                     >
                       <span className=" text-2xl font-bold text-white">{step.step}</span>
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{step.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{step.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(step.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(step.desc)}</p>
                   </div>
                   {i < 2 && (
                     <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2 z-10">
@@ -706,8 +708,8 @@ export default function PdfToWord() {
                 [t("pdfToWord.dive6Title"), t("pdfToWord.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -734,7 +736,7 @@ export default function PdfToWord() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
                   >
-                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{ui(faq.question)}</span>
                     <ChevronDown
                       className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "transform rotate-180" : ""
@@ -747,7 +749,7 @@ export default function PdfToWord() {
  }`}
                   >
                     <div className="px-6 pb-4 pt-2">
-                      <p className=" text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   </div>
                 </div>

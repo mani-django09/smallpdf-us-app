@@ -609,6 +609,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
 }
 
 export async function getServerSideProps({ params, locale }) {
+  if (locale === 'ko') return { redirect: { destination: '/blog/' + encodeURIComponent(params.slug) + '/', permanent: false } }
   // Layout renders nav/login/etc via t('nav.*') / t('layout.*') — those live in
   // common.json, which getPageMessages always loads regardless of the namespace
   // list. Without this, TranslationsProvider gets messages=undefined and every

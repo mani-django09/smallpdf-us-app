@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // pages/account.js
 // User account page - protected, redirect to login if not logged in
 
@@ -36,15 +37,16 @@ function fmtSize(bytes) {
   return (bytes / 1024).toFixed(0) + ' KB'
 }
 
-function fmtDate(iso) {
+function fmtDate(iso, locale) {
   if (!iso) return '-'
   const d = new Date(iso)
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString(locale === 'ko' ? 'ko-KR' : locale === 'nl' ? 'nl-NL' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function AccountPage() {
+  const ui = useKoreanCopy()
   const { user, logout, authFetch } = useAuth()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
 
   const [tab, setTab] = useState('profile')
   const [name, setName] = useState(user?.name || '')
@@ -135,11 +137,18 @@ function AccountPage() {
   const subscriptionNavLabel = t('billingActions.subscription')
   const manageSubscriptionLabel = t('billingActions.manage')
 
+  function historyLabel(tool) {
+    const original = TOOL_LABELS[tool] || tool
+    if (!['ko', 'nl'].includes(locale) || !tool) return original
+    const key = 'nav.' + tool.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
+    return t(key) === key ? ui(original) : t(key)
+  }
+
   const tabs = [
     { id: 'profile',  label: t('account.tabProfile')  },
     { id: 'security', label: t('account.tabSecurity') },
     { id: 'plan',     label: t('account.tabPlan')     },
-    { id: 'history',  label: '📋 History'             },
+    { id: 'history',  label: ui('📋 History')             },
   ]
 
   // proFeatures is an array in the JSON — access directly via messages object
@@ -155,7 +164,7 @@ function AccountPage() {
       <div style={styles.page}>
         {/* Header */}
         <div style={styles.header}>
-          <Link href="/" style={styles.logoLink}>📄 SmallPDF.us</Link>
+          <Link href="/" style={styles.logoLink}>{ui("📄 SmallPDF.us")}</Link>
           <button onClick={logout} style={styles.logoutBtn}>{t('account.logOut')}</button>
         </div>
 
@@ -175,10 +184,10 @@ function AccountPage() {
               {tabs.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setTab(item.id)}
+                  onClick={() => { setTab(item.id); setMsg({ type: '', text: '' }) }}
                   style={{ ...styles.navItem, ...(tab === item.id ? styles.navItemActive : {}) }}
                 >
-                  {item.label}
+                  {ui(item.label)}
                 </button>
               ))}
               {canManageSubscription && (
@@ -187,10 +196,10 @@ function AccountPage() {
                 </Link>
               )}
               <Link href="/account/files" style={{ ...styles.navItem, textDecoration: 'none', display: 'block' }}>
-                📁 My Files
+                {ui("📁 My Files")}
               </Link>
               <Link href="/account/api" style={{ ...styles.navItem, textDecoration: 'none', display: 'block' }}>
-                🔑 API Keys
+                {ui("🔑 API Keys")}
               </Link>
             </nav>
           </aside>
@@ -204,7 +213,7 @@ function AccountPage() {
                 borderColor:  msg.type === 'success' ? '#bbf7d0' : '#fecaca',
                 color:        msg.type === 'success' ? '#15803d' : '#dc2626',
               }}>
-                {msg.text}
+                {ui(msg.text, msg.type === 'error' ? 'Request failed' : undefined)}
               </div>
             )}
 
@@ -281,7 +290,7 @@ function AccountPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 20, color: '#111827' }}>
-                        {planBadgeLabel} Plan
+                        {planBadgeLabel} {ui("Plan")}
                       </div>
                       <div style={{ color: '#6b7280', fontSize: 14, marginTop: 4 }}>
                         {user?.plan === 'free' ? t('account.planFreeDesc') : t('account.planPaidDesc')}
@@ -321,19 +330,19 @@ function AccountPage() {
             {/* ── History tab ── */}
             {tab === 'history' && (
               <div style={styles.section}>
-                <h2 style={styles.sectionTitle}>Conversion History</h2>
+                <h2 style={styles.sectionTitle}>{ui("Conversion History")}</h2>
                 <p style={{ color: '#6b7280', fontSize: 14, margin: 0 }}>
-                  Your recent file conversions from this device.
+                  {ui("Your recent file conversions from this device.")}
                 </p>
 
                 {historyLoading ? (
-                  <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>Loading…</div>
+                  <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>{ui("Loading…")}</div>
                 ) : history.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>
                     <div style={{ fontSize: 40, marginBottom: 12 }}>📂</div>
-                    <p style={{ fontSize: 15, margin: 0 }}>No conversions yet.</p>
+                    <p style={{ fontSize: 15, margin: 0 }}>{ui("No conversions yet.")}</p>
                     <p style={{ fontSize: 13, marginTop: 6 }}>
-                      <Link href="/" style={{ color: '#DC2626' }}>Try a tool →</Link>
+                      <Link href="/" style={{ color: '#DC2626' }}>{ui("Try a tool →")}</Link>
                     </p>
                   </div>
                 ) : (
@@ -343,26 +352,26 @@ function AccountPage() {
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                         <thead>
                           <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                            <th style={styles.th}>Tool</th>
-                            <th style={styles.th}>File</th>
-                            <th style={styles.th}>Size</th>
-                            <th style={styles.th}>Time</th>
-                            <th style={styles.th}>Status</th>
-                            <th style={styles.th}>Date</th>
+                            <th style={styles.th}>{ui("Tool")}</th>
+                            <th style={styles.th}>{ui("File")}</th>
+                            <th style={styles.th}>{ui("Size")}</th>
+                            <th style={styles.th}>{ui("Time")}</th>
+                            <th style={styles.th}>{ui("Status")}</th>
+                            <th style={styles.th}>{ui("Date")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {history.map((row) => (
                             <tr key={row.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                               <td style={styles.td}>
-                                {TOOL_LABELS[row.tool] || row.tool}
+                                {historyLabel(row.tool)}
                               </td>
                               <td style={{ ...styles.td, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {row.filename || '-'}
                               </td>
                               <td style={styles.td}>{fmtSize(row.file_size)}</td>
                               <td style={styles.td}>
-                                {row.processing_time ? row.processing_time + 's' : '-'}
+                                {row.processing_time ? row.processing_time + (locale === 'ko' ? '초' : 's') : '-'}
                               </td>
                               <td style={styles.td}>
                                 <span style={{
@@ -374,11 +383,11 @@ function AccountPage() {
                                   background: row.status === 'success' ? '#dcfce7' : '#fee2e2',
                                   color: row.status === 'success' ? '#16a34a' : '#dc2626',
                                 }}>
-                                  {row.status === 'success' ? '✓ Done' : '✗ Failed'}
+                                  {row.status === 'success' ? ui('✓ Done') : ui('✗ Failed')}
                                 </span>
                               </td>
                               <td style={{ ...styles.td, color: '#9ca3af', whiteSpace: 'nowrap' }}>
-                                {fmtDate(row.created_at)}
+                                {fmtDate(row.created_at, locale)}
                               </td>
                             </tr>
                           ))}
@@ -390,7 +399,7 @@ function AccountPage() {
                     {historyTotal > HISTORY_PER_PAGE && (
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
                         <span style={{ fontSize: 13, color: '#9ca3af' }}>
-                          {historyTotal} total conversions
+                          {historyTotal} {ui("total conversions")}
                         </span>
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button
@@ -398,17 +407,17 @@ function AccountPage() {
                             disabled={historyPage <= 1}
                             style={{ ...styles.btn, padding: '8px 16px', fontSize: 13, opacity: historyPage <= 1 ? 0.4 : 1 }}
                           >
-                            ← Prev
+                            {ui("← Prev")}
                           </button>
                           <span style={{ fontSize: 13, color: '#374151', alignSelf: 'center' }}>
-                            Page {historyPage}
+                            {ui("Page")} {historyPage}
                           </span>
                           <button
                             onClick={() => fetchHistory(historyPage + 1)}
                             disabled={historyPage * HISTORY_PER_PAGE >= historyTotal}
                             style={{ ...styles.btn, padding: '8px 16px', fontSize: 13, opacity: historyPage * HISTORY_PER_PAGE >= historyTotal ? 0.4 : 1 }}
                           >
-                            Next →
+                            {ui("Next →")}
                           </button>
                         </div>
                       </div>
@@ -455,7 +464,7 @@ export default withAuth(AccountPage)
 
 export async function getStaticProps({ locale }) {
   return {
-    props: { messages: getPageMessages(locale, []) },
+    props: { messages: getPageMessages(locale, [], 'account') },
     revalidate: 86400,
   }
 }

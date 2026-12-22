@@ -1,6 +1,7 @@
 // pages/payment/success.js — shown after Razorpay checkout completes
 
 import { useEffect, useState } from 'react'
+import { restoreCheckoutLocale } from '../../lib/checkoutLocale'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -28,9 +29,11 @@ export default function PaymentSuccess() {
   const { t } = useTranslations()
   const [ready, setReady] = useState(false)
   const [pending, setPending] = useState(false)
+  const [verificationFailed, setVerificationFailed] = useState(false)
 
   useEffect(() => {
     if (!router.isReady) return
+    if (restoreCheckoutLocale(router)) return
     const q = router.query
     if (q.gateway === 'dodo' && ['failed', 'cancelled', 'canceled'].includes(q.status)) {
       router.replace('/pricing?cancelled=1')
@@ -39,23 +42,31 @@ export default function PaymentSuccess() {
     let disposed = false
     const success = () => track('payment_success', { plan: q.plan, interval: q.interval, gw: q.gateway || 'razorpay', u: 1 })
 
-    if (q.gateway !== 'dodo') success()
+    setReady(false)
+    setVerificationFailed(false)
     const activate = async () => {
-      let confirmed = q.gateway !== 'dodo'
+      let confirmed = false
       try {
         const { subscription_id, gateway, plan, interval } = router.query
 
         // PayPal redirect — verify subscription with backend before refreshing user
-        if (gateway === 'paypal' && subscription_id) {
+        if (gateway === 'paypal') {
+          if (!subscription_id) { setVerificationFailed(true); return }
           const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
             ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011')
             : `${window.location.protocol}//${window.location.hostname}`
 
-          await authFetch(`${API_BASE}/api/paypal/verify-subscription`, {
+          const verification = await authFetch(`${API_BASE}/api/paypal/verify-subscription`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
             body:    JSON.stringify({ subscriptionId: subscription_id, plan, interval }),
           })
+          const verdict = await verification.json()
+          if (!verification.ok || !verdict.success || (verdict.plan && verdict.plan !== plan)) {
+            if (!disposed) setVerificationFailed(true)
+            return
+          }
+          if (disposed) return
         }
 
         if (typeof refreshUser === 'function') {
@@ -64,17 +75,17 @@ export default function PaymentSuccess() {
           // land after this redirect. A token minted before that still says
           // plan "free", and the upload limiters read the plan off the token,
           // so keep refreshing (up to ~20s) until the paid plan shows up.
-          for (let i = 0; i < 10 && (gateway === 'lemonsqueezy' || gateway === 'dodo') && !disposed && (gateway === 'dodo' ? fresh?.plan !== plan : fresh?.plan === 'free'); i++) {
+          for (let i = 0; i < 10 && (gateway === 'lemonsqueezy' || gateway === 'dodo') && !disposed && fresh?.plan !== plan; i++) {
             await new Promise((r) => setTimeout(r, 2000))
             if (disposed) return
             fresh = await refreshUser()
           }
-          if (gateway === 'dodo' && !disposed && PLAN_ICONS[plan] && fresh?.plan === plan) {
+          if (!disposed && Object.hasOwn(PLAN_ICONS, plan) && fresh?.plan === plan) {
             confirmed = true
             success()
           }
         }
-      } catch { /* ignore - plan may already be active via webhook */ }
+      } catch { if (!disposed && q.gateway === 'paypal') setVerificationFailed(true) }
       finally { if (!disposed) { setPending(!confirmed); setReady(true) } }
     }
 
@@ -101,7 +112,7 @@ export default function PaymentSuccess() {
   return (
     <>
       <Head>
-        <title>{!ready || pending ? 'SmallPDF.us' : <>{t('auth.paymentSuccess.pageTitlePrefix')} {planLabel} {t('auth.paymentSuccess.pageTitleSuffix')}</>}</title>
+        <title>{!ready || pending ? 'SmallPDF.us' : [t('auth.paymentSuccess.pageTitlePrefix'), planLabel, t('auth.paymentSuccess.pageTitleSuffix')].join(' ')}</title>
       </Head>
       <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center px-4 py-16">
         <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-10 text-center">
@@ -112,7 +123,9 @@ export default function PaymentSuccess() {
             </div>
           ) : pending ? (
             <div>
-              <p className="mb-4">{t('auth.subscription.statusPending')}</p>
+              <p className="mb-4" role="status">{verificationFailed
+                ? (router.locale === 'nl' ? 'De betaling kon niet worden bevestigd. Controleer je abonnement voordat je opnieuw betaalt.' : router.locale === 'ko' ? '결제를 확인하지 못했습니다. 다시 결제하기 전에 구독 내역을 확인하세요.' : 'Payment could not be verified. Check your subscription before paying again.')
+                : t('auth.subscription.statusPending')}</p>
               <Link href="/account/subscription" className="text-blue-600 underline">
                 {t('auth.paymentSuccess.manageBtn')}
               </Link>

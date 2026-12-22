@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
@@ -184,6 +185,7 @@ function RedactCanvas({ page, boxes, matches, onAddBox, onRemoveBox, removeLabel
 }
 
 function RedactPreview() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -319,7 +321,7 @@ function RedactPreview() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("redactPdf.preview.pageTitle")} description="Redact your PDF." noIndex={true} />
+        <SEOHead title={t("redactPdf.preview.pageTitle")} description={ui("Redact your PDF.")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="w-10 h-10 border-3 border-slate-200 border-t-slate-700 rounded-full animate-spin" />
         </div>
@@ -333,7 +335,7 @@ function RedactPreview() {
   return (
     <Layout title={t("redactPdf.preview.pageTitle")} description={t("redactPdf.heroSubtitle")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-      <SEOHead title={t("redactPdf.preview.pageTitle")} description="Redact your PDF and download." noIndex={true} />
+      <SEOHead title={t("redactPdf.preview.pageTitle")} description={ui("Redact your PDF and download.")} noIndex={true} />
 
       {/* Header */}
       <div className="bg-[#F7F5F0] border-b border-slate-200">
@@ -435,7 +437,7 @@ function RedactPreview() {
                             onClick={() => { setPreset(preset === key ? null : key); setQuery("") }}
                             className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 min-h-0 rounded-full border ${preset === key ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-white border-slate-300 text-slate-700 hover:border-slate-400"}`}
                           >
-                            <Icon className="w-3 h-3" /> {label}
+                            <Icon className="w-3 h-3" /> {ui(label)}
                           </button>
                         ))}
                         {searching && (
@@ -485,7 +487,7 @@ function RedactPreview() {
                     >
                       <Play className="w-4 h-4" /> {redactLabel}
                     </button>
-                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
+                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{ui(error, 'Request failed')}</p>}
                   </div>
                 </div>
               </div>

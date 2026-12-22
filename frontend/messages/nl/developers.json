@@ -1,0 +1,108 @@
+{
+  "pageTitle": "PDF API - Samenvoegen, omzetten, comprimeren en beschermen van PDF's. SmallPDF.us",
+  "pageDescription": "Samenvoegen, splitsen, roteren, comprimeren, beschermen en converteren van PDF's met de REST API. Begin met gratis oproepen en voorbeelden in cURL, Node.js, Python, PHP en Laravel.",
+  "heroBadge": "Ontwikkelaar API · v1",
+  "heroTitle": "De PDF API voor ontwikkelaars",
+  "heroDesc": "Samenvoegen, converteren, comprimeren en beschermen PDF's met de Python of Node.js SDK, of bel de REST API van elke taal.",
+  "heroCtaPrimary": "Krijg uw gratis API sleutel",
+  "heroCtaSecondary": "Snel starten",
+  "heroCtaPostman": "Uitvoeren in Postman",
+  "trust": {
+    "endpoints": {
+      "title": "12 eindpunten",
+      "desc": "PDF, Word en afbeeldingen"
+    },
+    "noSdk": {
+      "title": "Geen SDK",
+      "desc": "Platte HTTP + multipart"
+    },
+    "private": {
+      "title": "Privé",
+      "desc": "Gescand & automatisch verwijderd"
+    },
+    "anyLang": {
+      "title": "Elke taal",
+      "desc": "CURL, Node, Python..."
+    }
+  },
+  "toc": {
+    "label": "Documentatie",
+    "quickstart": "Snel starten",
+    "authentication": "Authenticatie",
+    "baseUrl": "Basis-URL-antwoorden",
+    "endpoints": "Eindpunten",
+    "quota": "Plannen en quota",
+    "errors": "Foutcodes",
+    "apiKeys": "Uw API-sleutels"
+  },
+  "sections": {
+    "quickstart": "Snel starten",
+    "authentication": "Authenticatie",
+    "baseUrl": "Basis-URL-antwoorden",
+    "endpoints": "Eindpunten",
+    "quota": "Plannen en quota",
+    "errors": "Status-foutcodes",
+    "cta": "Begin vandaag met bouwen"
+  },
+  "steps": {
+    "getKey": {
+      "title": "1. Haal een sleutel",
+      "desc": "Meld je aan en maak een sleutel in je dashboard."
+    },
+    "callEndpoint": {
+      "title": "2. Bel een eindpunt",
+      "desc": "POST uw bestand als multipart/form-data."
+    },
+    "getResult": {
+      "title": "3. Het resultaat ophalen",
+      "desc": "Het verwerkte bestand stroomt direct terug."
+    }
+  },
+  "auth": {
+    "desc": "Elk verzoek moet uw geheime sleutel in de",
+    "desc2": "header. Maak en beheer sleutels in uw",
+    "dashboard": "dashboard",
+    "warning": "Houd sleutels server-side - onthul ze nooit in client code."
+  },
+  "baseUrl": {
+    "desc": "Alle eindpunten zijn",
+    "desc2": "onder:",
+    "bullet1": "Bij succes wordt het verwerkte bestand direct in het lichaam geretourneerd.",
+    "bullet2": "Bij fout wordt een JSON-lichaam teruggegeven:",
+    "bullet3": "Elke reactie omvat",
+    "bullet4": "Uploads worden gescand op malware en verwijderd van onze servers onmiddellijk na verwerking."
+  },
+  "params": {
+    "label": "Parameters",
+    "required": "vereist",
+    "optional": "facultatief",
+    "returns": "Teruggaven"
+  },
+  "categories": {
+    "organize": "Ordenen",
+    "convert": "Converteren",
+    "optimize": "Optimaliseren",
+    "secure": "Veilig"
+  },
+  "quota": {
+    "cols": {
+      "plan": "Plan",
+      "calls": "API-oproepen",
+      "price": "Prijs"
+    },
+    "note": "Quota resetten op de 1e van elke maand (UTC). Alleen succesvolle oproepen tellen.",
+    "pricing": "Zie volledige prijsbepaling"
+  },
+  "errors": {
+    "cols": {
+      "http": "HTTP",
+      "code": "Rubriek",
+      "meaning": "Betekenis"
+    }
+  },
+  "cta": {
+    "title": "Begin vandaag met bouwen",
+    "desc": "Maak een gratis API-sleutel en bel je eerste keer binnen een minuut.",
+    "button": "Haal je API-sleutel"
+  }
+}

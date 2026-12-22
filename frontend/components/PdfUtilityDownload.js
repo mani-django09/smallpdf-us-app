@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import useOutput, { PREVIEW } from '../hooks/useOutput'
 import { pdfUtilities } from '../lib/pdfUtility'
 import { useState, useEffect, useRef } from "react"
@@ -17,6 +18,7 @@ import { Download, CheckCircle, RefreshCw, Printer, RotateCcw } from "lucide-rea
 import { printBlob, printFile } from "../lib/fileActions"
 
 export default function PdfUtilityDownload({ tool }) {
+  const ui = useKoreanCopy()
   const { ns, resultKey } = pdfUtilities[tool]
   const router = useLocalizedRouter()
   const { t } = useTranslations()
@@ -47,7 +49,7 @@ export default function PdfUtilityDownload({ tool }) {
     setDownloading(true); setError("")
     try {
       const resp = await output.read(result.downloadUrl)
-      if (!resp.ok) throw new Error("Download failed")
+      if (!resp.ok) throw new Error(ui("Download failed"))
       const blob = await resp.blob()
       setDownloadedBlob(blob)
       const url = window.URL.createObjectURL(blob)
@@ -132,7 +134,7 @@ export default function PdfUtilityDownload({ tool }) {
                   : (<><Download className="w-5 h-5" /><span>{result.fileCount > 1 && tool !== "rotate-pdf" ? tr("download.zip") : tr("download.downloadBtn")}</span></>)}
               </button>
 
-              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
+              {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{ui(error, 'Request failed')}</p>}
 
               {text && result.emptyPages > 0 && <p className="my-3 text-sm text-amber-800">{tr("empty", { count: result.emptyPages })} <button className="underline" onClick={() => router.push("/ocr-pdf")}>{tr("ocr")}</button></p>}
               <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />

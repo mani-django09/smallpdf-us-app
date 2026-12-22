@@ -1,3 +1,4 @@
+import { useKoreanCopy } from "../../lib/i18n"
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -23,6 +24,7 @@ import { postWithProgress } from "../../lib/postWithProgress"
 function PreviewJpgToPdf() {
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
@@ -156,7 +158,7 @@ function PreviewJpgToPdf() {
       setConverting(false)
       setProgress(0)
       // Messages above are already localized; anything else (network) → generic.
-      alert(err.message && !/fetch|network/i.test(err.message) ? err.message : t("jpgToPdf.index.errorProcessing"))
+      alert(err.message && !/fetch|network/i.test(err.message) ? ui(err.message, 'Request failed') : t("jpgToPdf.index.errorProcessing"))
     }
   }
 

@@ -5,8 +5,7 @@ const { ocrLangFrom, ocrWordsFromData, embedOcrFont, drawInvisibleWords } = requ
 const { pdfRequiresPassword, decryptPdfInPlace, getGhostscriptPath, displaySize, safeRenderDpi } = require('../services/pdf')
 const { PDFDocument: PDFLibOut } = require('pdf-lib')
 const { PDFParse } = require('pdf-parse')
-const { createHindiWorker, cleanHindiText, hindiTextLayer } = require('../hindiOcr')
-const { createWorker } = require('tesseract.js')
+const { createLocalWorker, cleanHindiText, hindiTextLayer: unicodeTextLayer } = require('../hindiOcr')
 const { genJobId } = require('../services/files')
 const { execPromise } = require('../services/processRunner')
 const { Paragraph, TextRun, Document, Packer } = require('docx')
@@ -53,6 +52,10 @@ module.exports = function registerOcrPdf({
       }
 
       try {
+        if (!ocrLang) {
+          cleanup()
+          return res.status(400).json({ error: 'UNSUPPORTED_LANGUAGE', message: 'Choose a supported document language.' })
+        }
         // ── File size check ──────────────────────────────────────────────────
         const MAX_SIZE = isPro ? 100 * 1024 * 1024 : 10 * 1024 * 1024
         if (file.size > MAX_SIZE) {
@@ -75,8 +78,10 @@ module.exports = function registerOcrPdf({
         // ── Daily limit (free users) ─────────────────────────────────────────
         if (!isPro && !(await ocrCheckDaily(req.clientIP))) {
           cleanup()
+          req.refundConversion?.()
           return res.status(429).json({
             error: 'DAILY_LIMIT_REACHED',
+            resetAt: new Date().setUTCHours(24, 0, 0, 0),
             message: 'Free plan allows 1 OCR per day. Upgrade to Pro for unlimited OCR.',
           })
         }
@@ -121,6 +126,7 @@ module.exports = function registerOcrPdf({
         // Free plan: max 2 pages
         if (totalPages > 2 && !isPro) {
           cleanup()
+          req.refundConversion?.()
           return res.status(429).json({
             error: 'PAGE_LIMIT_EXCEEDED',
             message: `Free plan supports up to 2 pages. Your PDF has ${totalPages} pages. Upgrade to Pro for unlimited pages.`,
@@ -160,7 +166,14 @@ module.exports = function registerOcrPdf({
             }
           }
           req.reportProgress?.('processing')
-          const worker = ocrLang === 'eng+hin' ? await createHindiWorker(logger) : await createWorker(ocrLang, 1, { logger })
+          let worker
+          try {
+            worker = await createLocalWorker(ocrLang, logger)
+          } catch (err) {
+            console.error('[OCR] Model unavailable:', ocrLang, err.message)
+            cleanup()
+            return res.status(503).json({ error: 'OCR_MODEL_UNAVAILABLE', message: 'OCR model unavailable.' })
+          }
           try {
             // Fully automatic segmentation without OSD — mode 1 needs osd.traineddata,
             // which isn't installed ("osd language failed to load" on every page).
@@ -183,7 +196,7 @@ module.exports = function registerOcrPdf({
                 // without this every page came back with 0 words and the output
                 // PDF had no text layer at all.
                 const { data } = await worker.recognize(pngPath, {}, { blocks: true, text: true })
-                const words = ocrWordsFromData(data, 72 / dpi)
+                const words = ocrWordsFromData(data, 72 / dpi, ocrLang)
                 if (ocrLang === 'eng+hin') {
                   for (const word of words) word.text = cleanHindiText(word.text)
                   data.text = cleanHindiText(data.text || '')
@@ -191,9 +204,6 @@ module.exports = function registerOcrPdf({
                 ocrWords[i] = words
                 pageTexts[i] = (data.text || '').trim()
                 console.log(`[OCR] Page ${i + 1} - ${words.length} words @${dpi}dpi`)
-              } catch (pageErr) {
-                if (ocrLang === 'eng+hin') throw pageErr
-                console.error(`[OCR] Page ${i + 1} failed:`, pageErr.message)
               } finally {
                 try { fs.unlinkSync(pngPath) } catch (_) {}
               }
@@ -205,7 +215,6 @@ module.exports = function registerOcrPdf({
 
         const extractedText = pageTexts.join('\f')
 
-        if (!isPro) await ocrIncrementDaily(req.clientIP)
 
         const wordCount = extractedText.replace(/\f/g, ' ').split(/\s+/).filter(Boolean).length
         const timestamp = Date.now()
@@ -221,7 +230,7 @@ module.exports = function registerOcrPdf({
         // Unguessable (uploads/ is public; OCR inputs are often ID documents).
         const pdfOutPath = path.join(outDir, `ocr-${genJobId()}.pdf`)
         req.reportProgress?.('saving')
-        const font = ocrLang === 'eng+hin' ? hindiTextLayer(srcDoc) : await embedOcrFont(srcDoc, ocrLang)
+        const font = ocrLang !== 'eng' ? unicodeTextLayer(srcDoc) : await embedOcrFont(srcDoc, ocrLang)
 
         for (let i = 0; i < processedPages; i++) {
           const words = ocrWords[i]
@@ -303,6 +312,7 @@ module.exports = function registerOcrPdf({
           })
         }, 60 * 60 * 1000)
 
+        if (!isPro) await ocrIncrementDaily(req.clientIP)
         return res.json(result)
 
       } catch (err) {

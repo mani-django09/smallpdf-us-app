@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Pagina non trovata",
+    "description": "Questa pagina è stata spostata o eliminata.",
+    "home": "Torna alla home",
+    "server": "Errore del server",
+    "retry": "Riprova."
+  },
+  "skipToContent": "Vai al contenuto",
+  "ocrDaily": "{n} OCR al giorno",
+  "ocrLocked": "Sblocca prima il PDF.",
+  "ocrInvalid": "PDF illeggibile. Scegli un altro file.",
+  "ocrUnavailable": "Lingua non disponibile. Scegline un’altra.",
   "recovery": {"keep": "Mantieni almeno una pagina.", "copy": "Copia link", "copied": "Link copiato", "manual": "Copia non riuscita. Copia il link manualmente.", "network": "Impossibile caricare il file. Controlla la connessione.", "retry": "Riprova", "pending": "I file sono in attesa. Riprovare o annullare?", "cancel": "Annulla"},
   "batchRun": {"title": "Conversione in blocco", "start": "Converti", "retry": "Riprova i file non riusciti", "pages": "Pagine", "invalid": "Conversione non riuscita"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Strumenti PDF gratis: unire, dividere | SmallPDF.us",
-      "description": "27 strumenti online gratuiti per PDF e immagini. Unisci, dividi, comprimi, converti, modifica e sblocca PDF in pochi secondi.",
+      "description": "31 strumenti online gratuiti per PDF e immagini. Unisci, dividi, comprimi, converti, modifica e sblocca PDF in pochi secondi.",
       "keywords": "strumenti pdf gratuiti, comprimere pdf, convertire pdf, unire pdf, dividere pdf, pdf in word, pdf in jpg, pdf online gratis"
     }
   },

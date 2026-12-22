@@ -1,9 +1,11 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useTranslations } from '../lib/i18n'
 
 const field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal'
 const positions = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
 
 export default function PdfUtilityOptions({ text, options, onChange, pages }) {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const update = (key, value) => onChange({ ...options, [key]: value })
   if (text) return (
@@ -28,8 +30,8 @@ export default function PdfUtilityOptions({ text, options, onChange, pages }) {
       <label className="block">{t('addPageNumbers.format')}
         <select className={field} value={format} onChange={e => update('format', e.target.value)}>
           <option value="number">{t('addPageNumbers.digitsOnly')} (1)</option>
-          <option value="page">{t('addPageNumbers.pagePrefix')} (Page 1)</option>
-          <option value="total">{t('addPageNumbers.includeLast')} (Page 1 of 10)</option>
+          <option value="page">{t('addPageNumbers.pagePrefix')} {ui("(Page 1)")}</option>
+          <option value="total">{t('addPageNumbers.includeLast')} {ui("(Page 1 of 10)")}</option>
         </select>
       </label>
       <label className="block">{t('addPageNumbers.start')}
@@ -41,7 +43,7 @@ export default function PdfUtilityOptions({ text, options, onChange, pages }) {
       </label>
       <p aria-live="polite" className="text-slate-600 font-normal">
         {skip && pages === 1 ? t('addPageNumbers.noPages') : <>
-          {t('addPageNumbers.example')} <strong dir="ltr">{format !== 'number' && 'Page '}{start}{format === 'total' && ' of ' + last}</strong>
+          {t('addPageNumbers.example')} <strong dir="ltr">{format !== 'number' && ui('Page ')}{start}{format === 'total' && ' of ' + last}</strong>
         </>}
       </p>
     </div>

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import NextImage from 'next/image'
 import PdfUtilityOptions from './PdfUtilityOptions'
 import { pdfUtilities } from '../lib/pdfUtility'
@@ -21,6 +22,7 @@ import { goToDownload } from "../lib/fullPageNav"
 import { postWithProgress } from "../lib/postWithProgress"
 
 export default function PdfUtilityPreview({ tool }) {
+  const ui = useKoreanCopy()
   const { ns, store, Icon, resultKey } = pdfUtilities[tool]
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
@@ -159,7 +161,7 @@ export default function PdfUtilityPreview({ tool }) {
                   <div className="flex flex-col items-center">
                     <div className="w-full aspect-[3/4] max-w-xs bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden">
                       {thumb ? (
-                        <NextImage unoptimized width={0} height={0} src={thumb} alt="preview" className="w-auto h-auto max-h-full max-w-full shadow-md transition-transform duration-300" style={{ transform: `rotate(${rotation}deg)` }} />
+                        <NextImage unoptimized width={0} height={0} src={thumb} alt={ui("preview")} className="w-auto h-auto max-h-full max-w-full shadow-md transition-transform duration-300" style={{ transform: `rotate(${rotation}deg)` }} />
                       ) : (
                         <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{tr("loadingPreview")}</span></div>
                       )}
@@ -182,7 +184,7 @@ export default function PdfUtilityPreview({ tool }) {
                     <button onClick={handleProcess} className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 rounded-xl font-bold hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg flex items-center justify-center gap-2">
                       <Play className="w-4 h-4" /> {tr(rotating ? "rotateButton" : "action")}
                     </button>
-                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium">{error}</p>}
+                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>}
                     {text && <button onClick={() => router.push("/ocr-pdf")} className="mt-4 text-sm underline">{tr("ocr")}</button>}
                   </div>
                 </div>

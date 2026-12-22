@@ -24,17 +24,40 @@ const {
 // points (origin top-left). Every word sits on its LINE's baseline at a size
 // taken from the line height, so words with descenders (y, p, g) don't drop.
 // Shared by OCR PDF and Redact PDF (which re-adds text to rasterised pages).
-function ocrWordsFromData(data, pxToPt) {
+function ocrWordsFromData(data, pxToPt, model = '') {
+  const compact = model.startsWith('jpn') || model.startsWith('kor')
+  const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
   const words = []
   const lines = (data.blocks || []).flatMap((b) => b.paragraphs || []).flatMap((p) => p.lines || [])
   for (const line of lines) {
+    const lineStart = words.length
+    // Use Tesseract's line spacing when its tokens match the Korean boxes.
+    // Widths of Hangul glyph boxes vary even within a single word.
+    const text = model.startsWith('kor') ? (line.text || '').trim() : ''
+    const aligned = text && text.replace(/\s/g, '') === (line.words || []).map(w => w.text.trim()).join('')
+    let offset = 0
     const bl = line.baseline
     const hasBl = bl && bl.x1 > bl.x0
     for (const w of line.words || []) {
-      if (!w.text || !w.text.trim() || w.confidence <= 30) continue
+      if (!w.text || !w.text.trim()) continue
+      const start = aligned ? text.indexOf(w.text.trim(), offset) : -1
+      const contiguous = start === offset
+      if (aligned) offset = start + w.text.trim().length
+      if (w.confidence <= 30) continue
       const cx = (w.bbox.x0 + w.bbox.x1) / 2
       const baseY = hasBl ? bl.y0 + ((bl.y1 - bl.y0) * (cx - bl.x0)) / (bl.x1 - bl.x0) : w.bbox.y1
       const top = Math.min(line.bbox.y0, w.bbox.y0)
+      // Tesseract splits adjacent CJK characters into separate word boxes.
+      // Join only close neighbours on this line, preserving larger word gaps.
+      const previous = words.length > lineStart ? words[words.length - 1] : null
+      if (compact && previous && cjk.test(previous.text.slice(-1)) && cjk.test(w.text.trim()[0])) {
+        const gap = w.bbox.x0 * pxToPt - previous.x1
+        if (aligned ? contiguous : gap >= -0.5 * previous.size && gap < previous.size * 0.55) {
+          previous.text += w.text.trim()
+          previous.x1 = w.bbox.x1 * pxToPt
+          continue
+        }
+      }
       words.push({
         text: w.text.trim(),
         x0: w.bbox.x0 * pxToPt, x1: w.bbox.x1 * pxToPt,
@@ -151,9 +174,17 @@ function drawInvisibleWords(page, font, words) {
 
 
 // ── OCR language ─────────────────────────────────────────────────────────────
-const OCR_LANGS = { hi: 'eng+hin', hin: 'eng+hin', 'hin+eng': 'eng+hin', 'eng+hin': 'eng+hin', vie: 'vie+eng', vi: 'vie+eng', ara: 'ara+eng', ar: 'ara+eng', tur: 'tur+eng', tr: 'tur+eng', rus: 'rus+eng', ru: 'rus+eng', pol: 'pol+eng', pl: 'pol+eng', eng: 'eng', en: 'eng' }
+const OCR_CODES = new Map(Object.entries({
+  en: 'eng', nl: 'nld', hi: 'hin', ja: 'jpn', ko: 'kor', de: 'deu', es: 'spa', fr: 'fra', it: 'ita',
+  id: 'ind', pt: 'por', vi: 'vie', ar: 'ara', tr: 'tur', ru: 'rus', pl: 'pol',
+}))
+const OCR_LANGS = new Map()
+for (const [locale, code] of OCR_CODES) {
+  const model = code === 'eng' ? 'eng' : code === 'hin' ? 'eng+hin' : code + '+eng'
+  for (const alias of [locale, code, model, 'eng+' + code, code + '+eng']) OCR_LANGS.set(alias, model)
+}
 function ocrLangFrom(v) {
-  return OCR_LANGS[String(v || '').toLowerCase().trim()] || 'eng'
+  return OCR_LANGS.get(String(v || 'eng').toLowerCase().trim())
 }
 // pdf-lib's built-in Helvetica is WinAnsi only, so Vietnamese letters (ệ, ư, ơ…)
 // cannot be drawn and every word containing one would be dropped from the

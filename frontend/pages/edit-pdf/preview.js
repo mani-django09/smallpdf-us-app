@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
@@ -438,12 +439,13 @@ function PageEditor({
 }
 
 function ToolbarButton({ onClick, disabled, active, title, children, className = "" }) {
+  const ui = useKoreanCopy()
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      title={title}
-      aria-label={title}
+      title={ui(title)}
+      aria-label={ui(title)}
       aria-pressed={active}
       className={`h-9 min-w-[36px] px-2 inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
  active ? "bg-[#14130F] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-[#14130F]"
@@ -455,6 +457,7 @@ function ToolbarButton({ onClick, disabled, active, title, children, className =
 }
 
 function EditPreview() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -798,7 +801,7 @@ function EditPreview() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("editPdf.preview.pageTitle")} description="Edit your PDF." noIndex={true} />
+        <SEOHead title={t("editPdf.preview.pageTitle")} description={ui("Edit your PDF.")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-slate-100">
           <div className="w-10 h-10 border-[3px] border-slate-200 border-t-blue-600 rounded-full animate-spin" />
         </div>
@@ -919,7 +922,7 @@ function EditPreview() {
                 <MousePointerClick className="w-4 h-4 shrink-0" />
                 <span className="flex-1">{t("editPdf.preview.addTextHint")}</span>
                 <button onClick={() => setAddMode(false)} className="text-xs font-semibold px-2 py-1 rounded-md hover:bg-[#F7F5F0]">
-                  {t("editPdf.preview.panelCancel")} · Esc
+                  {t("editPdf.preview.panelCancel")} {ui("· Esc")}
                 </button>
               </div>
             </div>
@@ -935,7 +938,7 @@ function EditPreview() {
           <div className="max-w-[1500px] mx-auto px-3 lg:px-4 mt-4">
             <div className="flex items-start gap-2.5 rounded-xl border border-[#D6293E]/30 bg-[#FFDCDC] px-4 py-3 text-sm text-[#D6293E]">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-              <span className="flex-1">{error}</span>
+              <span className="flex-1">{ui(error, 'Request failed')}</span>
               <button onClick={() => setError("")} aria-label={t("editPdf.preview.dismiss")}><X className="w-4 h-4" /></button>
             </div>
           </div>

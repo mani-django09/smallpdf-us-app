@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
 import { CreditCard, CheckCircle, XCircle, Clock, Mail, AlertCircle, RefreshCw, Shield } from "lucide-react"
@@ -7,6 +8,7 @@ import { localePath } from "../lib/route-translations"
 import { getPageMessages } from '../lib/i18nLoader'
 
 export default function RefundPolicy() {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const lp = (path) => localePath(path, locale).replace(/\/?$/, '/')
   const [activeSection, setActiveSection] = useState(0)
@@ -109,8 +111,8 @@ export default function RefundPolicy() {
                   <h.icon className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-gray-900 mb-0.5">{h.title}</h3>
-                  <p className="text-xs text-gray-600 leading-relaxed">{h.desc}</p>
+                  <h3 className="font-black text-sm text-gray-900 mb-0.5">{ui(h.title)}</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">{ui(h.desc)}</p>
                 </div>
               </div>
             ))}
@@ -138,7 +140,7 @@ export default function RefundPolicy() {
                       }`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${activeSection === i ? "bg-purple-500" : "bg-gray-300"}`} />
-                      {s.label}
+                      {ui(s.label)}
                     </a>
                   ))}
                 </nav>
@@ -208,8 +210,8 @@ export default function RefundPolicy() {
                           <span className="text-white font-black text-xs">{step.num}</span>
                         </div>
                         <div>
-                          <p className="text-xs font-black text-gray-900 mb-0.5">{step.label}</p>
-                          <p className="text-xs text-gray-500 leading-relaxed">{step.desc}</p>
+                          <p className="text-xs font-black text-gray-900 mb-0.5">{ui(step.label)}</p>
+                          <p className="text-xs text-gray-500 leading-relaxed">{ui(step.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -234,8 +236,8 @@ export default function RefundPolicy() {
                           <span className="text-[10px] font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">{row.step}</span>
                         </div>
                         <div>
-                          <p className="text-xs font-black text-amber-900 mb-0.5">{row.label}</p>
-                          <p className="text-xs text-amber-800 leading-relaxed">{row.desc}</p>
+                          <p className="text-xs font-black text-amber-900 mb-0.5">{ui(row.label)}</p>
+                          <p className="text-xs text-amber-800 leading-relaxed">{ui(row.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -329,12 +331,13 @@ export default function RefundPolicy() {
 }
 
 function SectionHeading({ icon: Icon, title, color }) {
+  const ui = useKoreanCopy()
   return (
     <div className="flex items-center gap-2.5 mb-4">
       <div className="w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
         <Icon className={`w-4 h-4 ${color}`} />
       </div>
-      <h2 className="text-lg font-black text-gray-900">{title}</h2>
+      <h2 className="text-lg font-black text-gray-900">{ui(title)}</h2>
     </div>
   )
 }

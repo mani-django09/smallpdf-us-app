@@ -1,4 +1,5 @@
-import { searchText } from '../lib/numbers'
+import { useKoreanCopy } from '../lib/i18n'
+import { searchText } from '../lib/numbers.mjs'
 import NextImage from 'next/image'
 import { useRef, useState } from 'react'
 import { retentionSummary } from '../lib/planLimits'
@@ -50,7 +51,7 @@ const FEATURED_STYLE = {
 }
 
 function hrefFor(href, locale) {
-  const localizedSlug = ['ja','de','fr','es','it','id','pt','vi','hi','ar','tr','pl'].includes(locale) ? getLocalizedRoute(href.replace(/^\//, ''), locale) : href.replace(/^\//, '')
+  const localizedSlug = ['ja','de','fr','es','it','id','pt','vi','hi','ar','tr','ru','pl','ko','nl'].includes(locale) ? getLocalizedRoute(href.replace(/^\//, ''), locale) : href.replace(/^\//, '')
   return locale && locale !== 'en' ? `/${locale}/${localizedSlug}` : (localizedSlug ? `/${localizedSlug}` : '/')
 }
 
@@ -142,23 +143,25 @@ function ShieldArt() {
 }
 
 function FormatGlyph({ label, color }) {
+  const ui = useKoreanCopy()
   return (
     <svg viewBox="0 0 64 76" aria-hidden="true" className="h-16 w-14">
       <path d="M6 8 a6 6 0 0 1 6 -6 h30 l16 16 v50 a6 6 0 0 1 -6 6 H12 a6 6 0 0 1 -6 -6z" fill="#fff" stroke="#14130F" strokeWidth="2.5" strokeLinejoin="round" />
       <path d="M42 2 v14 a2 2 0 0 0 2 2 h14" fill="#F1EEE6" stroke="#14130F" strokeWidth="2.5" strokeLinejoin="round" />
       <rect x="6" y="36" width="52" height="20" rx="4" fill={color} stroke="#14130F" strokeWidth="2.5" />
-      <text x="32" y="51" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="Sora, system-ui">{label}</text>
+      <text x="32" y="51" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="Sora, system-ui">{ui(label)}</text>
     </svg>
   )
 }
 
 
 function Tile({ tool, locale }) {
+  const ui = useKoreanCopy()
   const tone = TONES[TONE_BY_HREF[tool.href] || "sand"]
   const { Icon } = tool
   const dark = (TONE_BY_HREF[tool.href] || "sand") === "ink"
   return (
-    <Link
+    <Link prefetch={false}
       href={hrefFor(tool.href, locale)}
       locale={false}
       className={`group flex h-full min-h-[132px] flex-col justify-between rounded-[24px] p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-16px_rgba(20,19,15,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0] ${tone.tile}`}
@@ -171,7 +174,7 @@ function Tile({ tool, locale }) {
         </span>
       </div>
       <div className="mt-4">
-        <span className="block text-[15px] font-bold leading-tight tracking-tight">{tool.name}</span>
+        <span className="block text-[15px] font-bold leading-tight tracking-tight">{ui(tool.name)}</span>
         <span className={`mt-0.5 block text-xs ${dark ? "text-white/70" : "text-[#14130F]/65"}`}>{tool.shortDesc}</span>
       </div>
     </Link>
@@ -179,6 +182,7 @@ function Tile({ tool, locale }) {
 }
 
 export default function HomePage() {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const pickerRef = useRef(null)
   const [hasSelection, setHasSelection] = useState(false)
@@ -314,7 +318,7 @@ export default function HomePage() {
                   {sections.h1a}
                   <span className="mt-1 block text-[#2B5BFF]">{sections.h1b}</span>
                 </h1>
-                <p className="mb-5 max-w-lg text-lg leading-relaxed text-[#14130F]/70">{sections.sub}</p>
+                <p className="mb-5 max-w-lg text-lg leading-relaxed text-[#14130F]/70">{ui(sections.sub)}</p>
 
                 <ul className="mb-6 flex flex-wrap gap-2">
                   {[{ I: Shield, x: sections.pill1 }, { I: Zap, x: sections.pill2 }, { I: Clock, x: t('limits.privacy.inline') }].map(({ I, x }, i) => (
@@ -357,7 +361,7 @@ export default function HomePage() {
                 <ul className="-mt-3 mb-6 flex max-w-xl flex-wrap gap-2" aria-label={sections.search}>
                   {shortcuts.map((x) => (
                     <li key={x.href}>
-                      <Link
+                      <Link prefetch={false}
                         href={hrefFor(x.href, locale)}
                         locale={false}
                         className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#14130F] bg-white px-3.5 py-1.5 text-xs font-bold transition hover:bg-[#C6F432] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2"
@@ -372,14 +376,14 @@ export default function HomePage() {
                   <button type="button" onClick={() => pickerRef.current?.click()} className="group inline-flex items-center gap-2 rounded-full bg-[#14130F] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2B5BFF] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
                     <span>{sections.start}</span><ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </button>
-                  <Link href="#tools" className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#14130F] px-5 py-3 text-sm font-semibold transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
+                  <Link prefetch={false} href="#tools" className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#14130F] px-5 py-3 text-sm font-semibold transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#14130F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0]">
                     {sections.viewAll}
                   </Link>
-                  <Link href="/pricing" className="px-3 py-3 text-sm font-semibold text-[#14130F]/65 underline-offset-4 hover:text-[#14130F] hover:underline">{t('nav.pricing')}</Link>
+                  <Link prefetch={false} href="/pricing" className="px-3 py-3 text-sm font-semibold text-[#14130F]/65 underline-offset-4 hover:text-[#14130F] hover:underline">{t('nav.pricing')}</Link>
                 </div>
 
                 <dl className="flex items-center gap-10 border-t border-[#14130F]/15 pt-6">
-                  {[{ v: String(tools.length), l: sections.statTools }, { v: "14", l: sections.statLang }, { v: planLabel, l: sections.statPlan }].map((s, i) => (
+                  {[{ v: String(tools.length), l: sections.statTools }, { v: String(router.locales.length), l: sections.statLang }, { v: planLabel, l: sections.statPlan }].map((s, i) => (
                     <div key={i}><dd className="text-2xl font-extrabold leading-none tracking-tight">{s.v}</dd><dt className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#14130F]/55">{s.l}</dt></div>
                   ))}
                 </dl>
@@ -432,13 +436,13 @@ export default function HomePage() {
                   const st = FEATURED_STYLE[tool.href] || { kind: "edit", tone: "blue" }
                   return (
                     <li key={tool.href}>
-                      <Link href={hrefFor(tool.href, locale)} locale={false} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-[#14130F] transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C6F432] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14130F]">
+                      <Link prefetch={false} href={hrefFor(tool.href, locale)} locale={false} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white text-[#14130F] transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C6F432] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14130F]">
                         <div className={`relative h-44 ${TONES[st.tone].tile}`}>
                           <ToolArt kind={st.kind} />
                           <span className="absolute right-4 top-4 rounded-full bg-[#C6F432] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">{tool.badgeText}</span>
                         </div>
                         <div className="flex flex-1 flex-col p-5">
-                          <h3 className="text-lg font-bold tracking-tight">{tool.name}</h3>
+                          <h3 className="text-lg font-bold tracking-tight">{ui(tool.name)}</h3>
                           <p className="mb-4 mt-1 flex-1 text-sm leading-snug text-[#14130F]/65">{tool.longDesc}</p>
                           <span className="inline-flex items-center gap-1 text-sm font-bold group-hover:gap-2">{tool.ctaText} <ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
                         </div>
@@ -459,7 +463,7 @@ export default function HomePage() {
             <div className="space-y-10">
               {GROUPS.map((g) => (
                 <div key={g.title} role="group" aria-labelledby={`grp-${g.hrefs[0].slice(1)}`}>
-                  <h3 id={`grp-${g.hrefs[0].slice(1)}`} className="mb-4 text-lg font-extrabold tracking-tight sm:text-xl">{g.title}</h3>
+                  <h3 id={`grp-${g.hrefs[0].slice(1)}`} className="mb-4 text-lg font-extrabold tracking-tight sm:text-xl">{ui(g.title)}</h3>
                   <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {g.items.map((tool) => <li key={tool.href}><Tile tool={{ ...tool, badge: badgeText }} locale={locale} /></li>)}
                   </ul>
@@ -478,7 +482,7 @@ export default function HomePage() {
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {formats.map((f, i) => (
                   <li key={i} className="flex flex-col items-center rounded-[24px] border-2 border-[#14130F]/10 bg-[#F7F5F0] px-3 py-5 text-center transition hover:border-[#14130F]">
-                    <FormatGlyph label={f.label} color={f.color} />
+                    <FormatGlyph label={ui(f.label)} color={f.color} />
                     <h3 className="mt-3 text-sm font-bold">{f.name}</h3>
                     <p className="text-[11px] text-[#14130F]/60">{f.formats}</p>
                   </li>
@@ -497,8 +501,8 @@ export default function HomePage() {
               {whyCards.map((f, i) => (
                 <li key={i} className={`rounded-[28px] p-6 ${TONES[f.tone].tile}`}>
                   <span className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${TONES[f.tone].chip}`}><f.Icon aria-hidden="true" className="h-6 w-6" /></span>
-                  <h3 className="mb-2 text-lg font-bold">{f.title}</h3>
-                  <p className="text-sm leading-relaxed text-[#14130F]/75">{f.desc}</p>
+                  <h3 className="mb-2 text-lg font-bold">{ui(f.title)}</h3>
+                  <p className="text-sm leading-relaxed text-[#14130F]/75">{ui(f.desc)}</p>
                 </li>
               ))}
             </ul>
@@ -509,7 +513,7 @@ export default function HomePage() {
             <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
               <div className="relative mx-auto aspect-[16/15] w-full max-w-md">
                 <ShieldArt />
-                <span className="absolute right-0 top-6 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-white px-3 py-1.5 text-xs font-bold shadow-md"><Shield aria-hidden="true" className="h-3.5 w-3.5 text-[#0F8F4F]" />SSL 256-bit</span>
+                <span className="absolute right-0 top-6 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-white px-3 py-1.5 text-xs font-bold shadow-md"><Shield aria-hidden="true" className="h-3.5 w-3.5 text-[#0F8F4F]" />{ui("SSL 256-bit")}</span>
                 <span className="absolute bottom-8 left-0 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-white px-3 py-1.5 text-xs font-bold shadow-md"><Check aria-hidden="true" className="h-3.5 w-3.5 text-[#0F8F4F]" />{sections.badgeShare}</span>
                 <span className="absolute right-2 top-1/2 flex items-center gap-1.5 rounded-xl border-2 border-[#14130F] bg-[#C6F432] px-3 py-1.5 text-xs font-bold shadow-md"><Clock aria-hidden="true" className="h-3.5 w-3.5" />{t('common.free')} · {t('account.files.hour1')}</span>
               </div>
@@ -520,7 +524,7 @@ export default function HomePage() {
                   {secItems.map((x, i) => (
                     <li key={i} className="flex items-start gap-3.5 rounded-2xl border-2 border-[#14130F]/10 bg-[#F7F5F0] p-3.5">
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TONES[x.tone].chip}`}><x.Icon aria-hidden="true" className="h-5 w-5" /></span>
-                      <div><h3 className="text-sm font-bold">{x.title}</h3><p className="text-xs leading-relaxed text-[#14130F]/60">{x.desc}</p></div>
+                      <div><h3 className="text-sm font-bold">{ui(x.title)}</h3><p className="text-xs leading-relaxed text-[#14130F]/60">{ui(x.desc)}</p></div>
                     </li>
                   ))}
                 </ul>
@@ -556,11 +560,11 @@ export default function HomePage() {
                   <Disclosure key={i} id={`faq-${i}`}>
                     <Heading className="m-0">
                       <Button slot="trigger" className="group flex w-full items-center justify-between gap-4 py-5 text-left text-base font-bold outline-none data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-[#14130F]">
-                        {f.question}
+                        {ui(f.question)}
                         <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#14130F]/25 transition group-aria-expanded:rotate-180 group-aria-expanded:bg-[#14130F] group-aria-expanded:text-white"><ChevronDown className="h-4 w-4" /></span>
                       </Button>
                     </Heading>
-                    <DisclosurePanel><p className="pb-5 pr-10 text-sm leading-relaxed text-[#14130F]/70">{f.answer}</p></DisclosurePanel>
+                    <DisclosurePanel><p className="pb-5 pr-10 text-sm leading-relaxed text-[#14130F]/70">{ui(f.answer)}</p></DisclosurePanel>
                   </Disclosure>
                 ))}
               </DisclosureGroup>
@@ -580,7 +584,7 @@ export default function HomePage() {
                       <li key={i} className="flex items-center gap-2.5 text-sm font-medium text-white/85"><span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#C6F432]"><Check aria-hidden="true" className="h-3 w-3 text-[#14130F]" /></span>{x}</li>
                     ))}
                   </ul>
-                  <Link href="/pricing" className="group inline-flex items-center gap-2 rounded-full bg-[#C6F432] px-6 py-3 text-sm font-bold text-[#14130F] transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14130F]">
+                  <Link prefetch={false} href="/pricing" className="group inline-flex items-center gap-2 rounded-full bg-[#C6F432] px-6 py-3 text-sm font-bold text-[#14130F] transition hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14130F]">
                     <Crown aria-hidden="true" className="h-4 w-4" /><span>{sections.premBtn}</span><ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </Link>
                 </div>

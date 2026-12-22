@@ -1,4 +1,5 @@
-import { removalPages } from '../lib/removalPages'
+import { useKoreanCopy } from '../lib/i18n'
+import { removalPages } from '../lib/removalPages.mjs'
 import NextImage from 'next/image'
 // components/CompressVerify.js
 // "Check your result" card on the Compress PDF result page:
@@ -11,7 +12,7 @@ import NextImage from 'next/image'
 import ComparePreview from './ComparePreview'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ExternalLink, RefreshCw, Loader2, Trash2 } from 'lucide-react'
-import { zipFiles } from '../lib/zipFiles'
+import { zipFiles } from '../lib/zipFiles.mjs'
 import Link from 'next/link'
 import { useTranslations } from '../lib/i18n'
 import { openPdf } from '../lib/signPdf'
@@ -30,6 +31,7 @@ function fmt(bytes) {
 }
 
 export default function CompressVerify({ result, jobId, originals, originalsChecked }) {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const router = useLocalizedRouter()
 
@@ -203,7 +205,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                 <span className="whitespace-nowrap text-slate-400 line-through">{fmt(f.originalSize)}</span>
                 <span aria-hidden="true">→</span>
                 <span className={`whitespace-nowrap font-bold ${ok ? 'text-emerald-600' : 'text-amber-600'}`}>{fmt(f.compressedSize)}</span>
-                {hasTarget && (ok ? <Check className="h-4 w-4 text-emerald-600" aria-label="ok" /> : <X className="h-4 w-4 text-amber-600" aria-label="over" />)}
+                {hasTarget && (ok ? <Check className="h-4 w-4 text-emerald-600" aria-label="ok" /> : <X className="h-4 w-4 text-amber-600" aria-label={ui("over")} />)}
               </li>
             )
           })}

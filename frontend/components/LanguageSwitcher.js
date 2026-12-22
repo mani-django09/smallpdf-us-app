@@ -10,6 +10,7 @@ const LANGUAGES = [
   { code: 'pt', name: 'Português' },
   { code: 'fr', name: 'Français' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'nl', name: 'Nederlands' },
   { code: 'it', name: 'Italiano' },
   { code: 'pl', name: 'Polski' },
   { code: 'tr', name: 'Türkçe' },
@@ -19,6 +20,7 @@ const LANGUAGES = [
   { code: 'id', name: 'Bahasa Indonesia' },
   { code: 'vi', name: 'Tiếng Việt' },
   { code: 'ja', name: '日本語' },
+  { code: 'ko', name: '한국어' },
 ]
 
 // inline = always rendered in normal flow (mobile drawer). Default = floating menu (desktop bar).
@@ -68,7 +70,7 @@ export default function LanguageSwitcher({ inline = false }) {
   const panel = (
     <ul
       role="listbox"
-      aria-label="Language"
+      aria-label={locale === 'nl' ? 'Taal' : 'Language'}
       className={
         inline
           ? 'mt-2 grid grid-cols-2 gap-1'
@@ -113,7 +115,7 @@ export default function LanguageSwitcher({ inline = false }) {
             ? 'flex w-full items-center gap-2 rounded-2xl border-2 border-[#14130F]/15 bg-white px-4 py-3 text-sm font-bold text-[#14130F] outline-none focus-visible:ring-2 focus-visible:ring-[#14130F]'
             : 'flex items-center gap-1.5 rounded-lg px-2 py-2 text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[#14130F] xl:px-2.5'
         }
-        aria-label="Switch language"
+        aria-label={locale === 'nl' ? 'Taal wijzigen' : 'Switch language'}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => {

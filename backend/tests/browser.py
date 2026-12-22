@@ -41,7 +41,7 @@ ACTION = {
 
 def frontend():
     with socket.socket() as sock:
-        for port in [3006, 3002, 3001, 3000]:
+        for port in ([3006, 3001] if os.getenv('MOBILE_TEST') == '1' else [3002, 3000]):
             try:
                 sock.bind(('127.0.0.1', port))
                 break
@@ -56,19 +56,21 @@ def frontend():
     # Node launcher (-e), which would start another server on the same port.
     code = """process.execArgv = []
 const app = require('next')({dev:true, hostname:'127.0.0.1', port:PORT})
-app.prepare().then(() => require('http').createServer(app.getRequestHandler()).listen(PORT,'127.0.0.1'))"""
+app.prepare().then(() => require('http').createServer(app.getRequestHandler()).listen(PORT,'127.0.0.1', () => console.log('TEST_READY')))"""
     log = Conversions.d / 'next.log'
     with log.open('wb') as f:
         proc = subprocess.Popen(['node', '-e', code.replace('PORT', str(port))], cwd=FRONT,
                                 env=env, stdout=f, stderr=subprocess.STDOUT)
     Conversions.addClassCleanup(proc.wait, timeout=15)
     Conversions.addClassCleanup(proc.terminate)
-    for _ in range(150):
+    for _ in range(450):
         if proc.poll() is not None:
             break
         try:
             with socket.create_connection(('127.0.0.1', port), timeout=1):
-                return url
+                if 'TEST_READY' in log.read_text(errors='replace'):
+                    return url
+            time.sleep(.2)
         except OSError:
             time.sleep(.2)
     raise RuntimeError(log.read_text(errors='replace')[-1400:])
@@ -110,7 +112,7 @@ def check_download(path, tool):
 
 def journey(page, url, tool, verify=None):
     with closing(sqlite3.connect(Conversions.d / 'database.sqlite')) as db:
-        db.execute("DELETE FROM rate_limits WHERE bucket='conv-daily'")
+        db.execute("DELETE FROM rate_limits WHERE bucket IN ('conv-daily','ocr-daily')")
         db.commit()
     before = outputs()
     uploads = []
@@ -127,6 +129,12 @@ def journey(page, url, tool, verify=None):
     page.on('dialog', dialog)
     page.set_default_timeout(20000)
     page.set_default_navigation_timeout(180000)
+    def check_width(stage):
+        width = page.evaluate('document.documentElement.scrollWidth')
+        if width > page.viewport_size['width'] + 1:
+            print('OVERFLOW', tool, stage, width, page.evaluate('''() =>
+                [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)
+                .slice(0,3).map(e => e.outerHTML.slice(0,90))'''), flush=True)
     def button(pattern):
         return page.locator('#main-content').get_by_role('button', name=re.compile(pattern, re.I)).first
     names = FILES.get(tool, ['photo.jpg' if tool.startswith('compress-image') else 'one.pdf'])
@@ -139,6 +147,7 @@ def journey(page, url, tool, verify=None):
         preview.dispose()
     page.goto(url + '/' + tool + '/', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.next?.router?.isReady')
+    check_width('upload')
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
     page.wait_for_url('**/preview/**', wait_until='commit', timeout=60000)
     action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
@@ -176,21 +185,24 @@ def journey(page, url, tool, verify=None):
         button('^Type$').click()
         page.get_by_placeholder('Your name').fill('Demo Tester')
         button('^Place signature$').click()
+    check_width('preview')
     print('  converting', flush=True)
     button(action).click()
-    page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 150000)
+    page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 180000)
     if tool == 'merge-pdf':
         expect(page.get_by_text('2 files combined into one document', exact=True)).to_be_visible()
         expect(page.get_by_text('Pages', exact=True).first).to_be_visible()
         expect(page.get_by_text('<3s', exact=True)).to_have_count(0)
     if verify:
         return verify(page, tool)
+    check_width('download')
     print('  downloading', flush=True)
     with page.expect_download(timeout=20000) as event:
         if tool in ('sign-pdf', 'add-watermark-pdf'):
             page.locator('#main-content a[download]').first.click()
         else:
             button('^Download').click()
+    check_width('result')
     path = event.value.path()
     print('  checking', event.value.suggested_filename, flush=True)
     check_download(path, tool)
@@ -215,6 +227,8 @@ def main():
     tools = sys.argv[1:] or TOOLS
     assert tools and set(tools) <= set(TOOLS)
     failed = []
+    mobile = os.getenv('MOBILE_TEST') == '1'
+    viewport = {'width': 360, 'height': 800} if mobile else {'width': 1440, 'height': 960}
     try:
         Conversions.setUpClass()
         if 'ppt-to-pdf' in tools:
@@ -230,7 +244,7 @@ def main():
             with pw.chromium.launch(channel=channel, args=args) as browser:
                 for tool in tools:
                     print(tool, flush=True)
-                    with browser.new_context(accept_downloads=True, viewport={'width': 1440, 'height': 960}) as context:
+                    with browser.new_context(accept_downloads=True, viewport=viewport, is_mobile=mobile, has_touch=mobile) as context:
                         page = context.new_page()
                         page.on('requestfailed', lambda r: print(r.url[:90], r.failure, flush=True)
                                 if 'cdnjs.' in r.url or (r.url.startswith(Conversions.base)

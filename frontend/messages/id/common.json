@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Halaman tidak ditemukan",
+    "description": "Halaman ini telah dipindahkan atau dihapus.",
+    "home": "Kembali ke beranda",
+    "server": "Kesalahan server",
+    "retry": "Silakan coba lagi."
+  },
+  "skipToContent": "Lewati ke konten",
+  "ocrDaily": "{n} OCR per hari",
+  "ocrLocked": "Buka kunci PDF terlebih dahulu.",
+  "ocrInvalid": "PDF tidak terbaca. Pilih berkas lain.",
+  "ocrUnavailable": "Bahasa tidak tersedia. Pilih bahasa lain.",
   "recovery": {"keep": "Sisakan setidaknya satu halaman.", "copy": "Salin tautan", "copied": "Tautan disalin", "manual": "Gagal menyalin. Salin tautan secara manual.", "network": "Gagal memuat berkas. Periksa koneksi Anda.", "retry": "Coba lagi", "pending": "Berkas masih menunggu. Coba lagi atau batal?", "cancel": "Batal"},
   "batchRun": {"title": "Konversi massal", "start": "Konversi file", "retry": "Coba lagi", "pages": "Halaman", "invalid": "Konversi gagal"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Alat PDF Gratis: Gabung, Pisah, Kompres | SmallPDF.us",
-      "description": "27 alat online gratis untuk PDF dan gambar. Gabung, pisah, kompres, ubah, edit, dan buka kunci PDF dalam hitungan detik.",
+      "description": "31 alat online gratis untuk PDF dan gambar. Gabung, pisah, kompres, ubah, edit, dan buka kunci PDF dalam hitungan detik.",
       "keywords": "alat pdf gratis, konversi pdf, kompres pdf, gabung pdf, pdf ke word, word ke pdf, pisah pdf, editor pdf online"
     }
   },

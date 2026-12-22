@@ -1,5 +1,7 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import Head from 'next/head'
 import { Activity, RefreshCw } from 'lucide-react'
 import Layout from '../components/Layout'
@@ -19,33 +21,35 @@ const colors = { operational: 'bg-emerald-500', degraded: 'bg-amber-400', outage
 const headlines = { operational: 'No issues detected', degraded: 'Some services are degraded', outage: 'Service disruption', unknown: 'Current status unavailable' }
 const timestamp = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ') + ' UTC'
 const dayState = d => !d.checks ? 'unknown' : d.outages ? 'outage' : d.degraded ? 'degraded' : 'operational'
-const describeDay = d => d.date + ' · ' + (d.checks ? d.checks + ' checks · ' + d.outages + ' outage · ' + d.degraded + ' degraded' : 'No checks')
+const describeDay = (d, ui) => d.date + ' · ' + (d.checks ? d.checks + ui(' checks') + ' · ' + d.outages + ui(' outage') + ' · ' + d.degraded + ui(' degraded') : ui('No checks'))
 
 function History({ data }) {
+  const ui = useKoreanCopy()
   const [date, setDate] = useState('')
   const selected = data.daily.find(d => d.date === date) || data.daily.at(-1)
   return <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
     <div className="flex flex-wrap justify-between items-center gap-3">
-      <h2 className="font-bold text-lg">Observed uptime · 30 days</h2>
+      <h2 className="font-bold text-lg">{ui("Observed uptime · 30 days")}</h2>
       <strong className="text-2xl tabular-nums">{data.uptime == null ? '—' : data.uptime.toFixed(3) + '%'}</strong>
     </div>
     <div className="flex gap-1 mt-5 mb-2">
-      {data.daily.map(d => <button key={d.date} title={describeDay(d)} aria-label={describeDay(d)} aria-pressed={selected.date === d.date}
+      {data.daily.map(d => <button key={d.date} title={describeDay(d, ui)} aria-label={describeDay(d, ui)} aria-pressed={selected.date === d.date}
         className={'flex-1 h-12 rounded-sm hover:opacity-70 focus-visible:outline-offset-2 ' + colors[dayState(d)] +
           (selected.date === d.date ? ' ring-1 ring-slate-700 ring-offset-1' : '')}
         onClick={() => setDate(d.date)} />)}
     </div>
-    <div className="flex justify-between text-xs text-slate-500"><span>{data.daily[0].date}</span><span>Today · UTC</span></div>
-    <p className="mt-3 text-sm font-medium" aria-live="polite">{describeDay(selected)}</p>
+    <div className="flex justify-between text-xs text-slate-500"><span>{data.daily[0].date}</span><span>{ui("Today · UTC")}</span></div>
+    <p className="mt-3 text-sm font-medium" aria-live="polite">{describeDay(selected, ui)}</p>
     <div className="flex flex-wrap gap-4 mt-4 text-xs text-slate-600">
       {['operational','degraded','outage','unknown'].map(s => <span className="flex items-center gap-2" key={s}>
-        <span className={'h-2 w-2 rounded-full ' + colors[s]} />{s === 'unknown' ? 'No checks' : labels[s]}</span>)}
+        <span className={'h-2 w-2 rounded-full ' + colors[s]} />{s === 'unknown' ? ui('No checks') : ui(labels[s])}</span>)}
     </div>
-    <p className="mt-3 text-xs text-slate-500 leading-5">Based on {data.checks.toLocaleString()} recorded checks. Each bar shows the worst state that day. Degraded checks count as available. Missing checks, including when the monitor is offline, are excluded.</p>
+    <p className="mt-3 text-xs text-slate-500 leading-5">{ui("Based on")} {data.checks.toLocaleString()} {ui("recorded checks. Each bar shows the worst state that day. Degraded checks count as available. Missing checks, including when the monitor is offline, are excluded.")}</p>
   </section>
 }
 
 function Latency({ rows, at }) {
+  const ui = useKoreanCopy()
   const points = new Map(rows.map(row => [Math.floor(row.at / 60000), row.latency]))
   const max = Math.max(1, ...rows.map(row => row.latency || 0))
   return <div className="mt-4">
@@ -58,11 +62,13 @@ function Latency({ rows, at }) {
           style={{ height: ms == null ? '2px' : Math.max(10, ms * 100 / max) + '%' }} />
       })}
     </div>
-    <p className="text-xs mt-2 text-slate-300">Local HTTP probe · Last 60 minutes</p>
+    <p className="text-xs mt-2 text-slate-300">{ui("Local HTTP probe · Last 60 minutes")}</p>
   </div>
 }
 
 export default function StatusPage() {
+  const { locale } = useRouter()
+  const ui = useKoreanCopy()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -101,58 +107,58 @@ export default function StatusPage() {
 
   const state = error || !data ? 'unknown' : data.status
   const current = state !== 'unknown'
-  return <Layout title="API Status">
-    <Head><title>API Status &amp; Uptime | SmallPDF.us</title></Head>
+  return <Layout title={ui("API Status")}>
+    <Head><link rel="canonical" href={locale === 'en' ? 'https://smallpdf.us/status/' : `https://smallpdf.us/${locale}/status/`} /><title>{ui("API Status & Uptime | SmallPDF.us")}</title></Head>
     <div className="max-w-4xl mx-auto px-4 py-10 text-slate-900 space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <div><Link href="/developers" className="text-sm font-semibold text-emerald-700">Developer API</Link>
-          <h1 className="text-3xl font-extrabold tracking-tight mt-1">Service status</h1></div>
+        <div><Link href="/developers" className="text-sm font-semibold text-emerald-700">{ui("Developer API")}</Link>
+          <h1 className="text-3xl font-extrabold tracking-tight mt-1">{ui("Service status")}</h1></div>
         <button disabled={loading} onClick={refresh} className="rounded-lg border bg-white p-2.5 flex gap-2 items-center text-sm font-medium">
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />Refresh</button>
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />{ui("Refresh")}</button>
       </div>
       <section className="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 grid sm:grid-cols-5 gap-6 items-center">
         <div className="sm:col-span-3">
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-slate-300">
-            <span className={'h-3 w-3 rounded-full ' + colors[state]} /> Minute checks</div>
-          <h2 role="status" className="my-3 text-2xl font-bold">{!data && loading ? 'Checking services…' : headlines[state]}</h2>
-          <p className="text-xs text-slate-300">{data?.checkedAt ? 'Last check ' + timestamp(data.checkedAt) : 'Waiting for a sample'}</p>
-          <p className="text-xs text-slate-300 mt-1">Refreshes every 30 seconds</p>
-          {error && <p className="text-sm text-amber-200 mt-3">Could not reach the status feed. Any history shown is from the last update.</p>}
+            <span className={'h-3 w-3 rounded-full ' + colors[state]} /> {ui("Minute checks")}</div>
+          <h2 role="status" className="my-3 text-2xl font-bold">{!data && loading ? ui('Checking services…') : ui(headlines[state])}</h2>
+          <p className="text-xs text-slate-300">{data?.checkedAt ? ui('Last check ') + timestamp(data.checkedAt) : ui('Waiting for a sample')}</p>
+          <p className="text-xs text-slate-300 mt-1">{ui("Refreshes every 30 seconds")}</p>
+          {error && <p className="text-sm text-amber-200 mt-3">{ui("Could not reach the status feed. Any history shown is from the last update.")}</p>}
         </div>
         <div className="sm:col-span-2">
-          <div className="flex items-center gap-2 text-sm"><Activity size={17} />API response
+          <div className="flex items-center gap-2 text-sm"><Activity size={17} />{ui("API response")}
             <strong className="ml-auto">{current && data.latencyMs != null ? data.latencyMs + ' ms' : '—'}</strong></div>
           {data?.checkedAt && <Latency rows={data.hourly} at={data.checkedAt} />}
         </div>
       </section>
       {data && <History data={data} />}
       <section className="rounded-2xl border bg-white px-5 sm:px-7 divide-y">
-        <h2 className="font-bold text-lg py-5">Services</h2>
+        <h2 className="font-bold text-lg py-5">{ui("Services")}</h2>
         {Object.entries(components).map(([key, [name, detail]]) => {
           const status = current && data.services[key] || 'unknown'
           return <div key={key} className="py-4 flex flex-wrap items-center gap-2 justify-between">
-            <div><h3 className="font-semibold">{name}</h3><p className="text-xs text-slate-500 mt-1">{detail}</p></div>
-            <span className="inline-flex gap-2 items-center text-sm"><span className={'h-2.5 w-2.5 rounded-full ' + colors[status]} />{labels[status]}</span>
+            <div><h3 className="font-semibold">{ui(name)}</h3><p className="text-xs text-slate-500 mt-1">{ui(detail)}</p></div>
+            <span className="inline-flex gap-2 items-center text-sm"><span className={'h-2.5 w-2.5 rounded-full ' + colors[status]} />{ui(labels[status])}</span>
           </div>
         })}
       </section>
       {data && <section className="rounded-2xl bg-white border p-5 sm:p-7">
-        <h2 className="font-bold text-lg mb-3">Recent incidents</h2>
-        {data.incidents.length === 0 && <p className="text-sm text-slate-600">No incidents recorded in this window.</p>}
+        <h2 className="font-bold text-lg mb-3">{ui("Recent incidents")}</h2>
+        {data.incidents.length === 0 && <p className="text-sm text-slate-600">{ui("No incidents recorded in this window.")}</p>}
         {data.incidents.map(event => <article key={event.started} className="border-t py-4">
-          <div className="text-sm font-semibold">{labels[event.status]} · {event.affected.map(key => components[key][0]).join(', ')}</div>
-          <p className="text-xs mt-2 text-slate-600">First observed {timestamp(event.started)}</p>
-          <p className="text-xs mt-1 text-slate-600">{event.resolved ? 'Recovered ' + timestamp(event.resolved)
-            : event.interrupted || !current ? 'Monitoring gap · Last observed ' + timestamp(event.last) : 'Ongoing'}</p>
+          <div className="text-sm font-semibold">{ui(labels[event.status])} · {event.affected.map(key => ui(components[key][0])).join(', ')}</div>
+          <p className="text-xs mt-2 text-slate-600">{ui("First observed")} {timestamp(event.started)}</p>
+          <p className="text-xs mt-1 text-slate-600">{event.resolved ? ui('Recovered ') + timestamp(event.resolved)
+            : event.interrupted || !current ? ui('Monitoring gap · Last observed ') + timestamp(event.last) : ui('Ongoing')}</p>
         </article>)}
       </section>}
       <div className="flex flex-wrap gap-5 text-sm text-emerald-700 font-semibold">
-        <Link href="/developers">API documentation →</Link><Link href="/account/api">Developer dashboard →</Link>
+        <Link href="/developers">{ui("API documentation →")}</Link><Link href="/account/api">{ui("Developer dashboard →")}</Link>
       </div>
     </div>
   </Layout>
 }
 
 export async function getStaticProps({ locale }) {
-  return { props: { messages: getPageMessages(locale, []) }, revalidate: 86400 }
+  return { props: { messages: getPageMessages(locale, [], false, 'status') }, revalidate: 86400 }
 }

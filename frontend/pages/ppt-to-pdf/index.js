@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useRef, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -37,6 +38,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 export const pptToPdfStore = { files: [] }
 
 export default function PptToPdf() {
+  const ui = useKoreanCopy()
 const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('ppt-to-pdf')
@@ -197,7 +199,7 @@ const router = useLocalizedRouter()
         "@type": "WebApplication",
         name: "PPT to PDF Converter",
         description:
-          "Transform your PowerPoint presentations into polished PDF documents at no cost. Works with PPT and PPTX files while maintaining flawless visual quality.",
+          ui("Transform your PowerPoint presentations into polished PDF documents at no cost. Works with PPT and PPTX files while maintaining flawless visual quality."),
         // url omitted — SEOHead generates the correct localized URL dynamically
         applicationCategory: "UtilityApplication",
         operatingSystem: "Any",
@@ -230,25 +232,25 @@ const router = useLocalizedRouter()
       {
         "@type": "HowTo",
         name: "Steps to Transform PowerPoint into PDF",
-        description: "Turn your presentation slides into a PDF document with this simple three-step process",
+        description: ui("Turn your presentation slides into a PDF document with this simple three-step process"),
         step: [
           {
             "@type": "HowToStep",
             position: 1,
             name: "Add Your Presentation",
-            text: "Drop your PPT or PPTX file into the upload area or use the file browser. Batch uploads of up to 10 files are supported.",
+            text: ui("Drop your PPT or PPTX file into the upload area or use the file browser. Batch uploads of up to 10 files are supported."),
           },
           {
             "@type": "HowToStep",
             position: 2,
             name: "Let Us Handle the Rest",
-            text: "Our engine processes your slides automatically, carefully preserving your layouts, embedded media, and visual styling.",
+            text: ui("Our engine processes your slides automatically, carefully preserving your layouts, embedded media, and visual styling."),
           },
           {
             "@type": "HowToStep",
             position: 3,
             name: "Grab Your PDF",
-            text: "Your finished PDF is ready almost immediately. Download it for printing, emailing, or long-term storage.",
+            text: ui("Your finished PDF is ready almost immediately. Download it for printing, emailing, or long-term storage."),
           },
         ],
       },
@@ -332,14 +334,14 @@ const router = useLocalizedRouter()
                         {files.length} {files.length > 1 ? t('pptToPdf.filesSelected') : t('pptToPdf.fileSelected')}
                       </p>
                       <p className="text-sm text-slate-500">
-                        {formatFileSize(files.reduce((acc, f) => acc + f.size, 0))} total
+                        {formatFileSize(files.reduce((acc, f) => acc + f.size, 0))} {ui("total")}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => setFiles([])}
                     className="p-2.5 hover:bg-[#FFDCDC] rounded-lg transition-colors"
-                    title="Remove all files"
+                    title={ui("Remove all files")}
                   >
                     <Trash2 className="w-5 h-5 text-[#D6293E]" />
                   </button>
@@ -460,7 +462,7 @@ const router = useLocalizedRouter()
             {error && (
               <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
               </div>
             )}
 
@@ -523,8 +525,8 @@ const router = useLocalizedRouter()
                     <item.icon className="w-8 h-8 text-white" />
                   </div>
 
-                  <h3 className=" text-xl font-bold text-[#14130F] mb-3">{item.title}</h3>
-                  <p className=" text-slate-600">{item.description}</p>
+                  <h3 className=" text-xl font-bold text-[#14130F] mb-3">{ui(item.title)}</h3>
+                  <p className=" text-slate-600">{ui(item.description)}</p>
                 </div>
 
                 {/* Connector Arrow */}
@@ -597,8 +599,8 @@ const router = useLocalizedRouter()
                 <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-lg`}>
                   <feature.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                <p className=" text-slate-600 text-sm">{feature.description}</p>
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                <p className=" text-slate-600 text-sm">{ui(feature.description)}</p>
               </div>
             ))}
           </div>
@@ -687,8 +689,8 @@ const router = useLocalizedRouter()
               [t('pptToPdf.dive6Title'), t('pptToPdf.dive6Desc')],
             ].map(([title, desc], i) => (
               <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
-                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
               </div>
             ))}
           </div>
@@ -712,7 +714,7 @@ const router = useLocalizedRouter()
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
                 >
-                  <span className=" font-semibold text-[#14130F] pr-4">{faq.q}</span>
+                  <span className=" font-semibold text-[#14130F] pr-4">{ui(faq.q)}</span>
                   {openFaq === i ? (
                     <ChevronUp className="w-5 h-5 text-[#14130F] flex-shrink-0" />
                   ) : (
@@ -721,7 +723,7 @@ const router = useLocalizedRouter()
                 </button>
                 {openFaq === i && (
                   <div className="px-6 pb-6">
-                    <p className=" text-slate-600">{faq.a}</p>
+                    <p className=" text-slate-600">{ui(faq.a)}</p>
                   </div>
                 )}
               </div>
@@ -781,7 +783,7 @@ const router = useLocalizedRouter()
                 >
                   <tool.icon className="w-6 h-6 text-white" />
                 </div>
-                <span className=" text-sm font-semibold text-[#14130F]">{tool.name}</span>
+                <span className=" text-sm font-semibold text-[#14130F]">{ui(tool.name)}</span>
               </a>
             ))}
           </div>

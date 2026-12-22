@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // Header ad: one Google Ad Manager (AdX) banner served through GPT, network /23028515350.
 // gpt.js is loaded once in pages/_app.js. Hidden for paid plans.
 //
@@ -25,6 +26,7 @@ function sizesForWindow(w) {
 }
 
 export default function HeaderAd({ className = '' }) {
+  const ui = useKoreanCopy()
   const { divId, paid, collapsed } = useDisplayAd('header', AD_UNIT, sizesForWindow)
   if (paid) return null
   const reserve = collapsed ? '' : 'min-h-[50px] md:min-h-[90px] min-[1000px]:min-h-[250px]'
@@ -32,7 +34,7 @@ export default function HeaderAd({ className = '' }) {
     <div
       role="group"
       hidden={collapsed}
-      aria-label="Advertisement"
+      aria-label={ui("Advertisement")}
       className={`${className} ${reserve} max-w-full min-[1000px]:max-w-none min-[1000px]:w-[970px] min-[1000px]:mx-[calc((100%_-_970px)/2)]`.trim()}
       style={{ display: collapsed ? 'none' : 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}
     >

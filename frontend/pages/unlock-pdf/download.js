@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -33,6 +34,7 @@ import DownloadColumns from "../../components/DownloadColumns"
 
 
 export default function DownloadUnlockPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { user } = useAuth()
@@ -191,7 +193,7 @@ export default function DownloadUnlockPdf() {
   return (
     <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-      <SEOHead title={`${t("unlockPdf.downloadSuccessTitle")} | SmallPDF.us`} description="Download your password-unlocked PDF." noIndex={true} />
+      <SEOHead title={`${t("unlockPdf.downloadSuccessTitle")} | SmallPDF.us`} description={ui("Download your password-unlocked PDF.")} noIndex={true} />
       <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white py-8 px-4">
         <div className="max-w-4xl mx-auto">
 
@@ -398,7 +400,7 @@ export default function DownloadUnlockPdf() {
               className="flex-1 flex items-center justify-center gap-2 bg-slate-100 text-slate-700 border-2 border-slate-200 px-6 py-3 rounded-xl font-bold hover:bg-slate-200 transition-all shadow-md hover:shadow-lg disabled:opacity-60"
             >
               {printing ? <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-5 h-5" />}
-              <span>Print</span>
+              <span>{ui("Print")}</span>
             </button>
 
             <button

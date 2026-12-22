@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
@@ -39,6 +40,7 @@ import SidebarAd from "../../components/SidebarAd"
 // Header ad
 
 export default function DownloadMergePDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { file } = router.query
   const { t } = useTranslations()
@@ -84,7 +86,7 @@ export default function DownloadMergePDF() {
       // Works in dev (http://localhost:5011/uploads/...) and prod (https://smallpdf.us/uploads/...)
       const downloadUrl = file.startsWith('http') ? file : `${window.location.origin}${file}`
       const response = await output.read(downloadUrl)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
@@ -162,7 +164,7 @@ export default function DownloadMergePDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t('mergePdf.download.pageTitle')}
-          description="Download your merged PDF file."
+          description={ui("Download your merged PDF file.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F5F0] to-slate-100">
@@ -195,7 +197,7 @@ export default function DownloadMergePDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t('mergePdf.download.pageTitle')}
-        description="Download your merged PDF file."
+        description={ui("Download your merged PDF file.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -501,8 +503,8 @@ export default function DownloadMergePDF() {
                         >
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('mergePdf.download.tryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 // pages/ocr-pdf/download.js
 // Download page for OCR PDF — reads result from sessionStorage
@@ -25,6 +26,7 @@ import DownloadColumns from "../../components/DownloadColumns"
 
 
 export default function OcrPdfDownload() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { user } = useAuth()
   const { isIndia } = useIsIndia()
@@ -183,8 +185,8 @@ export default function OcrPdfDownload() {
               <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-[#D6293E] text-sm">{error}</p>
-                  <button onClick={() => setError("")} className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline">Dismiss</button>
+                  <p className="font-medium text-[#D6293E] text-sm">{ui(error, 'Request failed')}</p>
+                  <button onClick={() => setError("")} className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline">{ui("Dismiss")}</button>
                 </div>
               </div>
             )}
@@ -329,7 +331,7 @@ export default function OcrPdfDownload() {
                     className="flex-1 py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700 disabled:opacity-60"
                   >
                     {printing ? <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" /> : <Printer className="w-4 h-4" />}
-                    <span>Print</span>
+                    <span>{ui("Print")}</span>
                   </button>
                   <button
                     onClick={handleReset}
@@ -341,7 +343,7 @@ export default function OcrPdfDownload() {
                 </div>
                 <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
                 {(result.docxUrl || result.txtUrl) && <label className="mt-4 flex items-center justify-between gap-2 text-sm">
-                  {locale === 'hi' ? 'प्रीव्यू और शेयर का फ़ॉर्मैट' : 'Preview and sharing format'}
+                  {locale === 'hi' ? 'प्रीव्यू और शेयर का फ़ॉर्मैट' : ui('Preview and sharing format')}
                   <select className="rounded-lg border p-2" value={format} disabled={!!downloading}
                     onChange={e => { setFormat(e.target.value); setOutputBlob(null) }}>
                     {['pdf', 'docx', 'txt'].filter(key => result[key + 'Url']).map(key =>

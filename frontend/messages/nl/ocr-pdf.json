@@ -1,0 +1,270 @@
+{
+  "seo": {
+    "title": "OCR PDF Online Gratis: Gescand PDF naar tekst SmallPDF.us",
+    "description": "Maak gescande PDF's doorzoekbaar en kopieerbaar met gratis online OCR. Download een doorzoekbare PDF, of Word en TXT op betaalde plannen. Geen installatie nodig.",
+    "keywords": "OCR PDF, uittreksel tekst uit PDF, gescande PDF naar tekst, PDF OCR online, maken PDF doorzoekbaar, OCR hulpmiddel vrij, PDF tekst extractie, optische karakterherkenning PDF, doorzoekbare PDF, gescand document naar tekst"
+  },
+  "hero": {
+    "title": "Tekst herkennen",
+    "titleHighlight": "in gescande PDF’s",
+    "titleSuffix": "met OCR",
+    "subtitle": "Maak gescande PDF’s doorzoekbaar en kopieer de tekst. Kies Nederlands + English voor documenten in beide talen."
+  },
+  "upload": {
+    "dropActive": "Sleep je PDF hierheen",
+    "heading": "Gescande PDF uploaden",
+    "subheading": "Sleep je PDF hierheen of klik om een bestand te kiezen",
+    "button": "PDF kiezen voor OCR",
+    "sslEncrypted": "SSL versleuteld",
+    "filesDeleted": "Bestanden verwijderd in 1 uur",
+    "noSignUp": "Snel & eenvoudig",
+    "freeLimits": "Vrij:",
+    "freeLimitsValue": "10 MB · 2 pagina's · 1/dag",
+    "proLimits": "Voor:",
+    "proLimitsValue": "100 MB · Onbeperkte pagina's · Batch OCR",
+    "preparing": "OCR wordt voorbereid...",
+    "preparingSubtitle": "Uw document uploaden en in de wachtrij plaatsen",
+    "errorOnlyPdf": "Alleen PDF-bestanden worden geaccepteerd. U kunt een.pdf-bestand uploaden.",
+    "errorSeePlans": "Zie Pro-plannen →"
+  },
+  "features": {
+    "sectionTitle": "Waarom SmallPDF.us OCR staat apart",
+    "sectionSubtitle": "Gebouwd op jarenlange ervaring met documentverwerking, is onze OCR-pijpleiding ontworpen vanaf de grond tot aan de basis voor nauwkeurigheid, privacy en real-world document varieteit.",
+    "items": [
+      {
+        "title": "Hoge karakter nauwkeurigheid",
+        "desc": "Multi-pass herkenning behandelt gemengde lettertypen, gedraaide pagina's, gedegradeerde scans en multi-column lay-outs. Clean 300 DPI+ brondocumenten consequent produceren scherpe, zeer nauwkeurige resultaten."
+      },
+      {
+        "title": "16 talen beschikbaar",
+        "desc": "Kies Nederlands + English om beide talen op dezelfde pagina te herkennen."
+      },
+      {
+        "title": "Niet-destructief doorzoekbare PDF",
+        "desc": "Uw originele lay-out, afbeeldingen en opmaak zijn perfect bewaard gebleven. We overlay een transparante, pixelgebonden tekstlaag zodat zoeken, kopiëren en schermlezers werken foutloos."
+      },
+      {
+        "title": "Prioriteitswachtrij voor Pro-gebruikers",
+        "desc": "Pro-gebruikers omzeilen de standaard wachtrij volledig. OCR-taken met één pagina worden in minder dan 3 seconden voltooid, en batches met meerdere pagina's worden parallel aan elkaar uitgevoerd."
+      },
+      {
+        "title": "Bescherming van je privacy",
+        "desc": "TLS 1.3 in transit, geïsoleerde rekencontainers per baan, automatisch verwijderen binnen 1 uur (gratis) of 24/48 uur (betaald). Wij lezen of delen uw documentinhoud niet."
+      },
+      {
+        "title": "Word & TXT-export (Pro)",
+        "desc": "Ga verder dan doorzoekbare PDF. Exporteer OCR resultaten als.docx voor het bewerken in Word, of.txt voor indexering, vertaling pijpleidingen en content management workflows."
+      }
+    ]
+  },
+  "howItWorks": {
+    "sectionTitle": "Hoe het werkt - 3 eenvoudige stappen",
+    "sectionSubtitle": "Upload een scan en download een doorzoekbare PDF.",
+    "steps": [
+      {
+        "title": "Uw gescande PDF uploaden",
+        "desc": "Sleep en drop of klik om te bladeren. We accepteren alle PDF-bestanden, inclusief contracten, facturen, boeken, formulieren en camerabeelden.",
+        "badge": "Gratis: 10 MB · 2 pagina's"
+      },
+      {
+        "title": "OCR-motorprocessen Pagina's",
+        "desc": "Selecteer de documenttaal voordat u OCR gebruikt. Woorden worden teruggeplaatst naar hun posities op de gescande pagina.",
+        "badge": "Kies de documenttaal"
+      },
+      {
+        "title": "Zoekbare PDF downloaden",
+        "desc": "Ontvang uw document met een volledig ingesloten, onzichtbare tekstlaag. Ctrl+F zoeken, kopiëren en schermlezers werken nu overal aan.",
+        "badge": "Pro: ook.docx &.txt"
+      }
+    ]
+  },
+  "useCases": {
+    "sectionTitle": "Wie gebruikt OCR PDF - en waarom",
+    "sectionSubtitle": "Elke dag vertrouwen professionals in tientallen industrieën op nauwkeurige OCR om de gegevens te ontgrendelen die in hun gescande documenten zijn vergrendeld.",
+    "items": [
+      {
+        "title": "Juridische beroepsbeoefenaars",
+        "desc": "Converteer gescande rechtbank stukken, verklaringen en contracten in doorzoekbare PDF's voor snelle zoekopdracht en citaten verwijzen tijdens de voorbereiding van de zaak."
+      },
+      {
+        "title": "Gezondheidszorg & Medisch",
+        "desc": "Digitise handgeschreven of gedrukte patiëntendossiers, labresultaten en recepten - waardoor ze toegankelijk zijn voor EHR-systemen en compliance audits."
+      },
+      {
+        "title": "Academisch onderzoek",
+        "desc": "Uitpakken van tekst uit gescande tijdschriftartikelen, historische archieven en bibliotheekboeken om full-text zoeken, citatiebeheer en NLP analyse mogelijk te maken."
+      },
+      {
+        "title": "Financiën & Accounting",
+        "desc": "OCR facturen, ontvangsten, bankafschriften en belastingdocumenten om gegevensinvoer in de boekhoudkundige software te automatiseren en dure handmatige transcriptiefouten te elimineren."
+      },
+      {
+        "title": "Meertalige documenten",
+        "desc": "Zoek tweetalige formulieren, correspondentie en certificaten zonder het bestand te splitsen per taal."
+      },
+      {
+        "title": "Engineering & Architectuur",
+        "desc": "Uitpakken specificaties, deelnummers en metingen van gescande blauwdrukken en technische tekeningen voor revisie tracking en BIM workflow integratie."
+      }
+    ]
+  },
+  "diveTitle": "Wat er werkelijk gebeurt tijdens OCR",
+  "diveSubtitle": "Hoe OCR leest uw scan, en wat invloed heeft op de nauwkeurigheid.",
+  "dive1Title": "Inheemse tekst vs. gescande tekst - hoe OCR het verschil vertelt",
+  "dive1Desc": "Een digitaal aangemaakte PDF heeft al een tekstlaag, dus het uitvoeren van OCR is onnodig - het gereedschap detecteert dit en kan pagina's die reeds selecteerbare tekst hebben overslaan. Gescande pagina's, die gewoon afbeeldingen zijn zonder tekstlaag, zijn degenen die eigenlijk OCR-verwerking nodig hebben.",
+  "dive2Title": "Wat van invloed is op de nauwkeurigheid van OCR",
+  "dive2Desc": "Scanresolutie is het meest belangrijk - een duidelijke 300 DPI-scan herkent veel nauwkeuriger dan een wazige telefoonfoto. Lettertypehelderheid, contrast tussen tekst en achtergrond, en pagina schuin ook belangrijk; de pijpleiding corrigeert voor schuine en geluid automatisch, maar zeer lage kwaliteit scans nog steeds leiden tot meer fouten.",
+  "dive3Title": "Meerdere talen in één document",
+  "dive3Desc": "Kies de hoofdtaal van het document. Elke taal kan ook samen met Engels worden herkend.",
+  "dive4Title": "Zoekbare PDF vs. uitgepakt tekstbestand",
+  "dive4Desc": "Standaard voegt OCR een onzichtbare tekstlaag toe over de originele gescande afbeelding, zodat de PDF er onveranderd uitziet maar doorzoekbaar en kopieerbaar wordt. Als je specifiek de ruwe tekst in zijn eigen bestand wilt uittrekken, zoek dan naar een aparte optie voor tekst-export in plaats van alleen de doorzoekbare PDF-uitvoer.",
+  "dive5Title": "Werkt OCR aan handschrift?",
+  "dive5Desc": "Standaard OCR modellen zijn getraind op gedrukte tekst en worstelen aanzienlijk met handschrift, vooral cursief of inconsistent handschrift. Helder, blok-letter handschrift soms redelijk goed herkent, maar de nauwkeurigheid daalt scherp in vergelijking met gedrukte of getypte tekst.",
+  "dive6Title": "Tabellen en gestructureerde gegevens in gescande documenten",
+  "dive6Desc": "OCR herkent de tekst binnen een tabel, maar reconstrueren deze niet automatisch als een gestructureerde tabel - het resultaat is een doorzoekbare pagina waar de nummers en labels vindbaar zijn, niet noodzakelijkerwijs bewaard kolom-en-rij structuur. Daarvoor is een speciale PDF-naar-Excel conversie een betere pasvorm.",
+  "faq": {
+    "sectionTitle": "Veelgestelde vragen",
+    "sectionSubtitle": "Snelle antwoorden op grenzen, privacy en resultaten.",
+    "items": [
+      {
+        "q": "Hoe werkt OCR op een PDF?",
+        "a": "OCR (Optical Character Recognition) behandelt elke pagina van uw PDF als een afbeelding en voert het door een meertraps pijplijn: deskewing, noise removal, contrastnormalisatie, dan een diep-leren karakterherkenning model dat pixelpatronen in kaart brengt met Unicode tekens. De gereconstrueerde tekst is ingebed als een onzichtbare laag over de originele visuals, waardoor het document volledig doorzoekbaar en kopieer-plakbaar zonder een enkele pixel van de oorspronkelijke layout te veranderen."
+      },
+      {
+        "q": "Welke soorten PDF's profiteren van OCR?",
+        "a": "PDF's die gescande afbeeldingen van tekst bevatten - documenten van een flatbed-scanner, camerafoto's die zijn opgeslagen als PDF, faxen, gedrukte formulieren of archiefmicrofilmscans - zullen profiteren van OCR. Als uw PDF al selecteerbare tekst bevat (d.w.z. u kunt woorden markeren), is het een 'native' PDF en OCR is niet nodig, hoewel onze tool nog steeds kan extraheren en de inhoud ervan kan formatteren."
+      },
+      {
+        "q": "Hoe nauwkeurig is de OCR?",
+        "a": "Voor schone, hoge resolutie scans bij 300 dpi of hoger, onze motor bereikt zeer hoge karakter nauwkeurigheid op standaard Latin-script documenten. Nauwkeurigheid varieert natuurlijk met scankwaliteit: wazig, laag contrast, of zwaar vervormd beelden zullen scoren lager. Handgeschreven tekst wordt gedeeltelijk ondersteund, maar is aanzienlijk moeilijker dan gedrukte tekst. We raden altijd scannen op 300 dpi minimum met zelfs verlichting voor de beste resultaten."
+      },
+      {
+        "q": "Wordt mijn PDF privé en veilig gehouden?",
+        "a": "Standaardbestanden worden binnen 1 uur verwijderd. Bij een mislukte conversie kunnen originele bestanden voor onderzoek maximaal 24 uur worden bewaard. Voor opgeslagen resultaten gelden de bewaartermijnen van je abonnement."
+      },
+      {
+        "q": "Welke talen ondersteunt de OCR?",
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
+      },
+      {
+        "q": "Kan ik een PDF met meerdere pagina's OCR maken?",
+        "a": "Gratis plannen gebruikers kunnen tot 2 pagina's per OCR-taak verwerken - ideaal voor snelle extracties uit korte documenten. Pro en Agentschap plan gebruikers kunnen OCR PDF's van onbeperkte pagina tellen in een enkele taak, en kan ook indienen tot 10 bestanden in een keer via Batch OCR, waardoor het efficiënt om grote document sets te verwerken zonder opnieuw één voor één."
+      },
+      {
+        "q": "Welke uitvoerformaten kan ik downloaden?",
+        "a": "Gratis gebruikers ontvangen een doorzoekbare PDF - visueel identiek aan het origineel, maar met een ingebedde, onzichtbare tekstlaag die Ctrl+F-zoek-, kopieer- en toegankelijkheidstools mogelijk maakt. Pro- en Agentschapgebruikers kunnen de uitgepakte tekst bovendien exporteren als een geformatteerd.docx Word-document (behoud van alinea's en basisindeling) of als een rauw.txt bestand voor datapijpleidingen, vertaaltools of content management systemen."
+      },
+      {
+        "q": "Waarom is OCR beperkt tot 1 per dag op het gratis plan?",
+        "a": "Optische karakterherkenning is computerintensief - elke pagina vereist aanzienlijke GPU tijd voor voorbewerking en gevolgtrekking. Wij bieden 1 gratis OCR-run per dag om de service snel en betrouwbaar te houden voor alle gebruikers. Upgrade naar Pro voor onbeperkte OCR-runs, prioritaire wachtrij toegang, grotere bestandsondersteuning en batchverwerking. Pro-taken draaien in een prioritaire wachtrij."
+      }
+    ]
+  },
+  "seoContent": {
+    "h2": "Wat is OCR en waarom heeft uw PDF het nodig?",
+    "p1": "Optische karakterherkenning (OCR) is de technologie die de kloof tussen een platte, op afbeelding gebaseerde PDF en een levend, interactief document overbrugt. Wanneer u een papieren contract scant, een ontvangstbewijs fotografeert of een afgedrukt rapport als PDF opslaat, is het bestand in wezen een beeld - de computer ziet pixelpatronen, geen letters. OCR verandert dat. Het analyseert elke pagina, herkent individuele tekens met getrainde machine-learning modellen, en reconstrueren de tekst in digitale vorm - allemaal zonder een enkele pixel van de oorspronkelijke visuele layout te wijzigen.",
+    "p2": "Het resultaat is een <strong>doorzoekbare PDF</strong>: visueel identiek aan het origineel, maar met een onzichtbare, perfect uitgelijnde tekstlaag onder de afbeeldingen. U kunt nu Ctrl+F zoeken op een 200-pagina contract, markeren en kopiëren van een alinea, of laat toegankelijkheidsinstrumenten de inhoud vertellen aan slechtzienden. Pro gebruikers gaan verder, het downloaden van de uitgepakte tekst als een bewerkbaar <strong>.docx Word-bestand</strong> of een ruwe <strong>.txt-bestand</strong> voor downstreambewerking, vertaling of indexering van workflows.",
+    "h3": "Hoe SmallPDF.us Levert nauwkeurige OCR resultaten",
+    "p3": "Kies de <strong>documenttaal</strong> voordat je begint. Voor <strong>tweetalige scans</strong> kies je bijvoorbeeld <strong>Nederlands + English</strong>. De herkende tekst komt in een <strong>doorzoekbare tekstlaag</strong> op de scan.",
+    "p4": "Zorg ervoor dat uw brondocument voor optimale resultaten op 300 dpi of hoger is gescand met gelijkmatige, schaduwvrije verlichting. Documenten bij 150 dpi of lager kunnen een zware achtergrondtextuur of extreme schuinheid tot lagere nauwkeurigheid leiden. In elk geval blijven de originele beelden in uw PDF volledig onaangetast - alleen de onzichtbare, doorzoekbare tekstlaag wordt bovenaan toegevoegd."
+  },
+  "cta": {
+    "heading": "Maak uw PDF doorzoekbaar",
+    "subtitle": "Upload een gescande PDF en download een doorzoekbaar, kopieer-plasteable document. Gratis om te starten.",
+    "button": "Start OCR nu - het is vrij"
+  },
+  "preview": {
+    "pageTitle": "OCR PDF-voorbeeld - SmallPDF.us",
+    "changeFile": "Ander bestand kiezen",
+    "headerTitle": "Klaar voor tekstherkenning",
+    "headerSubtitle": "Controleer je bestand en kies de taal van het document.",
+    "fileReady": "Klaar",
+    "freePlanTitle": "Limieten van het gratis abonnement",
+    "freePlanDesc": "Maximaal 2 pagina’s en 10 MB · 1 OCR-bewerking per dag",
+    "proPlanDesc": "Onbeperkt aantal pagina’s · 100 MB · PDF, Word en TXT",
+    "whatYoullReceive": "Wat je krijgt",
+    "receiveSearchablePdf": "Zoekbare PDF met ingebedde tekstlaag",
+    "receiveDocx": "Worddocument (.docx) met uitgepakte tekst",
+    "receiveTxt": "Plat tekstbestand (.txt) voor eenvoudige kopie-plakken",
+    "receiveProOnly": "Uitvoer van & TXT-woorden (alleen voor Pro)",
+    "documentLanguage": "Taal van het document",
+    "runOcrButton": "OCR starten en tekst herkennen",
+    "securePrivate": "Beveiligd & privé",
+    "autoDeleted": "Automatisch verwijderd in 1 uur",
+    "pleaseWait": "Even geduld - dit tabblad niet sluiten",
+    "ocrFailed": "Tekstherkenning mislukt",
+    "tryAgain": "Opnieuw proberen",
+    "upgradeToPro": "Upgrade naar Pro",
+    "uploadDifferent": "Een ander bestand uploaden",
+    "sidebarHowTitle": "Hoe werkt OCR?",
+    "sidebarSteps": [
+      "Upload uw PDF",
+      "Tekstlaag wordt uitgepakt",
+      "Zoekbare PDF aangemaakt",
+      "Uw bestanden downloaden"
+    ],
+    "sidebarSecurityTitle": "Beveiliging",
+    "sidebarSecurityItems": [
+      "256-bit SSL-codering",
+      "Automatisch verwijderd in 1 uur",
+      "Geen opgeslagen of verkochte gegevens",
+      "Downloaden en verwijderen wanneer u wilt"
+    ],
+    "sidebarProTitle": "Upgrade naar Pro",
+    "sidebarProDesc": "Onbeperkte pagina's, batch OCR, Word & TXT export, prioritaire wachtrij",
+    "sidebarProButton": "Bekijk plannen →",
+    "advertisement": "Reclame"
+  },
+  "process": {
+    "pageTitle": "OCR-verwerking SmallPDF.us",
+    "backLink": "Terug naar OCR PDF",
+    "processingTitle": "OCR in Progress...",
+    "standardQueue": "Standaard wachtrij. Pro gebruikt een prioriteit wachtrij.",
+    "doneTitle": "OCR compleet!",
+    "pagesProcessed": "{count} blz.{plural} verwerkt",
+    "wordsExtracted": "~{count} woorden uitgepakt",
+    "downloadPdf": "Zoekbare PDF downloaden",
+    "downloadDocx": "Word downloaden (.docx)",
+    "downloadTxt": "Platte tekst downloaden (.txt)",
+    "upsellTitle": "Wil je meer?",
+    "upsellDesc": "Pro gebruikers kunnen dit document ook downloaden als een Word-bestand of platte tekst, OCR onbeperkt pagina's, en batches van maximaal 10 PDF's tegelijk verwerken.",
+    "upgradePro": "Upgrade naar Pro",
+    "ocrAnother": "OCR nog een document",
+    "errorTitle": "OCR mislukt",
+    "stages": [
+      "Document wordt geüpload...",
+      "Voorbewerkingspagina's...",
+      "Tekenherkenning uitvoeren...",
+      "Tekstindeling wordt gereconstrueerd...",
+      "Tekstlaag inbellen...",
+      "Uw PDF afronden..."
+    ]
+  },
+  "download": {
+    "pageTitle": "OCR PDF downloaden - SmallPDF.us",
+    "successTitle": "OCR compleet!",
+    "pagesProcessed": "{count} blz.{plural} verwerkt",
+    "wordsExtracted": "~{count} woorden uitgepakt",
+    "fileReady": "Klaar",
+    "downloadPdf": "Zoekbare PDF downloaden",
+    "downloading": "Downloaden...",
+    "downloaded": "Gedownload!",
+    "downloadDocx": "Word downloaden (.docx)",
+    "downloadTxt": "Platte tekst downloaden (.txt)",
+    "secureDownload": "Veilige download",
+    "autoDeleted": "Bestanden automatisch verwijderd in 1 uur",
+    "imagePdfTitle": "Gescand / op afbeelding gebaseerde PDF gedetecteerd",
+    "imagePdfDesc": "Deze PDF bevat afbeeldingen in plaats van digitale tekst, zodat er geen tekst automatisch kan worden uitgepakt. De gedownloade PDF bevat een uitlegpagina.",
+    "imagePdfUpgrade": "Upgrade naar Pro",
+    "imagePdfUpgradeSuffix": "voor geavanceerde OCR-motorondersteuning op gescande documenten.",
+    "alreadySearchableTitle": "Uw PDF had reeds selecteerbare tekst",
+    "alreadySearchableDesc": "Er was geen OCR nodig - u kunt de tekst al doorzoeken en kopiëren. Uw bestand is ongewijzigd.",
+    "noTextTitle": "Geen tekst kon worden herkend",
+    "noTextDesc": "Probeer een duidelijkere scan: rechte pagina's, goed contrast en minstens 300 dpi. Handschrift wordt niet ondersteund.",
+    "proUpsellTitle": "Wil je meer van OCR?",
+    "proUpsellDesc": "Upgrade naar Pro voor onbeperkte pagina's, batch OCR, Word & TXT export, 100 MB bestanden en prioritaire verwerking.",
+    "proUpsellLink": "Upgrade naar Pro",
+    "ocrAnother": "OCR nog een document",
+    "advertisement": "Reclame"
+  }
+}

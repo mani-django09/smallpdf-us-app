@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // Phone side of "Upload from phone" (components/PhoneUploadButton.js).
 // Opened by scanning the QR on the computer: pick photos here, they appear there.
 // Deliberately light: no Layout, no ads, works on slow mobile data.
@@ -12,6 +13,7 @@ import { getApiUrl } from "../../lib/getApiUrl"
 const TOKEN_RE = /^[0-9a-zA-Z]{12}$/
 
 export default function PhoneSend() {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const router = useRouter()
   const token = String(router.query.token || "")
@@ -112,7 +114,7 @@ export default function PhoneSend() {
 
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] rounded-xl p-3 flex gap-2 text-sm text-[#D6293E] font-medium">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {error}
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {ui(error, 'Request failed')}
                 </div>
               )}
             </div>

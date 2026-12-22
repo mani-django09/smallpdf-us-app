@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // components/CookieConsent.js
 // GDPR-compliant cookie consent banner.
 // Google Analytics is loaded in _app.js. This banner:
@@ -12,6 +13,7 @@ import Link from 'next/link'
 import { useTranslations } from '../lib/i18n'
 
 export default function CookieConsent() {
+  const ui = useKoreanCopy()
   const [visible, setVisible] = useState(false)
   const { t, locale } = useTranslations()
 
@@ -54,7 +56,7 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-live="polite"
-      aria-label="Cookie consent"
+      aria-label={ui("Cookie consent")}
       className="fixed bottom-0 left-0 right-0 z-50 bg-gray-950 border-t border-gray-800 px-4 py-3 shadow-2xl"
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3 justify-between">

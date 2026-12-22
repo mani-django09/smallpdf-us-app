@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
 import { useTranslations } from "../lib/i18n"
@@ -7,6 +8,7 @@ import { Shield, Lock, Eye, Trash2, Server, FileText, CheckCircle, ChevronRight,
 import { useState, useEffect } from "react"
 
 export default function Privacy() {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const lp = (path) => localePath(path, locale).replace(/\/?$/, '/')
   const [activeSection, setActiveSection] = useState(0)
@@ -107,8 +109,8 @@ export default function Privacy() {
                   <h.icon className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-gray-900 mb-0.5">{h.title}</h3>
-                  <p className="text-xs text-gray-600 leading-relaxed">{h.desc}</p>
+                  <h3 className="font-black text-sm text-gray-900 mb-0.5">{ui(h.title)}</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">{ui(h.desc)}</p>
                 </div>
               </div>
             ))}
@@ -136,7 +138,7 @@ export default function Privacy() {
                       onClick={() => setActiveSection(i)}
                     >
                       <ChevronRight className={`w-3 h-3 flex-shrink-0 ${activeSection === i ? "text-blue-600" : "text-gray-300"}`} />
-                      {s.label}
+                      {ui(s.label)}
                     </a>
                   ))}
                 </nav>
@@ -221,7 +223,7 @@ export default function Privacy() {
                     ].map((p, i) => (
                       <div key={i} className="bg-purple-50 border border-purple-100 rounded-xl p-4">
                         <p className="text-xs font-black text-purple-900 mb-1">{p.name}</p>
-                        <p className="text-xs text-purple-700 mb-2">{p.desc}</p>
+                        <p className="text-xs text-purple-700 mb-2">{ui(p.desc)}</p>
                         <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold text-purple-600 hover:underline">
                           {t('privacy.viewTheirPolicy')}
                         </a>
@@ -312,12 +314,13 @@ export default function Privacy() {
 
 // ─── Shared sub-components ────────────────────────────────────────────────────
 function SectionHeading({ icon: Icon, title, color }) {
+  const ui = useKoreanCopy()
   return (
     <div className="flex items-center gap-2.5 mb-4">
       <div className="w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
         <Icon className={`w-4 h-4 ${color}`} />
       </div>
-      <h2 className="text-lg font-black text-gray-900">{title}</h2>
+      <h2 className="text-lg font-black text-gray-900">{ui(title)}</h2>
     </div>
   )
 }

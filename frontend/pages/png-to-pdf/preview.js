@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -20,6 +21,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPngToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -196,7 +198,7 @@ function PreviewPngToPdf() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pngToPdf.previewPageTitle') || "Preview & Convert - Images to PDF | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pngToPdf.previewPageTitle') || ui("Preview & Convert - Images to PDF | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
@@ -212,10 +214,10 @@ function PreviewPngToPdf() {
   }
 
   return (
-    <Layout title="Preview & Convert - Images to PDF" description="Review your images and create PDF">
+    <Layout title={ui("Preview & Convert - Images to PDF")} description={ui("Review your images and create PDF")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-upload page, no static content for search engines */}
-      <SEOHead title={t('pngToPdf.previewPageTitle') || "Preview & Convert - Images to PDF | SmallPDF.us"} noIndex={true} />
+      <SEOHead title={t('pngToPdf.previewPageTitle') || ui("Preview & Convert - Images to PDF | SmallPDF.us")} noIndex={true} />
       <style jsx global>{`
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
@@ -283,7 +285,7 @@ function PreviewPngToPdf() {
                       {filesData.length} {t('pngToPdf.previewImagesSelected')}
                     </span>
                     <span className="text-slate-500 text-xs ">
-                      Total: {(totalSize / (1024 * 1024)).toFixed(2)} MB
+                      {ui("Total:")} {(totalSize / (1024 * 1024)).toFixed(2)} MB
                     </span>
                   </div>
                   <span className="text-xs text-slate-400 ">{t('pngToPdf.previewDragReorder')}</span>
@@ -373,12 +375,12 @@ function PreviewPngToPdf() {
                         <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                           <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                           <div className="flex-1">
-                            <p className=" text-sm text-[#D6293E]">{convertError}</p>
+                            <p className=" text-sm text-[#D6293E]">{ui(convertError, 'Request failed')}</p>
                             <button
                               onClick={() => setConvertError("")}
                               className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                             >
-                              {t('pngToPdf.dismiss') || "Dismiss"}
+                              {t('pngToPdf.dismiss') || ui("Dismiss")}
                             </button>
                           </div>
                         </div>

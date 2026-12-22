@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // Site header (light bar).
 //  * the bar itself uses plain React + native elements, so it adds almost no JavaScript to every page
 //  * mega menus, the account menu and the mobile drawer (React Aria) are separate chunks,
@@ -25,7 +26,7 @@ const AccountPanel = dynamic(loadAccount, { ssr: false })
 const MobileDrawer = dynamic(loadDrawer, { ssr: false })
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
-const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl"]
+const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl", "ko", "nl"]
 const hrefFor = (href, locale) => (LOCALIZED.includes(locale) ? localePath(href, locale) : href)
 
 // light bar colours (was lime #C6F432 until 2026-10-16)
@@ -63,6 +64,7 @@ function Logo({ compact }) {
 }
 
 export default function DynamicHeader() {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const router = useRouter()
   const { user, loading, logout } = useAuth()
@@ -136,12 +138,12 @@ export default function DynamicHeader() {
         }`}
       >
         <div className={`mx-auto flex items-center justify-between px-3 transition-all duration-300 md:px-5 ${scrolled ? "h-[54px] max-w-none" : "h-[72px] max-w-7xl"}`}>
-          <Link href="/" className={`rounded-xl outline-none focus-visible:ring-2 ${T.ring}`} aria-label="SmallPDF.us home">
+          <Link prefetch={false} href="/" className={`rounded-xl outline-none focus-visible:ring-2 ${T.ring}`} aria-label={ui("SmallPDF.us home")}>
             <Logo compact={scrolled} />
           </Link>
 
           {/* desktop nav */}
-          <nav aria-label="Main navigation" className="relative hidden items-center lg:flex">
+          <nav aria-label={ui("Main navigation")} className="relative hidden items-center lg:flex">
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute top-1/2 h-9 -translate-y-1/2 rounded-full ${T.hl} transition-all duration-300 ease-out`}
@@ -149,7 +151,7 @@ export default function DynamicHeader() {
             />
             {nav.map((n) =>
               n.type === "link" ? (
-                <Link
+                <Link prefetch={false}
                   key={n.id}
                   ref={reg(n.id)}
                   href={hrefFor(n.href, locale)}
@@ -159,7 +161,7 @@ export default function DynamicHeader() {
                   className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold outline-none transition-colors focus-visible:ring-2 ${T.ring} xl:px-3.5 xl:text-[15px] ${isActive(n.href) ? T.text : T.muted}`}
                 >
                   {n.Icon && <n.Icon className={`h-4 w-4 ${T.icon}`} aria-hidden="true" />}
-                  {n.label}
+                  {ui(n.label)}
                 </Link>
               ) : (
                 <span key={n.id} ref={reg(n.id)} className="relative">
@@ -175,7 +177,7 @@ export default function DynamicHeader() {
                     onBlur={() => setHover(null)}
                     className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-current xl:px-3.5 xl:text-[15px] ${activeId === n.id || openMenu === n.id ? T.text : T.muted}`}
                   >
-                    {n.label}
+                    {ui(n.label)}
                     <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform duration-200 ${openMenu === n.id ? "rotate-180" : ""}`} />
                   </button>
                 </span>
@@ -207,10 +209,10 @@ export default function DynamicHeader() {
               </button>
             ) : (
               <>
-                <Link href={`/auth/login?redirect=${redirect}`} className={`whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold outline-none transition focus-visible:ring-2 ${T.ring} ${T.login} ${T.hoverBg} xl:px-3.5 xl:text-[15px]`}>
+                <Link prefetch={false} href={`/auth/login?redirect=${redirect}`} className={`whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold outline-none transition focus-visible:ring-2 ${T.ring} ${T.login} ${T.hoverBg} xl:px-3.5 xl:text-[15px]`}>
                   {t("layout.logIn")}
                 </Link>
-                <Link href={`/auth/signup?redirect=${redirect}`} className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[14px] font-semibold outline-none transition focus-visible:ring-2 xl:px-5 xl:text-[15px] ${T.cta}`}>
+                <Link prefetch={false} href={`/auth/signup?redirect=${redirect}`} className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[14px] font-semibold outline-none transition focus-visible:ring-2 xl:px-5 xl:text-[15px] ${T.cta}`}>
                   {t("layout.signUpFree")}
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
@@ -221,7 +223,7 @@ export default function DynamicHeader() {
           {/* mobile button */}
           <button
             type="button"
-            aria-label="Open menu"
+            aria-label={ui("Open menu")}
             aria-haspopup="dialog"
             aria-expanded={drawer}
             onPointerDown={loadDrawer}

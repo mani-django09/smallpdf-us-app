@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -39,6 +40,7 @@ function getApiUrl() {
 }
 
 export default function DownloadHeicToJpg() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { jobId } = router.query
   const { t } = useTranslations()
@@ -85,7 +87,7 @@ export default function DownloadHeicToJpg() {
 
     try {
       const response = await output.read(`${getApiUrl()}/api/download-heic-jpg/${id}`)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)
@@ -233,7 +235,7 @@ export default function DownloadHeicToJpg() {
                   {downloadError && (
                     <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                       <span className="text-[#D6293E] font-bold flex-shrink-0">⚠</span>
-                      <p className=" text-sm text-[#D6293E] flex-1">{downloadError}</p>
+                      <p className=" text-sm text-[#D6293E] flex-1">{ui(downloadError, 'Request failed')}</p>
                     </div>
                   )}
 
@@ -320,8 +322,8 @@ export default function DownloadHeicToJpg() {
                     <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -346,8 +348,8 @@ export default function DownloadHeicToJpg() {
                         <div className="w-10 h-10 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300">
                           <FileImage className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-[#14130F] group-hover:text-[#14130F] transition-colors">
                           {t("heicToJpg.downloadToolTryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

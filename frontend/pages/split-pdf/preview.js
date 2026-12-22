@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { updatePreview } from '../../lib/previewSelection'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
@@ -17,6 +18,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewSplitPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -148,7 +150,7 @@ function PreviewSplitPdf() {
                   <FileText className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className=" font-semibold text-white">Page {previewModal.page.pageNumber}</h3>
+                  <h3 className=" font-semibold text-white">{ui("Page")} {previewModal.page.pageNumber}</h3>
                   <p className="text-sm text-slate-400">{fileData?.name}</p>
                 </div>
               </div>
@@ -281,7 +283,7 @@ function PreviewSplitPdf() {
                                 <button
                                   onClick={() => setPreviewModal({ open: true, page })}
                                   className="absolute top-1 right-1 p-1 bg-white/90 rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
-                                  title="Preview"
+                                  title={ui("Preview")}
                                 >
                                   <Eye className="w-3 h-3 text-slate-600" />
                                 </button>
@@ -311,7 +313,7 @@ function PreviewSplitPdf() {
                         </div>
                       </div>
 
-                      {splitError && <p className="mb-3 text-sm text-[#D6293E] font-medium">{splitError}</p>}
+                      {splitError && <p className="mb-3 text-sm text-[#D6293E] font-medium">{ui(splitError, 'Request failed')}</p>}
 
                       {/* Split Button */}
                       <button

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
@@ -37,6 +38,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPage() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { file } = router.query
@@ -80,7 +82,7 @@ export default function DownloadPage() {
       const downloadUrl = file.startsWith('http') ? file : `${window.location.origin}${file}`
       console.log('Downloading from:', downloadUrl)
       const response = await output.read(downloadUrl)
-      if (!response.ok) throw new Error('Download failed')
+      if (!response.ok) throw new Error(ui('Download failed'))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
@@ -476,8 +478,8 @@ export default function DownloadPage() {
                         <div className={`w-10 h-10 bg-gradient-to-br ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}>
                           <Layers className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#0F8F4F] transition-colors">
                           {t("wordToPdf.download.tryNow")}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

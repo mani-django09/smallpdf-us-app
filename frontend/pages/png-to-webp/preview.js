@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -20,6 +21,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPngToWebp() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t, locale } = useTranslations()
@@ -228,7 +230,7 @@ function PreviewPngToWebp() {
                           {selectedCount} of {filesData.length} {t('pngToWebp.selected')}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
-                          Total: {(totalSize / 1024 / 1024).toFixed(2)} MB
+                          {ui("Total:")} {(totalSize / 1024 / 1024).toFixed(2)} MB
                         </p>
                       </div>
                     </div>

@@ -1,7 +1,7 @@
 {
   "heroTitle": "PDF komprimieren",
   "heroTitleHighlight": "online & kostenlos",
-  "heroSubtitle": "Wählen Sie eine Größe wie 100 KB oder 200 KB und erhalten Sie ein PDF knapp darunter, in der besten Qualität, die passt. Im kostenlosen Plan bis zu 2 Dateien gleichzeitig.",
+  "heroSubtitle": "Wähle eine Zielgröße. Falls sie nicht erreichbar ist, zeigen wir das kleinste erzielte Ergebnis.",
   "uploadPrompt": "PDFs hier ablegen",
   "dropActive": "Jetzt loslassen!",
   "dragHint": "PDF-Dateien hierher ziehen oder auf die Schaltfläche klicken",

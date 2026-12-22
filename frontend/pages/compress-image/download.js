@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
@@ -34,6 +35,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadCompressImage() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   // Keep the branded URL when arriving via the /compress-image-to-50kb landing
   // page — it reuses this preview/download page via a next.config.js rewrite
@@ -104,7 +106,7 @@ export default function DownloadCompressImage() {
       const API_URL = getApiUrl()
       const downloadUrl = `${API_URL}/api/download-compressed/${jobId}`
       const response = await output.read(downloadUrl)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
@@ -153,8 +155,8 @@ export default function DownloadCompressImage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "My Compressed Images",
-          text: "Check out my compressed images",
+          title: ui("My Compressed Images"),
+          text: ui("Check out my compressed images"),
           url: window.location.href,
         })
       } catch (err) {
@@ -200,7 +202,7 @@ export default function DownloadCompressImage() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("compressImage.downloadTitle")}
-          description="Download your compressed image files."
+          description={ui("Download your compressed image files.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -231,7 +233,7 @@ export default function DownloadCompressImage() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("compressImage.downloadTitle")}
-        description="Download your compressed image files."
+        description={ui("Download your compressed image files.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -491,8 +493,8 @@ export default function DownloadCompressImage() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>

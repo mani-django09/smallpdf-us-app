@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useFileBatch } from '../../components/FileBatch'
 // pages/ocr-pdf/index.js
@@ -6,7 +7,6 @@ import { useFileBatch } from '../../components/FileBatch'
 // Pro : 100 MB+ · Unlimited pages · Batch OCR · Word/TXT export · Priority queue
 
 import { useState, useCallback } from "react"
-import Link from "next/link"
 import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
 import HeaderAd from "../../components/HeaderAd"
@@ -18,7 +18,6 @@ import {
 } from "lucide-react"
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
-import { useAuth } from "../../context/AuthContext"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -32,10 +31,17 @@ export const ocrPdfStore = {
   clear() { this.file = null },
 }
 
+// Only the emphasis pairs in the translation are markup. Everything else stays text.
+function Emphasis({ children }) {
+  return children.split(/<strong>([^<>]+)<\/strong>/g).map((part, i) =>
+    i % 2 ? <strong key={i}>{part}</strong> : part
+  )
+}
+
 export default function OcrPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
-  const { user } = useAuth()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard("ocr-pdf")
   const { checkBatch, BatchGateModal }   = useBatchGuard("ocr-pdf")
   const { selectBatch, batchDialog } = useFileBatch('ocr-pdf', checkFiles, checkBatch)
@@ -45,7 +51,6 @@ export default function OcrPdf() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [openFaq,      setOpenFaq]      = useState(null)
 
-  const isPro = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
 
   const handleDrag = useCallback((e) => {
     e.preventDefault()
@@ -113,9 +118,9 @@ export default function OcrPdf() {
     "@graph": [
       {
         "@type": "WebApplication",
-        name: "OCR PDF – Extract Text from Scanned PDF | SmallPDF.us",
-        url: "https://smallpdf.us/ocr-pdf",
-        description: "Free online OCR tool to extract searchable text from scanned PDFs. Supports 100+ languages, outputs searchable PDF, Word (.docx), or plain text (.txt). No install required.",
+        name: t('ocrPdf.seo.title'),
+        url: `https://smallpdf.us/${locale === 'en' ? '' : locale + '/'}ocr-pdf/`,
+        description: t('ocrPdf.seo.description'),
         applicationCategory: "BusinessApplication",
         operatingSystem: "Any",
         offers: [
@@ -174,25 +179,25 @@ export default function OcrPdf() {
 
         {/* HERO */}
         <div className="bg-gradient-to-br from-[#F7F5F0] via-white to-[#F7F5F0] border-b border-[#14130F]/15">
-          <div className="max-w-4xl mx-auto px-4 pt-12 pb-8 text-center">
-            <h1 className=" text-4xl md:text-5xl font-extrabold text-[#14130F] mb-4 leading-tight">
+          <div className="max-w-4xl mx-auto px-4 pt-5 pb-3 sm:pt-12 sm:pb-8 text-center">
+            <h1 className=" text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#14130F] mb-4 leading-tight">
               {t("ocrPdf.hero.title")}{" "}
               <span className="text-[#2B5BFF]">{t("ocrPdf.hero.titleHighlight")}</span>{" "}
               {t("ocrPdf.hero.titleSuffix")}
             </h1>
-            <p className=" text-lg text-slate-600 max-w-2xl mx-auto mb-7">
+            <p className=" text-base sm:text-lg text-slate-600 max-w-2xl mx-auto sm:mb-7">
               {t("ocrPdf.hero.subtitle")}
             </p>
           </div>
         </div>
 
         {/* UPLOAD */}
-        <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-10 px-4">
-          <div className="absolute top-0 left-10 w-72 h-72 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none" />
-          <div className="absolute bottom-0 right-10 w-72 h-72 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none" />
+        <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-4 sm:py-10 px-4">
+          <div className="absolute top-0 left-0 sm:left-10 w-72 h-72 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none" />
+          <div className="absolute bottom-0 right-0 sm:right-10 w-72 h-72 bg-[#ECE8DD] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none" />
 
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-6">
+            <div className="bg-white rounded-2xl shadow-xl border border-[#14130F]/15 p-3 sm:p-6">
 
               {isProcessing ? (
                 <div className="py-12 text-center">
@@ -217,24 +222,28 @@ export default function OcrPdf() {
                   onClick={() => document.getElementById("ocr-file-upload").click()}
                 >
                   <input type="file" id="ocr-file-upload" className="hidden" accept=".pdf,application/pdf" multiple onChange={handleFileChange} />
-<PlanLimitsNote tool="ocr-pdf" />
-                  <div className="p-6 sm:p-10 text-center">
-                    <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-3 sm:mb-4 shadow-lg animate-float">
+                  <PlanLimitsNote tool="ocr-pdf" />
+                  <div className="px-3 pb-4 sm:p-10 text-center">
+                    <div className="hidden sm:inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-3 sm:mb-4 shadow-lg animate-float">
                       <ScanText className="w-8 h-8 text-white" />
                     </div>
-                    <h2 className=" text-xl font-bold text-[#14130F] mb-2">
+                    <h2 className="hidden sm:block  text-xl font-bold text-[#14130F] mb-2">
                       {dragActive ? t("ocrPdf.upload.dropActive") : t("ocrPdf.upload.heading")}
                     </h2>
-                    <p className=" text-sm text-slate-500 mb-3 sm:mb-5">{t("ocrPdf.upload.subheading")}</p>
+                    <p className="hidden sm:block  text-sm text-slate-500 mb-3 sm:mb-5">{t("ocrPdf.upload.subheading")}</p>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); document.getElementById("ocr-file-upload").click() }}
-                      className="inline-flex items-center gap-2 bg-[#14130F] hover:bg-[#2B5BFF] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base transition-all hover:scale-105"
+                      className="inline-flex w-full sm:w-auto justify-center min-h-12 items-center gap-2 bg-[#14130F] hover:bg-[#2B5BFF] text-white px-3 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base transition-all hover:scale-105"
                     >
                       <Upload className="w-5 h-5" />
                       {t("ocrPdf.upload.button")}
                     </button>
-                    <div className="mt-5 flex flex-wrap justify-center gap-4 text-xs text-slate-500">
+                    <details className="mx-auto mt-2 max-w-md text-sm" onClick={e => e.stopPropagation()}>
+                      <summary className="py-3 font-semibold">{t('ocrPdf.preview.documentLanguage')}</summary>
+                      <p className="leading-6">{t('ocrPdf.faq.items.4.a')}</p>
+                    </details>
+                    <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-slate-500">
                       <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-[#0F8F4F]" /> {t("ocrPdf.upload.sslEncrypted")}</span>
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-[#14130F]" /> {t("ocrPdf.upload.filesDeleted")}</span>
                       <span className="flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-[#14130F]" /> {t("ocrPdf.upload.noSignUp")}</span>
@@ -247,23 +256,13 @@ export default function OcrPdf() {
                 <div className="mt-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
-                    {error.includes("Upgrade") && (
-                      <Link href="/pricing" className="text-xs text-[#14130F] font-semibold underline mt-1 block">
-                        {t("ocrPdf.upload.errorSeePlans")}
-                      </Link>
-                    )}
+                    <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
+
                   </div>
                 </div>
               )}
 
-              {!isProcessing && (
-                <p className="text-center text-xs text-slate-400 mt-4">
-                  {t("ocrPdf.upload.freeLimits")}&nbsp;<strong className="text-slate-600">{t("ocrPdf.upload.freeLimitsValue")}</strong>
-                  &nbsp;&nbsp;|&nbsp;&nbsp;
-                  {t("ocrPdf.upload.proLimits")}&nbsp;<strong className="text-[#14130F]">{t("ocrPdf.upload.proLimitsValue")}</strong>
-                </p>
-              )}
+
             </div>
           </div>
         </div>
@@ -350,8 +349,8 @@ export default function OcrPdf() {
                 [t("ocrPdf.dive6Title"), t("ocrPdf.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -372,12 +371,12 @@ export default function OcrPdf() {
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <span className=" font-semibold text-[#14130F] pr-4 text-sm">{faq.q}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4 text-sm">{ui(faq.q)}</span>
                     <ChevronDown className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
                   </button>
                   <div className={`overflow-hidden transition-all duration-300 ${openFaq === i ? "max-h-96" : "max-h-0"}`}>
                     <div className="px-6 py-4 bg-[#F7F5F0]/30 border-t border-slate-100">
-                      <p className=" text-sm text-slate-700 leading-relaxed">{faq.a}</p>
+                      <p className=" text-sm text-slate-700 leading-relaxed">{ui(faq.a)}</p>
                     </div>
                   </div>
                 </div>
@@ -391,9 +390,9 @@ export default function OcrPdf() {
           <div className="max-w-4xl mx-auto">
             <h2 className=" text-2xl font-bold text-[#14130F] mb-4">{t("ocrPdf.seoContent.h2")}</h2>
             <p className=" text-slate-700 mb-5 leading-relaxed">{t("ocrPdf.seoContent.p1")}</p>
-            <p className=" text-slate-700 mb-5 leading-relaxed">{t("ocrPdf.seoContent.p2")}</p>
+            <p className=" text-slate-700 mb-5 leading-relaxed"><Emphasis>{t("ocrPdf.seoContent.p2")}</Emphasis></p>
             <h3 className=" text-xl font-bold text-[#14130F] mb-3 mt-8">{t("ocrPdf.seoContent.h3")}</h3>
-            <p className=" text-slate-700 mb-5 leading-relaxed">{t("ocrPdf.seoContent.p3")}</p>
+            <p className=" text-slate-700 mb-5 leading-relaxed"><Emphasis>{t("ocrPdf.seoContent.p3")}</Emphasis></p>
             <p className=" text-slate-700 leading-relaxed">{t("ocrPdf.seoContent.p4")}</p>
           </div>
         </div>

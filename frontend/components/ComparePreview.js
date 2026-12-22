@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import NextImage from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from '../lib/i18n'
@@ -14,6 +15,7 @@ async function kind(blob, text) {
 }
 
 function Pane({ label, file, startPage, text, choose }) {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const canvas = useRef(null)
   const [page, setPage] = useState(startPage || 1)
@@ -69,13 +71,13 @@ function Pane({ label, file, startPage, text, choose }) {
 
   return <figure className="min-w-0 rounded-xl border border-slate-200 bg-white p-2">
     <figcaption className="mb-2 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
-      {label}
+      {ui(label)}
       {file && <bdi dir="ltr" className="font-normal">{(file.size / 1024).toFixed(1)} KB</bdi>}
     </figcaption>
     {failed ? <p role="status">{t('resultTools.unavailable')}</p>
-      : view?.url ? <NextImage unoptimized width={0} height={0} src={view.url} alt={label} className="w-auto h-auto mx-auto max-h-96 object-contain" onError={() => setFailed(true)} />
+      : view?.url ? <NextImage unoptimized width={0} height={0} src={view.url} alt={ui(label)} className="w-auto h-auto mx-auto max-h-96 object-contain" onError={() => setFailed(true)} />
       : view?.doc ? <>
-        <canvas ref={canvas} aria-label={label} className="mx-auto max-h-96 max-w-full" />
+        <canvas ref={canvas} aria-label={ui(label)} className="mx-auto max-h-96 max-w-full" />
         {view.doc.numPages > 1 && <div dir="ltr" className="flex items-center justify-center gap-2 text-xs">
           <button type="button" className="p-2 text-lg disabled:opacity-30" disabled={page === 1} onClick={() => setPage(page - 1)}>‹</button>
           {page} / {view.doc.numPages}

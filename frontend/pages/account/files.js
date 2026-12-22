@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/account/files.js — "My Files" history for logged-in users.
 // Lists the files produced by tools while logged in, with a download button,
 // a delete button, and a countdown to auto-deletion (1h free / 24h paid).
@@ -41,6 +42,7 @@ function toolLabel(tool, t) {
 const RETENTION_KEY = { free: 'hour1', starter: 'hours24', pro: 'hours48', agency: 'hours48', enterprise: 'hours48' }
 
 export default function MyFilesPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { user, authFetch, loading: authLoading } = useAuth()
   const { t } = useTranslations()
@@ -89,7 +91,7 @@ export default function MyFilesPage() {
     try {
       setBusyId(file.id)
       const resp = await authFetch(`${getApiUrl()}/api/my-files/${file.id}/download`)
-      if (!resp.ok) throw new Error('Download failed')
+      if (!resp.ok) throw new Error(ui('Download failed'))
       const blob = await resp.blob()
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -112,7 +114,7 @@ export default function MyFilesPage() {
     try {
       setBusyId(file.id)
       const resp = await authFetch(`${getApiUrl()}/api/my-files/${file.id}`, { method: 'DELETE' })
-      if (!resp.ok) throw new Error('Delete failed')
+      if (!resp.ok) throw new Error(ui('Delete failed'))
       setError('')
       setFiles((prev) => prev.filter((f) => f.id !== file.id))
     } catch (e) {
@@ -165,7 +167,7 @@ export default function MyFilesPage() {
 
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 text-sm text-red-700">
-            {error}
+            {ui(error, 'Request failed')}
           </div>
         )}
 
@@ -248,7 +250,7 @@ export default function MyFilesPage() {
 // t() call on this page falls back to printing the raw key (e.g. "nav.pricing").
 export async function getStaticProps({ locale }) {
   return {
-    props: { messages: getPageMessages(locale, []) },
+    props: { messages: getPageMessages(locale, [], 'account/files') },
     revalidate: 86400,
   }
 }

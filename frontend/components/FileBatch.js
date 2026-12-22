@@ -1,12 +1,13 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from '../lib/i18n'
 import { getApiUrl } from '../lib/getApiUrl'
 import { inspectPdf } from '../lib/inspectPdf'
 import { postWithProgress } from '../lib/postWithProgress'
-import { recordConversion } from '../lib/usage'
+import { recordConversion } from '../lib/usage.mjs'
 import { GuestDelete, RetentionDetails } from './PrivacyNotice'
 
-const languages = { eng: 'English', hin: 'हिंदी', vie: 'Tiếng Việt', ara: 'العربية', tur: 'Türkçe', rus: 'Русский', pol: 'Polski' }
+import { languageOptions, defaultOcrLanguage, ocrError } from '../lib/ocrLanguages.mjs'
 
 function splitPages(value, count) {
   const pages = new Set()
@@ -36,12 +37,13 @@ export function useFileBatch(tool, checkFiles, checkBatch) {
 }
 
 function FileBatch({ tool, files, close }) {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
   const [rows, setRows] = useState(() => files.map(file => ({ file })))
   const [busy, setBusy] = useState(false)
   const [range, setRange] = useState('1')
   const [quality, setQuality] = useState('high')
-  const [language, setLanguage] = useState(({ hi: 'hin', vi: 'vie', ar: 'ara', tr: 'tur', ru: 'rus', pl: 'pol' })[locale] || 'eng')
+  const [language, setLanguage] = useState(defaultOcrLanguage(locale))
   const dialog = useRef(null)
   const request = useRef(null)
   useEffect(() => {
@@ -90,6 +92,7 @@ function FileBatch({ tool, files, close }) {
           method: 'POST', body, signal: controller.signal,
         })
         const result = await response.json()
+        if (!response.ok && tool === 'ocr-pdf') throw new Error(ocrError(t, result.error))
         if (!response.ok || !(result.success || result.pdfUrl)) throw new Error(result.message || result.error || t('batchRun.invalid'))
         const path = result.downloadUrl || result.pdfUrl || (tool === 'pdf-to-png'
           ? '/api/download/' + result.jobId : '/api/download-excel-pdf/' + result.jobId)
@@ -113,7 +116,7 @@ function FileBatch({ tool, files, close }) {
       <fieldset disabled={busy} className="mb-3">
         {tool === 'split-pdf' && <label>{t('batchRun.pages')} <input className="rounded border p-2" value={range} placeholder="1,3-5" onChange={e => setRange(e.target.value)} /></label>}
         {tool === 'ocr-pdf' && <select aria-label="OCR" value={language} onChange={e => setLanguage(e.target.value)}>
-          {Object.entries(languages).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          {languageOptions.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>}
         {tool === 'pdf-to-jpg' && <select aria-label="DPI" value={quality} onChange={e => setQuality(e.target.value)}>
           <option value="standard">150 DPI</option><option value="high">300 DPI</option><option value="maximum">600 DPI</option>
@@ -124,10 +127,10 @@ function FileBatch({ tool, files, close }) {
           <li key={i} className="py-3 text-sm">
             <div className="break-all font-semibold">{i + 1}. {row.file.name}</div>
             {row.active && <span>{t('toolProgress.processing')}</span>}
-            {row.error && <p role="alert" className="text-red-700">{row.error}</p>}
+            {row.error && <p role="alert" className="text-red-700">{ui(row.error)}</p>}
             {row.deleted ? t('fileActions.deletedServer') : row.links?.map(([label, path]) => (
               <a className="mr-4 inline-block py-2 font-semibold text-blue-700 underline" key={label}
-                href={new URL(path, getApiUrl()).href} download>{t('download.downloadButton')} · {label}</a>
+                href={new URL(path, getApiUrl()).href} download>{t('download.downloadButton')} · {ui(label)}</a>
             ))}
             {!row.deleted && row.result && <GuestDelete result={row.result} onDeleted={() => update(i, { deleted: true })} />}
           </li>

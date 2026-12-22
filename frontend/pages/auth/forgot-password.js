@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/forgot-password.js
 
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
 export default function ForgotPasswordPage() {
+  const ui = useKoreanCopy()
   const { forgotPassword } = useAuth()
   const { t } = useTranslations()
   const [email, setEmail] = useState('')
@@ -38,7 +40,7 @@ export default function ForgotPasswordPage() {
         <div style={styles.card}>
           <div style={styles.logo}>
             <Link href="/" style={{ textDecoration: 'none', color: '#DC2626', fontWeight: 700, fontSize: 22 }}>
-              📄 SmallPDF.us
+              {ui("📄 SmallPDF.us")}
             </Link>
           </div>
 
@@ -56,7 +58,7 @@ export default function ForgotPasswordPage() {
               <h1 style={styles.title}>{t('auth.forgotPassword.heading')}</h1>
               <p style={styles.subtitle}>{t('auth.forgotPassword.subheading')}</p>
 
-              {error && <div style={styles.errorBox}>{error}</div>}
+              {error && <div style={styles.errorBox}>{ui(error, 'Request failed')}</div>}
 
               <form onSubmit={handleSubmit} style={styles.form}>
                 <div style={styles.field}>

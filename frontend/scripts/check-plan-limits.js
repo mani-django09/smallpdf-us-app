@@ -30,5 +30,10 @@ const server = fs.readFileSync(path.join(__dirname, '../../backend/server.js'), 
 const m = server.match(/limits:\s*\{\s*fileSize:\s*(\d+) \* 1024 \* 1024/)
 cmp('multer per-file MB', fe.MAX_FILE_MB, m && Number(m[1]))
 
+const quota = fs.readFileSync(path.join(__dirname, '../../backend/middleware/sqliteRateStore.js'), 'utf8')
+const daily = quota.match(/ocrCheckDaily\(ip, max = (\d+)\)/)
+cmp('free OCR per day', fe.describeLimits('ocr-pdf', 'free').dailyConversions, daily && Number(daily[1]))
+cmp('paid OCR per day', fe.describeLimits('ocr-pdf', 'starter').dailyConversions, null)
+cmp('other free conversions', fe.describeLimits('merge-pdf', 'free').dailyConversions, 5)
 if (bad.length) { console.error('MISMATCH:\n' + bad.join('\n')); process.exit(1) }
 console.log('plan limits: frontend and backend agree')

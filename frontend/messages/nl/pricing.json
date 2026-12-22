@@ -1,0 +1,214 @@
+{
+  "pageTitle": "PDF-tools Prijzen: Gratis, Starter & Pro SmallPDF.us",
+  "metaDescription": "Vergelijken SmallPDF.us plannen. Gratis voor dagelijks gebruik. Starter en Pro voegen grotere bestanden, batchverwerking, geen advertenties en prioritaire verwerking, maandelijks of jaarlijks gefactureerd.",
+  "badge": "Eenvoudige prijsstelling, geen verrassingen",
+  "hero": {
+    "title": "Kies het plan dat bij je past",
+    "subtitle": "Alle plannen omvatten elke PDF en afbeeldingstool. Upgrade voor grotere bestanden, snellere verwerking en nul advertenties."
+  },
+  "billing": {
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "monthsFree": "2 maanden gratis",
+    "saveAnnually": "🎉 Bespaar tot $98 per jaar bij jaarlijkse betaling",
+    "billedAnnually": "Jaarlijks gefactureerd - ${total}/yr",
+    "billedMonthly": "Maandelijkse factuur · Annuleren op elk moment",
+    "save": "Bespaar ${amount}"
+  },
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "description": "Perfect voor individuen",
+      "cta": "Starter halen"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Voor stroomgebruikers",
+      "cta": "Pro krijgen",
+      "badge": "Meest populair"
+    },
+    "free": {
+      "name": "Gratis",
+      "description": "Voor incidenteel gebruik",
+      "cta": "Aan de slag gratis"
+    }
+  },
+  "features": {
+    "allTools": "Alle PDF-afbeeldingsinstrumenten",
+    "upTo200MB": "Tot 100 MB per bestand (200 MB merge)",
+    "officeUpTo50MB": "Kantooromzettingen - tot 20 MB",
+    "standardProcessing": "Standaardverwerking",
+    "retain24h": "Bestanden die 24 uur bewaard zijn",
+    "adFree": "Ad-free ervaring",
+    "batch10": "Tot 10 bestanden per batch",
+    "priorityProcessing": "Prioritaire verwerking",
+    "apiAccess": "Toegang tot API",
+    "everythingInStarter": "Alles in Starter",
+    "unlimitedFileSize": "Bestanden tot 100 MB - alle gereedschappen",
+    "officeUnlimited": "Kantooromzettingen - tot 100 MB",
+    "priorityQueue": "Prioritaire verwerkingswachtrij",
+    "retain48h": "Bestanden 48 uur bewaard",
+    "batch20": "Tot 20 bestanden per batch",
+    "emailSupport": "E-mailondersteuning",
+    "everythingInPro": "Alles in Pro",
+    "dedicatedProcessing": "Specifieke verwerking",
+    "retain72h": "Bestanden die 72 uur bewaard zijn gebleven",
+    "batch50": "Tot 50 bestanden per batch",
+    "fullApiWebhooks": "Volledige API toegang + webhooks",
+    "teamSeats": "Teambeheer (5 zetels)",
+    "priorityPhoneEmail": "Ondersteuning voor prioritaire telefoon- en e-maildiensten",
+    "customInvoicing": "Aangepaste facturering beschikbaar",
+    "upTo100MB": "Maximaal 5–25 MB per bestand",
+    "officeUpTo15MB": "Kantooromzettingen - tot 5 MB",
+    "retain1h": "Bestanden verwijderd na 1 uur",
+    "adsShown": "Getoonde advertenties"
+  },
+  "currentPlan": "Huidig plan",
+  "perMonth": "/mo",
+  "freeBanner": {
+    "title": "Gratis Plan - altijd beschikbaar",
+    "subtitle": "5 gratis bewerkingen per dag · Alle tools · 5–25 MB · 1 uur bewaard · Met advertenties",
+    "signupLink": "Gratis aanmelden →"
+  },
+  "trustBadges": {
+    "ssl": {
+      "title": "SSL-versleuteld",
+      "subtitle": "Alle overdrachten beveiligd"
+    },
+    "autoDelete": {
+      "title": "Automatisch verwijderd",
+      "subtitle": "Bestanden verwijderd op schema"
+    },
+    "fast": {
+      "title": "Snelle verwerking",
+      "subtitle": "Prioriteitsrij voor betaalde plannen"
+    },
+    "noFees": {
+      "title": "Geen verborgen kosten",
+      "subtitle": "Annuleren op elk moment, direct"
+    }
+  },
+  "compareTable": {
+    "title": "Volledige vergelijking",
+    "featureCol": "Functie",
+    "rows": {
+      "dailyUses": "Gratis gebruik per dag",
+      "pdfToolSize": "PDF-gereedschapsbestandsgrootte",
+      "officeConversions": "Kantooromzettingen",
+      "imageTools": "Afbeeldingstools",
+      "batchFiles": "Batchbestanden per taak",
+      "processingSpeed": "Verwerkingssnelheid",
+      "fileRetention": "Bestandsretentie",
+      "ads": "Ads",
+      "apiAccess": "Toegang tot API",
+      "teamSeats": "Teamzetels",
+      "emailSupport": "E-mailondersteuning",
+      "phoneSupport": "Telefoonondersteuning"
+    },
+    "values": {
+      "fivePerDay": "5 per dag",
+      "standard": "Standaard",
+      "priority": "Prioriteit",
+      "dedicated": "Toegewijd",
+      "unlimited": "Onbeperkt",
+      "yes": "Ja.",
+      "none": "Geen",
+      "fiveSeats": "5 zitplaatsen"
+    }
+  },
+  "toolLimits": {
+    "title": "Per-toollimieten",
+    "subtitle": "Exacte bestandsgrootte en batch count limits voor elke tool, uitgesplitst naar plan.",
+    "singleFileNote": "- = enkel bestandsgereedschap (geen batchlimiet van toepassing)",
+    "colSize": "grootte · partij",
+    "groups": {
+      "pdfTools": "PDF-tools",
+      "officeConversions": "Kantooromzettingen",
+      "imageTools": "Afbeeldingstools"
+    }
+  },
+  "faq": {
+    "title": "Gemeenschappelijke vraagstukken",
+    "items": [
+      {
+        "q": "Wat is het verschil tussen maandelijkse en jaarlijkse facturering?",
+        "a": "Maandelijkse facturering brengt u elke maand in rekening. Jaarlijkse facturatiekosten u eenmaal per jaar tegen een gereduceerd tarief - gelijk aan 2 maanden gratis (u betaalt voor 10, krijgen 12). U kunt uw voorkeur facturatie cyclus bij de kassa kiezen."
+      },
+      {
+        "q": "Kan ik op elk moment afzeggen?",
+        "a": "Ja - annuleren met één klik van uw abonnementspagina. Uw plan blijft actief tot het einde van de huidige facturatieperiode, dan wordt automatisch teruggezet naar Gratis. Geen verborgen kosten."
+      },
+      {
+        "q": "Kan ik wisselen tussen maandelijks en jaarlijks na het inschrijven?",
+        "a": "Om de facturatiecycli te veranderen, annuleer je huidige plan en schrijf je opnieuw in bij de nieuwe cyclus. Je Pro-toegang blijft doorgaan tot je huidige periode eindigt."
+      },
+      {
+        "q": "Welke betaalmethoden worden geaccepteerd?",
+        "a": "Alle belangrijke credit/debit cards (Visa, Mastercard, RuPay), UPI, netto banking en portefeuilles - veilig verwerkt via Razorpay. Alle transacties zijn PCI-DSS conform."
+      },
+      {
+        "q": "Wat gebeurt er met mijn bestanden na de bewaartermijn?",
+        "a": "Bestanden worden permanent automatisch verwijderd van onze servers. Wij verkopen of delen nooit uw bestanden. Alle overdrachten zijn SSL-versleuteld."
+      },
+      {
+        "q": "Is er een restitutiebeleid?",
+        "a": "Ja - als u niet tevreden bent binnen 5 dagen na uw eerste lading, neem dan contact met ons op voor een volledige terugbetaling."
+      }
+    ]
+  },
+  "bottomCta": {
+    "title": "Upgrade uw plan",
+    "subtitle": "Word wereldwijd lid van professionals met behulp van SmallPDF.us- Annuleer het maar wanneer je wilt.",
+    "proBtnMonthly": "Get Pro - $19/mo",
+    "proBtnYearly": "Get Pro - $190/jr",
+    "starterBtn": "Starter - $9/mo"
+  },
+  "notices": {
+    "checkoutCancelled": "Afrekenen geannuleerd - er werd geen kosten gemaakt.",
+    "dismiss": "Ingerukt",
+    "contactSupport": "contact ondersteuning"
+  },
+  "noCardRequired": "Geen creditcard vereist",
+  "socialProof": {
+    "moneyBack": "5-daagse geld-terug garantie",
+    "cancelAnytime": "Annuleren op elk moment",
+    "noHiddenFees": "Geen verborgen kosten"
+  },
+  "stats": {
+    "tools": "PDF- & afbeeldingstools",
+    "languages": "Talen",
+    "autoDelete": "Bestand Automatisch verwijderen",
+    "encrypted": "Versleutelde overdrachten"
+  },
+  "whatYouGet": {
+    "title": "Hetzelfde gereedschap, zonder grenzen.",
+    "subtitle": "Gratis plan geeft u al toegang tot alles {count} Premium verwijdert de wrijving - grotere bestanden, batchverwerking, geen advertenties, prioritaire verwerking.",
+    "items": {
+      "bigger": {
+        "title": "Grotere bestanden",
+        "desc": "Tot 100 MB per bestand op Starter en Pro (200 MB gecombineerd voor Samenvoegen). Stop met het blokkeren van de mid-workflow."
+      },
+      "batch": {
+        "title": "Batchverwerking",
+        "desc": "Converteren of comprimeren meerdere bestanden tegelijk. Niet één voor één."
+      },
+      "noAds": {
+        "title": "Geen advertenties",
+        "desc": "Maak de interface schoon zonder onderbrekingen."
+      }
+    }
+  },
+  "units": {
+    "file": "{n} bestand",
+    "files": "{n} bestanden",
+    "pages": "{n} pagina's",
+    "perDay": "{n}/day",
+    "hour": "{n} uur",
+    "hours": "{n} uren"
+  },
+  "perYear": "/yr",
+  "secureCheckout": "Veilige checkout",
+  "payPalInstead": "Betalen met PayPal in plaats daarvan",
+  "annualSelected": "Jaarlijkse facturering geselecteerd - 17% korting, toegepast bij de kassa",
+  "poweredBy": "Aangedreven door {name}"
+}

@@ -1,5 +1,5 @@
 import { getApiUrl } from './getApiUrl'
-import { recordConversion } from './usage'
+import { recordConversion } from './usage.mjs'
 import { postWithProgress } from './postWithProgress'
 
 const downloads = {

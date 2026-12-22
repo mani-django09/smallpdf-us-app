@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
@@ -37,6 +38,7 @@ import RelatedTools from "../../components/RelatedTools"
 import { printBlob, printFile } from "../../lib/fileActions"
 
 export default function DownloadPngToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { file } = router.query
   const { t, locale } = useTranslations()
@@ -80,7 +82,7 @@ export default function DownloadPngToPdf() {
       // 'file' is already an absolute URL (set by preview.js getApiUrl())
       const downloadUrl = file.startsWith('http') ? file : `${window.location.origin}${file}`
       const response = await output.read(downloadUrl)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
@@ -161,7 +163,7 @@ export default function DownloadPngToPdf() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pngToPdf.downloadPageTitle') || "Download PDF | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pngToPdf.downloadPageTitle') || ui("Download PDF | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-4">
@@ -179,10 +181,10 @@ export default function DownloadPngToPdf() {
   const pageCount = convertResult?.pageCount || 1
 
   return (
-    <Layout title="Download PDF - SmallPDF.us" description="Download your PDF document">
+    <Layout title={ui("Download PDF - SmallPDF.us")} description={ui("Download your PDF document")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion page, no static content for search engines */}
-      <SEOHead title={t('pngToPdf.downloadPageTitle') || "Download PDF | SmallPDF.us"} noIndex={true} />
+      <SEOHead title={t('pngToPdf.downloadPageTitle') || ui("Download PDF | SmallPDF.us")} noIndex={true} />
       <style jsx global>{`
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
@@ -233,7 +235,7 @@ export default function DownloadPngToPdf() {
               </div>
               <div>
                 <h1 className=" text-xl sm:text-2xl font-extrabold tracking-tight text-[#14130F]">
-                  {t('pngToPdf.downloadSuccessTitle') || "PDF Created Successfully!"}
+                  {t('pngToPdf.downloadSuccessTitle') || ui("PDF Created Successfully!")}
                 </h1>
                 <p className=" text-slate-600 text-sm mt-0.5">
                   {pageCount} {t('pngToPdf.downloadPageGenerated') || "page(s) generated from your images"}
@@ -244,7 +246,7 @@ export default function DownloadPngToPdf() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 bg-slate-700 rounded-lg px-3 py-2">
                 <Lock className="w-4 h-4 text-[#0F8F4F]" />
-                <span className=" text-sm text-slate-600">{t('pngToPdf.downloadSecure') || "Secure"}</span>
+                <span className=" text-sm text-slate-600">{t('pngToPdf.downloadSecure') || ui("Secure")}</span>
               </div>
             </div>
           </div>
@@ -270,7 +272,7 @@ export default function DownloadPngToPdf() {
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="inline-flex items-center gap-1 text-xs text-[#0F8F4F] font-medium">
                             <span className="w-1.5 h-1.5 bg-[#0F8F4F] rounded-full"></span>
-                            {t('pngToPdf.downloadReadyLabel') || "Ready to Download"}
+                            {t('pngToPdf.downloadReadyLabel') || ui("Ready to Download")}
                           </span>
                           <span className="text-slate-500 text-xs">·</span>
                           <span className="text-slate-400 text-xs ">{pageCount} {t('pngToPdf.downloadPages') || "pages"}</span>
@@ -286,12 +288,12 @@ export default function DownloadPngToPdf() {
                     <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                       <span className="text-[#D6293E] font-bold flex-shrink-0">⚠</span>
                       <div className="flex-1">
-                        <p className=" text-sm text-[#D6293E]">{downloadError}</p>
+                        <p className=" text-sm text-[#D6293E]">{ui(downloadError, 'Request failed')}</p>
                         <button
                           onClick={() => setDownloadError("")}
                           className="text-xs text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
                         >
-                          {t('pngToPdf.dismiss') || "Dismiss"}
+                          {t('pngToPdf.dismiss') || ui("Dismiss")}
                         </button>
                       </div>
                     </div>
@@ -305,17 +307,17 @@ export default function DownloadPngToPdf() {
                     {downloading ? (
                       <>
                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>{t('pngToPdf.downloadDownloading') || "Downloading..."}</span>
+                        <span>{t('pngToPdf.downloadDownloading') || ui("Downloading...")}</span>
                       </>
                     ) : downloadComplete ? (
                       <>
                         <CheckCircle className="w-5 h-5 text-[#0F8F4F]" />
-                        <span>{t('pngToPdf.downloadComplete') || "Downloaded!"}</span>
+                        <span>{t('pngToPdf.downloadComplete') || ui("Downloaded!")}</span>
                       </>
                     ) : (
                       <>
                         <Download className="w-5 h-5" />
-                        <span>{t('pngToPdf.downloadButton') || "Download PDF"}</span>
+                        <span>{t('pngToPdf.downloadButton') || ui("Download PDF")}</span>
                       </>
                     )}
                   </button>
@@ -324,15 +326,15 @@ export default function DownloadPngToPdf() {
                   <div className="grid grid-cols-3 gap-3 mt-6">
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
                       <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{pageCount}</div>
-                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadPages') || "Pages"}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadPages') || ui("Pages")}</div>
                     </div>
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
                       <div className=" text-2xl sm:text-3xl font-bold text-slate-700">100%</div>
-                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadQuality') || "Quality"}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadQuality') || ui("Quality")}</div>
                     </div>
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
                       <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">PDF</div>
-                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadFormat') || "Format"}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t('pngToPdf.downloadFormat') || ui("Format")}</div>
                     </div>
                   </div>
 
@@ -347,7 +349,7 @@ export default function DownloadPngToPdf() {
                     </button>
                     <button
                       onClick={handleShare}
-                      title="Share"
+                      title={ui("Share")}
                       className="py-3 px-4 rounded-xl font-medium text-sm bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2 text-slate-700"
                     >
                       <Share2 className="w-4 h-4" />
@@ -396,8 +398,8 @@ export default function DownloadPngToPdf() {
                     <div className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center mb-3 shadow-lg`}>
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -423,8 +425,8 @@ export default function DownloadPngToPdf() {
                         <div className={`w-10 h-10 ${tool.color} rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform duration-300`}>
                           <FileText className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#14130F] transition-colors">
                           {t('pngToPdf.downloadTryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useEffect, useRef } from "react"
 import { ArrowRight, Zap } from "lucide-react"
 
@@ -6,6 +7,7 @@ import { ArrowRight, Zap } from "lucide-react"
 // else to look at. House promo, not a real ad (too short a window for GPT to
 // reliably load a creative in time).
 export default function LoadingPromo({ className = "" }) {
+  const ui = useKoreanCopy()
   const checkRef = useRef(null)
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export default function LoadingPromo({ className = "" }) {
 
   return (
     <div className={`w-full max-w-md border-t border-slate-100 pt-3 mt-1 ${className}`}>
-      <p className="text-[10px] text-center text-slate-400 mb-2 uppercase tracking-wide">Sponsored</p>
+      <p className="text-[10px] text-center text-slate-400 mb-2 uppercase tracking-wide">{ui("Sponsored")}</p>
       <a
         href="https://resumes-maker.com?utm_source=smallpdf.us&utm_medium=house-ad&utm_campaign=loading-state"
         target="_blank"
@@ -72,12 +74,12 @@ export default function LoadingPromo({ className = "" }) {
 
         <div className="min-w-0 text-left relative flex-1">
           <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 text-[10px] font-semibold px-2 py-0.5 rounded-full mb-1">
-            <Zap className="w-2.5 h-2.5" /> ATS-optimized
+            <Zap className="w-2.5 h-2.5" /> {ui("ATS-optimized")}
           </span>
-          <p className="text-sm font-semibold text-slate-800 leading-snug">Make yours one that gets seen.</p>
-          <p className="text-xs text-slate-500 mt-0.5">Free templates built to pass the filter.</p>
+          <p className="text-sm font-semibold text-slate-800 leading-snug">{ui("Make yours one that gets seen.")}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{ui("Free templates built to pass the filter.")}</p>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 mt-1">
-            Resume Maker · resumes-maker.com
+            {ui("Resume Maker · resumes-maker.com")}
             <ArrowRight className="w-3 h-3" />
           </span>
         </div>

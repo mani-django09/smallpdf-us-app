@@ -1,0 +1,108 @@
+{
+  "pageTitle": "PDF API - PDF 병합, 변환, 압축 및 보호 | SmallPDF.us",
+  "pageDescription": "REST API를 사용하여 PDF를 병합, 분할, 회전, 압축, 보호 및 변환합니다. cURL, Node.js, Python, PHP 및 Laravel에서 무료 호출과 예제를 시작해 보세요.",
+  "heroBadge": "개발자 API · v1",
+  "heroTitle": "개발자를 위해 구축된 PDF API",
+  "heroDesc": "Python 또는 Node.js SDK를 사용하여 PDF를 병합, 변환, 압축 및 보호하거나 모든 언어에서 REST API를 호출하세요.",
+  "heroCtaPrimary": "무료 API 키 받기",
+  "heroCtaSecondary": "빠른 시작",
+  "heroCtaPostman": "Postman에서 실행",
+  "trust": {
+    "endpoints": {
+      "title": "12개 엔드포인트",
+      "desc": "PDF, Word 및 이미지"
+    },
+    "noSdk": {
+      "title": "SDK 불필요",
+      "desc": "일반 HTTP + 멀티파트"
+    },
+    "private": {
+      "title": "비공개",
+      "desc": "검사 및 자동 삭제됨"
+    },
+    "anyLang": {
+      "title": "모든 언어",
+      "desc": "cURL, Node.js, Python..."
+    }
+  },
+  "toc": {
+    "label": "문서",
+    "quickstart": "빠른 시작",
+    "authentication": "인증",
+    "baseUrl": "기본 URL 및 응답",
+    "endpoints": "엔드포인트",
+    "quota": "계획 및 할당량",
+    "errors": "오류 코드",
+    "apiKeys": "귀하의 API 키"
+  },
+  "sections": {
+    "quickstart": "빠른 시작",
+    "authentication": "인증",
+    "baseUrl": "기본 URL 및 응답",
+    "endpoints": "엔드포인트",
+    "quota": "계획 및 할당량",
+    "errors": "상태 및 오류 코드",
+    "cta": "오늘부터 구축을 시작해 보세요"
+  },
+  "steps": {
+    "getKey": {
+      "title": "1. 키를 받으세요",
+      "desc": "로그인하고 대시보드에서 키를 생성하세요."
+    },
+    "callEndpoint": {
+      "title": "2. 엔드포인트 호출",
+      "desc": "파일을 multipart/form-data로 게시하세요."
+    },
+    "getResult": {
+      "title": "3. 결과 얻기",
+      "desc": "처리된 파일은 즉시 다시 스트리밍됩니다."
+    }
+  },
+  "auth": {
+    "desc": "모든 요청에는 비밀 키가 포함되어야 합니다.",
+    "desc2": "헤더. 다음에서 키를 생성하고 관리하세요.",
+    "dashboard": "대시보드",
+    "warning": "키를 서버측에 보관하세요. 클라이언트 코드에 키를 노출하지 마세요."
+  },
+  "baseUrl": {
+    "desc": "모든 엔드포인트는",
+    "desc2": "아래:",
+    "bullet1": "성공하면 처리된 파일이 본문에 직접 반환됩니다.",
+    "bullet2": "오류가 발생하면 JSON 본문이 반환됩니다.",
+    "bullet3": "모든 응답에는 다음이 포함됩니다.",
+    "bullet4": "업로드는 악성 코드 검사를 거쳐 처리 후 즉시 서버에서 삭제됩니다."
+  },
+  "params": {
+    "label": "매개변수",
+    "required": "필수",
+    "optional": "선택사항",
+    "returns": "반품"
+  },
+  "categories": {
+    "organize": "정리",
+    "convert": "변환",
+    "optimize": "최적화",
+    "secure": "보안"
+  },
+  "quota": {
+    "cols": {
+      "plan": "계획",
+      "calls": "API 호출",
+      "price": "가격"
+    },
+    "note": "할당량은 매월 1일(UTC)에 재설정됩니다. 성공한 호출만 계산됩니다.",
+    "pricing": "전체 가격 보기"
+  },
+  "errors": {
+    "cols": {
+      "http": "HTTP",
+      "code": "코드",
+      "meaning": "의미"
+    }
+  },
+  "cta": {
+    "title": "오늘부터 구축을 시작해 보세요",
+    "desc": "무료 API 키를 생성하고 1분 안에 첫 호출을 해보세요.",
+    "button": "API 키 받기"
+  }
+}

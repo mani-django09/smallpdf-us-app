@@ -1,7 +1,7 @@
 {
   "heroTitle": "PDF Sıkıştır",
   "heroTitleHighlight": "online ve ücretsiz",
-  "heroSubtitle": "100 KB veya 200 KB gibi bir boyut seçin ve hemen altında, sığan en iyi kalitede bir PDF alın. Ücretsiz planda tek seferde 2 dosyaya kadar yükleyin.",
+  "heroSubtitle": "Hedef boyutu seçin. Hedefe ulaşılamazsa elde edilen en küçük boyutu gösteririz.",
   "uploadPrompt": "PDF'lerinizi Buraya Bırakın",
   "dropActive": "Yüklemek İçin Bırakın!",
   "dragHint": "PDF dosyalarınızı sürükleyip bırakın ya da aşağıdaki düğmeye tıklayın",

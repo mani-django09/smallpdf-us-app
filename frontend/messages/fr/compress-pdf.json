@@ -1,7 +1,7 @@
 {
   "heroTitle": "Compresser un PDF",
   "heroTitleHighlight": "en ligne, gratuit",
-  "heroSubtitle": "Choisissez une taille comme 100 Ko ou 200 Ko et obtenez un PDF juste en dessous, avec la meilleure qualité possible. Jusqu'à 2 fichiers à la fois avec l'offre gratuite.",
+  "heroSubtitle": "Choisissez la taille cible. Si elle est impossible à atteindre, nous afficherons la plus petite taille obtenue.",
   "uploadPrompt": "Déposez vos PDFs ici",
   "dropActive": "Lâchez maintenant !",
   "dragHint": "Glissez-déposez vos fichiers PDF ou cliquez sur le bouton ci-dessous",

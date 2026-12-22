@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Sayfa bulunamadı",
+    "description": "Bu sayfa taşındı veya silindi.",
+    "home": "Ana sayfaya dön",
+    "server": "Sunucu hatası",
+    "retry": "Lütfen tekrar deneyin."
+  },
+  "skipToContent": "İçeriğe geç",
+  "ocrDaily": "Günde {n} OCR",
+  "ocrLocked": "Önce PDF kilidini açın.",
+  "ocrInvalid": "PDF okunamadı. Başka bir dosya seçin.",
+  "ocrUnavailable": "Dil kullanılamıyor. Başka bir dil seçin.",
   "recovery": {"keep": "En az bir sayfa bırakın.", "copy": "Bağlantıyı kopyala", "copied": "Bağlantı kopyalandı", "manual": "Kopyalanamadı. Bağlantıyı elle kopyalayın.", "network": "Dosya yüklenemedi. Bağlantınızı kontrol edin.", "retry": "Tekrar dene", "pending": "Dosyalar bekliyor. Tekrar denensin mi?", "cancel": "İptal"},
   "batchRun": {"title": "Toplu dönüştürme", "start": "Dönüştür", "retry": "Başarısız olanları yeniden dene", "pages": "Sayfalar", "invalid": "Dönüştürme başarısız"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Ücretsiz PDF Araçları: Birleştir, Böl | SmallPDF.us",
-      "description": "PDF ve görseller için 27 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın.",
+      "description": "PDF ve görseller için 31 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın.",
       "keywords": "ücretsiz pdf araçları, pdf dönüştürücü, pdf sıkıştır, pdf birleştir, pdf'den word'e, word'den pdf'e, pdf böl, online pdf düzenleyici"
     }
   },

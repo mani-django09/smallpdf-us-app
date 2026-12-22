@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
@@ -20,6 +21,7 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewHeicToPng() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -291,7 +293,7 @@ function PreviewHeicToPng() {
                           ].map((s, i) => (
                             <div key={i} className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-[#14130F]/15">
                               <div className={` text-lg font-bold ${i === 2 ? "text-[#14130F]" : "text-[#14130F]"}`}>{s.val}</div>
-                              <div className=" text-xs text-slate-500">{s.label}</div>
+                              <div className=" text-xs text-slate-500">{ui(s.label)}</div>
                             </div>
                           ))}
                         </div>

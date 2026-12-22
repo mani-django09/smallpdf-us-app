@@ -1,8 +1,10 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useTranslations } from '../lib/i18n'
 
 // Percentages belong to the named phase, never to an estimated job duration.
 // "File 2 / 3" means the second file is active, not that it has finished.
 export default function ToolProgress({ progress, label: customLabel }) {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const { phase = 'preparing', current, total, fraction, loaded } = progress || {}
   const done = progress === 100
@@ -19,10 +21,10 @@ export default function ToolProgress({ progress, label: customLabel }) {
   return (
     <div className="mx-auto my-3 w-full max-w-md text-sm text-[#14130F]" data-progress-phase={done ? 'complete' : phase}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-semibold">
-        <span role="status">{label}{counted && <bdi dir="ltr"> {current} / {total}</bdi>}</span>
+        <span role="status">{ui(label)}{counted && <bdi dir="ltr"> {current} / {total}</bdi>}</span>
         <bdi className="tabular-nums" dir="ltr">{value}</bdi>
       </div>
-      <progress aria-label={label} max={100} value={percent ?? undefined}
+      <progress aria-label={ui(label)} max={100} value={percent ?? undefined}
         className="block h-2.5 w-full overflow-hidden rounded-full accent-[#14130F]" />
       {phase === 'queued' && progress.cancel && (
         <button type="button" className="mt-2 font-semibold underline"

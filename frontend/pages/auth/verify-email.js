@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/verify-email.js
 
 import { useEffect, useState } from 'react'
@@ -8,6 +9,7 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
 export default function VerifyEmailPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { t } = useTranslations()
   const { token } = router.query
@@ -20,15 +22,20 @@ export default function VerifyEmailPage() {
     : '/auth/login'
 
   useEffect(() => {
-    if (!token) return
+    if (!router.isReady) return
+    if (!token) {
+      setStatus('error')
+      setMessage(t('auth.verifyEmail.errorTitle'))
+      return
+    }
     fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'}/api/auth/verify-email?token=${token}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.message) { setStatus('success'); setMessage(data.message) }
         else { setStatus('error'); setMessage(data.error || 'Verification failed') }
       })
-      .catch(() => { setStatus('error'); setMessage('Something went wrong. Please try again.') })
-  }, [token])
+      .catch(() => { setStatus('error'); setMessage(ui('Something went wrong. Please try again.')) })
+  }, [token, router.isReady, t, ui])
 
   return (
     <>
@@ -36,7 +43,7 @@ export default function VerifyEmailPage() {
       <div style={styles.page}>
         <div style={styles.card}>
           <Link href="/" style={{ textDecoration: 'none', color: '#DC2626', fontWeight: 700, fontSize: 22, display: 'block', textAlign: 'center', marginBottom: 32 }}>
-            📄 SmallPDF.us
+            {ui("📄 SmallPDF.us")}
           </Link>
 
           {status === 'loading' && (
@@ -50,7 +57,7 @@ export default function VerifyEmailPage() {
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
               <h2 style={{ color: '#111827', margin: '0 0 10px' }}>{t('auth.verifyEmail.successTitle')}</h2>
-              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>{message}</p>
+              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>{ui(message, status === 'error' ? 'Verification failed' : 'Email verified successfully! You can now log in.')}</p>
               <Link href={nextHref}>
                 <button style={styles.btn}>{t('auth.verifyEmail.loginBtn')}</button>
               </Link>
@@ -61,7 +68,7 @@ export default function VerifyEmailPage() {
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>❌</div>
               <h2 style={{ color: '#111827', margin: '0 0 10px' }}>{t('auth.verifyEmail.errorTitle')}</h2>
-              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>{message}</p>
+              <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>{ui(message, status === 'error' ? 'Verification failed' : 'Email verified successfully! You can now log in.')}</p>
               <Link href={nextHref} style={{ color: '#DC2626', fontWeight: 600, fontSize: 14 }}>
                 {t('auth.verifyEmail.backToLogin')}
               </Link>

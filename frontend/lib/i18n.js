@@ -60,6 +60,34 @@ export function useTranslations() {
   return { t, locale }
 }
 
+// Only translate known interface copy. Never transform API payloads or input values.
+const errorPatterns = require('./koErrorPatterns.json').map(([parts, translation]) => {
+  const escaped = parts.map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return [new RegExp('^' + escaped.join('(.{1,255}?)') + '$'), translation]
+})
+
+export function useKoreanCopy() {
+  const { koLabels, nlLabels, pageCopy } = useContext(TranslationsContext)
+  const labels = koLabels || nlLabels || pageCopy
+  return useCallback((value, fallback) => {
+    if (!labels || typeof value !== 'string') return value
+    const key = value.trim().replace(/\s+/g, ' ')
+    if (!Object.prototype.hasOwnProperty.call(labels, key)) {
+      // Remote services can send arbitrary new error prose. Only use a generic
+      // localized message at explicit error boundaries, never for user data.
+      if (fallback && key && koLabels) {
+        for (const [pattern, translation] of errorPatterns) {
+          const match = pattern.exec(value.trim())
+          if (match) return translation.replace(/\{(\d+)\}/g, (_, i) => match[Number(i) + 1])
+        }
+        if (!/[가-힣]/.test(key)) return labels[fallback] || value
+      }
+      return value
+    }
+    return value.replace(value.trim(), () => labels[key])
+  }, [labels, koLabels])
+}
+
 // Compatibility helper for the one page (developers.js) that previously read
 // a whole namespace object directly instead of going through t("ns.key").
 export function useNamespaceMessages(namespace) {

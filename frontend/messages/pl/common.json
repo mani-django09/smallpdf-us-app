@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Nie znaleziono strony",
+    "description": "Ta strona została przeniesiona lub usunięta.",
+    "home": "Wróć do strony głównej",
+    "server": "Błąd serwera",
+    "retry": "Spróbuj ponownie."
+  },
+  "skipToContent": "Przejdź do treści",
+  "ocrDaily": "{n} OCR dziennie",
+  "ocrLocked": "Najpierw odblokuj PDF.",
+  "ocrInvalid": "Nie można odczytać PDF. Wybierz inny plik.",
+  "ocrUnavailable": "Język niedostępny. Wybierz inny.",
   "recovery": {"keep": "Zostaw co najmniej jedną stronę.", "copy": "Kopiuj link", "copied": "Skopiowano link", "manual": "Nie udało się skopiować. Skopiuj link ręcznie.", "network": "Nie można wczytać pliku. Sprawdź połączenie.", "retry": "Spróbuj ponownie", "pending": "Pliki oczekują. Spróbować ponownie czy anulować?", "cancel": "Anuluj"},
   "batchRun": {"title": "Konwersja grupowa", "start": "Konwertuj", "retry": "Ponów nieudane", "pages": "Strony", "invalid": "Błąd konwersji"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Darmowe narzędzia PDF online: łącz, dziel, konwertuj | SmallPDF.us",
-      "description": "27 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund.",
+      "description": "31 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund.",
       "keywords": "darmowe narzędzia pdf, konwerter pdf, kompresja pdf, łączenie pdf, pdf na word, word na pdf, dzielenie pdf, edytor pdf online"
     }
   },

@@ -8,7 +8,7 @@
     "title": "PDF OCR online:",
     "titleHighlight": "Text aus",
     "titleSuffix": "gescannten PDFs extrahieren",
-    "subtitle": "Machen Sie aus bildbasierten, gescannten oder mit der Kamera aufgenommenen PDFs durchsuchbare Dokumente, aus denen sich Text kopieren lässt. Über 100 Sprachen, ohne Installation."
+    "subtitle": "Mache gescannte PDFs durchsuchbar und kopiere den Text."
   },
   "upload": {
     "dropActive": "PDF hier ablegen",
@@ -36,8 +36,8 @@
         "desc": "Mehrstufige Erkennung verarbeitet gemischte Schriften, gedrehte Seiten, beschädigte Scans und mehrspaltige Layouts. Saubere 300-DPI+-Dokumente liefern konstant scharfe, sehr genaue Ergebnisse."
       },
       {
-        "title": "100+ Sprachen automatisch erkannt",
-        "desc": "Latein, Kyrillisch, Arabisch, Hebräisch, CJK (Chinesisch, Japanisch, Koreanisch), Devanagari, Thailändisch und mehr - das richtige Zeichenmodell wird seitenweise automatisch angewendet."
+        "title": "16 Sprachen",
+        "desc": "Wähle die Sprache des Dokuments. Englisch wird auch bei gemischten Seiten berücksichtigt."
       },
       {
         "title": "Zerstörungsfreies durchsuchbares PDF",
@@ -68,8 +68,8 @@
       },
       {
         "title": "OCR-Engine verarbeitet Seiten",
-        "desc": "Jede Seite wird entzerrt, entrauscht, spracherkannt und durch unser mehrsprachiges Zeichenerkennungsmodell verarbeitet. Textkoordinaten werden auf die ursprüngliche Geometrie zurückgemappt.",
-        "badge": "Automatische Spracherkennung"
+        "desc": "OCR legt den erkannten Text als durchsuchbare Ebene über den Scan.",
+        "badge": "Dokumentsprache"
       },
       {
         "title": "Durchsuchbares PDF herunterladen",
@@ -100,7 +100,7 @@
       },
       {
         "title": "Mehrsprachige Dokumente",
-        "desc": "Fremdsprachige Verträge, Einwanderungsunterlagen oder internationale Korrespondenz mit voller Sicherheit in 100+ unterstützten OCR-Sprachen verarbeiten."
+        "desc": "Suche in internationalen Verträgen und Briefen."
       },
       {
         "title": "Ingenieurwesen & Architektur",
@@ -144,7 +144,7 @@
       },
       {
         "q": "Welche Sprachen unterstützt die OCR?",
-        "a": "Unsere OCR-Engine unterstützt 100+ Sprachen einschließlich Englisch, Spanisch, Französisch, Deutsch, Italienisch, Portugiesisch, Niederländisch, Russisch, Arabisch, Chinesisch (Vereinfacht & Traditionell), Japanisch, Koreanisch, Hindi und viele mehr. Die Sprache wird automatisch aus einem Seitenbeispiel erkannt, aber bezahlte Nutzer können auch manuell eine Sprache angeben."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "Kann ich ein mehrseitiges PDF per OCR verarbeiten?",
@@ -165,7 +165,7 @@
     "p1": "OCR (Optische Zeichenerkennung) ist die Technologie, die die Lücke zwischen einem flachen, bildbasierten PDF und einem lebendigen, interaktiven Dokument überbrückt. Wenn Sie einen Papiervertrag scannen, eine Quittung fotografieren oder einen gedruckten Bericht als PDF speichern, ist die Datei im Wesentlichen ein Bild - der Computer sieht Pixelmuster, keine Buchstaben. OCR ändert das.",
     "p2": "Das Ergebnis ist ein <strong>durchsuchbares PDF</strong>: visuell identisch mit dem Original, aber mit einer unsichtbaren, perfekt ausgerichteten Textebene unter den Bildern. Sie können jetzt einen 200-seitigen Vertrag mit Strg+F durchsuchen, einen Absatz markieren und kopieren oder Barrierefreiheits-Tools den Inhalt für sehbehinderte Leser vorlesen lassen. Pro-Nutzer gehen weiter und laden den extrahierten Text als bearbeitbare <strong>.docx-Word-Datei</strong> oder als rohe <strong>.txt-Datei</strong> herunter.",
     "h3": "Wie SmallPDF.us genaue OCR-Ergebnisse liefert",
-    "p3": "Genauigkeit bei der Dokumentenverarbeitung ist nicht verhandelbar. Unsere OCR-Pipeline durchläuft vier klar definierte Stufen. Erstens <strong>Vorverarbeitung</strong>: Jede Seite wird auf Rotation, Rauschen, Kontrast analysiert und in Textbereiche und Nicht-Text-Figuren segmentiert. Zweitens <strong>Spracherkennung</strong>: Ein Stichprobenscan identifiziert, ob Sie in Latein, Kyrillisch, Arabisch, CJK oder einem anderen der 100+ unterstützten Skripte arbeiten. Drittens führt die <strong>Erkennungs-Engine</strong> zeichenweise Analysen durch. Schließlich <strong>Nachbearbeitung</strong> rekonstruiert Wörter und Sätze vor der Einbettung der Textebene.",
+    "p3": "Wähle die <strong>Dokumentsprache</strong>. Für <strong>zweisprachige Seiten</strong> wähle beispielsweise <strong>Deutsch + English</strong>. Der Scan erhält eine <strong>durchsuchbare Textebene</strong>.",
     "p4": "Für optimale Ergebnisse stellen Sie sicher, dass Ihr Quell-Dokument mit 300 DPI oder mehr mit gleichmäßiger, schattenfreier Beleuchtung gescannt wurde. Dokumente bei 150 DPI oder darunter, schwere Hintergrungtexturen oder extreme Neigung können zu geringerer Genauigkeit führen. In jedem Fall bleiben die ursprünglichen Bilder in Ihrem PDF vollständig unverändert."
   },
   "cta": {

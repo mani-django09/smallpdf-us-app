@@ -1,7 +1,8 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { discardPreview } from '../../lib/previewSelection'
 import NextImage from 'next/image'
-import { recordConversion } from '../../lib/usage'
+import { recordConversion } from '../../lib/usage.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowRight, PenLine, ShieldCheck, X } from 'lucide-react'
 import ToolProgress from '../../components/ToolProgress'
@@ -104,6 +105,7 @@ function Ink({ labels: m, add, disabled }) {
 }
 
 function Editor({ doc, file, close, m }) {
+  const ui = useKoreanCopy()
   const { countExport, DailyLimitGate } = useLocalPdfUsage('sign-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(signing.page)
@@ -207,7 +209,7 @@ function Editor({ doc, file, close, m }) {
           <ArrowDownToLine size={18}/>{busy ? '…' : m.apply}
         </button>
 
-        {status === 'error' && <p role="alert">{m.error}</p>}
+        {status === 'error' && <p role="alert">{ui(m.error)}</p>}
       </aside>
       <div className={s.stage}>
         <div className={s.pages} dir="ltr">
@@ -215,7 +217,7 @@ function Editor({ doc, file, close, m }) {
           <span>{page} / {doc.numPages}</span>
           <button aria-label={m.next} disabled={page === doc.numPages || busy} onClick={() => setPage(page + 1)}><ArrowRight size={18}/></button>
         </div>
-        {ready !== page && <p role="status">{status === 'error' ? m.error : m.loading}</p>}
+        {ready !== page && <p role="status">{status === 'error' ? ui(m.error) : m.loading}</p>}
         <div className={s.sheet} ref={sheet} hidden={ready !== page}>
           <canvas ref={canvas} />
           {marks.filter(mark => mark.page === page).map(mark =>

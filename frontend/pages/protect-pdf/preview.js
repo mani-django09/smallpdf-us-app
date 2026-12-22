@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
@@ -31,6 +32,7 @@ function strength(pw) {
 }
 
 function ProtectPreview() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -102,7 +104,7 @@ function ProtectPreview() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t("protectPdf.preview.pageTitle")} description="Password-protect your PDF." noIndex={true} />
+        <SEOHead title={t("protectPdf.preview.pageTitle")} description={ui("Password-protect your PDF.")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]"><div className="w-10 h-10 border-3 border-slate-200 border-t-emerald-600 rounded-full animate-spin" /></div>
             </div>
     </Layout>
@@ -116,7 +118,7 @@ function ProtectPreview() {
   return (
     <Layout title={t("protectPdf.preview.pageTitle")} description={t("protectPdf.heroSubtitle")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-      <SEOHead title={t("protectPdf.preview.pageTitle")} description="Password-protect your PDF and download." noIndex={true} />
+      <SEOHead title={t("protectPdf.preview.pageTitle")} description={ui("Password-protect your PDF and download.")} noIndex={true} />
 
       <div className="bg-[#F7F5F0] border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-5">
@@ -144,7 +146,7 @@ function ProtectPreview() {
                   {/* Preview */}
                   <div className="flex flex-col items-center">
                     <div className="w-full aspect-[3/4] max-w-xs bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden relative">
-                      {thumb ? <NextImage unoptimized width={0} height={0} src={thumb} alt="preview" className="w-auto h-auto max-h-full max-w-full shadow-md" /> : <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{t("protectPdf.loadingPreview")}</span></div>}
+                      {thumb ? <NextImage unoptimized width={0} height={0} src={thumb} alt={ui("preview")} className="w-auto h-auto max-h-full max-w-full shadow-md" /> : <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{t("protectPdf.loadingPreview")}</span></div>}
                       <div className="absolute inset-0 flex items-center justify-center bg-[#14130F]/10"><div className="w-12 h-12 bg-[#14130F]/90 rounded-full flex items-center justify-center shadow-lg"><Lock className="w-6 h-6 text-white" /></div></div>
                     </div>
                     <p className="text-xs text-slate-500 mt-2 truncate max-w-xs">{meta.name}{protectPdfStore.files?.length > 1 && ` +${protectPdfStore.files.length - 1}`}{pageCount > 0 && ` · ${pageCount} ${pageCount > 1 ? t("protectPdf.pagesWord") : t("protectPdf.pageWord")}`}</p>
@@ -179,7 +181,7 @@ function ProtectPreview() {
                     <button onClick={handleProtect} className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 rounded-full font-bold hover:from-[#2B5BFF] hover:to-[#2B5BFF] transition-all shadow-lg flex items-center justify-center gap-2">
                       <Lock className="w-4 h-4" /> {t("protectPdf.protectButton")}
                     </button>
-                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium">{error}</p>}
+                    {error && <p className="mt-3 text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>}
                   </div>
                 </div>
               ) : (

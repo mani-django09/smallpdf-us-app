@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -17,6 +18,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 export const pngToPdfStore = { files: [] }
 
 export default function PngToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('png-to-pdf')
@@ -363,7 +365,7 @@ export default function PngToPdf() {
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
 
@@ -431,8 +433,8 @@ export default function PngToPdf() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -475,8 +477,8 @@ export default function PngToPdf() {
                     >
                       {item.step}
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{item.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(item.desc)}</p>
                   </div>
                 </div>
               ))}
@@ -501,8 +503,8 @@ export default function PngToPdf() {
                 [t('pngToPdf.dive6Title'), t('pngToPdf.dive6Desc')],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -527,7 +529,7 @@ export default function PngToPdf() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#F7F5F0] transition-colors"
                   >
-                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{faq.question}</h3>
+                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{ui(faq.question)}</h3>
                     <ChevronDown
                       className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "rotate-180" : ""
@@ -536,7 +538,7 @@ export default function PngToPdf() {
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className=" text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-sm text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   )}
                 </div>

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -35,6 +36,7 @@ function getApiUrl() {
 }
 
 function PreviewExcelToPDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -135,7 +137,7 @@ function PreviewExcelToPDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
         <SEOHead
           title={t("excelToPdf.previewTitle")}
-          description="Review and convert your Excel file to PDF."
+          description={ui("Review and convert your Excel file to PDF.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
@@ -160,7 +162,7 @@ function PreviewExcelToPDF() {
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       <SEOHead
         title={t("excelToPdf.previewTitle")}
-        description="Review and convert your Excel file to PDF."
+        description={ui("Review and convert your Excel file to PDF.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -279,9 +281,9 @@ function PreviewExcelToPDF() {
                             />
                             <div>
                               <div className=" text-xs font-semibold text-[#14130F]">
-                                {option.label}
+                                {ui(option.label)}
                               </div>
-                              <div className="text-xs text-slate-500">{option.desc}</div>
+                              <div className="text-xs text-slate-500">{ui(option.desc)}</div>
                             </div>
                           </button>
                         ))}
@@ -329,7 +331,7 @@ function PreviewExcelToPDF() {
 
                   {error && (
                     <div role="alert" className="mb-3 bg-[#FFDCDC] border border-[#D6293E]/30 text-[#D6293E] text-sm rounded-lg p-3">
-                      {error}
+                      {ui(error, 'Request failed')}
                     </div>
                   )}
 

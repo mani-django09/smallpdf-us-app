@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/router'
@@ -29,6 +30,7 @@ export function RetentionDetails() {
 }
 
 export function GuestDelete({ result, onDeleted }) {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const { isReady, query } = useRouter()
   const [busy, setBusy] = useState(false)
@@ -48,7 +50,7 @@ export function GuestDelete({ result, onDeleted }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: result.guestDeleteToken }),
       })
-      if (!response.ok || !(await response.json()).success) throw new Error('Delete failed')
+      if (!response.ok || !(await response.json()).success) throw new Error(ui('Delete failed'))
     } catch {
       setBusy(false)
       setFailed(true)

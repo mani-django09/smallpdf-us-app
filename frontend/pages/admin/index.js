@@ -1,3 +1,5 @@
+import { getPageMessages } from "../../lib/i18nLoader"
+import { useKoreanCopy } from "../../lib/i18n"
 import { useState, useEffect, useRef } from "react"
 import { formatIST, formatISTDate, timeAgo, nowIST } from "../../lib/adminTime"
 import { Sidebar, TopBar, NAV } from "../../components/admin/AdminNav"
@@ -60,6 +62,7 @@ const API = typeof window !== "undefined"
   : (process.env.NEXT_PUBLIC_API_URL || "https://smallpdf.us")
 
 export default function EnhancedAdminDashboard() {
+  const ui = useKoreanCopy()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
@@ -424,31 +427,31 @@ export default function EnhancedAdminDashboard() {
             <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Shield className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">Enhanced Admin Panel</h1>
-            <p className="text-slate-600 text-sm mt-2">SmallPDF.us Analytics & Monitoring</p>
+            <h1 className="text-2xl font-bold text-slate-900">{ui("Enhanced Admin Panel")}</h1>
+            <p className="text-slate-600 text-sm mt-2">{ui("SmallPDF.us Analytics & Monitoring")}</p>
           </div>
 
           <form onSubmit={handleLogin}>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Username</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">{ui("Username")}</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                placeholder="Enter username"
+                placeholder={ui("Enter username")}
                 required
               />
             </div>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Password</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">{ui("Password")}</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                placeholder="Enter password"
+                placeholder={ui("Enter password")}
                 required
               />
             </div>
@@ -465,7 +468,7 @@ export default function EnhancedAdminDashboard() {
               disabled={loading}
               className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Logging in..." : "Login"}
+              {loading ? ui("Logging in...") : ui("Login")}
             </button>
           </form>
           
@@ -483,7 +486,7 @@ export default function EnhancedAdminDashboard() {
             <div className="absolute inset-0 border-3 border-blue-200 rounded-full"></div>
             <div className="absolute inset-0 border-3 border-t-blue-600 rounded-full animate-spin"></div>
           </div>
-          <p className="text-slate-600 font-medium text-sm">Loading enhanced dashboard...</p>
+          <p className="text-slate-600 font-medium text-sm">{ui("Loading enhanced dashboard...")}</p>
         </div>
       </div>
     )
@@ -1415,4 +1418,8 @@ export default function EnhancedAdminDashboard() {
       )}
     </div>
   )
+}
+
+export function getStaticProps({ locale }) {
+  return { props: { messages: getPageMessages(locale, [], false, 'admin') } }
 }

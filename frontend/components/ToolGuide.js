@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // ToolGuide — answer-first "how to" sections for long-tail searches, in every locale.
 //
 //   <ToolGuide tool="compress-pdf" />   "compress a PDF to 100 KB / 200 KB / 1 MB"
@@ -75,6 +76,7 @@ function Inline({ text, locale }) {
 }
 
 export default function ToolGuide({ tool, look = 'old' }) {
+  const ui = useKoreanCopy()
   const S = STYLES[look] || STYLES.old
   const { H2, H3, P, LI } = S
   const { locale } = useTranslations()
@@ -84,7 +86,7 @@ export default function ToolGuide({ tool, look = 'old' }) {
   return (
     <section className={S.section}>
       <div className="max-w-3xl mx-auto">
-        <h2 className={H2}>{guide.title}</h2>
+        <h2 className={H2}>{ui(guide.title)}</h2>
         {guide.intro && <p className={P}><Inline text={guide.intro} locale={locale} /></p>}
 
         {guide.table && (
@@ -103,7 +105,7 @@ export default function ToolGuide({ tool, look = 'old' }) {
                 </tbody>
               </table>
             </div>
-            {guide.table.note && <p className={`${S.note} mb-4`}>{guide.table.note}</p>}
+            {guide.table.note && <p className={`${S.note} mb-4`}>{ui(guide.table.note)}</p>}
           </>
         )}
 
@@ -111,7 +113,7 @@ export default function ToolGuide({ tool, look = 'old' }) {
           const List = s.type === 'ol' ? 'ol' : 'ul'
           return (
             <div key={s.title}>
-              <h3 className={H3}>{s.title}</h3>
+              <h3 className={H3}>{ui(s.title)}</h3>
               {s.type === 'p' ? (
                 <p className={P}><Inline text={s.text || ''} locale={locale} /></p>
               ) : (

@@ -1,0 +1,214 @@
+{
+  "pageTitle": "PDF 도구 요금제 비교 | SmallPDF.us",
+  "metaDescription": "무료, Starter, Pro 요금제의 파일 크기 제한, 일괄 처리 기능과 월간 및 연간 요금을 비교하세요.",
+  "badge": "알기 쉬운 요금제",
+  "hero": {
+    "title": "나에게 맞는 요금제 선택",
+    "subtitle": "모든 요금제에서 PDF 및 이미지 도구를 이용할 수 있습니다. 더 큰 파일을 처리하거나 광고 없이 이용하려면 업그레이드하세요."
+  },
+  "billing": {
+    "monthly": "월간",
+    "yearly": "연간",
+    "monthsFree": "2개월 무료",
+    "saveAnnually": "🎉 연간 결제 시 최대 $98 절약",
+    "billedAnnually": "매년 청구됨 - ${total}/yr",
+    "billedMonthly": "매월 청구됨 · 언제든지 취소 가능",
+    "save": "${amount} 절약"
+  },
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "description": "개인에게 딱 맞습니다.",
+      "cta": "Starter 시작하기"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "파워 유저용",
+      "cta": "Pro 시작하기",
+      "badge": "인기 요금제"
+    },
+    "free": {
+      "name": "무료",
+      "description": "가끔 사용하는 경우",
+      "cta": "무료로 시작해보세요"
+    }
+  },
+  "features": {
+    "allTools": "모든 PDF 및 이미지 도구",
+    "upTo200MB": "파일당 최대 100MB(200MB 병합)",
+    "officeUpTo50MB": "Office 변환 - 최대 20MB",
+    "standardProcessing": "표준 처리",
+    "retain24h": "24시간 동안 보관되는 파일",
+    "adFree": "광고 없는 경험",
+    "batch10": "배치당 최대 10개 파일",
+    "priorityProcessing": "우선 처리",
+    "apiAccess": "API 액세스",
+    "everythingInStarter": "스타터의 모든 것",
+    "unlimitedFileSize": "최대 100MB의 파일 - 모든 도구",
+    "officeUnlimited": "Office 변환 - 최대 100MB",
+    "priorityQueue": "우선 처리 대기열",
+    "retain48h": "파일은 48시간 동안 보관됩니다.",
+    "batch20": "배치당 최대 20개 파일",
+    "emailSupport": "이메일 지원",
+    "everythingInPro": "프로의 모든 것",
+    "dedicatedProcessing": "전용처리",
+    "retain72h": "파일은 72시간 동안 보관됩니다.",
+    "batch50": "배치당 최대 50개 파일",
+    "fullApiWebhooks": "전체 API 액세스 + 웹훅",
+    "teamSeats": "팀 관리(5석)",
+    "priorityPhoneEmail": "우선 전화 및 이메일 지원",
+    "customInvoicing": "맞춤형 송장 발행 가능",
+    "upTo100MB": "파일당 최대 5~25MB",
+    "officeUpTo15MB": "Office 변환 - 최대 5MB",
+    "retain1h": "1시간 후에 파일이 삭제되었습니다.",
+    "adsShown": "게재된 광고"
+  },
+  "currentPlan": "현재 요금제",
+  "perMonth": "/mo",
+  "freeBanner": {
+    "title": "무료 요금제 - 항상 이용 가능",
+    "subtitle": "하루 5회 무료 사용 · 모든 도구 · 5~25MB 제한 · 1시간 보존 · 광고 표시",
+    "signupLink": "무료로 가입 →"
+  },
+  "trustBadges": {
+    "ssl": {
+      "title": "SSL 암호화됨",
+      "subtitle": "모든 이체 보장"
+    },
+    "autoDelete": {
+      "title": "자동 삭제됨",
+      "subtitle": "일정에 따라 파일이 제거됨"
+    },
+    "fast": {
+      "title": "빠른 처리",
+      "subtitle": "유료 플랜의 우선순위 대기열"
+    },
+    "noFees": {
+      "title": "숨겨진 수수료 없음",
+      "subtitle": "언제든지 즉시 취소하세요."
+    }
+  },
+  "compareTable": {
+    "title": "전체 기능 비교",
+    "featureCol": "특징",
+    "rows": {
+      "dailyUses": "일일 무료 사용",
+      "pdfToolSize": "PDF 도구 파일 크기",
+      "officeConversions": "사무실 전환",
+      "imageTools": "이미지 도구",
+      "batchFiles": "작업당 배치 파일",
+      "processingSpeed": "처리 속도",
+      "fileRetention": "파일 보존",
+      "ads": "광고",
+      "apiAccess": "API 액세스",
+      "teamSeats": "팀석",
+      "emailSupport": "이메일 지원",
+      "phoneSupport": "전화 지원"
+    },
+    "values": {
+      "fivePerDay": "하루에 5개",
+      "standard": "표준",
+      "priority": "우선순위",
+      "dedicated": "전용",
+      "unlimited": "무제한",
+      "yes": "예",
+      "none": "없음",
+      "fiveSeats": "5석"
+    }
+  },
+  "toolLimits": {
+    "title": "도구별 제한",
+    "subtitle": "요금제에 따라 분류된 모든 도구의 정확한 파일 크기 및 배치 수 제한.",
+    "singleFileNote": "- = 단일 파일 도구(배치 제한이 적용되지 않음)",
+    "colSize": "크기 · 배치",
+    "groups": {
+      "pdfTools": "PDF 도구",
+      "officeConversions": "사무실 전환",
+      "imageTools": "이미지 도구"
+    }
+  },
+  "faq": {
+    "title": "일반적인 질문",
+    "items": [
+      {
+        "q": "월간 청구와 연간 청구의 차이점은 무엇입니까?",
+        "a": "월별 청구는 매달 비용을 청구합니다. 연간 청구는 1년에 한 번 할인된 요금으로 청구됩니다. 이는 2개월 무료에 해당합니다(10개월을 지불하면 12개월이 제공됩니다). 결제 시 원하는 청구 주기를 선택할 수 있습니다."
+      },
+      {
+        "q": "언제든지 취소할 수 있나요?",
+        "a": "예 - 계정 구독 페이지에서 한 번의 클릭으로 취소할 수 있습니다. 이용 중인 요금제은 현재 청구 기간이 끝날 때까지 활성 상태로 유지되며 자동으로 무료로 되돌아갑니다. 숨겨진 비용이 없습니다."
+      },
+      {
+        "q": "구독 후 월간과 연간 간 전환이 가능한가요?",
+        "a": "청구 주기를 전환하려면 현재 요금제를 취소하고 새 주기로 다시 구독하세요. Pro 액세스는 현재 기간이 종료될 때까지 계속됩니다."
+      },
+      {
+        "q": "어떤 결제 방법이 허용되나요?",
+        "a": "모든 주요 신용/직불 카드(Visa, Mastercard, RuPay), UPI, 넷 뱅킹 및 지갑은 Razorpay를 통해 안전하게 처리됩니다. 모든 거래는 PCI-DSS를 준수합니다."
+      },
+      {
+        "q": "보존 기간이 지나면 내 파일은 어떻게 되나요?",
+        "a": "파일은 자동으로 서버에서 영구적으로 삭제됩니다. 우리는 귀하의 파일을 절대 판매하거나 공유하지 않습니다. 모든 전송은 SSL로 암호화됩니다."
+      },
+      {
+        "q": "환불 정책이 있나요?",
+        "a": "예. 첫 번째 충전 후 5일 이내에 만족하지 못할 경우 전액 환불을 위해 당사에 문의하세요. 질문이 없습니다."
+      }
+    ]
+  },
+  "bottomCta": {
+    "title": "요금제을 업그레이드하세요",
+    "subtitle": "SmallPDF.us를 사용하여 전 세계 전문가와 함께 하세요. 언제든지 취소하세요.",
+    "proBtnMonthly": "Pro 받기 - $19/월",
+    "proBtnYearly": "Pro 가입 - 연간 $190",
+    "starterBtn": "스타터 받기 - $9/월"
+  },
+  "notices": {
+    "checkoutCancelled": "결제가 취소되었습니다. 청구되지 않았습니다.",
+    "dismiss": "닫기",
+    "contactSupport": "지원팀에 문의"
+  },
+  "noCardRequired": "신용 카드가 필요하지 않습니다",
+  "socialProof": {
+    "moneyBack": "5일 환불 보장",
+    "cancelAnytime": "언제든지 취소",
+    "noHiddenFees": "숨겨진 수수료 없음"
+  },
+  "stats": {
+    "tools": "PDF 및 이미지 도구",
+    "languages": "언어",
+    "autoDelete": "파일 자동 삭제",
+    "encrypted": "암호화된 전송"
+  },
+  "whatYouGet": {
+    "title": "동일한 도구. 한계가 없습니다.",
+    "subtitle": "무료 요금제에서는 이미 모든 {count}개 도구에 대한 액세스를 제공합니다. 프리미엄은 더 큰 파일, 일괄 처리, 광고 없음, 우선 처리 등 마찰을 제거합니다.",
+    "items": {
+      "bigger": {
+        "title": "더 큰 파일",
+        "desc": "Starter 및 Pro의 경우 파일당 최대 100MB(병합의 경우 200MB 통합). 작업 흐름 도중에 차단되는 것을 중지하세요."
+      },
+      "batch": {
+        "title": "일괄 처리",
+        "desc": "여러 파일을 한 번에 변환하거나 압축합니다. 하나씩이 아닙니다."
+      },
+      "noAds": {
+        "title": "광고 없음",
+        "desc": "중단 없는 깔끔한 인터페이스. 도구일 뿐이고 다른 것은 없습니다."
+      }
+    }
+  },
+  "units": {
+    "file": "{n} 파일",
+    "files": "{n}개 파일",
+    "pages": "{n}페이지",
+    "perDay": "{n}/일",
+    "hour": "{n}시간",
+    "hours": "{n}시간"
+  },
+  "perYear": "/yr",
+  "secureCheckout": "안전한 결제",
+  "payPalInstead": "대신 PayPal로 결제하세요.",
+  "annualSelected": "연간 청구 선택 - 17% 할인, 결제 시 적용",
+  "poweredBy": "{name} 제공"
+}

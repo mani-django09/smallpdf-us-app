@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { getApiUrl } from '../../lib/getApiUrl'
 import { useState, useEffect } from "react"
@@ -35,6 +36,7 @@ import SidebarAd from "../../components/SidebarAd"
 
 
 export default function DownloadJPG() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { user } = useAuth()
@@ -112,7 +114,7 @@ export default function DownloadJPG() {
       setDownloaded(true)
     } catch (err) {
       console.error('Download error:', err)
-      setError(`${t('pdfToJpg.downloadFailed') || 'Download failed: '}${err.message}`)
+      setError(`${t('pdfToJpg.downloadFailed') || 'Download failed: '}${ui(err.message, 'Request failed')}`)
     } finally {
       setDownloading(false)
     }
@@ -162,7 +164,7 @@ export default function DownloadJPG() {
     return (
       <Layout>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
-        <SEOHead title={t('pdfToJpg.downloadPageTitle') || "Download JPG Images | SmallPDF.us"} noIndex={true} />
+        <SEOHead title={t('pdfToJpg.downloadPageTitle') || ui("Download JPG Images | SmallPDF.us")} noIndex={true} />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
           <div className="text-center">
             <div className="relative w-12 h-12 mx-auto mb-3">
@@ -178,10 +180,10 @@ export default function DownloadJPG() {
   }
 
   return (
-    <Layout title="Download JPG Images" description="Your converted JPG images are ready">
+    <Layout title={ui("Download JPG Images")} description={ui("Your converted JPG images are ready")}>
       <div data-homelook-wrap className="min-h-full bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
       {/* noIndex — transient post-conversion page, no static indexable content */}
-      <SEOHead title={t('pdfToJpg.downloadPageTitle') || "Download JPG Images | SmallPDF.us"} noIndex={true} />
+      <SEOHead title={t('pdfToJpg.downloadPageTitle') || ui("Download JPG Images | SmallPDF.us")} noIndex={true} />
       <style jsx global>{`
         
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -245,7 +247,7 @@ export default function DownloadJPG() {
             <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[#D6293E]">{error}</p>
+                <p className="font-medium text-[#D6293E]">{ui(error, 'Request failed')}</p>
                 <button 
                   onClick={() => setError("")}
                   className="text-sm text-[#D6293E] hover:text-[#D6293E] mt-1"
@@ -280,7 +282,7 @@ export default function DownloadJPG() {
                     <span className="w-1 h-1 bg-slate-500 rounded-full"></span>
                     <span>
                       {result.pageCount === 1 
-                        ? "1 Image (JPG)" 
+                        ? ui("1 Image (JPG)")
                         : `${result.pageCount} Images (ZIP)`
                       }
                     </span>

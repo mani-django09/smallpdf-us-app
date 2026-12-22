@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
@@ -27,6 +28,7 @@ function getApiUrl() {
 }
 
 function PreviewWordToPDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { t } = useTranslations()
@@ -226,7 +228,7 @@ function PreviewWordToPDF() {
 
                       {error && (
                         <div role="alert" className="mb-3 bg-[#FFDCDC] border border-[#D6293E]/30 text-[#D6293E] text-sm rounded-lg p-3">
-                          {error}
+                          {ui(error, 'Request failed')}
                         </div>
                       )}
 

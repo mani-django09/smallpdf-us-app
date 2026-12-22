@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Head from 'next/head'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
 import { useTranslations } from '../lib/i18n'
-import { validResult } from '../lib/resultSession'
+import { validResult } from '../lib/resultSession.mjs'
 
 export default function DownloadGuard({ children }) {
   const router = useLocalizedRouter()

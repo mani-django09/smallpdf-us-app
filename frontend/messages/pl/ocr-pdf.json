@@ -144,7 +144,7 @@
       },
       {
         "q": "Jakie języki obsługuje OCR?",
-        "a": "Obecnie na polskiej stronie nasz silnik czyta tekst polski i angielski, a na stronach angielskich tylko angielski. Pozostałe języki nie są na razie obsługiwane, więc przy nich nie dostaniesz poprawnego wyniku. Pracujemy nad rozszerzeniem listy."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "Czy mogę zrobić OCR wielostronicowego PDF?",

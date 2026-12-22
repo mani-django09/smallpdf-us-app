@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Seite nicht gefunden",
+    "description": "Diese Seite wurde verschoben oder gelöscht.",
+    "home": "Zur Startseite",
+    "server": "Serverfehler",
+    "retry": "Bitte versuche es erneut."
+  },
+  "skipToContent": "Zum Inhalt springen",
+  "ocrDaily": "{n} OCR pro Tag",
+  "ocrLocked": "Entsperre zuerst die PDF.",
+  "ocrInvalid": "PDF nicht lesbar. Wähle eine andere Datei.",
+  "ocrUnavailable": "OCR-Sprache nicht verfügbar. Wähle eine andere.",
   "recovery": {"keep": "Mindestens eine Seite behalten.", "copy": "Link kopieren", "copied": "Link kopiert", "manual": "Kopieren fehlgeschlagen. Link manuell kopieren.", "network": "Datei konnte nicht geladen werden. Verbindung prüfen.", "retry": "Erneut versuchen", "pending": "Die ausgewählten Dateien warten noch. Erneut versuchen oder abbrechen?", "cancel": "Abbrechen"},
   "batchRun": {"title": "Stapelverarbeitung", "start": "Konvertieren", "retry": "Fehlgeschlagene erneut versuchen", "pages": "Seiten", "invalid": "Konvertierung fehlgeschlagen"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Kostenlose PDF-Tools: Zusammenfügen, Teilen | SmallPDF.us",
-      "description": "27 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten.",
+      "description": "31 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten.",
       "keywords": "kostenlose PDF-Tools, PDF konvertieren, PDF zusammenführen, PDF komprimieren, PDF teilen, PDF zu Word, Word zu PDF, kostenlos online"
     }
   },

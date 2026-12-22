@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { getApiUrl } from '../../lib/getApiUrl'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
@@ -39,6 +40,7 @@ import CompressVerify from "../../components/CompressVerify"
 import { loadStash, clearStash } from "../../lib/fileStash"
 
 export default function DownloadCompressPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { jobId } = router.query
   const { t, locale } = useTranslations()
@@ -87,9 +89,9 @@ export default function DownloadCompressPdf() {
           setLoadError('download.errorMessage')
           return
         }
-        if (!response.ok) throw new Error('metadata unavailable')
+        if (!response.ok) throw new Error(ui('metadata unavailable'))
         const meta = await response.json()
-        if (meta?.jobId !== jobId || !meta.success) throw new Error('invalid metadata')
+        if (meta?.jobId !== jobId || !meta.success) throw new Error(ui('invalid metadata'))
         if (active) {
           setCompressResult(local?.jobId === jobId ? local : meta)
           setShowSuccess(true)
@@ -102,7 +104,7 @@ export default function DownloadCompressPdf() {
     }
     load()
     return () => { active = false; clearTimeout(timeout); controller.abort() }
-  }, [jobId, router.isReady, attempt])
+  }, [jobId, router.isReady, attempt, ui])
 
   useEffect(() => {
     if (!jobId) return
@@ -132,7 +134,7 @@ export default function DownloadCompressPdf() {
       const downloadUrl = `${API_URL}/api/download-compressed/${jobId}`
       const response = await output.read(downloadUrl)
       if ([404, 410].includes(response.status)) { setExpired(true); return }
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print
@@ -239,7 +241,7 @@ export default function DownloadCompressPdf() {
       <Layout>
         <SEOHead
           title={`${t("compressPdf.download.compressionComplete")} | SmallPDF.us`}
-          description="Download your compressed PDF files."
+          description={ui("Download your compressed PDF files.")}
           noIndex={true}
         />
         <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0] text-[#14130F]" style={{ fontFamily: "'Sora','Instrument Sans',system-ui,sans-serif" }}>
@@ -271,10 +273,10 @@ export default function DownloadCompressPdf() {
   const alreadyOptimized = savings <= 0
 
   return (
-    <Layout title="Download Compressed PDF - SmallPDF.us" description="Download your compressed PDF files">
+    <Layout title={ui("Download Compressed PDF - SmallPDF.us")} description={ui("Download your compressed PDF files")}>
       <SEOHead
         title={`${t("compressPdf.download.compressionComplete")} | SmallPDF.us`}
-        description="Download your compressed PDF files."
+        description={ui("Download your compressed PDF files.")}
         noIndex={true}
       />
       <style jsx global>{`
@@ -397,7 +399,7 @@ export default function DownloadCompressPdf() {
 
                   {downloadError && (
                     <div role="alert" className="mt-4 bg-[#FFDCDC] rounded-2xl p-4 text-sm font-medium text-[#14130F]">
-                      <p>{downloadError}</p>
+                      <p>{ui(downloadError, 'Request failed')}</p>
                     </div>
                   )}
 
@@ -515,8 +517,8 @@ export default function DownloadCompressPdf() {
                     <div className="w-10 h-10 bg-[#D5F1DE] rounded-xl flex items-center justify-center mb-3">
                       <item.icon className="w-5 h-5 text-[#0F8F4F]" />
                     </div>
-                    <h3 className="font-bold mb-1">{item.title}</h3>
-                    <p className="text-sm text-[#14130F]/65">{item.desc}</p>
+                    <h3 className="font-bold mb-1">{ui(item.title)}</h3>
+                    <p className="text-sm text-[#14130F]/65">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -548,8 +550,8 @@ export default function DownloadCompressPdf() {
                         >
                           <FileText className="w-5 h-5 text-[#14130F]" />
                         </div>
-                        <h4 className="font-bold mb-0.5">{tool.name}</h4>
-                        <p className="text-sm text-[#14130F]/60 mb-2">{tool.desc}</p>
+                        <h4 className="font-bold mb-0.5">{ui(tool.name)}</h4>
+                        <p className="text-sm text-[#14130F]/60 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-bold">
                           {t('compressPdf.download.tryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

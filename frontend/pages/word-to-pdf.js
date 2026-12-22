@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { openToolPreview } from '../lib/previewSelection'
 import { useFileBatch } from '../components/FileBatch'
 import { useState, useCallback, useEffect } from "react"
@@ -17,6 +18,7 @@ import useDailyLimit from '../hooks/useDailyLimit'
 export const wordToPdfStore = { file: null, meta: null }
 
 export default function WordToPDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('word-to-pdf')
@@ -326,7 +328,7 @@ export default function WordToPDF() {
               {error && (
                 <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                  <p className=" text-sm text-[#D6293E] font-medium">{error}</p>
+                  <p className=" text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
                 </div>
               )}
 
@@ -369,8 +371,8 @@ export default function WordToPDF() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                     </svg>
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -402,8 +404,8 @@ export default function WordToPDF() {
                     >
                       <span className=" text-2xl font-bold text-white">{step.step}</span>
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{step.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{step.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(step.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(step.desc)}</p>
                   </div>
                   {i < 2 && (
                     <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2 z-10">
@@ -439,8 +441,8 @@ export default function WordToPDF() {
                 [t("wordToPdf.dive6Title"), t("wordToPdf.dive6Desc")],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -469,7 +471,7 @@ export default function WordToPDF() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
                   >
-                    <span className=" font-semibold text-[#14130F] pr-4">{faq.question}</span>
+                    <span className=" font-semibold text-[#14130F] pr-4">{ui(faq.question)}</span>
                     <ChevronDown
                       className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "transform rotate-180" : ""
@@ -482,7 +484,7 @@ export default function WordToPDF() {
  }`}
                   >
                     <div className="px-6 pb-4 pt-2">
-                      <p className=" text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   </div>
                 </div>

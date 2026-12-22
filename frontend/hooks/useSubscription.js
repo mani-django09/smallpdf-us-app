@@ -4,6 +4,7 @@
 // Existing subscriptions stay with their original provider.
 
 import { useState, useEffect, useCallback } from 'react'
+import { rememberCheckoutLocale } from '../lib/checkoutLocale'
 import { useRouter } from 'next/router'
 import { useAuth } from '../context/AuthContext'
 import { track } from '../lib/funnel'
@@ -140,7 +141,9 @@ export function useSubscription({ checkout = false } = {}) {
           key:             data.key,
           subscription_id: data.subscriptionId,
           name:            'SmallPDF.us',
-          description:     `${data.label} — ${billingLabel} Billing`,
+          description: router.locale === 'ko'
+            ? String(data.label || plan).replace(/\s*\((Annual|Monthly)\)$/, '') + (interval === 'yearly' ? ' — 연간 결제' : ' — 월간 결제')
+            : `${data.label} — ${billingLabel} Billing`,
           image:           `${window.location.origin}/logo.png`,
           prefill:         data.prefill || {},
           theme:           { color: '#ef4444' },
@@ -206,6 +209,7 @@ export function useSubscription({ checkout = false } = {}) {
       if (!res.ok) throw new Error(data.error || 'Failed to create checkout')
       if (!data.checkoutUrl) throw new Error('No checkout URL received. Please try again.')
       track('checkout_open', { plan, interval, gw, u: 1 })
+      rememberCheckoutLocale(router.locale)
       window.location.href = data.checkoutUrl
       // setLoading stays true — page navigates away
     } catch (err) {
@@ -284,6 +288,7 @@ export function useSubscription({ checkout = false } = {}) {
       if (!data.approveLink) {
         throw new Error('No PayPal approval link received. Please try again.')
       }
+      rememberCheckoutLocale(router.locale)
       window.location.href = data.approveLink
       // Note: setLoading stays true — page will navigate away
     } catch (err) {

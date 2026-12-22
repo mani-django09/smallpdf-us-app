@@ -1,7 +1,7 @@
 {
   "heroTitle": "PDF圧縮",
   "heroTitleHighlight": "（オンライン・無料）",
-  "heroSubtitle": "100 KB や 200 KB などのサイズを選ぶと、そのサイズのすぐ下に収まる PDF を、収まる範囲で最高の画質で作成します。無料プランでは一度に 2 ファイルまでアップロードできます。",
+  "heroSubtitle": "目標サイズを指定してください。達成できない場合は、圧縮できた最小サイズを表示します。",
   "gettingReady": "準備中",
   "preparingFiles": "ファイルの圧縮準備をしています...",
   "dropActive": "ここにPDFをドロップ！",

@@ -144,7 +144,7 @@
       },
       {
         "q": "OCR hỗ trợ những ngôn ngữ nào?",
-        "a": "Công cụ OCR hiện nhận dạng tiếng Việt (có dấu) và tiếng Anh. Để nhận dạng tiếng Việt, hãy dùng trang này ở giao diện tiếng Việt (SmallPDF.us/vi/); ở giao diện các ngôn ngữ khác, OCR chỉ đọc tiếng Anh. Các ngôn ngữ khác chưa được hỗ trợ và có thể cho kết quả sai hoặc thiếu ký tự."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "Tôi có thể OCR PDF nhiều trang không?",

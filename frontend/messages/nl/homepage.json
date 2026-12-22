@@ -1,0 +1,150 @@
+{
+  "upload": {
+    "demo": "Demo",
+    "skipped": "Andere bestandstypen overgeslagen ({count}). Kies ze apart:",
+    "remove": "Verwijderen",
+    "choose": "Kies een bestand",
+    "drop": "Sleep je bestand hierheen",
+    "browse": "of klik om een bestand te kiezen · PDF, DOCX, JPG, PNG…",
+    "action": "Wat wil je doen?",
+    "unsupported": "Dit bestandstype wordt niet ondersteund."
+  },
+  "tools": {
+    "merge-pdf": "Meerdere PDF's combineren",
+    "split-pdf": "Pagina's uitpakken uit PDF",
+    "compress-pdf": "Bestandsgrootte verkleinen",
+    "pdf-to-word": "Omzetten naar DOCX",
+    "word-to-pdf": "DOCX omzetten naar PDF",
+    "pdf-to-excel": "Tabellen uitpakken naar XLSX",
+    "excel-to-pdf": "XLSX omzetten naar PDF",
+    "pdf-to-ppt": "Naar PowerPoint omzetten",
+    "ppt-to-pdf": "PowerPoint naar PDF",
+    "pdf-to-jpg": "Afbeeldingen uitpakken",
+    "jpg-to-pdf": "Afbeeldingen naar PDF",
+    "png-to-pdf": "PNG naar PDF-formaat",
+    "pdf-to-png": "Exporteren als PNG",
+    "compress-image": "Afbeeldingen optimaliseren",
+    "compress-image-to-20kb": "Verkleinen tot 20 KB",
+    "compress-image-to-50kb": "Verkleinen tot 50 KB",
+    "compress-image-to-100kb": "Verkleinen tot 100 KB",
+    "webp-to-png": "WebP conversie",
+    "png-to-webp": "Naar webp omzetten",
+    "heic-to-jpg": "iPhone foto's converteren",
+    "heic-to-png": "Verliesloze HEIC-conversie",
+    "unlock-pdf": "Wachtwoordbeveiliging verwijderen",
+    "pdf-to-text": "Tekst opslaan als TXT",
+    "add-page-numbers": "Nummer pagina's en sla de omslag over",
+    "rotate-pdf": "PDF-pagina's draaien",
+    "protect-pdf": "PDF-beveiliging voor wachtwoorden",
+    "redact-pdf": "Permanente black-out inhoud",
+    "ocr-pdf": "Tekst uit PDF halen",
+    "edit-pdf": "Tekst uitwrijven en hertyppen"
+  },
+  "ctaText": "Probeer het gratis",
+  "badgeText": "Nieuw",
+  "featured": {
+    "edit": "Klik op een tekst in uw PDF en hertyp het direct - echte tekstbewerking, geen afgeplatte afbeelding.",
+    "redact": "Permanent verwijderen van gevoelige informatie - niet alleen bedekt, eigenlijk verwijderd van de PDF.",
+    "ocr": "Zet een gescande PDF in tekst die je eigenlijk kunt zoeken en kopiëren."
+  },
+  "faqs": [
+    {
+      "question": "Is uw website echt vrij om te gebruiken?",
+      "answer": "Ja - elke tool kan gratis worden gebruikt, en je kunt meteen beginnen zonder te betalen. Het gratis plan heeft een dagelijkse limiet en bestandsgrootte limieten; als u grotere bestanden, batchverwerking of een advertentie-vrije ervaring nodig hebt, de Starter en Pro plannen zijn beschikbaar. We houden het gratis plan draaiende met een klein aantal advertenties."
+    },
+    {
+      "question": "Hoe veilig zijn mijn bestanden als ik ze upload?",
+      "answer": "Bestanden worden verzonden over een gecodeerde HTTPS-verbinding (256-bit SSL), zodat niemand ze onderweg kan lezen. Op het gratis plan worden uw geüploade en geconverteerde bestanden automatisch ongeveer 1 uur na verwerking verwijderd. Op betaalde plannen, resultaten blijven in Mijn bestanden voor 24 of 48 uur, zodat u ze opnieuw kunt downloaden, en je kunt ze eerder verwijderen. Als een conversie mislukt, kan het geüploade bestand worden bewaard voor maximaal 24 uur, zodat we het probleem kunnen oplossen, dan wordt het verwijderd. We nooit verkopen of delen uw documenten."
+    },
+    {
+      "question": "Welke bestandsformaten ondersteunt dit?",
+      "answer": "Documenten: PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV) en PowerPoint (PPT, PPTX). Afbeeldingen: JPG, PNG en WebP, plus HEIC/HEIF foto's van iPhones. U kunt samenvoegen, splitsen, comprimeren, converteren, bewerken, redact, OCR, roteren, beschermen en ontgrendelen PDF's, en comprimeren of converteren afbeeldingen."
+    },
+    {
+      "question": "Moet ik een account aanmaken?",
+      "answer": "Nee - u kunt elke tool gebruiken zonder een account aan te maken. Een gratis account geeft u een hogere dagelijkse limiet en een geschiedenis van uw recente bestanden, en betaalde plannen toevoegen grotere bestanden en batchverwerking."
+    },
+    {
+      "question": "Kan ik dit op mijn telefoon of tablet gebruiken?",
+      "answer": "Je inzet! De hele site werkt naadloos op elk apparaat dat je gooit naar het. Of je nu op een iPhone, Android-telefoon, iPad, Surface tablet, MacBook, of Windows-desktop, je krijgt dezelfde snelle, soepele ervaring. Alles is ontworpen om perfect te werken met touchscreens ook, dus tikken knoppen en slepen bestanden voelt natuurlijk op mobiele apparaten. Er is geen aparte app te downloaden of installeren. Gewoon open uw browser, bezoek de site, en begin te werken. Het is dat eenvoudig."
+    }
+  ],
+  "premFeatures": [
+    "Bestanden tot 100 MB en batchverwerking",
+    "Geavanceerde OCR voor gescande documenten",
+    "Ad-free ervaring"
+  ],
+  "premIncludes": [
+    "Onbeperkte conversies",
+    "Bestanden tot 100 MB",
+    "Batchverwerking",
+    "Ad-free ervaring",
+    "Prioritaire steun"
+  ],
+  "sections": {
+    "h1a": "Gratis online PDF-tools",
+    "h1b": "voor je dagelijkse werk",
+    "sub": "Converteer, comprimeer, combineer en bewerk PDF’s in een paar seconden.",
+    "pill1": "256-bits SSL-versleuteling",
+    "pill2": "Razendsnel",
+    "pill3": "Automatisch verwijderen in 1 uur",
+    "start": "Gratis aan de slag",
+    "viewAll": "Alle tools bekijken",
+    "statTools": "Tools",
+    "statLang": "Talen",
+    "statPlan": "Abonnement",
+    "done": "Klaar om te downloaden",
+    "deleted": "Verwijderd in 1 uur",
+    "launched": "Net gestart",
+    "featH": "Ontdek meer tools",
+    "featSub": "Bewerk documenten en afbeeldingen direct in je browser.",
+    "allH": "Alle PDF-tools",
+    "allSub": "Alles wat je nodig hebt om met PDF-bestanden te werken.",
+    "fmtH": "Werk met elk bestandsformaat",
+    "fmtSub": "Naadloos converteren tussen alle belangrijke document- en afbeeldingsformaten",
+    "fmtImages": "Afbeeldingen",
+    "fmtMore": "Meer",
+    "whyH": "Geen aanmelding nodig.",
+    "whySub": "Welke andere PDF-tools ingewikkeld maken, we maken gewoon werk.",
+    "why1t": "256-bit SSL-versleuteling",
+    "why1d": "256-bit encryptie. Gratis-plan bestanden worden automatisch verwijderd ongeveer 1 uur na verwerking.",
+    "why2t": "Snelle verwerking",
+    "why2d": "Proces bestanden in seconden met geoptimaliseerde servers.",
+    "why3t": "Vrij om te beginnen",
+    "why3d": "Geen verborgen kosten. Upgrade naar Premium voor meer stroom.",
+    "secH": "Automatisch verwijderd. Nooit gedeeld of verkocht.",
+    "secP": "Elk bestand wordt overgedragen over 256-bit SSL en automatisch verwijderd: ongeveer 1 uur na verwerking op het gratis plan, of na 24 tot 48 uur van Mijn bestanden op betaalde plannen. Als een conversie mislukt, kan het bestand worden bewaard voor maximaal 24 uur, zodat we het probleem kunnen oplossen, dan wordt het verwijderd.",
+    "sec1t": "256-bit SSL-versleuteling",
+    "sec1d": "Uw bestanden worden versleuteld op de weg naar en van onze servers",
+    "sec2t": "Automatisch verwijderen in 1 uur",
+    "sec2d": "Vrije-planbestanden worden automatisch van onze servers verwijderd",
+    "sec3t": "Nooit gedeeld of verkocht",
+    "sec3d": "Uw documenten worden alleen gebruikt voor de conversie die u hebt gevraagd, nooit verkocht of gedeeld met derden.",
+    "sec4t": "Je blijft in controle.",
+    "sec4d": "Gebruik de tools zonder een account, en verwijder bestanden uit Mijn bestanden op elk moment",
+    "badgeShare": "Niet delen",
+    "builtH": "Waarom we dit gebouwd hebben",
+    "faqH": "Veelgestelde vragen",
+    "faqSub": "Alles wat je moet weten.",
+    "premBadge": "Premium-functies",
+    "premH": "Upgrade duurt 60 seconden.",
+    "premBtn": "Premium nu ophalen",
+    "premInc": "Wat is inbegrepen",
+    "noResults": "Geen gereedschap gevonden. Probeer een andere zoekopdracht of kies een populair hulpmiddel hieronder.",
+    "search": "Zoek een tool"
+  },
+  "photoName": "Foto voor een toepassing",
+  "photoDesc": "Verkleinen tot 20, 50 of 100 KB",
+  "groups": {
+    "convert": "Converteren",
+    "organize": "Ordenen",
+    "editSecure": "Bewerken & veilig",
+    "images": "Afbeeldingstools"
+  },
+  "story": [
+    "PDF's hebben me altijd gefrustreerd. Proberen om bestanden te mergen voor een deadline, krimpen van een document, zodat het daadwerkelijk gaat via e-mail, het omzetten van een PDF naar Word zonder de opmaak veranderen in chaos - Ik bleef lopen in dezelfde muren. Elk instrument wilde geld, een account, of beide.",
+    "Dus ik bouwde dit. Geen menu's begraven drie klikken diep, geen verrassing paywalls, geen \"alsjeblieft maak een account\" alleen maar om een afbeelding te veranderen. Ik wilde iets dat echt werkt zoals je zou verwachten - je opent het, je gebruikt het, je vertrekt.",
+    "Ik ben Manikant, een ontwikkelaar uit New Delhi, India. Ik bouw en onderhoud elk hulpmiddel op deze site zelf. Als er iets kapot is of je hebt een functie nodig, kunt u mij direct bereiken - er is geen ondersteuning team, alleen ik."
+  ],
+  "authorLocation": "New Delhi, India"
+}

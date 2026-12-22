@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useState, useEffect } from 'react'
 import Layout from '../components/Layout'
 import SEOHead from '../components/SEOHead'
@@ -6,6 +7,7 @@ import { getPageMessages } from '../lib/i18nLoader'
 import { Mail, Clock, MessageSquare, Send, CheckCircle, AlertCircle, Shield, Zap, Users, MapPin } from 'lucide-react'
 
 export default function Contact() {
+  const ui = useKoreanCopy()
   const { t } = useTranslations()
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
   const [status, setStatus] = useState('')
@@ -115,7 +117,7 @@ export default function Contact() {
                   <card.icon className="w-5 h-5 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">{card.title}</p>
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">{ui(card.title)}</p>
                   {card.href ? (
                     <a href={card.href} className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors truncate block">
                       {card.value}

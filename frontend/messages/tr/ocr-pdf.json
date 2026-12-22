@@ -144,7 +144,7 @@
       },
       {
         "q": "OCR hangi dilleri destekliyor?",
-        "a": "OCR motorumuz şu an Türkçe sayfasında Türkçe ve İngilizceyi, İngilizce sayfalarda İngilizceyi okur. Diğer diller henüz desteklenmez; bu yüzden onlardan doğru sonuç alamazsınız. Listeyi genişletmek için çalışıyoruz."
+        "a": "English · Nederlands · हिंदी · 日本語 · 한국어 · Español · Français · Deutsch · Italiano · Português · Bahasa Indonesia · Tiếng Việt · العربية · Türkçe · Русский · Polski"
       },
       {
         "q": "Çok sayfalı bir PDF'e OCR uygulayabilir miyim?",

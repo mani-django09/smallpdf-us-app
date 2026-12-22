@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 // pages/redact-pdf/index.js — Redact PDF landing page + upload.
 // Picks a PDF, stores the File in memory, and routes to /redact-pdf/preview.
@@ -24,6 +25,7 @@ export const redactPdfStore = { file: null, name: "", size: 0 }
 const FEATURE_ICONS = [EyeOff, Shield, Sparkles, Lock, Zap, Gift]
 
 export default function RedactPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard("redact-pdf")
@@ -164,7 +166,7 @@ export default function RedactPdf() {
             {error && (
               <div className="mt-4 bg-[#FFDCDC] border-2 border-[#D6293E]/30 rounded-lg p-3 flex items-start gap-2">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-[#D6293E] font-medium">{error}</p>
+                <p className="text-sm text-[#D6293E] font-medium">{ui(error, 'Request failed')}</p>
               </div>
             )}
           </div>
@@ -184,8 +186,8 @@ export default function RedactPdf() {
                 <div className="w-11 h-11 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow">
                   <f.Icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="font-bold text-[#14130F] mb-2">{f.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{f.desc}</p>
+                <h3 className="font-bold text-[#14130F] mb-2">{ui(f.title)}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{ui(f.desc)}</p>
               </div>
             ))}
           </div>
@@ -205,8 +207,8 @@ export default function RedactPdf() {
                 <div className="w-12 h-12 bg-[#14130F] rounded-lg flex items-center justify-center mb-3 shadow-lg">
                   <span className="text-2xl font-bold text-white">{s.n}</span>
                 </div>
-                <h3 className="text-lg font-bold text-[#14130F] mb-1">{s.title}</h3>
-                <p className="text-sm text-slate-600">{s.desc}</p>
+                <h3 className="text-lg font-bold text-[#14130F] mb-1">{ui(s.title)}</h3>
+                <p className="text-sm text-slate-600">{ui(s.desc)}</p>
               </div>
             ))}
           </div>
@@ -262,8 +264,8 @@ export default function RedactPdf() {
               [t("redactPdf.dive6Title"), t("redactPdf.dive6Desc")],
             ].map(([title, desc], i) => (
               <div key={i} className="bg-[#F7F5F0] rounded-2xl p-6 border border-slate-200">
-                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
               </div>
             ))}
           </div>
@@ -278,10 +280,10 @@ export default function RedactPdf() {
             {faqs.map((faq, i) => (
               <div key={i} className="bg-white border-2 border-slate-200 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50">
-                  <span className="font-semibold text-[#14130F] pr-4">{faq.q}</span>
+                  <span className="font-semibold text-[#14130F] pr-4">{ui(faq.q)}</span>
                   <ChevronDown className={`w-5 h-5 text-slate-700 flex-shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
                 </button>
-                {openFaq === i && <div className="px-5 pb-4 pt-1"><p className="text-slate-600 leading-relaxed">{faq.a}</p></div>}
+                {openFaq === i && <div className="px-5 pb-4 pt-1"><p className="text-slate-600 leading-relaxed">{ui(faq.a)}</p></div>}
               </div>
             ))}
           </div>

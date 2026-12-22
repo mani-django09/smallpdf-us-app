@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { zipSync } from 'fflate'
-import { zipFiles } from '../lib/zipFiles.js'
-import { conversionsThisMonth, recordConversion } from '../lib/usage.js'
-import { validResult, bindResult } from '../lib/resultSession.js'
+import { zipFiles } from '../lib/zipFiles.mjs'
+import { conversionsThisMonth, recordConversion } from '../lib/usage.mjs'
+import { validResult, bindResult } from '../lib/resultSession.mjs'
 
 function storage() {
   const values = new Map()
@@ -63,21 +63,21 @@ test('archive extraction reads multiple chunks, filters entries and supports can
 })
 
 test('page removal keeps earlier edits when compressing the original again', async () => {
-  const { removalPages } = await import('../lib/removalPages.js')
+  const { removalPages } = await import('../lib/removalPages.mjs')
   assert.deepEqual(removalPages([1, 3], [2, 1]), [1, 2, 3, 4])
   assert.deepEqual(removalPages([2], []), [2])
   assert.deepEqual(removalPages(undefined, [2]), [2])
 })
 
 test('Hindi digits in sizes and search', async () => {
-  const { normalizeDigits, searchText } = await import('../lib/numbers.js')
+  const { normalizeDigits, searchText } = await import('../lib/numbers.mjs')
   assert.equal(normalizeDigits('१.५'), '1.5')
   assert.equal(searchText('५० केबी'), '50KB')
   assert.equal(searchText('50 KB'), '50KB')
 })
 
 test('slow file input can retry the selection and navigation cancels delivery', async t => {
-  const { openToolWithFiles, pendingNotice } = await import('../lib/pendingUpload.js')
+  const { openToolWithFiles, pendingNotice } = await import('../lib/pendingUpload.mjs')
   let timeout, input, check, navigating
   const delivered = []
   const router = {
@@ -129,7 +129,7 @@ test('localized PDF compression FAQ and features use the upload retention notice
   try {
     process.chdir(fileURLToPath(new URL('../', import.meta.url)))
     const { default: loader } = await import('../lib/i18nLoader.js')
-    for (const locale of ['en', 'hi', 'ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pl', 'pt', 'ru', 'tr', 'vi']) {
+    for (const locale of ['en', 'hi', 'ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'pl', 'pt', 'ru', 'tr', 'vi', 'ko']) {
       const { limits, compressPdf, account } = loader.getPageMessages(locale, ['compressPdf'])
       assert.equal(compressPdf.faq5Answer, limits.privacy.details)
       assert.equal(compressPdf.feature3Desc, limits.privacy.details)

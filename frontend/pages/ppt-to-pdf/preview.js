@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import withPreviewSelection from '../../components/withPreviewSelection'
 import { updatePreview } from '../../lib/previewSelection'
 import ToolProgress from '../../components/ToolProgress'
@@ -18,9 +19,10 @@ import { goToDownload } from "../../lib/fullPageNav"
 import { postWithProgress } from "../../lib/postWithProgress"
 
 function PreviewPptToPdf() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
   const [filesData, setFilesData] = useState([])
   const [converting, setConverting] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -157,7 +159,7 @@ function PreviewPptToPdf() {
       }
     } catch (error) {
       console.error("Error:", error)
-      setConvertError("Failed to convert files: " + error.message)
+      setConvertError((locale === 'ko' ? '' : 'Failed to convert files: ') + ui(error.message, 'Request failed'))
       setConverting(false); setProgress(0)
     }
   }
@@ -306,7 +308,7 @@ function PreviewPptToPdf() {
                       <button
                         onClick={() => removeFile(file.id)}
                         className="p-2 text-slate-400 hover:text-[#D6293E] hover:bg-[#FFDCDC] rounded-lg transition-all"
-                        title="Remove file"
+                        title={ui("Remove file")}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>

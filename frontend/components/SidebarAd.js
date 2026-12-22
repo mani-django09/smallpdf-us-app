@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // Sidebar ad: one Google Ad Manager (AdX) 300x600 "half page" served through GPT, network /23028515350.
 // Sits at the top of the download-page sidebars, above the PromoBanner house banners.
 // gpt.js is loaded once in pages/_app.js. Hidden for paid plans.
@@ -15,13 +16,14 @@ const MIN_WIDTH = 1024 // keep in sync with the lg: classes below
 const sizesForWindow = width => width >= MIN_WIDTH ? SIZES : null
 
 export default function SidebarAd({ className = '' }) {
+  const ui = useKoreanCopy()
   const { divId, paid, collapsed } = useDisplayAd('sidebar', AD_UNIT, sizesForWindow)
   if (paid) return null
   return (
     <div
       role="group"
       hidden={collapsed}
-      aria-label="Advertisement"
+      aria-label={ui("Advertisement")}
       style={collapsed ? { display: 'none' } : undefined}
       className={`hidden lg:flex justify-center min-h-[600px] ${className}`.trim()}
     >

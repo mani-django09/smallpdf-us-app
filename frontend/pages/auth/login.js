@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/login.js — Ultra Premium Redesign
 
 import { useState, useEffect } from 'react'
@@ -32,6 +33,7 @@ function Logo() {
 
 
 export default function LoginPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { login, loginWithGoogle } = useAuth()
   const { t } = useTranslations()
@@ -73,8 +75,8 @@ export default function LoginPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: form.email }),
       })
       const data = await res.json()
-      setError(''); setShowResend(false); alert(data.message || 'Verification email sent!')
-    } catch { setError('Failed to resend verification email.') }
+      setError(''); setShowResend(false); alert(ui(data.message || 'Verification email sent!', 'Verification email sent!'))
+    } catch { setError(ui('Failed to resend verification email.')) }
   }
 
   return (
@@ -184,7 +186,7 @@ export default function LoginPage() {
               <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '14px 16px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <span style={{ fontSize: 16, flexShrink: 0 }}>⚠️</span>
-                  <span style={{ fontSize: 14, color: '#dc2626', lineHeight: 1.5 }}>{error}</span>
+                  <span style={{ fontSize: 14, color: '#dc2626', lineHeight: 1.5 }}>{ui(error, 'Request failed')}</span>
                 </div>
                 {showResend && (
                   <button onClick={handleResend} className="resend-link" style={{ alignSelf: 'flex-start', marginLeft: 26 }}>

@@ -1,4 +1,16 @@
 {
+  "errorPage": {
+    "missing": "Không tìm thấy trang",
+    "description": "Trang này đã được chuyển hoặc xóa.",
+    "home": "Về trang chủ",
+    "server": "Lỗi máy chủ",
+    "retry": "Vui lòng thử lại."
+  },
+  "skipToContent": "Chuyển đến nội dung",
+  "ocrDaily": "{n} lần OCR mỗi ngày",
+  "ocrLocked": "Hãy mở khóa PDF trước.",
+  "ocrInvalid": "Không đọc được PDF. Hãy chọn tệp khác.",
+  "ocrUnavailable": "Ngôn ngữ không có sẵn. Hãy chọn ngôn ngữ khác.",
   "recovery": {"keep": "Giữ lại ít nhất một trang.", "copy": "Sao chép liên kết", "copied": "Đã sao chép liên kết", "manual": "Sao chép thất bại. Hãy sao chép thủ công.", "network": "Không tải được tệp. Hãy kiểm tra kết nối.", "retry": "Thử lại", "pending": "Các tệp đang chờ. Thử lại hay hủy?", "cancel": "Hủy"},
   "batchRun": {"title": "Chuyển đổi hàng loạt", "start": "Chuyển đổi", "retry": "Thử lại tệp lỗi", "pages": "Trang", "invalid": "Chuyển đổi thất bại"},
   "toolProgress": {
@@ -132,7 +144,7 @@
   "seo": {
     "home": {
       "title": "Công cụ PDF miễn phí: Gộp, Tách, Nén | SmallPDF.us",
-      "description": "27 công cụ online miễn phí cho PDF và hình ảnh. Gộp, tách, nén, chuyển đổi, chỉnh sửa và mở khóa PDF trong vài giây.",
+      "description": "31 công cụ online miễn phí cho PDF và hình ảnh. Gộp, tách, nén, chuyển đổi, chỉnh sửa và mở khóa PDF trong vài giây.",
       "keywords": "công cụ pdf miễn phí, chuyển đổi pdf, nén pdf, gộp pdf, pdf sang word, word sang pdf, tách pdf, chỉnh sửa pdf online"
     }
   },

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/signup.js — Ultra Premium Redesign
 
 import { useState, useEffect } from 'react'
@@ -24,6 +25,7 @@ const strengthConfig = [
 ]
 
 export default function SignupPage() {
+  const ui = useKoreanCopy()
   const router = useRouter()
   const { signup, loginWithGoogle } = useAuth()
   const { t } = useTranslations()
@@ -197,7 +199,7 @@ export default function SignupPage() {
                 <h2 style={{ fontSize: 22, fontWeight: 800, color: '#15803d', margin: '0 0 10px' }}>
                   {t('auth.signup.successTitle')}
                 </h2>
-                <p style={{ fontSize: 15, color: '#16a34a', margin: '0 0 24px', lineHeight: 1.6 }}>{success}</p>
+                <p style={{ fontSize: 15, color: '#16a34a', margin: '0 0 24px', lineHeight: 1.6 }}>{ui(success)}</p>
                 <div style={{ background: 'rgba(255,255,255,0.7)', borderRadius: 12, padding: '12px 16px', marginBottom: 24, fontSize: 13, color: '#15803d', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
                   <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
                   {t('auth.signup.inbox')}
@@ -214,7 +216,7 @@ export default function SignupPage() {
                 {error && (
                   <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '12px 14px', marginBottom: 18, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                     <span style={{ fontSize: 15, flexShrink: 0 }}>⚠️</span>
-                    <span style={{ fontSize: 13.5, color: '#dc2626', lineHeight: 1.5 }}>{error}</span>
+                    <span style={{ fontSize: 13.5, color: '#dc2626', lineHeight: 1.5 }}>{ui(error, 'Request failed')}</span>
                   </div>
                 )}
 
@@ -289,7 +291,7 @@ export default function SignupPage() {
                           ))}
                         </div>
                         <p style={{ fontSize: 11.5, color: strengthConfig[strength].color, margin: '5px 0 0', fontWeight: 600 }}>
-                          {['', 'Weak - add numbers & symbols', 'Fair - add uppercase letters', 'Good - almost there!', '✓ Strong password'][strength]}
+                          {ui(['', 'Weak - add numbers & symbols', 'Fair - add uppercase letters', 'Good - almost there!', '✓ Strong password'][strength])}
                         </p>
                       </div>
                     )}
@@ -322,7 +324,7 @@ export default function SignupPage() {
                       )}
                     </div>
                     {form.confirmPassword && !passwordMatch && (
-                      <p style={{ fontSize: 11.5, color: '#ef4444', margin: '2px 0 0', fontWeight: 500 }}>Passwords don&apos;t match</p>
+                      <p style={{ fontSize: 11.5, color: '#ef4444', margin: '2px 0 0', fontWeight: 500 }}>{ui("Passwords don't match")}</p>
                     )}
                   </div>
 

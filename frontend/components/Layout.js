@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import NextImage from 'next/image'
 import { TOOL_COUNT } from './navData'
 import { Zap, Shield, Globe } from "lucide-react"
@@ -9,7 +10,7 @@ import { InstallExtensionFooterBadge } from "./InstallExtensionBanner"
 import { localePath } from "../lib/route-translations"
 
 // Locales that use localized URL slugs (all non-English locales)
-const LOCALIZED_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl']
+const LOCALIZED_LOCALES = ['ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl']
 
 /**
  * Brand logo — icon mark + wordmark. `dark` inverts the wordmark for the footer.
@@ -29,15 +30,16 @@ function Logo({ dark = false, className = "" }) {
 }
 
 export default function Layout({ children, title, description }) {
+  const ui = useKoreanCopy()
   const { t, locale } = useTranslations()
 
   // Helper for localized links
   const LocalizedLink = ({ href, children, className, ...props }) => {
-    const fullHref = LOCALIZED_LOCALES.includes(locale)
+    const fullHref = locale === 'ko' && href === '/blog' ? '/blog' : LOCALIZED_LOCALES.includes(locale)
       ? localePath(href, locale)
       : href
     return (
-      <Link href={fullHref} locale={false} className={className} {...props}>
+      <Link prefetch={false} href={fullHref} locale={false} className={className} {...props}>
         {children}
       </Link>
     )
@@ -50,7 +52,7 @@ export default function Layout({ children, title, description }) {
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-slate-900 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-blue-600"
         >
-          Skip to content
+          {t('skipToContent')}
         </a>
         {/* Top "Add to Chrome" bar removed 2026-10-16 (owner request). The footer badge below stays. */}
         <DynamicHeader />
@@ -91,7 +93,7 @@ export default function Layout({ children, title, description }) {
                 >
                   <NextImage unoptimized
                     src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-                    alt="Get it on Google Play"
+                    alt={ui("Get it on Google Play")}
                     width="202"
                     height="72"
                     loading="lazy"
@@ -128,7 +130,7 @@ export default function Layout({ children, title, description }) {
                   ].map(({ href, label }) => (
                     <li key={href}>
                       <LocalizedLink href={href} className="hover:text-white transition-colors hover:translate-x-1 inline-block py-1">
-                        {label}
+                        {ui(label)}
                       </LocalizedLink>
                     </li>
                   ))}
@@ -161,7 +163,7 @@ export default function Layout({ children, title, description }) {
                   ].map(({ href, label }) => (
                     <li key={href}>
                       <LocalizedLink href={href} className="hover:text-white transition-colors hover:translate-x-1 inline-block py-1">
-                        {label}
+                        {ui(label)}
                       </LocalizedLink>
                     </li>
                   ))}
@@ -186,7 +188,7 @@ export default function Layout({ children, title, description }) {
                   ].map(({ href, label }) => (
                     <li key={href}>
                       <LocalizedLink href={href} className="hover:text-white transition-colors hover:translate-x-1 inline-block py-1">
-                        {label}
+                        {ui(label)}
                       </LocalizedLink>
                     </li>
                   ))}
@@ -197,7 +199,7 @@ export default function Layout({ children, title, description }) {
             {/* Bottom Bar */}
             <div className="pt-8 border-t border-gray-800">
               <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-                <p className="text-sm text-gray-400">© {new Date().getFullYear()} SmallPDF.us - All rights reserved.</p>
+                <p className="text-sm text-gray-400">{t("footer.copyright").replace(/\b2026\b/, String(new Date().getFullYear()))}</p>
                 <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
                   <LocalizedLink href="/privacy" className="hover:text-white transition-colors">
                     {t('footer.privacy')}

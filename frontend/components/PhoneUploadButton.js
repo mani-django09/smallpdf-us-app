@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import NextImage from 'next/image'
 // "Upload from phone": shows a QR code; the user scans it, picks photos on the
 // phone, and they arrive in this tab as ordinary File objects (onFiles).
@@ -46,6 +47,7 @@ export default function PhoneUploadButton({ accept = [], onFiles, className = ""
 }
 
 function PhoneUploadModal({ t, locale, accept, onClose, onFiles }) {
+  const ui = useKoreanCopy()
   const [state, setState] = useState("loading") // loading | waiting | receiving | expired | error
   const [qr, setQr] = useState("")
   const [link, setLink] = useState("")
@@ -159,7 +161,7 @@ function PhoneUploadModal({ t, locale, accept, onClose, onFiles }) {
         <div className="flex flex-col items-center">
           <div className="w-[240px] h-[240px] rounded-2xl border border-[#14130F]/15 flex items-center justify-center bg-white overflow-hidden">
             {state === "waiting" && qr ? (
-              <NextImage unoptimized src={qr} alt="QR code" width={240} height={240} />
+              <NextImage unoptimized src={qr} alt={ui("QR code")} width={240} height={240} />
             ) : state === "receiving" ? (
               <div className="flex flex-col items-center gap-2 text-sm font-semibold">
                 <CheckCircle2 className="w-10 h-10 text-[#0F8F4F]" />
@@ -190,7 +192,7 @@ function PhoneUploadModal({ t, locale, accept, onClose, onFiles }) {
               )}
             </>
           )}
-          {note && <p className="mt-2 text-xs text-[#D6293E] text-center">{note}</p>}
+          {note && <p className="mt-2 text-xs text-[#D6293E] text-center">{ui(note)}</p>}
         </div>
 
         <ol className="mt-5 space-y-2 text-sm text-slate-700">

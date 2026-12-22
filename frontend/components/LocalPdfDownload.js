@@ -1,7 +1,7 @@
 import useLocalPdfUsage from '../hooks/useLocalPdfUsage'
 import { openPdf, makeCopy } from '../lib/signPdf'
 import { artwork, applyWatermark, pageSet } from '../lib/watermark'
-import { recordConversion } from '../lib/usage'
+import { recordConversion } from '../lib/usage.mjs'
 import useOutput from '../hooks/useOutput'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowDownToLine, CheckCircle2, Printer, RotateCcw } from 'lucide-react'

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import useCopyLink from '../../hooks/useCopyLink'
 import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { getApiUrl } from "../../lib/getApiUrl"
@@ -36,6 +37,7 @@ import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 
 export default function DownloadPngToWebp() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { jobId } = router.query
@@ -79,7 +81,7 @@ export default function DownloadPngToWebp() {
       const API_URL = getApiUrl()
       const downloadUrl = `${API_URL}/api/download-webp-converted/${jobId}`
       const response = await output.read(downloadUrl)
-      if (!response.ok) throw new Error("Download failed")
+      if (!response.ok) throw new Error(ui("Download failed"))
 
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
@@ -122,8 +124,8 @@ export default function DownloadPngToWebp() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "My Converted WEBP Images",
-          text: "Check out my optimized WEBP images",
+          title: ui("My Converted WEBP Images"),
+          text: ui("Check out my optimized WEBP images"),
           url: window.location.href,
         })
       } catch (err) {
@@ -395,8 +397,8 @@ export default function DownloadPngToWebp() {
                     >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <h3 className=" font-semibold text-[#14130F] mb-1">{item.title}</h3>
-                    <p className=" text-sm text-slate-600">{item.desc}</p>
+                    <h3 className=" font-semibold text-[#14130F] mb-1">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600">{ui(item.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -428,8 +430,8 @@ export default function DownloadPngToWebp() {
                         >
                           <FileImage className="w-5 h-5 text-white" />
                         </div>
-                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{tool.name}</h4>
-                        <p className=" text-sm text-slate-500 mb-2">{tool.desc}</p>
+                        <h4 className=" font-semibold text-[#14130F] mb-0.5">{ui(tool.name)}</h4>
+                        <p className=" text-sm text-slate-500 mb-2">{ui(tool.desc)}</p>
                         <span className="inline-flex items-center text-sm font-medium text-slate-700 group-hover:text-[#0F8F4F] transition-colors">
                           {t('pngToWebp.toolTryNow')}
                           <ChevronRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />

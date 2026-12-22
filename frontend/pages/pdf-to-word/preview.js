@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
@@ -20,6 +21,7 @@ import { postWithProgress } from "../../lib/postWithProgress"
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ""
 
 export default function PreviewPdfToWord() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t } = useTranslations()
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
@@ -225,7 +227,7 @@ export default function PreviewPdfToWord() {
                         <p className=" text-sm text-[#D6293E] font-medium">
                           {t("pdfToWordPreview.conversionFailed")}
                         </p>
-                        <p className=" text-sm text-[#D6293E] mt-1">{error}</p>
+                        <p className=" text-sm text-[#D6293E] mt-1">{ui(error, 'Request failed')}</p>
                         {needsOcr && (
                           <button
                             type="button"

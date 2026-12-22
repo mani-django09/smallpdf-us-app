@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Layers, ArrowDown, ArrowUp, GripVertical, Trash2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -24,6 +25,7 @@ function compatible(list) {
 }
 
 export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] }) {
+  const ui = useKoreanCopy()
   const { authFetch } = useAuth()
   const [steps, setSteps] = useState(['watermark-pdf','compress'])
   const [key, setKey] = useState('')
@@ -71,7 +73,7 @@ export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] 
   }
   async function save(action) {
     const remove = action === 'delete'
-    if (remove && !confirm('Delete this saved workflow? Clients using its URL will stop working.')) return
+    if (remove && !confirm(ui('Delete this saved workflow? Clients using its URL will stop working.'))) return
     setBusy(true)
     try {
       const path = action === 'new' ? '' : '/' + current.id + (remove ? '?revision=' + current.revision : '')
@@ -82,12 +84,12 @@ export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] 
       })
       if (!r.ok) {
         const error = await r.json().catch(() => ({}))
-        return setNotice(error.error || 'Could not change workflow. Refresh the library and try again.')
+        return setNotice(ui(error.error || 'Could not change workflow. Refresh the library and try again.', 'Request failed'))
       }
       setCurrent(remove ? null : await r.json())
       refresh(n => n + 1)
       setNotice(remove ? 'Saved workflow removed. The steps remain in the editor.' : 'Workflow saved.')
-    } catch { setNotice('Could not confirm the change. Refresh the library.') }
+    } catch { setNotice(ui('Could not confirm the change. Refresh the library.')) }
     finally { setBusy(false) }
   }
   function move(from, to, apply = false) {
@@ -117,7 +119,7 @@ export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] 
       const res = await authFetch(getApiUrl() + '/api/keys/playground/' + key + endpoint + '&expected_cost=' + cost, { method:'POST',body })
       if (!res.ok) {
         const err = await res.json()
-        return setNotice((err.step ? 'Step ' + err.step + ' · ' : '') + (err.error || 'Workflow failed'))
+        return setNotice((err.step ? ui('Step ') + err.step + ' · ' : '') + ui(err.error || 'Workflow failed', 'Request failed'))
       }
       if (res.status === 202) return setNotice('Queued · ' + (await res.json()).job_id)
       const a = document.createElement('a')
@@ -125,41 +127,41 @@ export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] 
       a.download = /filename="([\w.-]+)"/.exec(res.headers.get('content-disposition'))?.[1] || 'workflow-result'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href),30000)
-      setNotice('Download started · ' + (res.headers.get('X-Request-Id') || 'Workflow complete'))
-    } catch { setNotice('Could not confirm completion. Check request logs before retrying.') }
+      setNotice(ui('Download started') + ' · ' + (res.headers.get('X-Request-Id') || ui('Workflow complete')))
+    } catch { setNotice(ui('Could not confirm completion. Check request logs before retrying.')) }
     finally { setBusy(false); onComplete() }
   }
   return <section id="workflows" className="mb-6 rounded-xl border bg-white p-5 text-sm">
-    <h2 className="flex items-center gap-2 text-lg font-bold"><Layers size={18}/>Workflows</h2>
-    <p className="mt-1 text-slate-600">Drag the handles or use the arrows to reorder compatible steps. Changing an operation resets later steps.</p>
+    <h2 className="flex items-center gap-2 text-lg font-bold"><Layers size={18}/>{ui("Workflows")}</h2>
+    <p className="mt-1 text-slate-600">{ui("Drag the handles or use the arrows to reorder compatible steps. Changing an operation resets later steps.")}</p>
     <fieldset disabled={busy} className="mt-4 min-w-0 space-y-3">
       <div className="flex flex-wrap gap-2">
         {templates.map(([title, list]) => <button key={title} className="rounded-full border px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-          onClick={() => load({ steps: list, name: title })}>{title}</button>)}
+          onClick={() => load({ steps: list, name: title })}>{ui(title)}</button>)}
       </div>
       <div className="flex flex-wrap gap-2">
-        <select className={control+' w-full sm:w-64'} aria-label="Saved workflows" value={current?.id || ''}
+        <select className={control+' w-full sm:w-64'} aria-label={ui("Saved workflows")} value={current?.id || ''}
           onChange={e => load(library.find(w => w.id === e.target.value) || { steps: templates[0][1] })}>
-          <option value="">New workflow</option>
+          <option value="">{ui("New workflow")}</option>
           {library.map(w => <option value={w.id} key={w.id}>{w.name} · v{w.revision}</option>)}
         </select>
-        <button className="text-emerald-800 underline" onClick={() => refresh(n => n + 1)}>Refresh library</button>
+        <button className="text-emerald-800 underline" onClick={() => refresh(n => n + 1)}>{ui("Refresh library")}</button>
       </div>
-      {offline && <p className="text-amber-800">Saved workflows unavailable. You can still run the editor steps.</p>}
+      {offline && <p className="text-amber-800">{ui("Saved workflows unavailable. You can still run the editor steps.")}</p>}
     </fieldset>
     <form onSubmit={run} onChange={() => setNotice('')}>
       <fieldset disabled={busy} className="mt-4 min-w-0 space-y-3">
-        <select required aria-label="Workflow key" className={control+' w-full'} value={key} onChange={e=>setKey(e.target.value)}>
-          <option value="">Choose an API key</option>
-          {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id} · {k.environment || 'live'}</option>)}
+        <select required aria-label={ui("Workflow key")} className={control+' w-full'} value={key} onChange={e=>setKey(e.target.value)}>
+          <option value="">{ui("Choose an API key")}</option>
+          {keys.map(k => <option key={k.id} value={k.id}>{k.name} · #{k.id} · {ui(k.environment || 'live')}</option>)}
         </select>
         {steps.map((step,i) => <div key={step} className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2"
           onDragOver={e=> { if (!busy && e.dataTransfer.types.includes('application/x-workflow-step')) e.preventDefault() }}
           onDrop={e=>{ e.preventDefault(); const index = e.dataTransfer.getData('application/x-workflow-step')
-            if (!busy && index && !move(Number(index),i,true)) setNotice('That order is not compatible with the input and output formats.') }}>
+            if (!busy && index && !move(Number(index),i,true)) setNotice(ui('That order is not compatible with the input and output formats.')) }}>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:col-span-2">
-            <span draggable={!busy} title="Drag to reorder" className="cursor-grab" onDragStart={e=>e.dataTransfer.setData('application/x-workflow-step',String(i))}><GripVertical size={20}/></span>
-            <span className="mr-auto font-semibold">{label(step)}{billing?.rates?.['/'+step] ? ' · '+billing.rates['/'+step]+' cr' : ''}</span>
+            <span draggable={!busy} title={ui("Drag to reorder")} className="cursor-grab" onDragStart={e=>e.dataTransfer.setData('application/x-workflow-step',String(i))}><GripVertical size={20}/></span>
+            <span className="mr-auto font-semibold">{ui(label(step))}{billing?.rates?.['/'+step] ? ' · '+billing.rates['/'+step]+ui(' cr') : ''}</span>
             {[-1,1].map(delta => <button type="button" key={delta} disabled={!move(i,i+delta)} className="rounded border bg-white p-2 disabled:opacity-30"
               aria-label={'Move step '+(i+1)+(delta===1?' down':' up')} onClick={()=>move(i,i+delta,true)}>
               {delta===1?<ArrowDown size={15}/>:<ArrowUp size={15}/>}</button>)}
@@ -167,40 +169,40 @@ export default function ApiWorkflow({ keys, billing, onComplete, receivers = [] 
               onClick={()=>setSteps(steps.filter((_,index)=>i!==index))}><Trash2 size={15}/></button>}
           </div>
           <label className="flex items-center gap-3 font-semibold">{i+1}
-            <select aria-label={'Workflow step ' + (i+1)} value={step} className={control+' flex-1'} onChange={e=>choose(i,e.target.value)}>
-              {(i ? next : starters).filter(op=>!steps.slice(0,i).includes(op)).map(op=><option key={op} value={op}>{label(op)}</option>)}
+            <select aria-label={ui('Workflow step ') + (i+1)} value={step} className={control+' flex-1'} onChange={e=>choose(i,e.target.value)}>
+              {(i ? next : starters).filter(op=>!steps.slice(0,i).includes(op)).map(op=><option key={op} value={op}>{ui(label(op))}</option>)}
             </select>
           </label>
           <div className="min-w-0"><Parameters id={step} values={values} change={(name,value)=>setValues(v=>({...v,[name]:value}))}/></div>
         </div>)}
         <div className="flex gap-4 font-semibold text-emerald-700">
-          {steps.length < 5 && addable.length > 0 && !endings.includes(steps[steps.length-1]) && <button type="button" onClick={()=>choose(steps.length,addable[0])}>+ Add step</button>}
-          {steps.length > 2 && <button type="button" onClick={()=>setSteps(steps.slice(0,-1))}>Remove last</button>}
+          {steps.length < 5 && addable.length > 0 && !endings.includes(steps[steps.length-1]) && <button type="button" onClick={()=>choose(steps.length,addable[0])}>{ui("+ Add step")}</button>}
+          {steps.length > 2 && <button type="button" onClick={()=>setSteps(steps.slice(0,-1))}>{ui("Remove last")}</button>}
         </div>
         <div className="space-y-2 border-t pt-4">
-          <input className={control+' w-full'} aria-label="Workflow name" placeholder="Workflow name" value={name} maxLength={80} onChange={e=>setName(e.target.value)}/>
+          <input className={control+' w-full'} aria-label={ui("Workflow name")} placeholder={ui("Workflow name")} value={name} maxLength={80} onChange={e=>setName(e.target.value)}/>
           <div className="flex flex-wrap items-center gap-3 font-semibold text-emerald-800">
-            <button type="button" disabled={!name.trim()} className="disabled:opacity-40" onClick={()=>save('new')}>{current?'Save as copy':'Save workflow'}</button>
-            {current && <><button type="button" disabled={!name.trim()} onClick={()=>save('update')}>Update v{current.revision}</button>
-              <button type="button" className="text-rose-700" onClick={()=>save('delete')}>Delete saved workflow</button></>}
+            <button type="button" disabled={!name.trim()} className="disabled:opacity-40" onClick={()=>save('new')}>{current?ui('Save as copy'):ui('Save workflow')}</button>
+            {current && <><button type="button" disabled={!name.trim()} onClick={()=>save('update')}>{ui("Update v")}{current.revision}</button>
+              <button type="button" className="text-rose-700" onClick={()=>save('delete')}>{ui("Delete saved workflow")}</button></>}
           </div>
-          <p className="text-xs text-slate-600">Saves steps and settings, including watermark text. Files, passwords, keys and webhook choices are excluded.</p>
+          <p className="text-xs text-slate-600">{ui("Saves steps and settings, including watermark text. Files, passwords, keys and webhook choices are excluded.")}</p>
         </div>
-        <label className="flex gap-2"><input type="checkbox" checked={background} onChange={e=>setBackground(e.target.checked)}/>Queue workflow</label>
-        {background && <select className={control+' w-full'} aria-label="Workflow webhook" value={receiver} onChange={e=>setReceiver(e.target.value)}>
-          <option value="">No webhook</option><option value="primary">Default webhook</option>
-          {receiver && receiver !== 'primary' && !receivers.some(h => h.id === receiver) && <option disabled value={receiver}>Receiver unavailable</option>}
+        <label className="flex gap-2"><input type="checkbox" checked={background} onChange={e=>setBackground(e.target.checked)}/>{ui("Queue workflow")}</label>
+        {background && <select className={control+' w-full'} aria-label={ui("Workflow webhook")} value={receiver} onChange={e=>setReceiver(e.target.value)}>
+          <option value="">{ui("No webhook")}</option><option value="primary">{ui("Default webhook")}</option>
+          {receiver && receiver !== 'primary' && !receivers.some(h => h.id === receiver) && <option disabled value={receiver}>{ui("Receiver unavailable")}</option>}
           {receivers.map(h => <option value={h.id} key={h.id}>{h.name}</option>)}
         </select>}
         <code className="block break-all rounded-xl bg-slate-900 p-3 text-xs text-emerald-200">POST /api/v1{endpoint}</code>
-        {denied && <p role="alert" className="text-rose-700">This key does not allow all selected steps.</p>}
-        <input key={steps[0]} aria-label="Workflow input" type="file" name="source" required className="block w-full text-xs" accept={operations.find(op=>op.id===steps[0]).accept}/>
+        {denied && <p role="alert" className="text-rose-700">{ui("This key does not allow all selected steps.")}</p>}
+        <input key={steps[0]} aria-label={ui("Workflow input")} type="file" name="source" required className="block w-full text-xs" accept={operations.find(op=>op.id===steps[0]).accept}/>
         <div className="flex flex-wrap items-center gap-3">
-          <button disabled={!selected || denied || !billing || !Number.isFinite(cost)} className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? 'Processing…' : 'Run workflow'}</button>
-          {selected && billing && <span>{sandbox ? 'Sandbox · 1 attempt' : prepaid ? cost+' credits on success' : '1 monthly call on success'}</span>}
+          <button disabled={!selected || denied || !billing || !Number.isFinite(cost)} className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? ui('Processing…') : ui('Run workflow')}</button>
+          {selected && billing && <span>{sandbox ? ui('Sandbox · 1 attempt') : prepaid ? cost+' credits on success' : ui('1 monthly call on success')}</span>}
         </div>
       </fieldset>
-      {notice && <p role="status" className="mt-3 break-all">{notice} {notice.startsWith('Queued') && <a href="#jobs" className="underline">View jobs</a>}</p>}
+      {notice && <p role="status" className="mt-3 break-all">{notice.startsWith('Queued · ') ? ui('Queued') + notice.slice(6) : ui(notice)} {notice.startsWith('Queued') && <a href="#jobs" className="underline">{ui("View jobs")}</a>}</p>}
     </form>
   </section>
 }

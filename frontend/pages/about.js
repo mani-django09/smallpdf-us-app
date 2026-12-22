@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 import { useState, useEffect, memo } from "react"
 import { TOOL_COUNT } from '../components/navData'
 import { retentionSummary } from '../lib/planLimits'
@@ -153,6 +154,7 @@ TeamCard.displayName = "TeamCard"
 
 // ─── Page
 export default function AboutPage() {
+  const ui = useKoreanCopy()
   const [mounted, setMounted] = useState(false)
   const { t } = useTranslations()
 
@@ -253,7 +255,7 @@ export default function AboutPage() {
                     <stat.icon className="w-4 h-4 text-blue-600" />
                   </div>
                   <div className="text-base font-black text-gray-900 leading-none">{stat.value}</div>
-                  <div className="text-[10px] text-gray-500 mt-0.5">{stat.label}</div>
+                  <div className="text-[10px] text-gray-500 mt-0.5">{ui(stat.label)}</div>
                 </div>
               ))}
             </div>
@@ -331,8 +333,8 @@ export default function AboutPage() {
                   <div className={`w-11 h-11 bg-gradient-to-br ${v.gradient} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-md`}>
                     <v.icon className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-black text-base text-gray-900 mb-1.5">{v.title}</h3>
-                  <p className="text-xs text-gray-600 leading-relaxed">{v.desc}</p>
+                  <h3 className="font-black text-base text-gray-900 mb-1.5">{ui(v.title)}</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">{ui(v.desc)}</p>
                 </div>
               ))}
             </div>
@@ -384,8 +386,8 @@ export default function AboutPage() {
                   <div className={`w-12 h-12 bg-gradient-to-br ${item.color} rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md group-hover:scale-110 transition-transform`}>
                     <item.icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="font-black text-sm text-gray-900 mb-1.5">{item.title}</h3>
-                  <p className="text-[11px] text-gray-600 leading-relaxed">{item.desc}</p>
+                  <h3 className="font-black text-sm text-gray-900 mb-1.5">{ui(item.title)}</h3>
+                  <p className="text-[11px] text-gray-600 leading-relaxed">{ui(item.desc)}</p>
                 </div>
               ))}
             </div>

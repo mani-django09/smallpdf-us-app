@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../../lib/i18n'
 import { openToolPreview } from '../../lib/previewSelection'
 import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
@@ -30,6 +31,7 @@ import PlanLimitsNote from "../../components/PlanLimitsNote"
 // Store raw File object in memory — no base64, no sessionStorage size limit
 export const excelToPdfStore = { file: null, meta: null }
 export default function ExcelToPDF() {
+  const ui = useKoreanCopy()
   const router = useLocalizedRouter()
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('excel-to-pdf')
@@ -125,7 +127,7 @@ export default function ExcelToPDF() {
       openToolPreview(router, 'excel-to-pdf', excelToPdfStore)
     } catch (err) {
       console.error("Error storing file:", err)
-      setError("Failed to process file. Please try again.")
+      setError(ui("Failed to process file. Please try again."))
       setIsProcessing(false)
       setFile(null)
     }
@@ -370,7 +372,7 @@ export default function ExcelToPDF() {
               <div className="mt-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-medium text-[#D6293E]">{error}</p>
+                  <p className="font-medium text-[#D6293E]">{ui(error, 'Request failed')}</p>
                   <button
                     onClick={() => setError("")}
                     className="text-sm text-[#D6293E] hover:text-[#D6293E] mt-1 underline"
@@ -435,8 +437,8 @@ export default function ExcelToPDF() {
                   <div className="w-14 h-14 bg-[#14130F] rounded-xl flex items-center justify-center mb-4 shadow-lg">
                     <feature.icon className="w-7 h-7 text-white" />
                   </div>
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{feature.title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(feature.title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(feature.desc)}</p>
                 </div>
               ))}
             </div>
@@ -479,8 +481,8 @@ export default function ExcelToPDF() {
                     >
                       {item.step}
                     </div>
-                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{item.title}</h3>
-                    <p className=" text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className=" text-xl font-bold text-[#14130F] mb-2">{ui(item.title)}</h3>
+                    <p className=" text-sm text-slate-600 leading-relaxed">{ui(item.desc)}</p>
                   </div>
                 </div>
               ))}
@@ -505,8 +507,8 @@ export default function ExcelToPDF() {
                 [t('excelToPdf.dive6Title'), t('excelToPdf.dive6Desc')],
               ].map(([title, desc], i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
-                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{title}</h3>
-                  <p className=" text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <h3 className=" text-lg font-bold text-[#14130F] mb-2">{ui(title)}</h3>
+                  <p className=" text-sm text-slate-600 leading-relaxed">{ui(desc)}</p>
                 </div>
               ))}
             </div>
@@ -531,7 +533,7 @@ export default function ExcelToPDF() {
                     onClick={() => toggleFaq(index)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#D5F1DE] transition-colors"
                   >
-                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{faq.question}</h3>
+                    <h3 className=" text-base font-semibold text-[#14130F] pr-4">{ui(faq.question)}</h3>
                     <ChevronDown
                       className={`w-5 h-5 text-[#0F8F4F] flex-shrink-0 transition-transform duration-300 ${
  openFaq === index ? "rotate-180" : ""
@@ -540,7 +542,7 @@ export default function ExcelToPDF() {
                   </button>
                   {openFaq === index && (
                     <div className="px-6 pb-4">
-                      <p className=" text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                      <p className=" text-sm text-slate-600 leading-relaxed">{ui(faq.answer)}</p>
                     </div>
                   )}
                 </div>
