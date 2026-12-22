@@ -11,7 +11,9 @@
     "build": "next build",
     "postbuild": "node gen-sitemap.js",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "node scripts/lint.cjs",
+    "test:results": "node scripts/resultFlows.test.mjs",
+    "test:batch": "python -X utf8 ../backend/tests/browser_batch.py",
     "check:locales": "node scripts/check-locale.js --all"
   },
   "dependencies": {
@@ -28,6 +30,8 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.16",
+    "baseline-browser-mapping": "^2.11.46",
+    "caniuse-lite": "^1.0.30001835",
     "critters": "^0.0.23",
     "eslint": "^8.56.0",
     "eslint-config-next": "^14.0.4",

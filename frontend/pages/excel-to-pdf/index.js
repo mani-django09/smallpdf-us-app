@@ -1,3 +1,4 @@
+import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -32,6 +33,7 @@ export default function ExcelToPDF() {
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('excel-to-pdf')
   const { checkBatch, BatchGateModal } = useBatchGuard('excel-to-pdf')
+  const { selectBatch, batchDialog } = useFileBatch('excel-to-pdf', checkFiles, checkBatch)
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState("")
@@ -68,7 +70,7 @@ export default function ExcelToPDF() {
     return true
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -77,19 +79,20 @@ export default function ExcelToPDF() {
     const files = e.dataTransfer.files
     if (!files || !files[0]) return
     // Check batch limit on ALL dropped files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const droppedFile = files[0]
     if (validateFile(droppedFile)) {
       handleContinue(droppedFile)
     }
-  }, [checkBatch])
+  }
 
   const handleFileChange = (e) => {
     setError("")
-    const files = e.target.files
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
     if (!files || !files[0]) return
     // Check batch limit on ALL selected files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const selectedFile = files[0]
     if (validateFile(selectedFile)) {
       handleContinue(selectedFile)
@@ -596,6 +599,7 @@ export default function ExcelToPDF() {
             </div>
     </Layout>
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
     </>
   )

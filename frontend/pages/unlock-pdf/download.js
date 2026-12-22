@@ -1,10 +1,11 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import {
   Download,
@@ -28,8 +29,7 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { printBlob, printFile } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
-import PromoBanner from "../../components/PromoBanner"
-import SidebarAd from "../../components/SidebarAd"
+import DownloadColumns from "../../components/DownloadColumns"
 
 
 export default function DownloadUnlockPdf() {
@@ -42,9 +42,9 @@ export default function DownloadUnlockPdf() {
   const [downloading, setDownloading] = useState(false)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
 
   // ✅ FIX: routerRef prevents infinite re-render loop.
   // useLocalizedRouter() returns a new object every render, so using it
@@ -69,7 +69,7 @@ export default function DownloadUnlockPdf() {
     }
   }, []) // ✅ Empty deps - runs once on mount only
 
-  const handleDownload = async (file) => {
+  const handleDownload = async (file, mode) => {
     try {
       setDownloading(true)
       const API_URL = (() => {
@@ -82,27 +82,29 @@ export default function DownloadUnlockPdf() {
       })()
 
       if (result.fileCount === 1) {
-        const response = await fetch(`${API_URL}${result.downloadUrl}`)
+        const response = await output.read(`${API_URL}${result.downloadUrl}`)
         const blob = await response.blob()
         setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
         const url = window.URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
-        a.download = file.unlockedName
-          ? file.unlockedName.replace(/^(unlocked-)+/, 'unlocked-')
+        a.download = file?.unlockedName
+          ? file?.unlockedName.replace(/^(unlocked-)+/, 'unlocked-')
           : "unlocked.pdf"
+        if (output.prepare(a, mode)) return { name: a.download }
         document.body.appendChild(a)
         a.click()
         window.URL.revokeObjectURL(url)
         document.body.removeChild(a)
       } else {
-        const response = await fetch(`${API_URL}/api/download-unlocked/${result.jobId}`)
+        const response = await output.read(`${API_URL}/api/download-unlocked/${result.jobId}`)
         const blob = await response.blob()
         setDownloadedBlob(blob)  // reuse for print - backend deletes file after first serve
         const url = window.URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
         a.download = `unlocked-pdfs-${result.jobId}.zip`
+        if (output.prepare(a, mode)) return { name: a.download }
         document.body.appendChild(a)
         a.click()
         window.URL.revokeObjectURL(url)
@@ -113,15 +115,6 @@ export default function DownloadUnlockPdf() {
       setTimeout(() => {
         setDownloadComplete(false)
       }, 3000)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (error) {
       console.error("Download error:", error)
       alert(t("unlockPdf.downloadErrorAlert"))
@@ -224,6 +217,8 @@ export default function DownloadUnlockPdf() {
             </p>
           </div>
 
+        </div>
+        <DownloadColumns isPaidUser={isPaidUser}>
           {/* Main Download Card */}
           <div className="bg-white rounded-2xl shadow-2xl border-2 border-slate-200 overflow-hidden mb-6">
             {/* Header */}
@@ -267,7 +262,7 @@ export default function DownloadUnlockPdf() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-[#14130F] truncate">
-                            {file.unlockedName || file.originalName}
+                            {file?.unlockedName || file.originalName}
                           </h3>
                           <div className="flex items-center gap-2 text-sm text-slate-600">
                             <span>{formatFileSize(file.fileSize)}</span>
@@ -343,10 +338,10 @@ export default function DownloadUnlockPdf() {
             </div>
           </div>
           {/* ── Upgrade upsell ── */}
-          <ResultTools current="unlock-pdf" blob={downloadedBlob} />
+          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
+          <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(result.files?.[0], PREVIEW)} current="unlock-pdf" blob={downloadedBlob} />
           <UpgradeUpsell className="mt-4" />
 
-          <EmailCapture className="mt-3" />
           {/* Features Grid */}
           <div className="grid md:grid-cols-3 gap-4 mb-8">
             <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-md hover:shadow-lg transition-all">
@@ -457,23 +452,9 @@ export default function DownloadUnlockPdf() {
               ))}
             </div>
           </div>
-
-          {/* Two ads side-by-side so they don't stack into a tall empty gap when unfilled */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Sidebar ad 300x600 (desktop only) */}
-            <SidebarAd />
-
-            <div className="bg-white rounded-2xl p-3 shadow-sm border border-slate-200">
-              <div className="flex justify-center"><PromoBanner slot={0} /></div>
-            </div>
-            {/* Sidebar Ad 2 */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-3">
-              <div className="flex justify-center"><PromoBanner slot={1} /></div>
-            </div>
-          </div>
-        </div>
+        </DownloadColumns>
       </div>
-          </div>
+      </div>
     </Layout>
   )
 }

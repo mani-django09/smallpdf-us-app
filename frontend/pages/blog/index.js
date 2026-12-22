@@ -29,36 +29,40 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
 
   useEffect(() => {
     // Only refetch when user changes filters/page (not on initial mount — SSR already loaded page 1)
-    if (currentPage === 1 && !selectedCategory && !selectedTag) return
-    fetchPosts()
-  }, [currentPage, selectedCategory, selectedTag])
-
-  const fetchPosts = async () => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams({
-        page: currentPage,
-        limit: 9,
-      })
-      
-      if (selectedCategory) params.append("category", selectedCategory)
-      if (selectedTag) params.append("tag", selectedTag)
-
-      const response = await fetch(`${getApiUrl()}/api/blog/posts?${params}`)
-      const data = await response.json()
-
-      if (data.success) {
-        setPosts(data.posts)
-        setCategories(data.categories)
-        setTags(data.tags)
-        setTotalPages(data.pagination.totalPages)
-      }
-    } catch (error) {
-      console.error("Error fetching posts:", error)
-    } finally {
+    if (currentPage === 1 && !selectedCategory && !selectedTag) {
       setLoading(false)
+      return
     }
-  }
+    const controller = new AbortController()
+    const fetchPosts = async () => {
+      setLoading(true)
+      try {
+        const params = new URLSearchParams({
+          page: currentPage,
+          limit: 9,
+        })
+
+        if (selectedCategory) params.append("category", selectedCategory)
+        if (selectedTag) params.append("tag", selectedTag)
+
+        const response = await fetch(`${getApiUrl()}/api/blog/posts?${params}`, { signal: controller.signal })
+        const data = await response.json()
+
+        if (!controller.signal.aborted && data.success) {
+          setPosts(data.posts)
+          setCategories(data.categories)
+          setTags(data.tags)
+          setTotalPages(data.pagination.totalPages)
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("Error fetching posts:", error)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+    fetchPosts()
+    return () => controller.abort()
+  }, [currentPage, selectedCategory, selectedTag])
 
   const handleSearch = async (e) => {
     e.preventDefault()

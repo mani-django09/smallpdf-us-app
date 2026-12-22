@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { useState, useEffect } from "react"
 import { formatISTDate } from "../../lib/adminTime"
 import Layout from "../../components/Layout"
@@ -10,7 +11,7 @@ import {
   Eye,
   Trash2,
   Edit,
-  Image,
+  Image as ImageIcon,
   Tag,
   Folder,
   Calendar,
@@ -387,12 +388,12 @@ export default function AdminBlog() {
                     {/* Featured Image */}
                     <div className="bg-slate-50 rounded-lg p-4">
                       <label className="block text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
-                        <Image className="w-4 h-4" />
+                        <ImageIcon aria-hidden="true" className="w-4 h-4" />
                         Featured Image
                       </label>
                       {imagePreview && (
                         <div className="mb-3">
-                          <img src={imagePreview} alt="Preview" className="w-full h-48 object-cover rounded-lg" />
+                          <NextImage unoptimized width={640} height={192} src={imagePreview} alt="Preview" className="w-full h-48 object-cover rounded-lg" />
                         </div>
                       )}
                       <input
@@ -508,7 +509,7 @@ export default function AdminBlog() {
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
                             {post.featured_image && (
-                              <img src={post.featured_image} alt="" className="w-12 h-12 object-cover rounded" />
+                              <NextImage unoptimized width={48} height={48} src={post.featured_image} alt="" className="w-12 h-12 object-cover rounded" />
                             )}
                             <div>
                               <p className="font-medium text-slate-900">{post.title}</p>

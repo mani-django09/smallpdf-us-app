@@ -140,17 +140,14 @@ const filesCell = (tool, plan) => {
   const base = n === 1 ? '1 file' : `${n} files`
   return plan === 'free' && d.ocrMaxPages ? `${base} · ${d.ocrMaxPages} pages · 1/day` : base
 }
-const sizeCell = (tool, plan) => {
-  const d = describeLimits(tool, plan)
-  return `${d.totalMb ?? d.perFileMb} MB`
-}
+
 const TOOL_GROUPS_DEF = PRICING_TOOL_GROUPS.map((g) => ({
   groupKey: g.groupKey,
   tools: g.tools.map(([name, key]) => ({
     name,
-    free:    { size: sizeCell(key, 'free'),    batch: filesCell(key, 'free') },
-    starter: { size: sizeCell(key, 'starter'), batch: filesCell(key, 'starter') },
-    pro:     { size: `${MAX_FILE_MB} MB`,      batch: filesCell(key, 'pro') },
+    free:    { size: describeLimits(key, 'free'),    batch: filesCell(key, 'free') },
+    starter: { size: describeLimits(key, 'starter'), batch: filesCell(key, 'starter') },
+    pro:     { size: describeLimits(key, 'pro'),      batch: filesCell(key, 'pro') },
   })),
 }))
 
@@ -167,6 +164,17 @@ function localizeLimit(str, t) {
 }
 
 // ── Feature cell ───────────────────────────────────────────────────────────────
+function SizeCell({ limits, t }) {
+  return (
+    <>
+      <div>{t('planNote.perFile', { n: limits.perFileMb })}</div>
+      {limits.totalMb != null && limits.maxFiles > 1 && (
+        <div>{t('planNote.total', { n: limits.totalMb })}</div>
+      )}
+    </>
+  )
+}
+
 function Cell({ val, t }) {
   if (val === true)  return <Check className="w-4 h-4 text-green-500 mx-auto" />
   if (val === false) return <X     className="w-4 h-4 text-gray-200 mx-auto" />
@@ -757,7 +765,12 @@ export default function PricingPage() {
             <p className="text-sm text-gray-500 mb-8 max-w-lg mx-auto">{t('pricing.whatYouGet.subtitle', { count: TOOL_COUNT })}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
               {[
-                { icon: '📁', title: t('pricing.whatYouGet.items.bigger.title'), desc: t('pricing.whatYouGet.items.bigger.desc') },
+                { icon: '📁', title: t('pricing.whatYouGet.items.bigger.title'), desc: (
+                  <>
+                    Starter · Pro · {t('planNote.perFile', { n: MAX_FILE_MB })}<br />
+                    Starter · {t('nav.mergePdf')} · {t('planNote.total', { n: describeLimits('merge-pdf', 'starter').totalMb })}
+                  </>
+                ) },
                 { icon: '⚡', title: t('pricing.whatYouGet.items.batch.title'), desc: t('pricing.whatYouGet.items.batch.desc') },
                 { icon: '🚫', title: t('pricing.whatYouGet.items.noAds.title'), desc: t('pricing.whatYouGet.items.noAds.desc') },
               ].map(({ icon, title, desc }) => (
@@ -851,15 +864,15 @@ export default function PricingPage() {
                         <tr key={tool.name} className={`border-t border-gray-100 ${i % 2 !== 0 ? 'bg-gray-50/40' : ''}`}>
                           <td className="py-3 px-5 text-sm font-semibold text-gray-800">{tool.name}</td>
                           <td className="py-3 px-4 text-center">
-                            <div className="text-xs text-gray-700 font-medium">{tool.free.size}</div>
+                            <div className="text-xs text-gray-700 font-medium"><SizeCell limits={tool.free.size} t={t} /></div>
                             <div className="text-xs text-gray-400 mt-0.5">{localizeLimit(tool.free.batch, t)}</div>
                           </td>
                           <td className="py-3 px-4 text-center bg-blue-50/30">
-                            <div className="text-xs text-gray-700 font-medium">{tool.starter.size}</div>
+                            <div className="text-xs text-gray-700 font-medium"><SizeCell limits={tool.starter.size} t={t} /></div>
                             <div className="text-xs text-gray-400 mt-0.5">{localizeLimit(tool.starter.batch, t)}</div>
                           </td>
                           <td className="py-3 px-4 text-center bg-red-50/30">
-                            <div className={`text-xs font-bold ${tool.pro.size === 'Unlimited' ? 'text-red-600' : 'text-gray-700'}`}>{tool.pro.size}</div>
+                            <div className="text-xs font-bold text-gray-700"><SizeCell limits={tool.pro.size} t={t} /></div>
                             <div className={`text-xs mt-0.5 ${tool.pro.batch === 'Unlimited' ? 'text-red-500 font-semibold' : 'text-gray-500'}`}>{localizeLimit(tool.pro.batch, t)}</div>
                           </td>
                         </tr>

@@ -35,7 +35,7 @@ export default function PreviewPdfToPpt() {
     } else {
       router.push("/pdf-to-ppt")
     }
-  }, [])
+  }, [router])
 
   const toggleFileSelection = (id) => {
     setSelectedFiles((prev) => (prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id]))

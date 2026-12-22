@@ -96,7 +96,7 @@ const router = useLocalizedRouter()
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -105,7 +105,7 @@ const router = useLocalizedRouter()
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFiles(Array.from(e.dataTransfer.files))
     }
-  }, [])
+  }
 
   const handleFileChange = (e) => {
     setError("")

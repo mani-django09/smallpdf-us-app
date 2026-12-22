@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Conversão em lote", "start": "Converter", "retry": "Tentar novamente", "pages": "Páginas", "invalid": "Erro de conversão"},
   "toolProgress": {
     "queued": "Posição na fila: {position}",
     "cancelQueue": "Sair da fila",
@@ -379,17 +380,6 @@
     "next": "Próximo passo",
     "unavailable": "Prévia indisponível",
     "workflow": "Etapas sugeridas",
-    "question": "O resultado foi útil?",
-    "yes": "Sim",
-    "no": "Não",
-    "why": "O que deu errado?",
-    "quality": "Qualidade baixa",
-    "size": "Arquivo muito grande",
-    "format": "Formatação alterada",
-    "pages": "Páginas faltando",
-    "download": "Falha no download",
-    "slow": "Muito lento",
-    "thanks": "Agradecemos sua opinião!",
     "preview": "Prévia",
     "share": "Compartilhar arquivo",
     "shareError": "Não foi possível compartilhar. Baixe o arquivo."

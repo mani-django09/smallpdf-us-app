@@ -78,7 +78,7 @@
   "seoP1": "Công cụ Bảo vệ PDF của chúng tôi cho phép bạn thêm mật khẩu vào bất kỳ tài liệu PDF nào để chỉ những người biết mật khẩu mới mở được. Tệp được mã hóa bằng AES 256-bit mạnh mẽ, chuẩn cũng được dùng trong ngân hàng và chính phủ. Tệp vẫn được bảo vệ ở bất cứ nơi nào nó đi qua.",
   "seoP2": "Tải PDF của bạn lên, chọn mật khẩu và tải xuống tệp đã bảo vệ. Mã hóa được áp dụng cho chính tệp, nên mật khẩu được yêu cầu mỗi khi mở tài liệu - trên mọi thiết bị, trong mọi trình đọc PDF, qua email hay trên đám mây.",
   "seoSubtitle": "An toàn, riêng tư và không suy hao",
-  "seoP3": "Tệp đã tải lên được truyền qua kết nối mã hóa an toàn, được quét mã độc và tự động xóa khỏi máy chủ của chúng tôi trong vòng 1 giờ. Chúng tôi không bao giờ lưu mật khẩu của bạn. Mã hóa PDF hoàn toàn không suy hao, nên văn bản và hình ảnh giữ nguyên chất lượng gốc. Không có hình mờ.",
+  "seoP3": "Chúng tôi không bao giờ lưu mật khẩu của bạn. Mã hóa PDF hoàn toàn không suy hao, nên văn bản và hình ảnh giữ nguyên chất lượng gốc. Không có hình mờ.",
 
   "ctaTitle": "Bảo vệ PDF của bạn",
   "ctaSubtitle": "Tải tệp của bạn lên và khóa nó bằng mật khẩu. Miễn phí, không có hình mờ.",
@@ -145,6 +145,6 @@
   },
 
   "seoTitle": "Đặt mật khẩu cho PDF miễn phí | SmallPDF.us",
-  "seoDescription": "Đặt mật khẩu cho PDF online miễn phí. Thêm mã hóa AES 256-bit rồi tải xuống. Không có hình mờ, tệp bị xóa sau 1 giờ.",
+  "seoDescription": "Đặt mật khẩu cho PDF online miễn phí. Thêm mã hóa AES 256-bit rồi tải xuống. Không có hình mờ.",
   "seoKeywords": "bảo vệ pdf, đặt mật khẩu pdf, mã hóa pdf, khóa pdf, thêm mật khẩu cho pdf, bảo mật pdf trực tuyến miễn phí"
 }

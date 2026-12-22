@@ -74,7 +74,7 @@
   "seoP1": "Mit unserem Tool „PDF schützen“ fügen Sie jedem PDF-Dokument ein Passwort hinzu, sodass nur Personen, die das Passwort kennen, es öffnen können. Die Datei wird mit starker 256-Bit-AES-Verschlüsselung gesichert, einem Standard, der auch im Bankwesen und in Behörden verwendet wird. Die Datei bleibt überall geschützt, wohin sie auch gelangt.",
   "seoP2": "Laden Sie Ihr PDF hoch, wählen Sie ein Passwort und laden Sie die geschützte Datei herunter. Die Verschlüsselung wird auf die Datei selbst angewendet, sodass das Passwort bei jedem Öffnen des Dokuments verlangt wird, auf jedem Gerät, in jedem PDF-Reader, per E-Mail oder in der Cloud.",
   "seoSubtitle": "Sicher, privat und verlustfrei",
-  "seoP3": "Hochgeladene Dateien werden über eine verschlüsselte Verbindung übertragen, auf Schadsoftware geprüft und innerhalb von 1 Stunde automatisch von unseren Servern gelöscht. Wir speichern Ihr Passwort nie. Das Verschlüsseln eines PDFs ist vollständig verlustfrei, sodass Text und Bilder ihre ursprüngliche Qualität behalten. Es gibt kein Wasserzeichen.",
+  "seoP3": "Wir speichern Ihr Passwort nie. Das Verschlüsseln eines PDFs ist vollständig verlustfrei, sodass Text und Bilder ihre ursprüngliche Qualität behalten. Es gibt kein Wasserzeichen.",
   "ctaTitle": "PDF schützen",
   "ctaSubtitle": "Laden Sie Ihre Datei hoch und sperren Sie sie mit einem Passwort. Kostenlos, ohne Wasserzeichen.",
   "ctaButton": "Jetzt PDF schützen",
@@ -136,6 +136,6 @@
     "secureLabel": "Sicher"
   },
   "seoTitle": "PDF mit Passwort schützen: Kostenlos | SmallPDF.us",
-  "seoDescription": "PDF online kostenlos mit Passwort schützen. AES-256-Verschlüsselung hinzufügen und herunterladen. Ohne Wasserzeichen, Dateien werden nach 1 Stunde gelöscht.",
+  "seoDescription": "PDF online kostenlos mit Passwort schützen. AES-256-Verschlüsselung hinzufügen und herunterladen. Ohne Wasserzeichen.",
   "seoKeywords": "pdf schützen, pdf mit passwort schützen, pdf verschlüsseln, pdf sperren, passwort zu pdf hinzufügen, pdf sichern online kostenlos"
 }

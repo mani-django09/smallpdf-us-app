@@ -10,7 +10,7 @@
 // ZIP results (several pages/images) are unpacked here and passed as a batch.
 import { useState } from 'react'
 import { ArrowRight, Loader2 } from 'lucide-react'
-import { unzipSync } from 'fflate'
+import { zipFiles } from '../lib/zipFiles'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
 import { useTranslations } from '../lib/i18n'
 import { toolLabel } from '../lib/toolLabel'
@@ -60,11 +60,8 @@ async function resultFiles(blob, url, fallbackName) {
     const type = blob.type && blob.type !== 'application/octet-stream' ? blob.type : (MIME[extOf(name)] || '')
     return [new File([blob], name, { type })]
   }
-  const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()))
-  return Object.keys(entries)
-    .filter((p) => !p.endsWith('/') && MIME[extOf(p)])
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map((p) => new File([entries[p]], p.split('/').pop(), { type: MIME[extOf(p)] }))
+  const files = await zipFiles(blob, name => MIME[extOf(name)])
+  return files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
 }
 
 export default function ContinueWith({ current, blob, getUrl, fileName }) {

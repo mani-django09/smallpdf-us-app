@@ -1,10 +1,11 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -42,8 +43,8 @@ export default function DownloadExcelToPDF() {
   const { user } = useAuth()
   const isIndia = useIsIndia()
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const isPaidUser = !!(user?.plan && user.plan !== 'free')
 
@@ -54,10 +55,6 @@ export default function DownloadExcelToPDF() {
 
   useEffect(() => {
     setMounted(true)
-    try {
-      const count = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-      setUseCount(count)
-    } catch {}
   }, [])
 
   useEffect(() => {
@@ -74,9 +71,9 @@ export default function DownloadExcelToPDF() {
     } else {
       router.push("/excel-to-pdf")
     }
-  }, [])
+  }, [router, t])
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!result || !result.downloadUrl) {
       setError(t("excelToPdf.resultLabels.downloadUrlNotFound"))
       return
@@ -99,7 +96,7 @@ export default function DownloadExcelToPDF() {
           })()
 
       console.log('Downloading from:', downloadUrl)
-      const response = await fetch(downloadUrl)
+      const response = await output.read(downloadUrl)
 
       if (!response.ok) {
         throw new Error(`Download failed: ${response.status} ${response.statusText}`)
@@ -119,21 +116,13 @@ export default function DownloadExcelToPDF() {
             : "converted.pdf")
 
       a.download = downloadFilename
+      if (output.prepare(a, mode)) return { name: a.download }
       document.body.appendChild(a)
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
 
       setDownloaded(true)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (err) {
       console.error("Download error:", err)
       setError(
@@ -401,7 +390,8 @@ export default function DownloadExcelToPDF() {
                   <RotateCcw className="w-4 h-4" />
                 </button>
               </div>
-              <ResultTools current="excel-to-pdf" blob={downloadedBlob} />
+              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
+              <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="excel-to-pdf" blob={downloadedBlob} />
               <ContinueWith current="excel-to-pdf" blob={downloadedBlob} getUrl={() => result?.downloadUrl} fileName={"converted.pdf"} />
             </div>
           </div>
@@ -409,7 +399,6 @@ export default function DownloadExcelToPDF() {
           {/* ── Upgrade upsell ── */}
           <UpgradeUpsell className="mt-4" />
 
-          <EmailCapture className="mt-3" />
           {/* Convert Another */}
           <div className="text-center">
             <button

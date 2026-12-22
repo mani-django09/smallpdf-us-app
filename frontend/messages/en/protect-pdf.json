@@ -74,7 +74,7 @@
   "seoP1": "Our Protect PDF tool lets you add a password to any PDF document so only people who know the password can open it. The file is encrypted with strong 256-bit AES encryption, a standard also used in banking and government. The file stays protected wherever it travels.",
   "seoP2": "Upload your PDF, choose a password, and download the protected file. The encryption is applied to the file itself, so the password is required every time the document is opened - on any device, in any PDF reader, by email or in the cloud.",
   "seoSubtitle": "Safe, private and lossless",
-  "seoP3": "Uploaded files are transferred over a secure encrypted connection, scanned for malware, and automatically deleted from our servers within 1 hour. We never store your password. Encrypting a PDF is completely lossless, so your text and images keep their original quality. There is no watermark.",
+  "seoP3": "We never store your password. Encrypting a PDF is completely lossless, so your text and images keep their original quality. There is no watermark.",
   "ctaTitle": "Protect your PDF",
   "ctaSubtitle": "Upload your file and lock it with a password. Free, with no watermark.",
   "ctaButton": "Protect a PDF now",
@@ -136,6 +136,6 @@
     "secureLabel": "Secure"
   },
   "seoTitle": "Protect PDF: Add a Password to PDF Free | SmallPDF.us",
-  "seoDescription": "Password protect a PDF online for free. Add 256-bit AES encryption, then download. No watermark, and files are deleted after 1 hour.",
+  "seoDescription": "Password protect a PDF online for free. Add 256-bit AES encryption, then download. No watermark.",
   "seoKeywords": "protect pdf, password protect pdf, encrypt pdf, lock pdf, add password to pdf, secure pdf online free"
 }

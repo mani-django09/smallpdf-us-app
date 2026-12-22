@@ -1,3 +1,4 @@
+import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -33,6 +34,7 @@ export default function PDFToJPG() {
   const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('pdf-to-jpg')
   const { checkBatch, BatchGateModal } = useBatchGuard('pdf-to-jpg')
+  const { selectBatch, batchDialog } = useFileBatch('pdf-to-jpg', checkFiles, checkBatch)
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState("")
@@ -62,7 +64,7 @@ export default function PDFToJPG() {
     return true
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -71,19 +73,20 @@ export default function PDFToJPG() {
     const files = e.dataTransfer.files
     if (!files || !files[0]) return
     // Check batch limit on ALL dropped files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const droppedFile = files[0]
     if (validateFile(droppedFile)) {
       handleContinue(droppedFile)
     }
-  }, [checkBatch])
+  }
 
   const handleFileChange = (e) => {
     setError("")
-    const files = e.target.files
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
     if (!files || !files[0]) return
     // Check batch limit on ALL selected files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const selectedFile = files[0]
     if (validateFile(selectedFile)) {
       handleContinue(selectedFile)
@@ -102,7 +105,7 @@ export default function PDFToJPG() {
     setFile(fileToConvert)
     setIsProcessing(true)
 
-    // Keep the File in memory (object URL) instead of base64 in sessionStorage,
+    // Keep the File in memory instead of base64 in sessionStorage,
     // which hit the ~5 MB quota and failed for PDFs over ~3.7 MB.
     try {
       pdfToJpgStore.file = {
@@ -111,7 +114,6 @@ export default function PDFToJPG() {
         type: fileToConvert.type,
         lastModified: fileToConvert.lastModified,
         file: fileToConvert,
-        data: URL.createObjectURL(fileToConvert),
       }
       setTimeout(() => {
         router.push("/pdf-to-jpg/preview")
@@ -599,6 +601,7 @@ export default function PDFToJPG() {
           </div>
         </div>
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
       <RelatedTools look="home" current="pdf-to-jpg" />
             </div>

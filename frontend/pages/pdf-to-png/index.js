@@ -1,3 +1,4 @@
+import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { postWithProgress } from '../../lib/postWithProgress'
 import { useState, useCallback } from "react"
@@ -32,6 +33,7 @@ const router = useLocalizedRouter()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('pdf-to-png')
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { checkBatch, BatchGateModal } = useBatchGuard('pdf-to-png')
+  const { selectBatch, batchDialog } = useFileBatch('pdf-to-png', checkFiles, checkBatch)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState("")
   const [openFaq, setOpenFaq] = useState(null)
@@ -113,7 +115,7 @@ const router = useLocalizedRouter()
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -122,16 +124,17 @@ const router = useLocalizedRouter()
     const files = e.dataTransfer.files
     if (!files || files.length === 0) return
     // Check batch limit on ALL dropped files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     processFile(files[0])
-  }, [checkBatch])
+  }
 
   const handleFileChange = (e) => {
     setError("")
-    const files = e.target.files
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
     if (!files || files.length === 0) return
     // Check batch limit on ALL selected files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     processFile(files[0])
     e.target.value = ""
   }
@@ -579,6 +582,7 @@ const router = useLocalizedRouter()
             </div>
     </Layout>
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
     </>
   )

@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Play, Download, Terminal, Loader2 } from 'lucide-react'
@@ -116,7 +117,7 @@ function Response({ result }) {
       result.job ? <div className="mt-2 break-all">Job accepted · {result.job}<a className="block text-emerald-700 underline" href="#jobs">View status and download</a></div> :
       <div className="mt-3 space-y-2">
         <p>{size(result.input)} → {size(result.bytes)} · {result.charge}</p>
-        {result.preview && <img src={result.url} alt="Converted preview" className="max-h-64 max-w-full rounded-lg border object-contain"/>}
+        {result.preview && <NextImage unoptimized width={0} height={0} src={result.url} alt="Converted preview" className="w-auto h-auto max-h-64 max-w-full rounded-lg border object-contain"/>}
         {result.info && <div className="rounded-lg bg-slate-50 p-3 text-slate-800">
           <p className="font-semibold">{result.info.page_count} pages · {size(result.info.size_bytes)}</p>
           <dl className="mt-2 space-y-1 break-words">

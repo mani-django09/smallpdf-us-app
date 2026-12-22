@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { mergePdfStore } from "./index"
@@ -338,7 +339,7 @@ export default function PreviewMergePDF() {
                                 </div>
                               </div>
                               {thumbs[f.id]?.thumbnail ? (
-                                <img
+                                <NextImage unoptimized width={36} height={44}
                                   src={thumbs[f.id].thumbnail}
                                   alt={f.name}
                                   className="w-9 h-11 object-cover rounded border border-slate-300 bg-white flex-shrink-0 shadow-sm"

@@ -17,7 +17,10 @@ export default function PlanLimitsNote({ tool, className = '' }) {
   const d = describeLimits(tool, plan)
 
   const parts = []
-  parts.push(t(d.totalMb == null ? 'planNote.perFile' : 'planNote.total', { n: d.totalMb == null ? d.perFileMb : d.totalMb }))
+  if (d.totalMb == null || d.totalMb > d.perFileMb || d.maxFiles === 1) {
+    parts.push(t('planNote.perFile', { n: d.perFileMb }))
+  }
+  if (d.totalMb != null && d.maxFiles !== 1) parts.push(t('planNote.total', { n: d.totalMb }))
   if (d.maxFiles != null) parts.push(d.unlimitedFiles ? t('planNote.any') : d.maxFiles === 1 ? t('planNote.one') : t('planNote.files', { n: d.maxFiles }))
   if (d.ocrMaxPages) parts.push(t('planNote.pages', { n: d.ocrMaxPages }))
   if (d.dailyConversions) parts.push(t('planNote.daily', { n: d.dailyConversions }))

@@ -1,3 +1,4 @@
+import { finishRequest } from './conversionReceipt'
 import { getClientId } from "../context/AuthContext"
 
 function ownApi(url) {
@@ -24,6 +25,7 @@ function parseHeaders(raw) {
 // from the server. If streaming is unavailable the POST still works normally.
 export function postWithProgress(url, init = {}, onProgress = () => {}) {
   return new Promise((resolve, reject) => {
+    const started = performance.now()
     const xhr = new XMLHttpRequest()
     let eventsUrl
     if (ownApi(url) && window.EventSource && window.crypto?.getRandomValues) {
@@ -98,9 +100,16 @@ export function postWithProgress(url, init = {}, onProgress = () => {}) {
       if (xhr.status >= 200 && xhr.status < 300) bytes('receiving', e)
     }
 
-    xhr.onload = () => {
+    xhr.onload = async () => {
       stop()
       const status = xhr.status
+      if (status >= 200 && status < 300 && !init.repeat) {
+        let timing
+        try {
+          if (xhr.response?.size < 512000) timing = JSON.parse(await xhr.response.text()).timing
+        } catch { /* binary result */ }
+        finishRequest(url, init.body, started, timing)
+      }
       const noBody = status === 204 || status === 205 || status === 304
       try {
         resolve(new Response(noBody ? null : xhr.response, {

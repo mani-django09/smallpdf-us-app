@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useRouter } from 'next/router'
 import { localePath } from './route-translations'
 
@@ -14,7 +15,7 @@ export function useLocalizedRouter() {
   const router = useRouter()
   const { locale } = router
 
-  return {
+  return useMemo(() => ({
     ...router,
     push: (enPath, as, options) => {
       const localizedUrl = localePath(enPath, locale)
@@ -26,5 +27,5 @@ export function useLocalizedRouter() {
     },
     // Helper to build a localized URL without navigating (useful for <a href>)
     href: (enPath) => localePath(enPath, locale),
-  }
+  }), [router, locale])
 }

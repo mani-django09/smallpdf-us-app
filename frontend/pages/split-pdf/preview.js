@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
@@ -148,7 +149,7 @@ export default function PreviewSplitPdf() {
               </button>
             </div>
             <div className="p-6 bg-slate-100">
-              <img src={previewModal.page.thumbnail} alt={`Page ${previewModal.page.pageNumber}`} className="w-full rounded-lg shadow-lg" />
+              <NextImage unoptimized width={0} height={0} src={previewModal.page.thumbnail} alt={`Page ${previewModal.page.pageNumber}`} className="w-full h-auto rounded-lg shadow-lg" />
             </div>
           </div>
         </div>
@@ -247,7 +248,7 @@ export default function PreviewSplitPdf() {
                               className="relative group rounded-lg overflow-hidden border-2 border-[#14130F] shadow-md"
                             >
                               <div className="aspect-[3/4] bg-white relative overflow-hidden">
-                                <img
+                                <NextImage unoptimized width={300} height={400}
                                   src={page.thumbnail}
                                   alt={`Page ${page.pageNumber}`}
                                   className="w-full h-full object-cover object-top"

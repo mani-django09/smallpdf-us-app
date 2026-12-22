@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -79,7 +80,7 @@ export default function PreviewCompressImage() {
     } else {
       routerRef.current.push(toolBase)
     }
-  }, []) // ✅ Empty deps - runs once on mount only
+  }, [toolBase])
 
   const toggleFileSelection = (id) => {
     setSelectedFiles((prev) => (prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id]))
@@ -456,7 +457,7 @@ export default function PreviewCompressImage() {
                             <div className="p-2">
                               <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden mb-2 relative">
                                 {/* ✅ Use preview blob URL; fallback to data URI if present */}
-                                <img
+                                <NextImage unoptimized width={256} height={256}
                                   src={f.preview || f.data || "/placeholder.svg"}
                                   alt={f.name}
                                   className="w-full h-full object-cover transition-transform"

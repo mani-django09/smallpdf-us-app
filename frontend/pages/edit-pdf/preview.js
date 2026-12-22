@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/edit-pdf/preview.js — click any text in the PDF and retype it directly.
 //
@@ -82,9 +83,15 @@ function FormatBar({ anchor, wrapWidth, item, isNew, t, barRef, onFormat, onReve
   useLayoutEffect(() => {
     const el = barRef.current
     if (!el) return
-    const w = el.offsetWidth, h = el.offsetHeight
-    if (w !== size.w || h !== size.h) setSize({ w, h })
-  })
+    const measure = () => {
+      const w = el.offsetWidth, h = el.offsetHeight
+      setSize(prev => prev.w === w && prev.h === h ? prev : { w, h })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [barRef])
   const maxW = Math.max(wrapWidth - 8, 200)
   const barW = size.w || Math.min(isNew ? 580 : 500, maxW)
   const left = Math.max(4, Math.min(anchor.left, wrapWidth - barW - 4))
@@ -376,7 +383,7 @@ function PageEditor({
  addMode ? "cursor-crosshair ring-2 ring-[#14130F]/60" : ""
  }`}
       >
-        <img src={page.dataUrl} alt={`Page ${page.pageNumber}`} className="block w-full select-none rounded-lg" draggable={false} />
+        <NextImage unoptimized width={0} height={0} src={page.dataUrl} alt={`Page ${page.pageNumber}`} className="block w-full h-auto select-none rounded-lg" draggable={false} />
 
         {k > 0 && page.lines.map((line) => (
           <TextLine
@@ -947,7 +954,7 @@ export default function EditPreview() {
                   className={`group relative block w-full rounded-md overflow-hidden bg-white transition-all ${currentPage === p.pageNumber ? "ring-2 ring-[#14130F] shadow-md" : "ring-1 ring-slate-200 hover:ring-slate-400"}`}
                   aria-label={t("editPdf.preview.pageOf", { current: p.pageNumber, total: pages.length })}
                 >
-                  <img src={p.dataUrl} alt="" className="block w-full" draggable={false} />
+                  <NextImage unoptimized width={0} height={0} src={p.dataUrl} alt="" className="block w-full h-auto" draggable={false} />
                   <span className="absolute bottom-1 left-1 rounded bg-[#14130F]/70 px-1.5 text-[10px] font-semibold text-white">{p.pageNumber}</span>
                   {editsPerPage[p.pageNumber] > 0 && (
                     <span className="absolute top-1 right-1 min-w-[20px] h-5 px-1 grid place-items-center rounded-full bg-[#0F8F4F] text-[10px] font-bold text-white shadow">{editsPerPage[p.pageNumber]}</span>

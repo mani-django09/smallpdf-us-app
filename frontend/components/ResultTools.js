@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { loadStash, clearStash } from '../lib/fileStash'
+import OutputPanel from './OutputPanel'
 import ComparePreview from './ComparePreview'
-import { Check, ExternalLink, Share2, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { ExternalLink, Share2 } from 'lucide-react'
 import { useTranslations } from '../lib/i18n'
 import { useLocalizedRouter } from '../lib/useLocalizedRouter'
 import { openToolWithFiles } from '../lib/pendingUpload'
 import { toolLabel } from '../lib/toolLabel'
 
-const reasons = ['quality', 'size', 'format', 'pages', 'download', 'slow']
 const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:border-blue-500 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600'
 const office = {
   docx: ['word-to-pdf', 'wordprocessingml.document'],
@@ -33,7 +33,7 @@ async function identify(blob, name) {
   return null
 }
 
-function FileActions({ blob, name, current }) {
+function FileActions({ blob, name, current, inline }) {
   const { t, locale } = useTranslations()
   const router = useLocalizedRouter()
   const [data, setData] = useState(null)
@@ -50,7 +50,7 @@ function FileActions({ blob, name, current }) {
       if (type === 'application/pdf' || type.startsWith('image/')) url = URL.createObjectURL(file)
       const share = Boolean(navigator.share && navigator.canShare?.({ files: [file] }))
       setData({ blob, file, url, share, ext })
-    }).catch(() => {}) // Size and feedback remain usable without a preview.
+    }).catch(() => {}) // File size remains available without a preview.
     return () => {
       active = false
       if (url) URL.revokeObjectURL(url)
@@ -66,9 +66,9 @@ function FileActions({ blob, name, current }) {
     catch (error) { if (error.name !== 'AbortError') setFailed(true) }
   }
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-center gap-2 border-b border-slate-200 pb-3">
+    <div className="flex flex-wrap items-center justify-center gap-2">
       <span className="text-sm font-medium text-slate-700">{t('download.fileSize')} <bdi dir="ltr">{size} {mb ? 'MB' : 'KB'} {result?.ext.toUpperCase()}</bdi></span>
-      {result?.url && current !== 'compress-pdf' && (
+      {!inline && result?.url && current !== 'compress-pdf' && (
         <a className={button} href={result.url} target="_blank" rel="noopener noreferrer">
           <ExternalLink size={16} aria-hidden />{t('resultTools.preview')}
         </a>
@@ -80,10 +80,9 @@ function FileActions({ blob, name, current }) {
   )
 }
 
-export default function ResultTools({ current, blob, name, original, startPage, previewKey }) {
+export default function ResultTools({ local, output, prepare, busy, current, blob, name, original, startPage, previewKey }) {
   const { t } = useTranslations()
   const router = useLocalizedRouter()
-  const [stage, setStage] = useState('ask')
   // A full navigation loses in-memory files. Consume the temporary browser
   // copy on arrival, even when the visitor never opens the comparison.
   const [source, setSource] = useState(null)
@@ -97,19 +96,10 @@ export default function ResultTools({ current, blob, name, original, startPage, 
     })
     return () => { active = false }
   }, [previewKey])
-  function vote(reason) {
-    setStage('done')
-    // Respect the site's analytics settings. Only send predefined categories.
-    try {
-      window.gtag?.('event', 'result_feedback', {
-        tool: current, rating: reason === 'useful' ? 'positive' : 'negative', reason,
-        page_location: window.location.origin + window.location.pathname,
-      })
-    } catch { /* Analytics must never interrupt a download. */ }
-  }
   return (
     <section className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-slate-900">
-      {blob && <FileActions blob={blob} name={name} current={current} />}
+      {output && <OutputPanel {...{ local, output, prepare, busy, current, blob, name, original }} />}
+      {blob && <FileActions inline={!!output} blob={blob} name={output?.original || name} current={current} />}
       {blob && !['protect-pdf', 'unlock-pdf', 'compress-pdf', 'redact-pdf'].includes(current) &&
         <ComparePreview before={original || (source?.key === previewKey ? source?.file : null)} after={blob} startPage={startPage} text={current === 'pdf-to-text'} />}
       {blob && current === 'pdf-to-text' && (
@@ -118,25 +108,6 @@ export default function ResultTools({ current, blob, name, original, startPage, 
           {['ocr-pdf', 'pdf-to-word'].map(slug => <button key={slug} className={button} onClick={() => router.push('/' + slug)}>{toolLabel(t, slug)}</button>)}
         </div>
       )}
-      <div aria-live="polite">
-        {stage === 'done' ? (
-          <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-800"><Check size={18} aria-hidden />{t('resultTools.thanks')}</p>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <p className="text-sm font-semibold">{t('resultTools.question')}</p>
-              <button type="button" className={button} onClick={() => vote('useful')}><ThumbsUp size={16} aria-hidden />{t('resultTools.yes')}</button>
-              <button type="button" className={button} aria-expanded={stage === 'reason'} onClick={() => setStage(stage === 'ask' ? 'reason' : 'ask')}><ThumbsDown size={16} aria-hidden />{t('resultTools.no')}</button>
-            </div>
-            {stage === 'reason' && (
-              <fieldset className="mt-3 flex min-w-0 flex-wrap justify-center gap-2">
-                <legend className="mb-2 w-full text-sm font-medium">{t('resultTools.why')}</legend>
-                {reasons.map(key => <button type="button" key={key} className={button} onClick={() => vote(key)}>{t('resultTools.' + key)}</button>)}
-              </fieldset>
-            )}
-          </>
-        )}
-      </div>
     </section>
   )
 }

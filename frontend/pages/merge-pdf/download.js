@@ -1,10 +1,11 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -47,8 +48,8 @@ export default function DownloadMergePDF() {
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
 
   // Upsell — auth + india detection
@@ -73,7 +74,7 @@ export default function DownloadMergePDF() {
     }
   }, [file]) // ✅ Only re-run if 'file' query param changes, not on every router render
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!file) return
     setDownloading(true)
 
@@ -81,7 +82,7 @@ export default function DownloadMergePDF() {
       // 'file' is already an absolute URL (set by preview.js getApiUrl())
       // Works in dev (http://localhost:5011/uploads/...) and prod (https://smallpdf.us/uploads/...)
       const downloadUrl = file.startsWith('http') ? file : `${window.location.origin}${file}`
-      const response = await fetch(downloadUrl)
+      const response = await output.read(downloadUrl)
       if (!response.ok) throw new Error("Download failed")
 
       const blob = await response.blob()
@@ -90,6 +91,7 @@ export default function DownloadMergePDF() {
       const link = document.createElement("a")
       link.href = url
       link.download = `merged-document-${Date.now()}.pdf`
+      if (output.prepare(link, mode)) return { name: link.download }
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -97,15 +99,6 @@ export default function DownloadMergePDF() {
 
       setDownloadComplete(true)
       setTimeout(() => setDownloadComplete(false), 3000)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (error) {
       console.error("Download error:", error)
       alert(t('mergePdf.download.errorFailed'))
@@ -192,8 +185,16 @@ export default function DownloadMergePDF() {
     )
   }
 
-  const fileCount = mergeResult?.fileCount || 2
-  const totalSize = mergeResult?.totalSize || 0
+  const matchesFile = !file || mergeResult?.downloadUrl === file
+  const stats = matchesFile ? mergeResult : null
+  const fileCount = stats?.fileCount ?? '–'
+  const duration = stats?.processingMs == null ? '–' : new Intl.NumberFormat(router.locale, {
+    style: 'unit', unit: 'millisecond', unitDisplay: 'short',
+  }).format(stats.processingMs)
+  const size = stats?.outputBytes == null ? '–' : new Intl.NumberFormat(router.locale, {
+    style: 'unit', unit: stats.outputBytes >= 1e6 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 2,
+  }).format(stats.outputBytes / (stats.outputBytes >= 1e6 ? 1e6 : 1000))
+  const totalSize = stats?.totalSize || 0
 
   return (
     <Layout title={t('mergePdf.download.pageTitle')} description={t('mergePdf.download.pageDescription')}>
@@ -362,18 +363,22 @@ export default function DownloadMergePDF() {
                   </button>
 
                   {/* Stats */}
-                  <div className="grid grid-cols-3 gap-3 mt-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
                       <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">{fileCount}</div>
                       <div className=" text-xs text-slate-500 mt-1">{t('mergePdf.download.filesMergedLabel')}</div>
                     </div>
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
-                      <div className=" text-2xl sm:text-3xl font-bold text-[#0F8F4F]">100%</div>
-                      <div className=" text-xs text-slate-500 mt-1">{t('mergePdf.download.qualityLabel')}</div>
+                      <div className=" text-2xl sm:text-3xl font-bold text-[#0F8F4F]">{stats?.pageCount ?? '–'}</div>
+                      <div className=" text-xs text-slate-500 mt-1">{t('mergePdf.download.pageCountLabel')}</div>
                     </div>
                     <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100">
-                      <div className=" text-2xl sm:text-3xl font-bold text-[#14130F]">&lt;3s</div>
+                      <div className=" text-lg font-bold text-[#14130F]">{duration}</div>
                       <div className=" text-xs text-slate-500 mt-1">{t('mergePdf.download.processingLabel')}</div>
+                    </div>
+                    <div className="text-center p-3 bg-[#F7F5F0] rounded-xl border border-slate-100">
+                      <div className="text-lg font-bold">{size}</div>
+                      <div className="text-xs text-slate-500 mt-1">{t('download.fileSize')}</div>
                     </div>
                   </div>
 
@@ -414,12 +419,12 @@ export default function DownloadMergePDF() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <ResultTools current="merge-pdf" blob={downloadedBlob} />
+                  <PrivacyNotice className="mt-4" result={mergeResult} onDeleted={clearResult} />
+                  <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="merge-pdf" blob={downloadedBlob} />
                   <ContinueWith current="merge-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"merged.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
 
-                  <EmailCapture className="mt-3" />
                 </div>
               </div>
 

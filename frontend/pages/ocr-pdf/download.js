@@ -1,12 +1,13 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 // pages/ocr-pdf/download.js
 // Download page for OCR PDF — reads result from sessionStorage
 
 import { useState, useEffect } from "react"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
@@ -20,15 +21,14 @@ import { useAuth } from "../../context/AuthContext"
 import { useIsIndia } from "../../hooks/useIsIndia"
 import { printBlob, printFile } from "../../lib/fileActions"
 import HeaderAd from "../../components/HeaderAd"
-import PromoBanner from "../../components/PromoBanner"
-import SidebarAd from "../../components/SidebarAd"
+import DownloadColumns from "../../components/DownloadColumns"
 
 
 export default function OcrPdfDownload() {
   const router = useLocalizedRouter()
   const { user } = useAuth()
   const { isIndia } = useIsIndia()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
   const isPro = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
   const isPaidUser = ['starter', 'pro', 'agency', 'enterprise'].includes(user?.plan)
 
@@ -37,9 +37,11 @@ export default function OcrPdfDownload() {
   const [downloaded, setDownloaded] = useState({})
   const [error, setError] = useState("")
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
+  const [format, setFormat] = useState('pdf')
+  const [outputBlob, setOutputBlob] = useState(null)
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
 
   useEffect(() => {
     setMounted(true)
@@ -52,7 +54,7 @@ export default function OcrPdfDownload() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const doDownload = async (urlPath, filename, key) => {
+  const doDownload = async (urlPath, filename, key, mode) => {
     if (downloading) return
     setDownloading(key)
     setError("")
@@ -63,7 +65,7 @@ export default function OcrPdfDownload() {
           ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:5011"
           : `${window.location.protocol}//${window.location.hostname}`
 
-      const res = await fetch(`${API_URL}${urlPath}`)
+      const res = await output.read(`${API_URL}${urlPath}`)
       if (!res.ok) throw new Error(`Download failed (${res.status})`)
       const blob = await res.blob()
       if (key === "pdf") setDownloadedBlob(blob)  // reuse the PDF for print
@@ -71,20 +73,15 @@ export default function OcrPdfDownload() {
       const a = document.createElement("a")
       a.href = url
       a.download = filename
+      if (key === format) {
+        setOutputBlob(blob)
+        if (output.prepare(a, mode)) return { name: a.download }
+      } else a.download = output.filename(filename)
       document.body.appendChild(a)
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
       setDownloaded((prev) => ({ ...prev, [key]: true }))
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (err) {
       setError(err.message || "Download failed. Please try again.")
     } finally {
@@ -181,8 +178,7 @@ export default function OcrPdfDownload() {
 
         {/* Content */}
         <div className="bg-[#F7F5F0] min-h-screen py-8 px-4">
-          <div className="max-w-3xl mx-auto">
-
+          <DownloadColumns isPaidUser={isPaidUser}>
             {error && (
               <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-[#D6293E] flex-shrink-0 mt-0.5" />
@@ -200,7 +196,7 @@ export default function OcrPdfDownload() {
                   <p className="font-semibold text-amber-900 text-sm">{t("ocrPdf.download.imagePdfTitle")}</p>
                   <p className="text-xs text-amber-700 mt-1">
                     {t("ocrPdf.download.imagePdfDesc")}{" "}
-                    {!isPro && <a href="/pricing" className="font-semibold underline">{t("ocrPdf.download.imagePdfUpgrade")}</a>}
+                    {!isPro && <Link href="/pricing" className="font-semibold underline">{t("ocrPdf.download.imagePdfUpgrade")}</Link>}
                     {!isPro && " " + t("ocrPdf.download.imagePdfUpgradeSuffix")}
                   </p>
                 </div>
@@ -343,7 +339,16 @@ export default function OcrPdfDownload() {
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
-                <ResultTools current="ocr-pdf" blob={downloadedBlob} />
+                <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
+                {(result.docxUrl || result.txtUrl) && <label className="mt-4 flex items-center justify-between gap-2 text-sm">
+                  {locale === 'hi' ? 'प्रीव्यू और शेयर का फ़ॉर्मैट' : 'Preview and sharing format'}
+                  <select className="rounded-lg border p-2" value={format} disabled={!!downloading}
+                    onChange={e => { setFormat(e.target.value); setOutputBlob(null) }}>
+                    {['pdf', 'docx', 'txt'].filter(key => result[key + 'Url']).map(key =>
+                      <option key={key} value={key}>{key.toUpperCase()}</option>)}
+                  </select>
+                </label>}
+                <ResultTools output={output} busy={!!downloading} prepare={() => doDownload(result[format + 'Url'], baseName + '-ocr.' + format, format, PREVIEW)} current="ocr-pdf" blob={outputBlob} name={baseName + '-ocr.' + format} />
                 <ContinueWith current="ocr-pdf" blob={downloadedBlob} getUrl={() => result?.pdfUrl} fileName={"ocr.pdf"} />
               </div>
             </div>
@@ -356,7 +361,6 @@ export default function OcrPdfDownload() {
             {/* ── Upgrade upsell ── */}
             <UpgradeUpsell className="mb-4" />
 
-            <EmailCapture className="mt-3" />
             {!isPro && (
               <div className="bg-white border border-[#14130F]/15 rounded-2xl p-5 mb-6">
                 <div className="flex items-center gap-2 mb-2">
@@ -379,23 +383,9 @@ export default function OcrPdfDownload() {
                 {t("ocrPdf.download.ocrAnother")}
               </button>
             </div>
-
-            {/* Two ads side-by-side so they don't stack into a tall empty gap when unfilled */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Sidebar ad 300x600 (desktop only) */}
-              <SidebarAd />
-
-              <div className="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
-                <div className="flex justify-center"><PromoBanner slot={0} /></div>
-              </div>
-              {/* Sidebar Ad 2 */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3">
-                <div className="flex justify-center"><PromoBanner slot={1} /></div>
-              </div>
-            </div>
-          </div>
+          </DownloadColumns>
         </div>
-            </div>
+      </div>
     </Layout>
     </>
   )

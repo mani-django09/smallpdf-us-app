@@ -1,3 +1,5 @@
+import NextImage from 'next/image'
+import { useFileBatch } from '../../components/FileBatch'
 import ToolProgress from '../../components/ToolProgress'
 import { postWithProgress } from '../../lib/postWithProgress'
 import { useState, useCallback } from "react"
@@ -25,6 +27,7 @@ export default function SplitPdf() {
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('split-pdf')
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { checkBatch, BatchGateModal } = useBatchGuard('split-pdf')
+  const { selectBatch, batchDialog } = useFileBatch('split-pdf', checkFiles, checkBatch)
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState("")
@@ -146,7 +149,7 @@ export default function SplitPdf() {
     setLoadingPages(false)
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -155,16 +158,17 @@ export default function SplitPdf() {
     const files = e.dataTransfer.files
     if (!files || files.length === 0) return
     // Check batch limit on ALL dropped files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     processFile(files[0])
-  }, [checkBatch])
+  }
 
   const handleFileChange = (e) => {
     setError("")
-    const files = e.target.files
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
     if (!files || files.length === 0) return
     // Check batch limit on ALL selected files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     processFile(files[0])
     e.target.value = ""
   }
@@ -415,7 +419,7 @@ export default function SplitPdf() {
                 </button>
               </div>
               <div className="p-6 bg-[#F7F5F0]">
-                <img src={previewModal.image} alt={`Page ${previewModal.pageIndex}`} className="w-full rounded-lg shadow-lg" />
+                <NextImage unoptimized width={0} height={0} src={previewModal.image} alt={`Page ${previewModal.pageIndex}`} className="w-full h-auto rounded-lg shadow-lg" />
               </div>
             </div>
           </div>
@@ -524,7 +528,7 @@ export default function SplitPdf() {
                       >
                         <div className="aspect-[3/4] bg-white">
                           {page.thumbnail ? (
-                            <img
+                            <NextImage unoptimized width={300} height={400}
                               src={page.thumbnail}
                               alt={`Page ${page.pageNumber}`}
                               className="w-full h-full object-cover object-top"
@@ -882,6 +886,7 @@ export default function SplitPdf() {
             </div>
     </Layout>
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
     </>
   )

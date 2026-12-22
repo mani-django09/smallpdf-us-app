@@ -4,7 +4,7 @@ import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
 import HeaderAd from "../../components/HeaderAd"
 import SEOHead from "../../components/SEOHead"
-import { Upload, FileText, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, Image } from "lucide-react"
+import { Upload, FileText, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, Image as ImageIcon } from "lucide-react"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
@@ -104,7 +104,7 @@ const router = useLocalizedRouter()
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -113,7 +113,7 @@ const router = useLocalizedRouter()
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFiles(Array.from(e.dataTransfer.files))
     }
-  }, [])
+  }
 
   const handleFileChange = (e) => {
     setError("")
@@ -280,7 +280,7 @@ const router = useLocalizedRouter()
                   <div className="relative w-16 h-16 mx-auto mb-5">
                     <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-t-blue-600 border-r-blue-600 rounded-full animate-spin"></div>
-                    <Image className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
+                    <ImageIcon aria-hidden="true" className="absolute inset-0 m-auto w-6 h-6 text-[#14130F]" />
                   </div>
                   <h3 className=" text-xl font-bold text-[#14130F] mb-2">{t("jpgToPdf.index.processingTitle")}</h3>
                   <p className=" text-sm text-slate-600">{t("jpgToPdf.index.processingSubtitle")}</p>
@@ -313,7 +313,7 @@ const router = useLocalizedRouter()
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">
                         <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
-                          <Image className="w-8 h-8 text-white animate-bounce-slow" />
+                          <ImageIcon aria-hidden="true" className="w-8 h-8 text-white animate-bounce-slow" />
                         </div>
                       </div>
 

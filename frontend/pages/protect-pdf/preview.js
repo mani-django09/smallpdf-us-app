@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/protect-pdf/preview.js — set password, encrypt, then send to /download.
 import { useState, useEffect, useRef } from "react"
@@ -142,7 +143,7 @@ export default function ProtectPreview() {
                   {/* Preview */}
                   <div className="flex flex-col items-center">
                     <div className="w-full aspect-[3/4] max-w-xs bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden relative">
-                      {thumb ? <img src={thumb} alt="preview" className="max-h-full max-w-full shadow-md" /> : <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{t("protectPdf.loadingPreview")}</span></div>}
+                      {thumb ? <NextImage unoptimized width={0} height={0} src={thumb} alt="preview" className="w-auto h-auto max-h-full max-w-full shadow-md" /> : <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{t("protectPdf.loadingPreview")}</span></div>}
                       <div className="absolute inset-0 flex items-center justify-center bg-[#14130F]/10"><div className="w-12 h-12 bg-[#14130F]/90 rounded-full flex items-center justify-center shadow-lg"><Lock className="w-6 h-6 text-white" /></div></div>
                     </div>
                     <p className="text-xs text-slate-500 mt-2 truncate max-w-xs">{meta.name}{protectPdfStore.files?.length > 1 && ` +${protectPdfStore.files.length - 1}`}{pageCount > 0 && ` · ${pageCount} ${pageCount > 1 ? t("protectPdf.pagesWord") : t("protectPdf.pageWord")}`}</p>

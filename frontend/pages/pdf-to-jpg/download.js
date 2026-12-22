@@ -1,10 +1,12 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
+import { getApiUrl } from '../../lib/getApiUrl'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -43,9 +45,9 @@ export default function DownloadJPG() {
   const [downloaded, setDownloaded] = useState(false)
   const [error, setError] = useState("")
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
 
   useEffect(() => {
     setMounted(true)
@@ -62,9 +64,9 @@ export default function DownloadJPG() {
     } else {
       router.push("/pdf-to-jpg")
     }
-  }, [])
+  }, [router, t])
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!result || !result.downloadUrl) {
       setError(t('pdfToJpg.downloadUrlNotFound') || 'Download URL not found')
       return
@@ -74,10 +76,10 @@ export default function DownloadJPG() {
     setError("")
 
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5011'
+      const API_URL = getApiUrl()
       const downloadUrl = `${API_URL}${result.downloadUrl}`
       
-      const response = await fetch(downloadUrl)
+      const response = await output.read(downloadUrl)
       
       if (!response.ok) {
         throw new Error(`Download failed: ${response.status} ${response.statusText}`)
@@ -101,21 +103,13 @@ export default function DownloadJPG() {
       }
       
       a.download = downloadFilename
+      if (output.prepare(a, mode)) return { name: a.download }
       document.body.appendChild(a)
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
       
       setDownloaded(true)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (err) {
       console.error('Download error:', err)
       setError(`${t('pdfToJpg.downloadFailed') || 'Download failed: '}${err.message}`)
@@ -136,7 +130,7 @@ export default function DownloadJPG() {
       if (downloadedBlob) {
         printBlob(downloadedBlob)
       } else {
-        await printFile(result?.downloadUrl)
+        await printFile(getApiUrl() + result.downloadUrl)
       }
     } catch (err) {
       console.error("Print error:", err)
@@ -243,8 +237,9 @@ export default function DownloadJPG() {
 
       {/* Main Content */}
       <div className="bg-[#F7F5F0] min-h-screen py-8 px-4">
-        <div className="max-w-3xl mx-auto">
-          
+        <div className="mx-auto flex max-w-[1116px] flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
+        <div className="w-full min-w-0 max-w-3xl">
+
           {/* Error Message */}
           {error && (
             <div className="mb-6 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
@@ -273,7 +268,7 @@ export default function DownloadJPG() {
                     <ImageIcon className="w-7 h-7 text-white" />
                   )}
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className=" text-base font-semibold text-white truncate">
                     {result.isZip 
                       ? result.convertedName 
@@ -391,10 +386,10 @@ export default function DownloadJPG() {
           </div>
 
           {/* ── Upgrade upsell ── */}
-          <ResultTools current="pdf-to-jpg" blob={downloadedBlob} />
+          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
+          <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="pdf-to-jpg" blob={downloadedBlob} />
           <UpgradeUpsell className="mt-4" />
 
-          <EmailCapture className="mt-3" />
           {/* Print + Delete actions (a ZIP can't be printed) */}
           <div className="flex items-center gap-3 mt-4">
             {!result.isZip && <button
@@ -427,10 +422,6 @@ export default function DownloadJPG() {
             </button>
           </div>
 
-          {/* Mid-content Ad */}
-          <div className="mt-6 bg-white rounded-xl p-3 shadow-sm border border-slate-200">
-          </div>
-
           {/* Tips Section */}
           <div className="mt-8 bg-white rounded-xl p-5 border border-slate-200">
             <h3 className=" text-sm font-semibold text-[#14130F] mb-3">
@@ -451,16 +442,13 @@ export default function DownloadJPG() {
             </div>
           </div>
 
-          {/* Two ads side-by-side so they don't stack into a tall empty gap when unfilled */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Sidebar ad 300x600 (desktop only) */}
+        </div>
+        {!isPaidUser && (
+          <aside className="flex w-full max-w-[324px] shrink-0 flex-col items-center gap-4">
             <SidebarAd />
-
-            <div className="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
-              <div className="flex justify-center"><PromoBanner slot={0} /></div>
-            </div>
-          </div>
-
+            <PromoBanner bannerId="invoiceo" />
+          </aside>
+        )}
         </div>
       </div>
           </div>

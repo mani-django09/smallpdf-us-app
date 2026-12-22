@@ -1,3 +1,4 @@
+import { inspectPdf } from '../../lib/inspectPdf'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -39,19 +40,30 @@ export default function PreviewPDFToJPG() {
     } else {
       router.push("/pdf-to-jpg")
     }
-  }, [])  // run once on mount only
+  }, [router])
+
+  const [pages, setPages] = useState(null)
+  const [invalid, setInvalid] = useState('')
+  useEffect(() => {
+    if (!fileData) return
+    let active = true
+    inspectPdf(fileData.file).then(n => {
+      if (active) setPages(n)
+    }).catch(error => {
+      if (active) setInvalid(error.name === 'PasswordException' ? 'passwordProtected' : 'corrupt')
+    })
+    return () => { active = false }
+  }, [fileData])
 
   const handleConvert = async () => {
-    if (!fileData) return
+    if (!fileData || !pages) return
 
     setConverting(true)
     setConvertError("")
     setProgress(0)
 
     try {
-      const response = await fetch(fileData.data)
-      const blob = await response.blob()
-      const file = new File([blob], fileData.name, { type: fileData.type })
+      const file = fileData.file
 
       const formData = new FormData()
       formData.append("file", file)
@@ -69,6 +81,7 @@ export default function PreviewPDFToJPG() {
       if (convertResponse.ok) {
         setProgress(100)
         sessionStorage.setItem("jpgConversionResult", JSON.stringify(result))
+        pdfToJpgStore.file = null
         setTimeout(() => {
           goToDownload(router, `/pdf-to-jpg/download?file=${encodeURIComponent(result.downloadUrl)}`)
         }, 500)
@@ -214,7 +227,11 @@ export default function PreviewPDFToJPG() {
                         </div>
                       </div>
 
-                      {/* Status Card */}
+                      {!pages ? (
+                        <p className="mb-4 rounded-xl bg-amber-50 p-4" role={invalid ? 'alert' : 'status'}>
+                          {invalid ? t('toolErrors.' + invalid, { name: fileData.name }) : t('toolProgress.checking')}
+                        </p>
+                      ) : (
                       <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-5 text-center border border-amber-200 mb-5">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-white rounded-xl shadow-sm mb-3 border border-amber-200">
                           <CheckCircle2 className="w-6 h-6 text-[#0F8F4F]" />
@@ -225,6 +242,7 @@ export default function PreviewPDFToJPG() {
                         <p className=" text-sm text-slate-600">{t('pdfToJpg.pagesReady')}</p>
                       </div>
 
+                      )}
                       {/* Conversion Error */}
                       {convertError && (
                         <div className="mb-4 bg-[#FFDCDC] border border-[#D6293E]/30 rounded-xl p-4 flex items-start gap-3">
@@ -243,6 +261,7 @@ export default function PreviewPDFToJPG() {
 
                       {/* Convert Button */}
                       <button
+                        disabled={!pages}
                         onClick={handleConvert}
                         className="w-full bg-gradient-to-r from-[#14130F] to-[#14130F] text-white py-3.5 px-6 rounded-full font-semibold text-sm hover:from-[#2B5BFF] hover:to-[#2B5BFF] hover:shadow-lg hover: transition-all flex items-center justify-center gap-2"
                       >
@@ -259,11 +278,11 @@ export default function PreviewPDFToJPG() {
                           <div className=" text-xs text-slate-500">{t('pdfToJpg.kbSize')}</div>
                         </div>
                         <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
-                          <div className=" text-lg font-bold text-[#0F8F4F]">&lt;5s</div>
-                          <div className=" text-xs text-slate-500">{t('pdfToJpg.estTime')}</div>
+                          <div className=" text-lg font-bold text-[#0F8F4F]">{pages ?? '–'}</div>
+                          <div className=" text-xs text-slate-500">{t('batchRun.pages')}</div>
                         </div>
                         <div className="text-center p-3 bg-[#F7F5F0] rounded-lg border border-slate-100">
-                          <div className=" text-lg font-bold text-amber-600">300</div>
+                          <div className=" text-lg font-bold text-amber-600">{{ standard: 150, high: 300, maximum: 600 }[quality]}</div>
                           <div className=" text-xs text-slate-500">{t('pdfToJpg.dpiOutput')}</div>
                         </div>
                       </div>

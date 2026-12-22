@@ -3,26 +3,15 @@
 // used on every tool's download page. Renders nothing for paid users (or
 // before mount, to avoid hydration mismatch).
 //
-// Reads the shared 'smpdf_use_count' counter (incremented by each tool page's
-// own download handler) and resets it at the start of each calendar month, so
-// once a free user crosses the threshold within the month the message becomes
-// usage-specific ("You've used SmallPDF N times this month") instead of the
-// generic pitch — a stronger, more truthful nudge toward upgrading.
-
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Zap, ArrowRight } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
 import { useIsIndia } from "../hooks/useIsIndia"
 
-const STORAGE_KEY = "smpdf_use_count"
-const MONTH_KEY = "smpdf_use_month"
-const NUDGE_THRESHOLD = 3
+import { conversionsThisMonth } from '../lib/usage'
 
-function currentMonth() {
-  const d = new Date()
-  return `${d.getFullYear()}-${d.getMonth()}`
-}
+const NUDGE_THRESHOLD = 3
 
 export default function UpgradeUpsell({ className = "" }) {
   const [mounted, setMounted] = useState(false)
@@ -32,24 +21,14 @@ export default function UpgradeUpsell({ className = "" }) {
 
   useEffect(() => {
     setMounted(true)
-    try {
-      const nowMonth = currentMonth()
-      if (localStorage.getItem(MONTH_KEY) !== nowMonth) {
-        // New calendar month — the counter restarts so the "this month" claim stays true.
-        localStorage.setItem(MONTH_KEY, nowMonth)
-        localStorage.setItem(STORAGE_KEY, "0")
-        setUseCount(0)
-      } else {
-        setUseCount(parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10))
-      }
-    } catch {}
+    setUseCount(conversionsThisMonth())
   }, [])
 
   const isPaidUser = ["starter", "pro", "agency", "enterprise"].includes(user?.plan)
   if (!mounted || isPaidUser) return null
 
   const headline = useCount >= NUDGE_THRESHOLD
-    ? `You've used SmallPDF ${useCount} times this month - go unlimited`
+    ? `You've completed ${useCount} conversions this month - go unlimited`
     : "Unlimited files, bigger uploads, zero ads"
 
   return (

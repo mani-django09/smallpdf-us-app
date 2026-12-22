@@ -22,6 +22,12 @@ const TOOLS_BY_KIND = {
   heic:  [['/heic-to-jpg', 'nav.heicToJpg'], ['/heic-to-png', 'nav.heicToPng']],
 }
 
+// Some tools allow a multi-select input for limit checks but only process
+// the first entry. Ask which file to use before handing off the selection.
+const SINGLE_FILE_TOOLS = new Set([
+  '/edit-pdf', '/sign-pdf', '/add-watermark-pdf',
+])
+
 function kindOf(file) {
   const ext = (file.name.split('.').pop() || '').toLowerCase()
   if (ext === 'pdf') return 'pdf'
@@ -45,7 +51,19 @@ export default function HeroUpload({ compact = false, pickerRef, onSelectionChan
   const [drag, setDrag] = useState(false)
 
   const kind = files.length ? kindOf(files[0]) : null
-  const tools = kind ? TOOLS_BY_KIND[kind] : []
+  const choices = kind ? TOOLS_BY_KIND[kind] : []
+  const multiplePdfs = kind === 'pdf' && files.length > 1
+  const tools = multiplePdfs
+    ? [...choices].sort(([a], [b]) => Number(b === '/merge-pdf') - Number(a === '/merge-pdf'))
+    : choices
+  const [singleTool, setSingleTool] = useState(null)
+  const chooseTool = (href) => {
+    if (files.length > 1 && SINGLE_FILE_TOOLS.has(href)) {
+      setSingleTool(href)
+      return
+    }
+    openToolWithFiles(router, href, files)
+  }
   const totalKb = files.reduce((s, f) => s + f.size, 0) / 1024
   const sizeLabel = totalKb > 1024 ? `${(totalKb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(totalKb))} KB`
 
@@ -55,6 +73,7 @@ export default function HeroUpload({ compact = false, pickerRef, onSelectionChan
     const k = arr.map(kindOf).find(Boolean)
     const selected = k ? arr.filter(f => kindOf(f) === k) : arr.slice(0, 1)
     setSkipped(k ? arr.filter(f => kindOf(f) !== k) : [])
+    setSingleTool(null)
     setFiles(selected)
     onSelectionChange?.(true)
     inputRef.current.value = ''
@@ -62,6 +81,7 @@ export default function HeroUpload({ compact = false, pickerRef, onSelectionChan
   }
 
   const reset = () => {
+    setSingleTool(null)
     setFiles([])
     setSkipped([])
     onSelectionChange?.(false)
@@ -132,7 +152,22 @@ export default function HeroUpload({ compact = false, pickerRef, onSelectionChan
           {skipped.slice(0, 3).map(f => f.name).join(', ')}{skipped.length > 3 && '…'}
         </p>
       )}
-      {tools.length ? (
+      {singleTool ? (
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">
+            {t(choices.find(([href]) => href === singleTool)[1])} · {t('homepage.upload.choose')}
+          </legend>
+          {files.map((file, i) => (
+            <button key={i} type="button" className="block w-full break-all rounded-lg p-3 text-start text-sm hover:bg-blue-50"
+              onClick={() => openToolWithFiles(router, singleTool, [file])}>
+              {i + 1}. {file.name}
+            </button>
+          ))}
+          <button type="button" className="mt-2 text-sm underline" onClick={() => setSingleTool(null)}>
+            {t('homepage.upload.action')}
+          </button>
+        </fieldset>
+      ) : tools.length ? (
         <>
           <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">
             {t('homepage.upload.action')}
@@ -142,7 +177,7 @@ export default function HeroUpload({ compact = false, pickerRef, onSelectionChan
               <button
                 key={href}
                 type="button"
-                onClick={() => openToolWithFiles(router, href, files)}
+                onClick={() => chooseTool(href)}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   i === 0 ? 'bg-gray-950 text-white hover:bg-gray-800' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                 }`}

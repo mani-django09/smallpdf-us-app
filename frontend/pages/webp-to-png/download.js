@@ -1,3 +1,4 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿﻿/**
  * pages/webp-to-png/download.js
  *
@@ -14,9 +15,9 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -67,8 +68,8 @@ export default function DownloadWebpToPng() {
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
 
   // Upsell — auth + india detection
@@ -96,7 +97,7 @@ export default function DownloadWebpToPng() {
 
   // ✅ FIX: fileCount is now derived inside the handler where convertResult is
   // guaranteed to be in scope, instead of being referenced before it's defined.
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!jobId) return
     setDownloading(true)
 
@@ -105,7 +106,7 @@ export default function DownloadWebpToPng() {
 
     try {
       const API_URL = getApiUrl()
-      const response = await fetch(`${API_URL}/api/download/${jobId}`)
+      const response = await output.read(`${API_URL}/api/download/${jobId}`)
       if (!response.ok) throw new Error("Download failed")
 
       const blob = await response.blob()
@@ -121,6 +122,7 @@ export default function DownloadWebpToPng() {
       filename = filenameFromDisposition(contentDisposition, filename)
 
       link.download = filename
+      if (output.prepare(link, mode)) return { name: link.download }
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -128,15 +130,6 @@ export default function DownloadWebpToPng() {
 
       setDownloadComplete(true)
       setTimeout(() => setDownloadComplete(false), 3000)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (error) {
       console.error("Download error:", error)
       alert(t("webpToPng.downloadErrorFailed") || "Failed to download file. Please try again.")
@@ -353,12 +346,12 @@ export default function DownloadWebpToPng() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#14130F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <ResultTools current="webp-to-png" blob={downloadedBlob} />
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
+                  <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="webp-to-png" blob={downloadedBlob} />
                   <ContinueWith current="webp-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${convertResult?.jobId}`} fileName={"image.png"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
 
-                  <EmailCapture className="mt-3" />
                 </div>
               </div>
 

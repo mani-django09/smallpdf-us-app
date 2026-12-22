@@ -233,7 +233,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <h1 className="text-3xl font-bold text-slate-900 mb-3">Post Not Found</h1>
-            <p className="text-slate-500 mb-6">The article you're looking for doesn't exist.</p>
+            <p className="text-slate-500 mb-6">The article you&apos;re looking for doesn&apos;t exist.</p>
             <Link href="/blog" className="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Blog
             </Link>

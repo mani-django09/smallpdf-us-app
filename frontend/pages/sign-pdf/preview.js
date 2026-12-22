@@ -1,3 +1,5 @@
+import NextImage from 'next/image'
+import { recordConversion } from '../../lib/usage'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowRight, PenLine, ShieldCheck, X } from 'lucide-react'
 import ToolProgress from '../../components/ToolProgress'
@@ -90,7 +92,7 @@ function Ink({ labels: m, add, disabled }) {
       value={name} onChange={e => setName(e.target.value)} />}
     {mode === 'photo' && <>
       <input type="file" aria-label={m.photo} accept="image/jpeg,image/png" onChange={e => image(e.target.files[0])} />
-      {photo && <img className={s.thumb} alt={m.photo} src={photo.src} />}
+      {photo && <NextImage unoptimized width={0} height={0} className={s.thumb} style={{width: "auto", height: "auto"}} alt={m.photo} src={photo.src} />}
     </>}
     {error && <p role="alert">{m.empty}</p>}
     <button className={s.primary} onClick={place} disabled={disabled || (mode === 'type' && !name.trim()) || (mode === 'photo' && !photo)}>
@@ -165,14 +167,18 @@ function Editor({ doc, file, close, m }) {
     setCompleted(0)
     setStatus('saving')
     try {
+      const started = performance.now()
       const result = await makeCopy(file, doc, marks, setCompleted)
       if (signing.file !== file) return
+      const elapsed = performance.now() - started
       if (!await countExport(save)) {
         setStatus('')
         return
       }
       if (signing.file !== file) return
+      signing.elapsed = elapsed
       signing.result = result
+      recordConversion()
       await router.push('/sign-pdf/download')
     }
     catch { setStatus('error') }
@@ -218,7 +224,7 @@ function Editor({ doc, file, close, m }) {
                 e.currentTarget.setPointerCapture(e.pointerId)
                 drag.current = { mark, x: e.clientX, y: e.clientY }
               }} onPointerMove={move} onLostPointerCapture={() => { drag.current = null }}>
-              <img alt="" draggable="false" src={mark.src}/>
+              <NextImage unoptimized fill alt="" draggable="false" src={mark.src}/>
             </button>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { formatIST, formatISTDate, timeAgo, nowIST } from "../../lib/adminTime"
 import { Sidebar, TopBar, NAV } from "../../components/admin/AdminNav"
 import OverviewPanel from "../../components/admin/OverviewPanel"
@@ -328,11 +328,12 @@ export default function EnhancedAdminDashboard() {
     }
   }
 
+  // Keep the interval stable while the dashboard clock re-renders every second.
+  const refreshDashboard = useRef(fetchDashboardData)
+  useEffect(() => { refreshDashboard.current = fetchDashboardData })
   useEffect(() => {
-    const interval = setInterval(() => {
-      fetchDashboardData(token)
-      fetchUserStats(token)
-    }, 30000)
+    if (!isAuthenticated || !token) return
+    const interval = setInterval(() => refreshDashboard.current(token), 30000)
     return () => clearInterval(interval)
   }, [isAuthenticated, token])
 

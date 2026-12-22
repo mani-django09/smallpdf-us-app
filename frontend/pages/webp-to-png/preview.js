@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -275,7 +276,7 @@ export default function PreviewWebpToPng() {
                             >
                               <div className="p-2">
                                 <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden mb-2 relative">
-                                  <img
+                                  <NextImage unoptimized width={256} height={256}
                                     src={f.data || "/placeholder.svg"}
                                     alt={f.name}
                                     className="w-full h-full object-cover transition-transform"

@@ -74,7 +74,7 @@
   "seoP1": "Nossa ferramenta Proteger PDF permite adicionar uma senha a qualquer documento PDF para que somente quem a conhece possa abri-lo. O arquivo é criptografado com criptografia AES de 256 bits robusta, um padrão também usado em bancos e órgãos governamentais. O arquivo continua protegido por onde for.",
   "seoP2": "Envie seu PDF, escolha uma senha e baixe o arquivo protegido. A criptografia é aplicada ao próprio arquivo, então a senha é exigida toda vez que o documento é aberto, em qualquer dispositivo, em qualquer leitor de PDF, por e-mail ou na nuvem.",
   "seoSubtitle": "Seguro, privado e sem perda",
-  "seoP3": "Os arquivos enviados são transferidos por uma conexão criptografada segura, verificados contra malware e excluídos automaticamente dos nossos servidores em até 1 hora. Nunca guardamos sua senha. Criptografar um PDF é totalmente sem perdas, então seu texto e suas imagens mantêm a qualidade original. Não há marca d'água.",
+  "seoP3": "Nunca guardamos sua senha. Criptografar um PDF é totalmente sem perdas, então seu texto e suas imagens mantêm a qualidade original. Não há marca d'água.",
   "ctaTitle": "Proteja seu PDF",
   "ctaSubtitle": "Envie seu arquivo e bloqueie-o com uma senha. Grátis, sem marca d'água.",
   "ctaButton": "Proteger um PDF agora",
@@ -136,6 +136,6 @@
     "secureLabel": "Seguro"
   },
   "seoTitle": "Proteger PDF com senha grátis | SmallPDF.us",
-  "seoDescription": "Proteger PDF com senha online grátis. Adicione criptografia AES de 256 bits e baixe. Sem marca d'água, arquivos apagados após 1 hora.",
+  "seoDescription": "Proteger PDF com senha online grátis. Adicione criptografia AES de 256 bits e baixe. Sem marca d'água.",
   "seoKeywords": "proteger pdf, proteger pdf com senha, criptografar pdf, bloquear pdf, adicionar senha ao pdf, proteger pdf online grátis"
 }

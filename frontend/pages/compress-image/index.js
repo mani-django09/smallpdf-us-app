@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { useEffect, useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -70,7 +71,7 @@ export default function CompressImage() {
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -78,7 +79,7 @@ export default function CompressImage() {
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFiles(Array.from(e.dataTransfer.files))
     }
-  }, [])
+  }
 
   const handleFileChange = (e) => {
     setError("")
@@ -329,7 +330,7 @@ export default function CompressImage() {
                 {files.map((f) => (
                   <div key={f.id} className="relative group rounded-xl border border-slate-200 overflow-hidden bg-[#F7F5F0]">
                     <div className="aspect-square overflow-hidden">
-                      <img
+                      <NextImage unoptimized width={256} height={256}
                         src={f.preview}
                         alt={f.name}
                         className="w-full h-full object-cover"

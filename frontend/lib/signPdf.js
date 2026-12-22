@@ -12,10 +12,15 @@ export function loadWriter() {
   return writer
 }
 
-export async function openPdf(file) {
+export async function loadPdfEngine() {
   const src = base + 'pdf-4.10.38.min.js'
   const pdf = await import(/* webpackIgnore: true */ src)
   pdf.GlobalWorkerOptions.workerSrc = base + 'pdf.worker-4.10.38.min.js'
+  return pdf
+}
+
+export async function openPdf(file) {
+  const pdf = await loadPdfEngine()
   const task = pdf.getDocument({
     data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false,
     cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/',
@@ -53,6 +58,7 @@ export const signing = {
     this.file = null
     this.marks = []
     this.page = 1
+    this.elapsed = null
     this.result = null
   },
 }

@@ -322,7 +322,7 @@ export default function SignupPage() {
                       )}
                     </div>
                     {form.confirmPassword && !passwordMatch && (
-                      <p style={{ fontSize: 11.5, color: '#ef4444', margin: '2px 0 0', fontWeight: 500 }}>Passwords don't match</p>
+                      <p style={{ fontSize: 11.5, color: '#ef4444', margin: '2px 0 0', fontWeight: 500 }}>Passwords don&apos;t match</p>
                     )}
                   </div>
 

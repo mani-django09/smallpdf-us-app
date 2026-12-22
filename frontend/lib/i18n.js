@@ -7,7 +7,7 @@
 // context. The t("namespace.key") call signature is unchanged, so page code
 // didn't need to change — only the data source did.
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useCallback } from 'react'
 import { useRouter } from 'next/router'
 
 const TranslationsContext = createContext({})
@@ -36,7 +36,7 @@ export function useTranslations() {
   const { locale = 'en' } = router
   const messages = useContext(TranslationsContext)
 
-  const t = (key, params) => {
+  const t = useCallback((key, params) => {
     const keys = key.split('.')
     let value = messages
 
@@ -55,7 +55,7 @@ export function useTranslations() {
     }
 
     return value
-  }
+  }, [messages])
 
   return { t, locale }
 }

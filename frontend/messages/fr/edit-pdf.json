@@ -53,7 +53,7 @@
   "seoP1": "Notre outil de modification de PDF vous permet de changer le texte de n'importe quel PDF sans le fichier source d'origine ni logiciel de conception. Nous détectons chaque ligne de texte de chaque page, pour que vous puissiez cliquer directement sur un nom, un numéro, une date ou une phrase et le retaper - le tout dans votre navigateur.",
   "seoP2": "Importez votre PDF et cliquez sur le texte à modifier. La ligne s'ouvre avec son texte d'origine, dans la même taille, la même couleur et le même style, pour que votre modification s'intègre. Vous pouvez ajuster la taille et la couleur, et ajouter du texte neuf n'importe où sur la page.",
   "seoSubtitle": "Une vraie modification de texte, pas une image de votre document",
-  "seoP3": "Chaque ligne que vous modifiez est réécrite en vrai texte vectoriel sur la page d'origine, de sorte que le PDF final reste net à tous les niveaux de zoom, sélectionnable, consultable par recherche et léger. Les pages que vous ne touchez pas sont transmises telles quelles. Les fichiers sont transférés via une connexion chiffrée sécurisée, analysés à la recherche de logiciels malveillants et supprimés automatiquement de nos serveurs sous 1 heure. Il n'y a pas de filigrane.",
+  "seoP3": "Chaque ligne que vous modifiez est réécrite en vrai texte vectoriel sur la page d'origine, de sorte que le PDF final reste net à tous les niveaux de zoom, sélectionnable, consultable par recherche et léger. Les pages que vous ne touchez pas sont transmises telles quelles. Il n'y a pas de filigrane.",
   "ctaTitle": "Modifiez votre PDF",
   "ctaSubtitle": "Importez votre fichier, recouvrez ce qui doit être modifié, et téléchargez le document mis à jour - gratuit et sécurisé.",
   "ctaButton": "Modifier un PDF maintenant",

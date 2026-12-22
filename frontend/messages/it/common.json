@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Conversione in blocco", "start": "Converti", "retry": "Riprova i file non riusciti", "pages": "Pagine", "invalid": "Conversione non riuscita"},
   "toolProgress": {
     "queued": "Posizione in coda: {position}",
     "cancelQueue": "Esci dalla coda",
@@ -379,17 +380,6 @@
     "next": "Passaggio successivo",
     "unavailable": "Anteprima non disponibile",
     "workflow": "Passaggi suggeriti",
-    "question": "Il risultato è stato utile?",
-    "yes": "Sì",
-    "no": "No",
-    "why": "Cosa è andato storto?",
-    "quality": "Qualità scarsa",
-    "size": "File troppo grande",
-    "format": "Formato modificato",
-    "pages": "Pagine mancanti",
-    "download": "Download non riuscito",
-    "slow": "Troppo lento",
-    "thanks": "Grazie per il tuo parere!",
     "preview": "Anteprima",
     "share": "Condividi file",
     "shareError": "Condivisione non riuscita. Scarica il file."

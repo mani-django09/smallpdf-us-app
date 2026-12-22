@@ -74,7 +74,7 @@
   "seoP1": "PDF Koru aracımız, herhangi bir PDF belgesine parola eklemenizi sağlar; böylece yalnızca parolayı bilenler açabilir. Dosya, bankacılıkta ve devlet kurumlarında da kullanılan bir standart olan güçlü 256 bit AES şifrelemesiyle şifrelenir. Dosya nereye giderse gitsin korunmuş kalır.",
   "seoP2": "PDF'inizi yükleyin, bir parola seçin ve korumalı dosyayı indirin. Şifreleme dosyanın kendisine uygulanır; böylece belge her açıldığında, her cihazda, her PDF okuyucuda, e-postayla ya da bulutta parola gerekir.",
   "seoSubtitle": "Güvenli, gizli ve kayıpsız",
-  "seoP3": "Yüklenen dosyalar güvenli şifreli bağlantıyla aktarılır, kötü amaçlı yazılım için taranır ve 1 saat içinde sunucularımızdan otomatik silinir. Parolanızı asla saklamayız. PDF şifrelemek tamamen kayıpsızdır; metniniz ve görselleriniz özgün kalitesini korur. Filigran yok.",
+  "seoP3": "Parolanızı asla saklamayız. PDF şifrelemek tamamen kayıpsızdır; metniniz ve görselleriniz özgün kalitesini korur. Filigran yok.",
   "ctaTitle": "PDF'inizi koruyun",
   "ctaSubtitle": "Dosyanızı yükleyin ve parolayla kilitleyin. Ücretsiz, filigransız.",
   "ctaButton": "Şimdi PDF koru",
@@ -136,6 +136,6 @@
     "secureLabel": "Güvenli"
   },
   "seoTitle": "PDF Şifrele: Parola Koy, Ücretsiz | SmallPDF.us",
-  "seoDescription": "PDF'ye online ve ücretsiz parola koyun. 256 bit AES şifreleme ekleyip indirin. Filigran yok, dosyalar 1 saat sonra silinir.",
+  "seoDescription": "PDF'ye online ve ücretsiz parola koyun. 256 bit AES şifreleme ekleyip indirin. Filigran yok.",
   "seoKeywords": "pdf koru, pdf parola koruması, pdf şifrele, pdf kilitle, pdf'e parola ekle, pdf'i online ücretsiz güvenceye al"
 }

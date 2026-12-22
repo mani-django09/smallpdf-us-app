@@ -47,24 +47,24 @@ export default function PdfToPpt() {
   const [openFaq, setOpenFaq] = useState(null)
 
   const MAX_FILES = 10
-  const ACCEPTED_EXTENSIONS = [".pdf"]
-  const ACCEPTED_TYPES = ["application/pdf"]
-
-  const validateFile = (file) => {
-    const ext = "." + file.name.split(".").pop().toLowerCase()
-
-    if (!ACCEPTED_EXTENSIONS.includes(ext) && !ACCEPTED_TYPES.includes(file.type)) {
-      return { valid: false, error: `${file.name}: ${t('pdfToPpt.errorInvalidType')}` }
-    }
-
-    // Size is checked by checkFiles() against the user's real plan — this
-    // fixed 5 MB check also blocked Starter/Pro users.
-
-    return { valid: true }
-  }
-
   const processFiles = useCallback(
     (newFiles) => {
+      const ACCEPTED_EXTENSIONS = [".pdf"]
+      const ACCEPTED_TYPES = ["application/pdf"]
+
+      const validateFile = (file) => {
+        const ext = "." + file.name.split(".").pop().toLowerCase()
+
+        if (!ACCEPTED_EXTENSIONS.includes(ext) && !ACCEPTED_TYPES.includes(file.type)) {
+          return { valid: false, error: `${file.name}: ${t('pdfToPpt.errorInvalidType')}` }
+        }
+
+        // Size is checked by checkFiles() against the user's real plan — this
+        // fixed 5 MB check also blocked Starter/Pro users.
+
+        return { valid: true }
+      }
+
       setError("")
       const fileArray = Array.from(newFiles)
 
@@ -103,7 +103,7 @@ export default function PdfToPpt() {
         setFiles((prev) => [...prev, ...filesWithIds])
       }
     },
-    [files.length],
+    [files.length, checkFiles, checkBatch, t],
   )
 
   const handleDragOver = useCallback((e) => {

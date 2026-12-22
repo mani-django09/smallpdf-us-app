@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 // "Upload from phone": shows a QR code; the user scans it, picks photos on the
 // phone, and they arrive in this tab as ordinary File objects (onFiles).
 // Backend: backend/phoneHandoff.js. Phone page: pages/p/[token].js.
@@ -158,7 +159,7 @@ function PhoneUploadModal({ t, locale, accept, onClose, onFiles }) {
         <div className="flex flex-col items-center">
           <div className="w-[240px] h-[240px] rounded-2xl border border-[#14130F]/15 flex items-center justify-center bg-white overflow-hidden">
             {state === "waiting" && qr ? (
-              <img src={qr} alt="QR code" width={240} height={240} />
+              <NextImage unoptimized src={qr} alt="QR code" width={240} height={240} />
             ) : state === "receiving" ? (
               <div className="flex flex-col items-center gap-2 text-sm font-semibold">
                 <CheckCircle2 className="w-10 h-10 text-[#0F8F4F]" />

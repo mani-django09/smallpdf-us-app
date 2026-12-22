@@ -1,3 +1,4 @@
+import DownloadGuard from '../components/DownloadGuard'
 import { useEffect } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -74,7 +75,7 @@ function MyApp({ Component, pageProps }) {
       window.googletag.enableServices()
     })
     return () => { cancelled = true; cancel?.() }
-  }, [adFree])
+  }, [adFree, router.pathname])
 
   // ── Google Analytics (gtag). The queue (dataLayer + gtag stub + config) is set up immediately so no
   // event or pageview is lost; only the ~0.9 s gtag.js download/execute waits for the first interaction
@@ -174,7 +175,9 @@ function MyApp({ Component, pageProps }) {
       <TranslationsProvider messages={pageProps.messages}>
         <AuthProvider>
           <ThemeProvider>
-            <Component {...pageProps} />
+            {isDownloadPage(router.pathname) ? (
+              <DownloadGuard key={router.asPath}><Component {...pageProps} /></DownloadGuard>
+            ) : <Component {...pageProps} />}
             {!adFree && <OutOfPageAds />}
             <ClarityLoader />
           </ThemeProvider>

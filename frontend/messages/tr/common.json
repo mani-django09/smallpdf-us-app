@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Toplu dönüştürme", "start": "Dönüştür", "retry": "Başarısız olanları yeniden dene", "pages": "Sayfalar", "invalid": "Dönüştürme başarısız"},
   "toolProgress": {
     "queued": "Sıradaki yeriniz: {position}",
     "cancelQueue": "Sıradan çık",
@@ -379,17 +380,6 @@
     "next": "Sonraki adım",
     "unavailable": "Önizleme kullanılamıyor",
     "workflow": "Önerilen adımlar",
-    "question": "Bu sonuç yararlı oldu mu?",
-    "yes": "Evet",
-    "no": "Hayır",
-    "why": "Sorun neydi?",
-    "quality": "Düşük kalite",
-    "size": "Dosya çok büyük",
-    "format": "Biçim değişti",
-    "pages": "Eksik sayfalar",
-    "download": "İndirme başarısız",
-    "slow": "Çok yavaş",
-    "thanks": "Geri bildiriminiz için teşekkürler!",
     "preview": "Önizle",
     "share": "Dosyayı paylaş",
     "shareError": "Paylaşım başarısız. Dosyayı indirin."

@@ -49,21 +49,21 @@ export default function PdfToExcel() {
   const { checkBatch, BatchGateModal } = useBatchGuard('pdf-to-excel')
 
   const MAX_FILES = 10
-  const ACCEPTED_TYPES = ["application/pdf"]
-  const ACCEPTED_EXTENSIONS = [".pdf"]
-
-  const validateFile = (file) => {
-    const ext = "." + file.name.split(".").pop().toLowerCase()
-    if (!ACCEPTED_EXTENSIONS.includes(ext) && !ACCEPTED_TYPES.includes(file.type)) {
-      return { valid: false, error: `${file.name}: ${t.errorInvalidType}` }
-    }
-    // Size is checked by checkFiles() against the user's actual plan (the
-    // fixed 5 MB check here blocked Starter/Pro users too).
-    return { valid: true }
-  }
-
   const processFiles = useCallback(
     (newFiles) => {
+      const ACCEPTED_TYPES = ["application/pdf"]
+      const ACCEPTED_EXTENSIONS = [".pdf"]
+
+      const validateFile = (file) => {
+        const ext = "." + file.name.split(".").pop().toLowerCase()
+        if (!ACCEPTED_EXTENSIONS.includes(ext) && !ACCEPTED_TYPES.includes(file.type)) {
+          return { valid: false, error: `${file.name}: ${t.errorInvalidType}` }
+        }
+        // Size is checked by checkFiles() against the user's actual plan (the
+        // fixed 5 MB check here blocked Starter/Pro users too).
+        return { valid: true }
+      }
+
       setError("")
       const fileArray = Array.from(newFiles)
 
@@ -101,7 +101,7 @@ export default function PdfToExcel() {
         setFiles((prev) => [...prev, ...filesWithIds])
       }
     },
-    [files.length, t],
+    [files.length, checkFiles, checkBatch, t],
   )
 
   const handleDragOver = useCallback((e) => {

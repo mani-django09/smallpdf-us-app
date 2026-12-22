@@ -123,7 +123,66 @@ function getPageMessages(locale, namespaces = []) {
     }
   }
 
+  applyRetentionCopy(result)
   return result
+}
+
+// Keep tool FAQs (including their structured data) and short badges aligned
+// with the same translated retention policy used by the upload and result UI.
+const retentionFields = {
+  compressPdf: ['feature3Desc faq5Answer', 'feature3Title preview.autoDelete download.securePrivateDesc'],
+  mergePdf: ['feature4Desc faq4Answer download.privacyDesc', 'preview.autoDelete download.secureDesc ctaSubtitle'],
+  splitPdf: ['feature6Desc faq5Answer downloadPrivacyNote', 'previewBenefit4 ctaSubtitle'],
+  pdfToWord: ['feature3Desc faq3Answer download.autoDeleteNotice', 'preview.feat2 download.security4'],
+  pdfToWordPreview: ['', 'feat2'],
+  pdfToWordDownload: ['autoDeleteNotice', 'security4'],
+  jpgToPdf: ['index.feature3Desc index.faq6A index.aboutP4 download.feat3Desc', 'download.autoDelete download.security2'],
+  pngToPdf: ['feature3Desc downloadSecureDesc', 'previewAutoDelete'],
+  pdfToJpg: ['feature4Desc faq5Answer'],
+  pdfToPng: ['feature3Desc faq4Answer downloadSecureDesc', 'previewAutoDelete downloadFilesExpire ctaSubtext'],
+  compressImage20kb: ['feature4Desc', 'feature4Title'],
+  compressImage50kb: ['feature4Desc', 'feature4Title'],
+  compressImage100kb: ['feature4Desc', 'feature4Title'],
+  compressImage: ['feature4Desc faq5A downloadFeature3Desc', 'previewBenefit4 ctaSubtitle'],
+  excelToPdf: ['feature4Desc faq5Answer', 'feature4Title uploadSupport'],
+  wordToPdf: ['feature3Desc faq3A download.feat3Desc', 'maxSizeNote ctaSubtitle download.trust1'],
+  pdfToExcel: ['faq5Answer privacy3', 'ctaSubtitle previewSecurity2'],
+  pdfToPpt: ['feature5Desc dlFeature3Desc', 'ctaNote security4'],
+  pptToPdf: ['feature5Desc faq3Answer', 'ctaNote security2 fileExpiryTitle'],
+  unlockPdf: ['feature6Desc faq2Answer previewInfoSecureDesc downloadFeature3Desc', 'previewAutoDeleteLabel downloadHintSingle'],
+  ocrPdf: ['', 'upload.filesDeleted preview.autoDeleted download.autoDeleted'],
+  editPdf: ['feature3Desc faq4A', 'preview.benefitAutoDelete'],
+  redactPdf: ['feature2Desc faq4A', 'preview.benefitAutoDelete'],
+  protectPdf: ['feature4Desc faq3A', 'preview.benefitAutoDelete'],
+  rotatePdf: ['feature4Desc faq4A', 'preview.benefitAutoDelete'],
+  pngToWebp: ['feature4Desc', 'autoDeleteInHour autoDeletedInHour'],
+  webpToPng: ['feature3Desc faq4A', 'featuresSubtitle downloadExpiryTitle'],
+  heicToJpg: ['feature3Desc faq4A', 'downloadExpiryTitle'],
+  heicToPng: ['feature3Desc faq4A', 'downloadExpiryTitle'],
+  homepage: ['', 'sections.pill3 sections.deleted sections.sec2t'],
+  auth: ['', 'login.fact2 signup.fact2'],
+  about: ['valuesPrivacyDesc trustCards.1.desc', 'trustCards.1.title archDeleteVal archPill missionChecks.1'],
+  privacy: ['securityList.3'],
+  terms: ['s3Storage', 'highlight2'],
+}
+
+function applyRetentionCopy(messages) {
+  const policy = messages.limits.privacy
+  const hours = messages.account.files
+  const duration = 'Starter ' + hours.hours24 + ' · Pro ' + hours.hours48
+  const full = policy.banner + ' ' + policy.saved.replace('{duration}', duration)
+  for (const [name, [details, badges]] of Object.entries(retentionFields)) {
+    if (!messages[name]) continue
+    for (const [fields, text] of [[details, full], [badges, policy.inline]]) {
+      if (!fields) continue
+      for (const key of fields.split(' ')) {
+        const path = key.split('.')
+        const last = path.pop()
+        const parent = path.reduce((obj, part) => obj?.[part], messages[name])
+        if (typeof parent?.[last] === 'string') parent[last] = text
+      }
+    }
+  }
 }
 
 module.exports = { getPageMessages }

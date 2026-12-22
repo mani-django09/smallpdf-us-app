@@ -74,7 +74,7 @@
   "seoP1": "Notre outil Protéger un PDF vous permet d'ajouter un mot de passe à n'importe quel document PDF pour que seules les personnes qui le connaissent puissent l'ouvrir. Le fichier est chiffré avec un chiffrement AES 256 bits robuste, une norme également utilisée dans la banque et l'administration. Le fichier reste protégé où qu'il circule.",
   "seoP2": "Importez votre PDF, choisissez un mot de passe et téléchargez le fichier protégé. Le chiffrement est appliqué au fichier lui-même, de sorte que le mot de passe est demandé à chaque ouverture du document, sur n'importe quel appareil, dans n'importe quel lecteur PDF, par e-mail ou dans le cloud.",
   "seoSubtitle": "Sûr, privé et sans perte",
-  "seoP3": "Les fichiers importés sont transférés via une connexion chiffrée sécurisée, analysés à la recherche de logiciels malveillants et supprimés automatiquement de nos serveurs sous 1 heure. Nous ne stockons jamais votre mot de passe. Le chiffrement d'un PDF est entièrement sans perte, de sorte que votre texte et vos images gardent leur qualité d'origine. Il n'y a pas de filigrane.",
+  "seoP3": "Nous ne stockons jamais votre mot de passe. Le chiffrement d'un PDF est entièrement sans perte, de sorte que votre texte et vos images gardent leur qualité d'origine. Il n'y a pas de filigrane.",
   "ctaTitle": "Protégez votre PDF",
   "ctaSubtitle": "Importez votre fichier et verrouillez-le avec un mot de passe. Gratuit, sans filigrane.",
   "ctaButton": "Protéger un PDF maintenant",
@@ -136,6 +136,6 @@
     "secureLabel": "Sécurisé"
   },
   "seoTitle": "Protéger PDF par mot de passe : gratuit | SmallPDF.us",
-  "seoDescription": "Protéger un PDF par mot de passe en ligne gratuitement. Ajoutez un chiffrement AES 256 bits puis téléchargez. Sans filigrane, fichiers supprimés après 1 heure.",
+  "seoDescription": "Protéger un PDF par mot de passe en ligne gratuitement. Ajoutez un chiffrement AES 256 bits puis téléchargez. Sans filigrane.",
   "seoKeywords": "protéger pdf, protéger pdf par mot de passe, chiffrer pdf, verrouiller pdf, ajouter mot de passe pdf, sécuriser pdf en ligne gratuit"
 }

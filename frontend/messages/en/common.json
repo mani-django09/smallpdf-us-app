@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Batch conversion", "start": "Convert files", "retry": "Retry failed files", "pages": "Pages", "invalid": "Unsupported file or conversion failed"},
   "toolProgress": {
     "queued": "Queue position: {position}",
     "cancelQueue": "Leave queue",
@@ -379,17 +380,6 @@
     "next": "Next step",
     "unavailable": "Preview unavailable",
     "workflow": "Suggested workflow",
-    "question": "Was this result useful?",
-    "yes": "Yes",
-    "no": "No",
-    "why": "What went wrong?",
-    "quality": "Poor quality",
-    "size": "File too large",
-    "format": "Formatting changed",
-    "pages": "Missing pages",
-    "download": "Download failed",
-    "slow": "Too slow",
-    "thanks": "Thanks for your feedback!",
     "preview": "Preview",
     "share": "Share file",
     "shareError": "Could not share this file. Try downloading it."

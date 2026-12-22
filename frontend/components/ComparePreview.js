@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from '../lib/i18n'
 import { openPdf } from '../lib/signPdf'
@@ -72,7 +73,7 @@ function Pane({ label, file, startPage, text, choose }) {
       {file && <bdi dir="ltr" className="font-normal">{(file.size / 1024).toFixed(1)} KB</bdi>}
     </figcaption>
     {failed ? <p role="status">{t('resultTools.unavailable')}</p>
-      : view?.url ? <img src={view.url} alt={label} className="mx-auto max-h-96 object-contain" onError={() => setFailed(true)} />
+      : view?.url ? <NextImage unoptimized width={0} height={0} src={view.url} alt={label} className="w-auto h-auto mx-auto max-h-96 object-contain" onError={() => setFailed(true)} />
       : view?.doc ? <>
         <canvas ref={canvas} aria-label={label} className="mx-auto max-h-96 max-w-full" />
         {view.doc.numPages > 1 && <div dir="ltr" className="flex items-center justify-center gap-2 text-xs">

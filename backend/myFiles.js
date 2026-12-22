@@ -61,6 +61,7 @@ async function recordUserFile({ userId, plan, tool, originalName, jobId, storedP
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [userId, tool || null, originalName || null, jobId || null, storedPath, downloadUrl || null, fileSize || null, expiresAt]
     )
+    require('./resultTiming').retainedUntil(expiresAt)
   } catch (err) {
     console.error('[myFiles] recordUserFile failed:', err.message)
   }

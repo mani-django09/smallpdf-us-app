@@ -62,10 +62,10 @@ export default function ProtectPdf() {
     if (e.type === "dragenter" || e.type === "dragover") setDragActive(true)
     else if (e.type === "dragleave") setDragActive(false)
   }, [])
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault(); e.stopPropagation(); setDragActive(false)
     if (e.dataTransfer.files?.length) handleFiles(e.dataTransfer.files)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  } // eslint-disable-line react-hooks/exhaustive-deps
 
   const features = [1, 2, 3, 4, 5, 6].map((n, i) => ({ Icon: FEATURE_ICONS[i], title: t(`protectPdf.feature${n}Title`), desc: t(`protectPdf.feature${n}Desc`) }))
   const steps = [1, 2, 3].map((n) => ({ n, title: t(`protectPdf.step${n}Title`), desc: t(`protectPdf.step${n}Desc`) }))

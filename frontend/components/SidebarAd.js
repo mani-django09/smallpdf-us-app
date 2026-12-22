@@ -6,62 +6,23 @@
 // stacks under the content and a 600px-tall ad would be a wall. The 600px box is reserved in the
 // server HTML (CSS only) so nothing moves when the ad arrives; it collapses if AdX returns nothing.
 // The GAM ad unit /300x600 must list 300x600.
-import { useEffect, useRef, useState, useId } from 'react'
-import { useAuth } from '../context/AuthContext'
-
-const PAID_PLANS = ['starter', 'pro', 'agency', 'enterprise']
+import { useDisplayAd } from '../hooks/useDisplayAd'
 
 const AD_UNIT = '/23028515350/300x600'
 const SIZES = [[300, 600]]
 const MIN_WIDTH = 1024 // keep in sync with the lg: classes below
 
+const sizesForWindow = width => width >= MIN_WIDTH ? SIZES : null
+
 export default function SidebarAd({ className = '' }) {
-  const { user, loading } = useAuth()
-  const isPaid = user && PAID_PLANS.includes(user.plan)
-  const [collapsed, setCollapsed] = useState(false)
-  const slotRef = useRef(null)
-  const divId = `gpt-side-${useId().replace(/:/g, '')}`
-
-  useEffect(() => {
-    if (loading || isPaid) return
-    if (typeof window === 'undefined' || window.innerWidth < MIN_WIDTH) return
-    let onRendered = null
-
-    window.googletag = window.googletag || { cmd: [] }
-    window.googletag.cmd.push(() => {
-      try {
-        const slot = window.googletag.defineSlot(AD_UNIT, SIZES, divId)
-        if (!slot) return
-        slot.addService(window.googletag.pubads())
-        slot.setTargeting('pos', 'sidebar')
-        slotRef.current = slot
-        onRendered = (e) => { if (e.slot === slot) setCollapsed(!!e.isEmpty) }
-        window.googletag.pubads().addEventListener('slotRenderEnded', onRendered)
-        window.googletag.display(divId)
-      } catch (e) {
-        // GPT blocked or not ready: fail silently, never break the page
-      }
-    })
-
-    return () => {
-      const s = slotRef.current
-      slotRef.current = null
-      if (window.googletag && window.googletag.cmd) {
-        window.googletag.cmd.push(() => {
-          try {
-            if (onRendered) window.googletag.pubads().removeEventListener('slotRenderEnded', onRendered)
-            if (s) window.googletag.destroySlots([s])
-          } catch (e) {}
-        })
-      }
-    }
-  }, [loading, isPaid, divId])
-
-  if (isPaid || collapsed) return null
+  const { divId, paid, collapsed } = useDisplayAd('sidebar', AD_UNIT, sizesForWindow)
+  if (paid) return null
   return (
     <div
       role="group"
+      hidden={collapsed}
       aria-label="Advertisement"
+      style={collapsed ? { display: 'none' } : undefined}
       className={`hidden lg:flex justify-center min-h-[600px] ${className}`.trim()}
     >
       <div id={divId} style={{ width: 300 }} />

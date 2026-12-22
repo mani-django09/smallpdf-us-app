@@ -1,3 +1,4 @@
+import Link from "next/link"
 import Layout from "../components/Layout"
 import SEOHead from "../components/SEOHead"
 import { getPageMessages } from "../lib/i18nLoader"
@@ -34,7 +35,7 @@ export default function ExtensionPrivacy() {
               This extension is a launcher for smallpdf.us tools - it does not convert or
               edit files itself. Every action opens the matching tool page on smallpdf.us in
               a new tab, where our{" "}
-              <a href="/privacy" className="text-red-600 font-semibold hover:underline">main privacy policy</a>{" "}
+              <Link href="/privacy" className="text-red-600 font-semibold hover:underline">main privacy policy</Link>{" "}
               applies to whatever you do there.
             </p>
           </section>
@@ -54,7 +55,7 @@ export default function ExtensionPrivacy() {
             <p className="mt-3">
               To do this, the extension runs a small script on smallpdf.us tool pages that it opened.
               It does not run scripts on any other website. Files behind a link or image on
-              another website can only be fetched if you turn on "Files from links &amp; images" in
+              another website can only be fetched if you turn on &quot;Files from links &amp; images&quot; in
               the popup, which asks your browser for that permission; you can turn it off at any time.
             </p>
           </section>
@@ -67,7 +68,7 @@ export default function ExtensionPrivacy() {
             <p>
               The names of your last 4 used tools, saved locally in your browser via the
               standard <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">chrome.storage.local</code> API
-              so the popup can show "Recently used." This never leaves your device and is
+              so the popup can show &quot;Recently used.&quot; This never leaves your device and is
               never sent to us or anyone else.
             </p>
           </section>
@@ -80,7 +81,7 @@ export default function ExtensionPrivacy() {
             <p>
               When you open the popup, the extension reads the URL of your <em>current active tab</em> -
               nothing else, and only at that moment - to suggest a matching tool (for example,
-              offering "Compress PDF" if you have a .pdf file open). It does not read page
+              offering &quot;Compress PDF&quot; if you have a .pdf file open). It does not read page
               content or track your browsing.
             </p>
           </section>
@@ -100,7 +101,7 @@ export default function ExtensionPrivacy() {
               Links you open from the extension carry standard UTM parameters
               (<code className="bg-gray-100 px-1 py-0.5 rounded">utm_source=chrome_extension</code>) so we can
               see in aggregate analytics how many people use the extension - the same kind of
-              tag any "shared from X" link carries. This is not personal data and is not tied
+              tag any &quot;shared from X&quot; link carries. This is not personal data and is not tied
               to you individually.
             </p>
           </section>

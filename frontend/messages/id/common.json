@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Konversi massal", "start": "Konversi file", "retry": "Coba lagi", "pages": "Halaman", "invalid": "Konversi gagal"},
   "toolProgress": {
     "queued": "Posisi antrean: {position}",
     "cancelQueue": "Keluar dari antrean",
@@ -379,17 +380,6 @@
     "next": "Langkah berikutnya",
     "unavailable": "Pratinjau tidak tersedia",
     "workflow": "Urutan yang disarankan",
-    "question": "Apakah hasil ini bermanfaat?",
-    "yes": "Ya",
-    "no": "Tidak",
-    "why": "Apa masalahnya?",
-    "quality": "Kualitas buruk",
-    "size": "File terlalu besar",
-    "format": "Format berubah",
-    "pages": "Halaman hilang",
-    "download": "Unduhan gagal",
-    "slow": "Terlalu lambat",
-    "thanks": "Terima kasih atas masukan Anda!",
     "preview": "Pratinjau",
     "share": "Bagikan file",
     "shareError": "Gagal membagikan file. Coba unduh file."

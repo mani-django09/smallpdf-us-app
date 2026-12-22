@@ -85,10 +85,10 @@ export default function HeicToJpg() {
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault(); e.stopPropagation(); setDragActive(false); setError("")
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) processFiles(Array.from(e.dataTransfer.files))
-  }, [])
+  }
 
   const handleFileChange = (e) => {
     setError("")

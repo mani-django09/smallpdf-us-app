@@ -240,22 +240,23 @@ function stepFor(path) {
   return n
 }
 
-export default function PromoBanner({ slot = 0 }) {
+export default function PromoBanner({ slot = 0, bannerId, excludeId }) {
   const { user } = useAuth()
   const router = useRouter()
   const isPaid = user && PAID_PLANS.includes(user.plan)
   const [idx, setIdx] = useState(-1)
 
   useEffect(() => {
-    setIdx((stepFor(router.asPath) + slot) % BANNERS.length)
-  }, [router.asPath, slot])
+    if (!bannerId) setIdx((stepFor(router.asPath) + slot) % BANNERS.length)
+  }, [router.asPath, slot, bannerId])
 
   if (isPaid) return null
 
   const box = { width: 300, height: 250, maxWidth: '100%' }
-  if (idx < 0) return <div style={box} aria-hidden="true" />   // reserved space, no layout shift
-
-  const b = BANNERS[idx]
+  const rotated = BANNERS[idx]
+  const b = bannerId ? BANNERS.find(banner => banner.id === bannerId)
+    : excludeId && rotated?.id === excludeId ? BANNERS[(idx + 1) % BANNERS.length] : rotated
+  if (!b) return <div style={box} aria-hidden="true" />
   const parts = router.asPath.split('?')[0].split('/').filter(Boolean)
   const campaign = (parts.slice(-2).join('-') || 'home').toLowerCase().slice(0, 60)
   const href = `${b.url}?utm_source=smallpdf.us&utm_medium=sidebar&utm_campaign=${encodeURIComponent(campaign)}&utm_content=slot${slot + 1}`

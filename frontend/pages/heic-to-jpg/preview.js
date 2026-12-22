@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -233,7 +234,7 @@ export default function PreviewHeicToJpg() {
                                 <div className="p-2">
                                   <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden mb-2 relative flex items-center justify-center">
                                     {f.data && !noPreview[f.id] ? (
-                                      <img src={f.data} alt={f.name} onError={() => setNoPreview((p) => ({ ...p, [f.id]: true }))} className="w-full h-full object-cover transition-transform"
+                                      <NextImage unoptimized width={256} height={256} src={f.data} alt={f.name} onError={() => setNoPreview((p) => ({ ...p, [f.id]: true }))} className="w-full h-full object-cover transition-transform"
                                         style={{ transform: `rotate(${getTransform(f.id).rotation}deg)`, filter: filterCssById(getTransform(f.id).filterId) }} />
                                     ) : (
                                       <div className="flex flex-col items-center justify-center h-full">

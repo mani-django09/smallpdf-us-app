@@ -1,3 +1,4 @@
+import { useFileBatch } from '../../components/FileBatch'
 // pages/ocr-pdf/index.js
 // OCR PDF — Extract searchable text from scanned/image-based PDFs.
 // Free: 10 MB · 2 pages · 1 OCR/day · Standard speed
@@ -36,6 +37,7 @@ export default function OcrPdf() {
   const { t } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard("ocr-pdf")
   const { checkBatch, BatchGateModal }   = useBatchGuard("ocr-pdf")
+  const { selectBatch, batchDialog } = useFileBatch('ocr-pdf', checkFiles, checkBatch)
 
   const [dragActive,   setDragActive]   = useState(false)
   const [error,        setError]        = useState("")
@@ -57,7 +59,7 @@ export default function OcrPdf() {
     return { valid: true }
   }
 
-  const processFile = useCallback(async (file) => {
+  const processFile = (file) => {
     if (!file) return
     if (!checkFiles([file])) return
     if (!checkBatch([file])) return
@@ -67,19 +69,21 @@ export default function OcrPdf() {
     setError("")
     ocrPdfStore.set(file)
     setTimeout(() => router.push("/ocr-pdf/preview"), 500)
-  }, [checkFiles, checkBatch, router])
+  }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
     setError("")
+    if (selectBatch(e.dataTransfer.files)) return
     const file = e.dataTransfer.files?.[0]
     if (file) processFile(file)
-  }, [processFile])
+  }
 
   const handleFileChange = (e) => {
     setError("")
+    if (selectBatch(e.target.files)) { e.target.value = ""; return }
     const file = e.target.files?.[0]
     if (file) processFile(file)
     e.target.value = ""
@@ -413,6 +417,7 @@ export default function OcrPdf() {
     </Layout>
 
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
     </>
   )

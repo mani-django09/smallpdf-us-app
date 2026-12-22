@@ -1,3 +1,4 @@
+import { useFileBatch } from '../components/FileBatch'
 import { useState, useCallback, useEffect } from "react"
 import { useLocalizedRouter } from "../lib/useLocalizedRouter"
 import Layout from "../components/Layout"
@@ -20,6 +21,7 @@ export default function WordToPDF() {
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('word-to-pdf')
   const { handleDailyLimitError, DailyLimitGate } = useDailyLimit()
   const { checkBatch, BatchGateModal } = useBatchGuard('word-to-pdf')
+  const { selectBatch, batchDialog } = useFileBatch('word-to-pdf', checkFiles, checkBatch)
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState("")
@@ -52,7 +54,7 @@ export default function WordToPDF() {
     return true
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
@@ -61,19 +63,20 @@ export default function WordToPDF() {
     const files = e.dataTransfer.files
     if (!files || !files[0]) return
     // Check batch limit on ALL dropped files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const droppedFile = files[0]
     if (validateFile(droppedFile)) {
       handleContinue(droppedFile)
     }
-  }, [checkBatch])
+  }
 
   const handleFileChange = (e) => {
     setError("")
-    const files = e.target.files
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
     if (!files || !files[0]) return
     // Check batch limit on ALL selected files before processing
-    if (!checkBatch(files)) return
+    if (selectBatch(files) || !checkBatch(files)) return
     const selectedFile = files[0]
     if (validateFile(selectedFile)) {
       handleContinue(selectedFile)
@@ -526,6 +529,7 @@ export default function WordToPDF() {
             </div>
     </Layout>
       {PremiumGateModal}
+      {batchDialog}
       {BatchGateModal}
     </>
   )

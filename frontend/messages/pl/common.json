@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Konwersja grupowa", "start": "Konwertuj", "retry": "Ponów nieudane", "pages": "Strony", "invalid": "Błąd konwersji"},
   "toolProgress": {
     "queued": "Pozycja w kolejce: {position}",
     "cancelQueue": "Opuść kolejkę",
@@ -379,17 +380,6 @@
     "next": "Następny krok",
     "unavailable": "Podgląd niedostępny",
     "workflow": "Sugerowane kroki",
-    "question": "Czy wynik był przydatny?",
-    "yes": "Tak",
-    "no": "Nie",
-    "why": "Co poszło nie tak?",
-    "quality": "Niska jakość",
-    "size": "Za duży plik",
-    "format": "Zmieniono formatowanie",
-    "pages": "Brakuje stron",
-    "download": "Błąd pobierania",
-    "slow": "Za wolno",
-    "thanks": "Dziękujemy za opinię!",
     "preview": "Podgląd",
     "share": "Udostępnij plik",
     "shareError": "Nie udało się udostępnić pliku. Pobierz go."

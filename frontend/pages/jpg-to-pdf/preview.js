@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -67,7 +68,7 @@ export default function PreviewJpgToPdf() {
     } else {
       router.push("/jpg-to-pdf")
     }
-  }, [])
+  }, [router])
 
   const toggleFileSelection = (id) => {
     setSelectedFiles((prev) => (prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id]))
@@ -247,7 +248,7 @@ export default function PreviewJpgToPdf() {
                         onClick={() => toggleFileSelection(file.id)}
                       >
                         <div className="aspect-square bg-slate-100 relative">
-                          <img
+                          <NextImage unoptimized width={256} height={256}
                             src={file.data}
                             alt={file.name}
                             className="w-full h-full object-cover transition-transform"

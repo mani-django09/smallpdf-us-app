@@ -59,10 +59,10 @@ export default function RedactPdf() {
     else if (e.type === "dragleave") setDragActive(false)
   }, [])
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault(); e.stopPropagation(); setDragActive(false)
     if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0])
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  } // eslint-disable-line react-hooks/exhaustive-deps
 
   const features = [1, 2, 3, 4, 5, 6].map((n, i) => ({
     Icon: FEATURE_ICONS[i],

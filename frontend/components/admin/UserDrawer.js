@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 // Slide-over with everything about one user: profile, plan, payments, files, API keys, plan actions.
 import { useEffect, useState } from "react"
 import { Ban, CheckCircle2, Crown, FileText, KeyRound, Mail, ShieldCheck, X } from "lucide-react"
@@ -41,7 +42,7 @@ export default function UserDrawer({ api, token, userId, onClose, onUnauthorized
           {loading && !data ? <div className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-40" /></div> : error && !data ? <ErrorNote error={error} onRetry={reload} /> : (
             <>
               <div className="flex items-center gap-4">
-                {u.avatar ? <img src={u.avatar} alt="" className="w-14 h-14 rounded-full object-cover" referrerPolicy="no-referrer" /> : <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl font-bold">{(u.name || u.email || "?")[0].toUpperCase()}</div>}
+                {u.avatar ? <NextImage unoptimized width={56} height={56} src={u.avatar} alt="" className="w-14 h-14 rounded-full object-cover" referrerPolicy="no-referrer" /> : <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl font-bold">{(u.name || u.email || "?")[0].toUpperCase()}</div>}
                 <div className="min-w-0"><div className="font-semibold text-slate-900 truncate">{u.name || "-"}</div><div className="text-sm text-slate-500 truncate flex items-center gap-1"><Mail className="w-3.5 h-3.5 shrink-0" />{u.email}</div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5"><Badge tone={PLAN_TONE[u.plan] || "slate"}>{u.plan}</Badge>{u.email_verified ? <Badge tone="green">verified</Badge> : <Badge tone="amber">unverified</Badge>}{u.is_banned ? <Badge tone="red">banned</Badge> : null}{u.google ? <Badge tone="blue">Google</Badge> : null}</div></div>
               </div>

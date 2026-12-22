@@ -1,3 +1,4 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 // pages/protect-pdf/download.js — download the password-protected PDF.
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -7,9 +8,9 @@ import HeaderAd from "../../components/HeaderAd"
 import PromoBanner from "../../components/PromoBanner"
 import SidebarAd from "../../components/SidebarAd"
 import RelatedTools from "../../components/RelatedTools"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { Download, CheckCircle, Lock, RefreshCw, KeyRound, Printer, RotateCcw } from "lucide-react"
@@ -21,6 +22,7 @@ export default function ProtectDownload() {
   const [result, setResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [done, setDone] = useState(false)
   const [error, setError] = useState("")
@@ -34,17 +36,18 @@ export default function ProtectDownload() {
     else routerRef.current.push("/protect-pdf")
   }, [])
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!result) return
     setDownloading(true); setError("")
     try {
-      const resp = await fetch(result.downloadUrl)
+      const resp = await output.read(result.downloadUrl)
       if (!resp.ok) throw new Error("Download failed")
       const blob = await resp.blob()
       setDownloadedBlob(blob)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url; a.download = result.convertedName || "protected.pdf"
+      if (output.prepare(a, mode)) return { name: a.download }
       document.body.appendChild(a); a.click(); a.remove()
       window.URL.revokeObjectURL(url)
       setDone(true); setTimeout(() => setDone(false), 3000)
@@ -123,12 +126,12 @@ export default function ProtectDownload() {
 
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{error}</p>}
 
-              <ResultTools current="protect-pdf" blob={downloadedBlob} />
+              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
+              <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="protect-pdf" blob={downloadedBlob} />
 
               {/* Upgrade upsell — free users only */}
               <UpgradeUpsell className="mt-4" />
 
-              <EmailCapture className="mt-3" />
               <div className="grid grid-cols-3 gap-3 mt-6">
                 <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100"><div className="text-xl font-bold text-[#0F8F4F]">AES-256</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.encryptedLabel")}</div></div>
                 <div className="text-center p-4 bg-[#F7F5F0] rounded-xl border border-slate-100"><div className="text-2xl font-bold text-[#14130F]">100%</div><div className="text-xs text-slate-500 mt-1">{t("protectPdf.download.qualityLabel")}</div></div>

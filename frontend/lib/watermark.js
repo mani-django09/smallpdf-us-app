@@ -2,8 +2,8 @@ import { loadWriter } from './signPdf'
 
 // Tab-local state shared by the three routes. No document bytes in URLs or storage.
 export const watermark = {
-  file: null, result: null, options: null, page: 1,
-  reset() { Object.assign(this, { file: null, result: null, options: null, page: 1 }) },
+  file: null, elapsed: null, result: null, options: null, page: 1,
+  reset() { Object.assign(this, { file: null, elapsed: null, result: null, options: null, page: 1 }) },
 }
 
 export function pageSet(value, total) {

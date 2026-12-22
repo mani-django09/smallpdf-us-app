@@ -1,3 +1,5 @@
+import NextImage from 'next/image'
+import Link from "next/link"
 import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../lib/useLocalizedRouter"
 import Layout from "../components/Layout"
@@ -62,13 +64,13 @@ export default function CompressImageTo20KB() {
     }
   }
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
     setError("")
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) processFiles(Array.from(e.dataTransfer.files))
-  }, [])
+  }
 
   const handleFileChange = (e) => {
     setError("")
@@ -253,7 +255,7 @@ export default function CompressImageTo20KB() {
                 {files.map((f) => (
                   <div key={f.id} className="relative group rounded-xl border border-slate-200 overflow-hidden bg-[#F7F5F0]">
                     <div className="aspect-square overflow-hidden">
-                      <img src={f.preview} alt={f.name} className="w-full h-full object-cover" />
+                      <NextImage unoptimized width={256} height={256} src={f.preview} alt={f.name} className="w-full h-full object-cover" />
                     </div>
                     <div className="p-2">
                       <p className="text-xs font-medium text-slate-800 truncate">{f.name}</p>
@@ -410,9 +412,9 @@ export default function CompressImageTo20KB() {
               <p className=" text-slate-700">{t("compressImage20kb.howP")}</p>
               <p className=" text-slate-700 mt-4">
                 {t("compressImage20kb.relatedLinkText")}{" "}
-                <a href="/compress-image" className="text-[#14130F] font-semibold hover:underline">
+                <Link href="/compress-image" className="text-[#14130F] font-semibold hover:underline">
                   {t("compressImage20kb.relatedLinkTool")}
-                </a>{" "}
+                </Link>{" "}
                 {t("compressImage20kb.relatedLinkSuffix")}
               </p>
             </div>

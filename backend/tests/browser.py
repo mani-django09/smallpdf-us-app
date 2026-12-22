@@ -28,6 +28,7 @@ FILES = {
 TOOLS = sorted({p.parent.name for p in (FRONT / 'pages').glob('*/download.js')} |
                {p.stem for p in (FRONT / 'pages').glob('compress-image-to-*kb.js')})
 ACTION = {
+    'sign-pdf': '^Apply signatures', 'add-watermark-pdf': '^Apply watermark',
     'merge-pdf': r'^Merge 2 PDF Files', 'split-pdf': '^Split PDF & Extract',
     'pdf-to-text': '^Extract Text', 'add-page-numbers': '^Add Page Numbers',
     'rotate-pdf': '^Rotate PDF', 'protect-pdf': '^Protect PDF',
@@ -107,7 +108,7 @@ def check_download(path, tool):
                 assert 'ALPHA' not in pdf[0].get_text()
 
 
-def journey(page, url, tool):
+def journey(page, url, tool, verify=None):
     with closing(sqlite3.connect(Conversions.d / 'database.sqlite')) as db:
         db.execute("DELETE FROM rate_limits WHERE bucket='conv-daily'")
         db.commit()
@@ -133,7 +134,9 @@ def journey(page, url, tool):
     page.goto(url + '/' + tool + '/', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.next?.router?.isReady')
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
-    if tool.startswith('compress-image'):
+    if tool in ('sign-pdf', 'add-watermark-pdf'):
+        button('^Preview ').click()
+    elif tool.startswith('compress-image'):
         button('^Compress (1|to)').click()
     elif tool == 'pdf-to-word':
         # The selected-file card replaces the drop zone after thumbnail generation.
@@ -171,13 +174,21 @@ def journey(page, url, tool):
         search = page.locator('input[type=search]')
         search.fill('ALPHA', timeout=90000)
         search.press('Enter')
+    if tool == 'sign-pdf':
+        button('^Type$').click()
+        page.get_by_placeholder('Your name').fill('Demo Tester')
+        button('^Place signature$').click()
     print('  converting', flush=True)
     action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
     button(action).click()
-    page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=150000)
-    delete = button('^Delete now$')
+    page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 150000)
+    if tool == 'merge-pdf':
+        expect(page.get_by_text('2 files combined into one document', exact=True)).to_be_visible()
+        expect(page.get_by_text('Pages', exact=True).first).to_be_visible()
+        expect(page.get_by_text('<3s', exact=True)).to_have_count(0)
+    if verify:
+        return verify(page, tool)
     print('  downloading', flush=True)
-    delete.wait_for()
     with page.expect_download(timeout=20000) as event:
         button('^Download').click()
     path = event.value.path()
@@ -185,6 +196,8 @@ def journey(page, url, tool):
     check_download(path, tool)
     created = outputs() - before
     assert created, 'No stored output'
+    delete = button('^Delete now$')
+    delete.wait_for()
     with page.expect_response(lambda r: r.url == Conversions.base + '/api/guest-file'
                               and r.request.method == 'DELETE') as response:
         delete.click()

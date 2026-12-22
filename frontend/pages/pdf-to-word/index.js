@@ -1,4 +1,7 @@
-import { useState, useCallback, useEffect, useRef } from "react"
+import { openPdf } from '../../lib/signPdf'
+import { usePdfThumbnail } from '../../hooks/usePdfThumbnail'
+import NextImage from 'next/image'
+import { useState, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import RelatedTools from '../../components/RelatedTools'
@@ -26,41 +29,7 @@ export default function PdfToWord() {
   const [openFaq, setOpenFaq] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [previewModal, setPreviewModal] = useState({ open: false, file: null, pages: [] })
-  const [pdfjs, setPdfjs] = useState(null)
-
-  // Load PDF.js with proper worker configuration
-  useEffect(() => {
-    const loadPdfjs = async () => {
-      try {
-        if (typeof window !== "undefined") {
-          // If already loaded, just grab it
-          if (window.pdfjsLib) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
-            setPdfjs(window.pdfjsLib)
-            return
-          }
-          const script = document.createElement("script")
-          script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
-          script.onload = () => {
-            if (window.pdfjsLib) {
-              window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
-              setPdfjs(window.pdfjsLib)
-              if (process.env.NODE_ENV === "development") console.log("PDF.js loaded")
-            }
-          }
-          script.onerror = (err) => {
-            if (process.env.NODE_ENV === "development") console.error("PDF.js CDN load error:", err)
-          }
-          document.head.appendChild(script)
-        }
-      } catch (err) {
-        if (process.env.NODE_ENV === "development") console.error("PDF.js error:", err)
-      }
-    }
-    loadPdfjs()
-  }, [])
+  const { generateThumbnail } = usePdfThumbnail()
 
   const handleDrag = useCallback((e) => {
     e.preventDefault()
@@ -82,41 +51,6 @@ export default function PdfToWord() {
     // Size is checked by checkFiles() against the user's real plan — a fixed
     // 5 MB check here also blocked Starter/Pro users (20 MB / 100 MB).
     return { valid: true }
-  }
-
-  const generateThumbnail = async (file) => {
-    if (!pdfjs) {
-      if (process.env.NODE_ENV === "development") console.log("PDF.js not ready")
-      return { thumbnail: null, pageCount: 1 }
-    }
-
-    try {
-      const arrayBuffer = await file.arrayBuffer()
-      const loadingTask = pdfjs.getDocument({ data: arrayBuffer, isEvalSupported: false /* CVE-2024-4367: no eval of font code from untrusted PDFs */ })
-      const pdf = await loadingTask.promise
-      const page = await pdf.getPage(1)
-
-      const scale = 0.5
-      const viewport = page.getViewport({ scale })
-
-      const canvas = document.createElement("canvas")
-      const context = canvas.getContext("2d")
-      canvas.height = viewport.height
-      canvas.width = viewport.width
-
-      await page.render({
-        canvasContext: context,
-        viewport: viewport,
-      }).promise
-
-      return {
-        thumbnail: canvas.toDataURL("image/jpeg", 0.7), // JPEG at 70% quality = much smaller
-        pageCount: pdf.numPages,
-      }
-    } catch (err) {
-      if (process.env.NODE_ENV === "development") console.error("Thumbnail error:", err)
-      return { thumbnail: null, pageCount: 1 }
-    }
   }
 
   const processFiles = async (newFiles) => {
@@ -152,19 +86,16 @@ export default function PdfToWord() {
     }
   }
 
-  const handleDrop = useCallback(
-    (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      setDragActive(false)
-      setError("")
+  const handleDrop = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+    setError("")
 
-      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        processFiles(Array.from(e.dataTransfer.files))
-      }
-    },
-    [pdfjs] // eslint-disable-line react-hooks/exhaustive-deps
-  )
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processFiles(Array.from(e.dataTransfer.files))
+    }
+  }
 
   const handleFileChange = (e) => {
     setError("")
@@ -183,15 +114,9 @@ export default function PdfToWord() {
   }
 
   const openPreview = async (fileData) => {
-    if (!pdfjs) {
-      setError(t("pdfToWord.errorPreviewLoading"))
-      return
-    }
-
+    let pdf
     try {
-      const arrayBuffer = await fileData.file.arrayBuffer()
-      const loadingTask = pdfjs.getDocument({ data: arrayBuffer, isEvalSupported: false /* CVE-2024-4367: no eval of font code from untrusted PDFs */ })
-      const pdf = await loadingTask.promise
+      pdf = await openPdf(fileData.file)
       const pages = []
 
       const maxPages = Math.min(pdf.numPages, 5)
@@ -217,7 +142,7 @@ export default function PdfToWord() {
     } catch (err) {
       console.error("Error loading preview:", err)
       setError(t("pdfToWord.errorPreviewFailed"))
-    }
+    } finally { await pdf?.destroy() }
   }
 
   const handleContinue = async () => {
@@ -431,10 +356,10 @@ export default function PdfToWord() {
                           {t("pdfToWord.previewPageLabel")} {index + 1}
                         </span>
                       </div>
-                      <img
+                      <NextImage unoptimized width={0} height={0}
                         src={page}
                         alt={`${t("pdfToWord.previewPageLabel")} ${index + 1}`}
-                        className="w-full"
+                        className="w-full h-auto"
                       />
                     </div>
                   ))}
@@ -508,7 +433,7 @@ export default function PdfToWord() {
                           >
                             <div className="aspect-[3/4] bg-white">
                               {f.thumbnail ? (
-                                <img
+                                <NextImage unoptimized width={256} height={256}
                                   src={f.thumbnail}
                                   alt={f.name}
                                   className="w-full h-full object-cover object-top"

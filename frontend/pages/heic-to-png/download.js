@@ -1,10 +1,11 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
-import EmailCapture from "../../components/EmailCapture"
 import SEOHead from "../../components/SEOHead"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -32,11 +33,11 @@ export default function DownloadHeicToPng() {
   const [convertResult, setConvertResult] = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [downloadError, setDownloadError] = useState("")
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
 
   // Upsell — auth + India detection
   const { user } = useAuth()
@@ -59,13 +60,13 @@ export default function DownloadHeicToPng() {
 
   const fileCount = convertResult?.fileCount || 1
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     const id = jobId || convertResult?.jobId
     if (!id) return
     setDownloading(true)
     setDownloadError("")
     try {
-      const response = await fetch(`${getApiUrl()}/api/download-heic-png/${id}`)
+      const response = await output.read(`${getApiUrl()}/api/download-heic-png/${id}`)
       if (!response.ok) throw new Error("Download failed")
       const blob = await response.blob()
       setDownloadedBlob(blob)
@@ -75,20 +76,13 @@ export default function DownloadHeicToPng() {
       const singleName = convertResult?.files?.[0]?.downloadName || "converted-image.png"
       // Server names it (original photo name / "heic-to-png-N-images.zip")
       link.download = filenameFromDisposition(response.headers.get("content-disposition"), fileCount > 1 ? `heic-to-png-${fileCount}-images.zip` : singleName)
+      if (output.prepare(link, mode)) return { name: link.download }
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
       setDownloadComplete(true)
       setTimeout(() => setDownloadComplete(false), 3000)
-      // Track usage for inline upsell card
-      if (!isPaidUser) {
-        try {
-          const next = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10) + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (error) {
       console.error("Download error:", error)
       setDownloadError(t("heicToPng.downloadErrorFailed"))
@@ -256,13 +250,13 @@ export default function DownloadHeicToPng() {
                       <RotateCcw className="w-4 h-4" />
                     </button>
                   </div>
-                  <ResultTools current="heic-to-png" blob={downloadedBlob} />
+                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
+                  <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="heic-to-png" blob={downloadedBlob} />
                   <ContinueWith current="heic-to-png" blob={downloadedBlob} getUrl={() => `/api/download-heic-png/${jobId || convertResult?.jobId}`} fileName={"photo.png"} />
 
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
 
-                  <EmailCapture className="mt-3" />
                 </div>
               </div>
 

@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "Chuyển đổi hàng loạt", "start": "Chuyển đổi", "retry": "Thử lại tệp lỗi", "pages": "Trang", "invalid": "Chuyển đổi thất bại"},
   "toolProgress": {
     "queued": "Vị trí trong hàng đợi: {position}",
     "cancelQueue": "Rời hàng đợi",
@@ -379,17 +380,6 @@
     "next": "Bước tiếp theo",
     "unavailable": "Không thể xem trước",
     "workflow": "Các bước gợi ý",
-    "question": "Kết quả này có hữu ích không?",
-    "yes": "Có",
-    "no": "Không",
-    "why": "Bạn gặp vấn đề gì?",
-    "quality": "Chất lượng kém",
-    "size": "Tệp quá lớn",
-    "format": "Định dạng bị thay đổi",
-    "pages": "Thiếu trang",
-    "download": "Tải xuống thất bại",
-    "slow": "Quá chậm",
-    "thanks": "Cảm ơn bạn đã góp ý!",
     "preview": "Xem trước",
     "share": "Chia sẻ tệp",
     "shareError": "Không thể chia sẻ. Hãy tải tệp xuống."

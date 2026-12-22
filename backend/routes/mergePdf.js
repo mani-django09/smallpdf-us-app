@@ -9,6 +9,7 @@ module.exports = function registerMergePdf({
   fileValidation, virusScan, optionalAuth, logActivity, recordUserFile,
 }) {
   conversionPost("/api/merge-pdf", upload.array("files", 500), fileSizeLimiter("merge-pdf"), batchLimiter("merge-pdf"), dailyConversionLimiter(), fileValidation, virusScan, optionalAuth, async (req, res) => {
+    const started = performance.now()
     req.reportProgress?.('processing')
     try {
       if (!req.files || req.files.length < 2) {
@@ -120,6 +121,8 @@ module.exports = function registerMergePdf({
         downloadUrl: `/uploads/${outputFilename}`,
         convertedName: outputFilename,
         pageCount: totalPages,
+        outputBytes: mergedPdfBytes.length,
+        processingMs: Math.round(performance.now() - started),
         fileCount: req.files.length,
       })
     } catch (error) {

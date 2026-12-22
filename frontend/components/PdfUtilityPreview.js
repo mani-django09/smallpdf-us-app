@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import PdfUtilityOptions from './PdfUtilityOptions'
 import { pdfUtilities } from '../lib/pdfUtility'
 import ToolProgress from './ToolProgress'
@@ -49,7 +50,7 @@ export default function PdfUtilityPreview({ tool }) {
     } else {
       routerRef.current.push("/" + tool)
     }
-  }, [])
+  }, [store.file, store.name, store.size, tool])
 
   // Thumbnail once PDF.js ready.
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function PdfUtilityPreview({ tool }) {
       })()
     }
     return () => { cancelled = true }
-  }, [pdfReady, generateThumbnail])
+  }, [pdfReady, generateThumbnail, store.file])
 
   const rotateLeft = () => setRotation((r) => (r + 270) % 360)
   const rotateRight = () => setRotation((r) => (r + 90) % 360)
@@ -158,7 +159,7 @@ export default function PdfUtilityPreview({ tool }) {
                   <div className="flex flex-col items-center">
                     <div className="w-full aspect-[3/4] max-w-xs bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden">
                       {thumb ? (
-                        <img src={thumb} alt="preview" className="max-h-full max-w-full shadow-md transition-transform duration-300" style={{ transform: `rotate(${rotation}deg)` }} />
+                        <NextImage unoptimized width={0} height={0} src={thumb} alt="preview" className="w-auto h-auto max-h-full max-w-full shadow-md transition-transform duration-300" style={{ transform: `rotate(${rotation}deg)` }} />
                       ) : (
                         <div className="text-slate-400 flex flex-col items-center gap-2"><FileText className="w-10 h-10" /><span className="text-xs">{tr("loadingPreview")}</span></div>
                       )}

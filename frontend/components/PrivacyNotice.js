@@ -5,7 +5,7 @@ import { getApiUrl } from '../lib/getApiUrl'
 import { ShieldCheck, Trash2, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTranslations } from '../lib/i18n'
-import { RETENTION_HOURS } from '../lib/planLimits'
+import { RETENTION_HOURS, retentionSummary } from '../lib/planLimits'
 import { localePath } from '../lib/route-translations'
 
 export function RetentionDetails() {
@@ -16,7 +16,9 @@ export function RetentionDetails() {
   return (
     <>
       {t('limits.privacy.banner')}{' '}
-      {hours > 1 && t('limits.privacy.saved', { duration: t('account.files.hours' + hours) })}{' '}
+      {hours > 1
+        ? t('limits.privacy.saved', { duration: t('account.files.hours' + hours) })
+        : retentionSummary(t)}{' '}
       <Link href={localePath('/privacy', locale) + '#retention'} locale={false} className="underline">
         {t('footer.privacy')}
       </Link>
@@ -27,7 +29,7 @@ export function RetentionDetails() {
   )
 }
 
-function GuestDelete({ result, onDeleted }) {
+export function GuestDelete({ result, onDeleted }) {
   const { t } = useTranslations()
   const { isReady, query } = useRouter()
   const [busy, setBusy] = useState(false)

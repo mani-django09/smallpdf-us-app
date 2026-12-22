@@ -146,6 +146,7 @@ async function startServer() {
   // "Upload from phone" QR handoff. Mounted before the global /api/ limiter:
   // the PC long-polls for up to 15 min, which must not eat the 300/15 min quota.
   // It has its own per-route limiters inside.
+  app.use('/api/share', require('./share')({ rateLimit, SQLiteRateStore, keyGenerator: authKey }))
   app.use('/api/handoff', require('./phoneHandoff').createHandoffRouter({ rateLimit, SQLiteRateStore, keyGenerator: authKey }))
 
   // SnapPDF Android app: exchange an active Play subscription (RevenueCat) for a Pro JWT.
@@ -256,7 +257,7 @@ app.delete('/api/guest-file', guestDelete.handle)
 const registerConversion = conversionQueue.register(app)
 function conversionPost(route, ...steps) {
   const handler = steps.pop()
-  return registerConversion(route, ...steps, guestDelete.wrap(route, handler))
+  return registerConversion(route, ...steps, require('./resultTiming').measure(guestDelete.wrap(route, handler)))
 }
 
 // Validate any :jobId route param once, globally — guards every download endpoint

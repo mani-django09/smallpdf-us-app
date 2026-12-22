@@ -1,3 +1,5 @@
+import NextImage from 'next/image'
+import { recordConversion } from '../../lib/usage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Layers, ShieldCheck } from 'lucide-react'
 import ToolProgress from '../../components/ToolProgress'
@@ -42,7 +44,7 @@ function Sheet({ doc, page, art, options, included, m }) {
     <div className="relative mx-auto shadow-lg bg-white" hidden={ratio <= 0} style={{ maxWidth: ratio > 0 ? ratio * 790 : undefined }}>
       <canvas ref={ref} className="block w-full"/>
       {included && ratio > 0 && boxes(options, art, ratio).map((b, i) =>
-        <img alt="" draggable="false" src={art.src} key={i} className="absolute pointer-events-none"
+        <NextImage unoptimized width={1000} height={Math.max(1, Math.round(1000 * art.ratio))} alt="" draggable="false" src={art.src} key={i} className="absolute pointer-events-none"
           style={{ top: b.y * 100 + '%', left: b.x * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%', opacity: options.opacity / 100 }}/>)}
     </div>
   </>
@@ -61,7 +63,8 @@ function Studio({ doc, m }) {
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState(false)
   const busy = progress !== null
-  const art = useMemo(() => artwork(o), [o.mode, o.logo, o.text, o.color, o.angle])
+  const { mode, logo: logoImage, text, color, angle } = o
+  const art = useMemo(() => artwork({ mode, logo: logoImage, text, color, angle }), [mode, logoImage, text, color, angle])
   const pages = useMemo(() => pageSet(o.range, doc.numPages), [o.range, doc.numPages])
   const patch = values => { setOptions(prev => ({ ...prev, ...values })); setError(false) }
   useEffect(() => { watermark.options = o; watermark.page = page }, [o, page])
@@ -79,11 +82,15 @@ function Studio({ doc, m }) {
     setError(false)
     setProgress(0)
     try {
+      const started = performance.now()
       const result = await applyWatermark(file, doc, o, art, pages, setProgress)
       if (watermark.file !== file) return
+      const elapsed = performance.now() - started
       if (!await countExport(save)) return
       if (watermark.file !== file) return
+      watermark.elapsed = elapsed
       watermark.result = result
+      recordConversion()
       await router.push('/add-watermark-pdf/download')
     } catch { setError(true) }
     finally { setProgress(null) }

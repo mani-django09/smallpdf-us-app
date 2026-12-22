@@ -7,10 +7,8 @@
 // Coordinates are in the same render-pixel space as the returned dataUrl, so the
 // overlay maths and the server-side rescale both stay resolution-safe.
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-
-const PDFJS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+import { useCallback } from 'react'
+import { openPdf, loadPdfEngine } from '../lib/signPdf'
 
 // PDFs commonly split a visual line into many small runs ("Total", ":", "1,240").
 // Editing those individually would be miserable, so runs that share a baseline
@@ -121,121 +119,91 @@ function sampleTextColor(ctx, x, y, w, h) {
 }
 
 export function usePdfTextPages() {
-  const [ready, setReady] = useState(false)
-  const pdfjsRef = useRef(null)
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const attach = () => {
-      if (window.pdfjsLib) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER
-        pdfjsRef.current = window.pdfjsLib
-        setReady(true)
-        return true
-      }
-      return false
-    }
-
-    if (attach()) return
-
-    let script = document.querySelector(`script[src="${PDFJS_SRC}"]`)
-    const onLoad = () => attach()
-    if (!script) {
-      script = document.createElement('script')
-      script.src = PDFJS_SRC
-      script.onload = onLoad
-      document.head.appendChild(script)
-    } else {
-      script.addEventListener('load', onLoad)
-    }
-    return () => script && script.removeEventListener('load', onLoad)
-  }, [])
-
   // Returns [{ pageNumber, dataUrl, width, height, lines: [...] }]
   // Each line: { id, str, x, top, width, height, baselineY, fontSize, fontFamily, bold, italic, color }
   const renderPagesWithText = useCallback(async (file, maxWidth = 900) => {
-    const pdfjs = pdfjsRef.current
-    if (!pdfjs || !file) return []
-    const arrayBuffer = await file.arrayBuffer()
-    const pdf = await pdfjs.getDocument({ data: arrayBuffer, isEvalSupported: false /* CVE-2024-4367: no eval of font code from untrusted PDFs */ }).promise
-    const out = []
+    if (!file) return []
+    const pdfjs = await loadPdfEngine()
+    const pdf = await openPdf(file)
+    try {
+      const out = []
 
-    for (let n = 1; n <= pdf.numPages; n++) {
-      const page = await pdf.getPage(n)
-      const unscaled = page.getViewport({ scale: 1 })
-      const scale = Math.min(2, maxWidth / unscaled.width)
-      const viewport = page.getViewport({ scale })
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n)
+        const unscaled = page.getViewport({ scale: 1 })
+        const scale = Math.min(2, maxWidth / unscaled.width)
+        const viewport = page.getViewport({ scale })
 
-      const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d', { willReadFrequently: true })
-      canvas.width = Math.round(viewport.width)
-      canvas.height = Math.round(viewport.height)
-      await page.render({ canvasContext: ctx, viewport }).promise
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        canvas.width = Math.round(viewport.width)
+        canvas.height = Math.round(viewport.height)
+        await page.render({ canvasContext: ctx, viewport }).promise
 
-      // ── Text extraction ──────────────────────────────────────────────────
-      let lines = []
-      try {
-        const tc = await page.getTextContent()
-        const raw = []
-        for (const item of tc.items) {
-          const str = item.str
-          // Whitespace-only runs are kept (see finalizeLine) — only truly empty
-          // items are useless.
-          if (!str) continue
+        // ── Text extraction ──────────────────────────────────────────────────
+        let lines = []
+        try {
+          const tc = await page.getTextContent()
+          const raw = []
+          for (const item of tc.items) {
+            const str = item.str
+            // Whitespace-only runs are kept (see finalizeLine) — only truly empty
+            // items are useless.
+            if (!str) continue
 
-          // Map the item's text-space matrix into viewport (canvas) space.
-          const tx = pdfjs.Util.transform(viewport.transform, item.transform)
-          const fontSize = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1])
-          if (!fontSize || fontSize < 1) continue
-          // Only text that reads horizontally on screen can be edited in a
-          // horizontal box (vertical text on a rotated page got a sideways box).
-          if (Math.abs(Math.atan2(tx[1], tx[0])) > 0.09) continue
+            // Map the item's text-space matrix into viewport (canvas) space.
+            const tx = pdfjs.Util.transform(viewport.transform, item.transform)
+            const fontSize = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1])
+            if (!fontSize || fontSize < 1) continue
+            // Only text that reads horizontally on screen can be edited in a
+            // horizontal box (vertical text on a rotated page got a sideways box).
+            if (Math.abs(Math.atan2(tx[1], tx[0])) > 0.09) continue
 
-          const style = tc.styles?.[item.fontName] || {}
-          const family = String(style.fontFamily || '')
-          const ascent = typeof style.ascent === 'number' && style.ascent > 0 ? style.ascent : 0.8
+            const style = tc.styles?.[item.fontName] || {}
+            const family = String(style.fontFamily || '')
+            const ascent = typeof style.ascent === 'number' && style.ascent > 0 ? style.ascent : 0.8
 
-          const x = tx[4]
-          const baselineY = tx[5]
-          const width = Math.abs(item.width) * scale
-          const top = baselineY - fontSize * ascent
+            const x = tx[4]
+            const baselineY = tx[5]
+            const width = Math.abs(item.width) * scale
+            const top = baselineY - fontSize * ascent
 
-          if (width < 1) continue
+            if (width < 1) continue
 
-          raw.push({
-            str,
-            x,
-            top,
-            width,
-            height: fontSize * 1.18,
-            baselineY,
-            fontSize,
-            fontFamily: family,
-            bold: /bold|black|heavy|semibold/i.test(family),
-            italic: /italic|oblique/i.test(family),
-          })
+            raw.push({
+              str,
+              x,
+              top,
+              width,
+              height: fontSize * 1.18,
+              baselineY,
+              fontSize,
+              fontFamily: family,
+              bold: /bold|black|heavy|semibold/i.test(family),
+              italic: /italic|oblique/i.test(family),
+            })
+          }
+
+          lines = mergeIntoLines(raw).map((l, i) => ({
+            ...l,
+            id: `${n}-${i}`,
+            color: sampleTextColor(ctx, l.x, l.top, l.width, l.height),
+          }))
+        } catch (_) {
+          lines = [] // scanned/image-only page — nothing selectable, that's fine
         }
 
-        lines = mergeIntoLines(raw).map((l, i) => ({
-          ...l,
-          id: `${n}-${i}`,
-          color: sampleTextColor(ctx, l.x, l.top, l.width, l.height),
-        }))
-      } catch (_) {
-        lines = [] // scanned/image-only page — nothing selectable, that's fine
+        out.push({
+          pageNumber: n,
+          dataUrl: canvas.toDataURL('image/png'),
+          width: canvas.width,
+          height: canvas.height,
+          lines,
+        })
       }
-
-      out.push({
-        pageNumber: n,
-        dataUrl: canvas.toDataURL('image/png'),
-        width: canvas.width,
-        height: canvas.height,
-        lines,
-      })
-    }
-    return out
+      return out
+    } finally { await pdf.destroy() }
   }, [])
 
-  return { ready, renderPagesWithText }
+  return { ready: true, renderPagesWithText }
 }

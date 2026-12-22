@@ -193,14 +193,42 @@ const homeInputs = (l) => ['pages/index.js', `messages/${l}/common.json`]
 xml += urlEntry(`${SITE_URL}/`, '1.0', 'daily', homeHreflang, homeInputs('en'), 'en')
 for (const l of HOME_LOCALES) xml += urlEntry(`${SITE_URL}/${l}/`, '1.0', 'daily', homeHreflang, homeInputs(l), l)
 
-// Blog — English-only, so no hreflang. Posts come from the backend on this
-// same server; if it's unreachable the sitemap is still written without them.
+// Prefer the local service on the deployment host. Standalone builds can
+// use the public API. Only replace the index after reading every page.
+async function publishedPosts() {
+  const origins = [...new Set([process.env.BLOG_API_URL, 'http://127.0.0.1:5011', process.env.NEXT_PUBLIC_API_URL, SITE_URL].filter(Boolean))]
+  for (const origin of origins) {
+    try {
+      const posts = []
+      for (let page = 1; ; page++) {
+        const url = new URL('/api/blog/posts', origin)
+        url.search = new URLSearchParams({ limit: 100, page })
+        const res = await fetch(url, { signal: AbortSignal.timeout(10000) })
+        if (!res.ok) throw Error('HTTP ' + res.status)
+        const data = await res.json()
+        if (!data.success || !Array.isArray(data.posts)) throw Error('Invalid posts')
+        posts.push(...data.posts)
+        if (!(page < data.pagination?.totalPages)) return posts
+      }
+    } catch { /* try the next configured service */ }
+  }
+  const prior = path.join(__dirname, 'public', 'sitemap-en.xml')
+  if (fs.existsSync(prior)) {
+    const entries = fs.readFileSync(prior, 'utf8').matchAll(/<loc>https:\/\/smallpdf\.us\/blog\/([^/<>]+)\/<\/loc>\s*<lastmod>([0-9-]+)<\/lastmod>/g)
+    const cached = Array.from(entries, ([, slug, updatedAt]) => ({ slug: decodeURIComponent(slug), updatedAt }))
+    if (cached.length) {
+      console.warn('gen-sitemap: using previous published post URLs (API offline)')
+      return cached
+    }
+  }
+  throw Error('Blog API unavailable and no previous posts found')
+}
+
 async function blogEntries() {
   let out = ''
   let newestPost = null
   try {
-    const res = await fetch('http://127.0.0.1:5011/api/blog/posts?limit=100', { signal: AbortSignal.timeout(8000) })
-    const { posts = [] } = await res.json()
+    const posts = await publishedPosts()
     for (const p of posts) {
       if (!p.slug) continue
       const mod = String(p.updatedAt || p.updated_at || p.createdAt || p.created_at || today).slice(0, 10)

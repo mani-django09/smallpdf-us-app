@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { TOOL_COUNT } from './navData'
 import { Zap, Shield, Globe } from "lucide-react"
 import Script from "next/script"
@@ -88,7 +89,7 @@ export default function Layout({ children, title, description }) {
                   onMouseOver={e => e.currentTarget.style.opacity = '0.8'}
                   onMouseOut={e => e.currentTarget.style.opacity = '1'}
                 >
-                  <img
+                  <NextImage unoptimized
                     src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
                     alt="Get it on Google Play"
                     width="202"

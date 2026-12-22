@@ -36,7 +36,7 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="text-gray-500 text-base max-w-md mb-8">
-          The page you're looking for has moved or doesn't exist. Try one of our popular tools below, or go back home.
+          The page you&apos;re looking for has moved or doesn&apos;t exist. Try one of our popular tools below, or go back home.
         </p>
 
         {/* Primary CTA */}

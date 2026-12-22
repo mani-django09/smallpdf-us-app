@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
@@ -300,7 +301,7 @@ export default function PreviewPngToPdf() {
                               onDragEnd={handleDragEnd}
                             >
                               <div className="aspect-[3/4] bg-slate-100 rounded-lg overflow-hidden">
-                                <img
+                                <NextImage unoptimized width={300} height={400}
                                   src={f.data || "/placeholder.svg"}
                                   alt={f.name}
                                   className="w-full h-full object-cover transition-transform"

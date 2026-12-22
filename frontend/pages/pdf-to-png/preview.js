@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
@@ -229,7 +230,7 @@ export default function PreviewPDFtoPNG() {
                               <div className="aspect-[3/4] bg-gradient-to-br from-[#F7F5F0] to-[#F7F5F0] flex items-center justify-center">
                                 {page.url ? (
                                   // Real page preview (was only a generic PNG icon for every page).
-                                  <img
+                                  <NextImage unoptimized width={256} height={256}
                                     src={page.url.startsWith("http") ? page.url : `${apiBase}${page.url}`}
                                     alt={`${t('pdfToPng.previewPageLabel')} ${page.id}`}
                                     loading="lazy"

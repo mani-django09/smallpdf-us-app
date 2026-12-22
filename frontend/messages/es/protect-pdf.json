@@ -74,7 +74,7 @@
   "seoP1": "Nuestra herramienta Proteger PDF te permite añadir una contraseña a cualquier documento PDF para que solo puedan abrirlo quienes la conozcan. El archivo se cifra con un potente cifrado AES de 256 bits, un estándar que también se usa en la banca y la administración pública. El archivo sigue protegido dondequiera que viaje.",
   "seoP2": "Sube tu PDF, elige una contraseña y descarga el archivo protegido. El cifrado se aplica al propio archivo, así que la contraseña se pide cada vez que se abre el documento, en cualquier dispositivo, en cualquier lector de PDF, por correo o en la nube.",
   "seoSubtitle": "Seguro, privado y sin pérdida",
-  "seoP3": "Los archivos subidos se transfieren por una conexión cifrada segura, se analizan en busca de malware y se eliminan automáticamente de nuestros servidores en 1 hora. Nunca guardamos tu contraseña. Cifrar un PDF no tiene pérdida alguna, así que el texto y las imágenes conservan su calidad original. No hay marca de agua.",
+  "seoP3": "Nunca guardamos tu contraseña. Cifrar un PDF no tiene pérdida alguna, así que el texto y las imágenes conservan su calidad original. No hay marca de agua.",
   "ctaTitle": "Protege tu PDF",
   "ctaSubtitle": "Sube tu archivo y bloquéalo con una contraseña. Gratis, sin marca de agua.",
   "ctaButton": "Proteger un PDF ahora",
@@ -136,6 +136,6 @@
     "secureLabel": "Seguro"
   },
   "seoTitle": "Proteger PDF con contraseña gratis | SmallPDF.us",
-  "seoDescription": "Proteger un PDF con contraseña online gratis. Añade cifrado AES de 256 bits y descarga. Sin marca de agua, archivos borrados tras 1 hora.",
+  "seoDescription": "Proteger un PDF con contraseña online gratis. Añade cifrado AES de 256 bits y descarga. Sin marca de agua.",
   "seoKeywords": "proteger pdf, proteger pdf con contraseña, cifrar pdf, bloquear pdf, añadir contraseña a pdf, asegurar pdf en línea gratis"
 }

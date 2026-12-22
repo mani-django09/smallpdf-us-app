@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 // components/CompressVerify.js
 // "Check your result" card on the Compress PDF result page:
 //   1. original -> final size per file and whether the target KB limit passed
@@ -9,7 +10,7 @@
 import ComparePreview from './ComparePreview'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ExternalLink, RefreshCw, Loader2, Trash2 } from 'lucide-react'
-import { unzipSync } from 'fflate'
+import { zipFiles } from '../lib/zipFiles'
 import Link from 'next/link'
 import { useTranslations } from '../lib/i18n'
 import { usePdfPages } from '../hooks/usePdfPages'
@@ -55,34 +56,38 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
 
   useEffect(() => {
     if (!jobId) return
+    const controller = new AbortController()
     let dead = false
     ;(async () => {
       try {
-        const res = await fetch(`${getApiUrl()}/api/download-compressed/${jobId}`)
+        const res = await fetch(`${getApiUrl()}/api/download-compressed/${jobId}`, { signal: controller.signal })
         if (!res.ok) throw new Error(String(res.status))
         const blob = await res.blob()
         const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer())
         const isZip = head[0] === 0x50 && head[1] === 0x4b
         let list = [{ name: files[0]?.originalName || 'compressed.pdf', blob }]
         if (isZip) {
-          const un = unzipSync(new Uint8Array(await blob.arrayBuffer()))
-          list = Object.keys(un).filter((n) => n.toLowerCase().endsWith('.pdf'))
-            .map((n) => ({ name: n.split('/').pop(), blob: new Blob([un[n]], { type: 'application/pdf' }) }))
+          const entries = await zipFiles(blob, name => name.toLowerCase().endsWith('.pdf') && 'application/pdf', controller.signal)
+          list = entries.map(file => ({ name: file.name, blob: file }))
         }
         if (!dead) setPdfEntries(list)
       } catch (_) { if (!dead) setLoadErr(true) }
     })()
-    return () => { dead = true }
+    return () => { dead = true; controller.abort() }
   }, [jobId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const entry = pdfEntries[entryIdx]
     if (!ready || !entry || !window.pdfjsLib) return
     let dead = false
+    let task
     setPdfDoc(null); setThumbs([]); setPage(1)
     ;(async () => {
       try {
-        const doc = await window.pdfjsLib.getDocument({ data: await entry.blob.arrayBuffer(), isEvalSupported: false }).promise
+        const data = await entry.blob.arrayBuffer()
+        if (dead) return
+        task = window.pdfjsLib.getDocument({ data, isEvalSupported: false })
+        const doc = await task.promise
         if (dead) return
         setPdfDoc(doc)
         // small thumbnails (also used to pick pages to remove); capped for very long files
@@ -101,7 +106,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
         if (!dead) setThumbs(out)
       } catch (_) { if (!dead) setLoadErr(true) }
     })()
-    return () => { dead = true }
+    return () => { dead = true; task?.destroy().catch(() => {}) }
   }, [ready, pdfEntries, entryIdx])
 
   // main page, re-rendered for page / zoom changes
@@ -264,7 +269,7 @@ export default function CompressVerify({ result, jobId, originals, originalsChec
                           <li key={n}>
                             <button type="button" onClick={() => toggleRemove(n)} aria-pressed={on} aria-label={`${n}`}
                               className={`relative block w-full overflow-hidden rounded border-2 ${on ? 'border-[#D6293E]' : 'border-slate-200'}`}>
-                              <img src={src} alt="" className={`block w-full ${on ? 'opacity-40' : ''}`} />
+                              <NextImage unoptimized width={0} height={0} src={src} alt="" className={`block w-full h-auto ${on ? 'opacity-40' : ''}`} />
                               <span className="absolute left-0.5 top-0.5 rounded bg-slate-900/70 px-1 text-[10px] font-bold text-white">{n}</span>
                               {on && <Trash2 className="absolute inset-0 m-auto h-5 w-5 text-[#D6293E]" aria-hidden="true" />}
                             </button>

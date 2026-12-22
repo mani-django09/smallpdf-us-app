@@ -74,7 +74,7 @@
   "seoP1": "Nasze narzędzie Zabezpiecz PDF pozwala dodać hasło do dowolnego dokumentu PDF, tak aby otworzyć go mogły tylko osoby, które to hasło znają. Plik jest szyfrowany mocnym algorytmem AES 256-bit, używanym także w bankowości i administracji. Plik pozostaje chroniony, gdziekolwiek trafi.",
   "seoP2": "Wgraj PDF, wybierz hasło i pobierz zabezpieczony plik. Szyfrowanie jest nałożone na sam plik, więc hasło jest wymagane przy każdym otwarciu dokumentu: na każdym urządzeniu, w każdym czytniku PDF, w e-mailu czy w chmurze.",
   "seoSubtitle": "Bezpiecznie, prywatnie i bez strat",
-  "seoP3": "Wgrane pliki są przesyłane bezpiecznym, szyfrowanym połączeniem, skanowane pod kątem złośliwego oprogramowania i automatycznie usuwane z naszych serwerów w ciągu godziny. Nigdy nie zapisujemy Twojego hasła. Szyfrowanie PDF odbywa się całkowicie bez strat, więc tekst i obrazy zachowują pierwotną jakość. Nie ma znaku wodnego.",
+  "seoP3": "Nigdy nie zapisujemy Twojego hasła. Szyfrowanie PDF odbywa się całkowicie bez strat, więc tekst i obrazy zachowują pierwotną jakość. Nie ma znaku wodnego.",
   "ctaTitle": "Zabezpiecz swój PDF",
   "ctaSubtitle": "Wgraj plik i zablokuj go hasłem. Za darmo, bez znaku wodnego.",
   "ctaButton": "Zabezpiecz PDF teraz",
@@ -136,6 +136,6 @@
     "secureLabel": "Bezpiecznie"
   },
   "seoTitle": "Zabezpiecz PDF: dodaj hasło do PDF za darmo | SmallPDF.us",
-  "seoDescription": "Zabezpiecz PDF hasłem online za darmo. Dodaj szyfrowanie AES 256-bit i pobierz plik. Bez znaku wodnego, a pliki są usuwane po godzinie.",
+  "seoDescription": "Zabezpiecz PDF hasłem online za darmo. Dodaj szyfrowanie AES 256-bit i pobierz plik. Bez znaku wodnego.",
   "seoKeywords": "zabezpiecz pdf, pdf z hasłem, szyfrowanie pdf, zablokuj pdf, dodaj hasło do pdf, zabezpieczenie pdf online za darmo"
 }

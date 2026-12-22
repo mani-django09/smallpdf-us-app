@@ -1,4 +1,5 @@
 {
+  "batchRun": {"title": "一括変換", "start": "変換する", "retry": "失敗したファイルを再試行", "pages": "ページ", "invalid": "変換に失敗しました"},
   "toolProgress": {
     "queued": "待ち順：{position} 番目",
     "cancelQueue": "待機をキャンセル",
@@ -379,17 +380,6 @@
     "next": "次のステップ",
     "unavailable": "プレビューできません",
     "workflow": "おすすめの手順",
-    "question": "この結果は役に立ちましたか？",
-    "yes": "はい",
-    "no": "いいえ",
-    "why": "問題点を教えてください",
-    "quality": "品質が低い",
-    "size": "ファイルが大きい",
-    "format": "書式が変わった",
-    "pages": "ページが抜けている",
-    "download": "ダウンロード失敗",
-    "slow": "時間がかかりすぎる",
-    "thanks": "ご意見ありがとうございます！",
     "preview": "プレビュー",
     "share": "ファイルを共有",
     "shareError": "共有できませんでした。ダウンロードしてください。"

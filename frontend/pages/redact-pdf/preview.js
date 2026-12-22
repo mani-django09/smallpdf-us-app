@@ -1,3 +1,4 @@
+import NextImage from 'next/image'
 import ToolProgress from '../../components/ToolProgress'
 // pages/redact-pdf/preview.js — draw black-out boxes over each page (or find text
 // and mark every match), then redact.
@@ -127,7 +128,7 @@ function RedactCanvas({ page, boxes, matches, onAddBox, onRemoveBox, removeLabel
 
   return (
     <div className="relative inline-block leading-none select-none shadow-sm">
-      <img
+      <NextImage unoptimized width={0} height={0}
         src={page.dataUrl}
         alt={`page ${page.pageNumber}`}
         className="block w-full h-auto rounded border border-slate-200 pointer-events-none"

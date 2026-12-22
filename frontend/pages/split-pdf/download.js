@@ -1,10 +1,11 @@
+import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "@/lib/useLocalizedRouter"
 import Layout from "@/components/Layout"
 import ContinueWith from "../../components/ContinueWith"
+import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "@/components/UpgradeUpsell"
-import EmailCapture from "@/components/EmailCapture"
 import SEOHead from "@/components/SEOHead"
 import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
@@ -45,8 +46,8 @@ export default function DownloadSplitPdf() {
   const [downloadComplete, setDownloadComplete] = useState(false)
   const [copied, setCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [useCount, setUseCount] = useState(0)
   const [printing, setPrinting] = useState(false)
+  const output = useOutput()
   const [downloadedBlob, setDownloadedBlob] = useState(null)
 
   // Upsell — auth + india detection
@@ -67,7 +68,7 @@ export default function DownloadSplitPdf() {
     }
   }, [jobId])
 
-  const handleDownload = async () => {
+  const handleDownload = async (mode) => {
     if (!jobId) return
     setDownloading(true)
 
@@ -80,7 +81,7 @@ export default function DownloadSplitPdf() {
           : process.env.NEXT_PUBLIC_API_URL || "http://localhost:5011"
 
       const downloadUrl = `${API_URL}/api/download-split/${jobId}`
-      const response = await fetch(downloadUrl)
+      const response = await output.read(downloadUrl)
 
       if (!response.ok) {
         const errorData = await response.json()
@@ -99,6 +100,7 @@ export default function DownloadSplitPdf() {
       filename = filenameFromDisposition(contentDisposition, filename)
 
       link.download = filename
+      if (output.prepare(link, mode)) return { name: link.download }
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -106,15 +108,6 @@ export default function DownloadSplitPdf() {
 
       setDownloadComplete(true)
       setTimeout(() => setDownloadComplete(false), 4000)
-      // ── Track usage for inline upsell card ───────────────────────────
-      if (!isPaidUser) {
-        try {
-          const prev = parseInt(localStorage.getItem('smpdf_use_count') || '0', 10)
-          const next = prev + 1
-          localStorage.setItem('smpdf_use_count', String(next))
-          setUseCount(next)
-        } catch {}
-      }
     } catch (error) {
       console.error("Download error:", error)
       alert(t("splitPdf.errorDownloadFailed").replace("{message}", error.message))
@@ -421,12 +414,12 @@ export default function DownloadSplitPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <ResultTools current="split-pdf" blob={downloadedBlob} />
+                  <PrivacyNotice className="mt-4" result={splitResult} onDeleted={clearResult} />
+                  <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="split-pdf" blob={downloadedBlob} />
                   <ContinueWith current="split-pdf" blob={downloadedBlob} getUrl={() => `/api/download-split/${jobId}`} fileName={"split.pdf"} />
                   {/* ── Upgrade upsell ── */}
                   <UpgradeUpsell className="mt-4" />
 
-                  <EmailCapture className="mt-3" />
                 </div>
               </div>
 

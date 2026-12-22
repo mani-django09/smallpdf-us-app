@@ -1,3 +1,4 @@
+import Link from "next/link"
 import ToolProgress from '../../components/ToolProgress'
 // pages/ocr-pdf/preview.js
 // Preview & run OCR — shows file info + options, calls /api/ocr-pdf, navigates to download
@@ -288,12 +289,12 @@ export default function OcrPdfPreview() {
                           {t("ocrPdf.preview.tryAgain")}
                         </button>
                         {!isPro && errMsg.toLowerCase().includes("limit") && (
-                          <a
+                          <Link
                             href="/pricing"
                             className="flex items-center justify-center gap-2 w-full border-2 border-[#14130F]/15 text-[#14130F] font-semibold py-3 rounded-xl hover:bg-[#F7F5F0] transition-colors text-sm"
                           >
                             <Crown className="w-4 h-4" /> {t("ocrPdf.preview.upgradeToPro")}
-                          </a>
+                          </Link>
                         )}
                         <button
                           onClick={() => router.push("/ocr-pdf")}
