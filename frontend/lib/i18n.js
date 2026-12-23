@@ -67,14 +67,23 @@ const errorPatterns = require('./koErrorPatterns.json').map(([parts, translation
 })
 
 export function useKoreanCopy() {
-  const { koLabels, nlLabels, pageCopy } = useContext(TranslationsContext)
-  const labels = koLabels || nlLabels || pageCopy
+  const { koLabels, nlLabels, 'zh-twLabels': zhLabels, 'zh-cnLabels': cnLabels, pageCopy } = useContext(TranslationsContext)
+  const labels = koLabels || nlLabels || zhLabels || cnLabels || pageCopy
   return useCallback((value, fallback) => {
     if (!labels || typeof value !== 'string') return value
     const key = value.trim().replace(/\s+/g, ' ')
     if (!Object.prototype.hasOwnProperty.call(labels, key)) {
       // Remote services can send arbitrary new error prose. Only use a generic
       // localized message at explicit error boundaries, never for user data.
+      if (fallback && key && (zhLabels || cnLabels) && !/\p{Script=Han}/u.test(key)) {
+        const limit = key.match(/^Free plan supports up to 2 pages\. Your PDF has (\d+) pages\./)
+        if (cnLabels) {
+          if (limit) return '免费套餐最多可处理 2 页。这份 PDF 有 ' + limit[1] + ' 页，请减少页数或升级套餐。'
+          return labels[fallback] || '操作失败，请重试。'
+        }
+        if (limit) return '免費方案最多可處理 2 頁。這份 PDF 有 ' + limit[1] + ' 頁，請減少頁數或升級方案。'
+        return labels[fallback] || '無法完成操作，請再試一次。'
+      }
       if (fallback && key && koLabels) {
         for (const [pattern, translation] of errorPatterns) {
           const match = pattern.exec(value.trim())
@@ -85,7 +94,7 @@ export function useKoreanCopy() {
       return value
     }
     return value.replace(value.trim(), () => labels[key])
-  }, [labels, koLabels])
+  }, [labels, koLabels, zhLabels, cnLabels])
 }
 
 // Compatibility helper for the one page (developers.js) that previously read

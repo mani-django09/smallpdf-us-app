@@ -298,6 +298,33 @@ html.dark .shadow-lg {
 .promo-fade { animation: promoFade .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .promo-fade { animation: none; } }
 
+@font-face {
+  font-family: 'SmallPDF TC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/tc-ui.woff') format('woff');
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'SmallPDF SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sc-ui.woff') format('woff');
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+html[lang="zh-CN" i] :is(body, button, input, textarea, select, h1, h2, h3, h4) {
+  font-family: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', 'SmallPDF SC', 'Noto Sans CJK SC', sans-serif;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+html[lang="zh-TW" i] :is(body, button, input, textarea, select, h1, h2, h3, h4) {
+  font-family: 'DM Sans', 'PingFang TC', 'Microsoft JhengHei', 'SmallPDF TC', 'Noto Sans CJK TC', sans-serif;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
 /* Russian: DM Sans and Plus Jakarta Sans have no Cyrillic glyphs, so Cyrillic text
    falls through to Manrope (same geometric feel) while Latin names (PDF, Word)
    keep the site fonts. */

@@ -1,3 +1,4 @@
+import { useKoreanCopy } from "../../lib/i18n"
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/router"
 import Link from "next/link"
@@ -124,17 +125,18 @@ function readingTime(content) {
 }
 
 // ── Format date nicely ─────────────────────────────────────────────────────
-function formatDate(dateStr) {
+function formatDate(dateStr, locale) {
   if (!dateStr) return "-"
   const d = new Date(dateStr)
   if (isNaN(d.getTime())) return "-"
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(["zh-cn", "zh-tw"].includes(locale) ? locale : "en-US", {
     year: "numeric", month: "long", day: "numeric",
   })
 }
 
 // ── Copy-link button ───────────────────────────────────────────────────────
 function CopyLinkBtn() {
+  const ui = useKoreanCopy()
   const [copied, setCopied] = useState(false)
   const handle = () => {
     navigator.clipboard.writeText(window.location.href)
@@ -147,7 +149,7 @@ function CopyLinkBtn() {
       className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all text-sm font-medium"
     >
       {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-      {copied ? "Copied!" : "Copy Link"}
+      {copied ? ui("Copied!") : ui("Copy Link")}
     </button>
   )
 }
@@ -167,6 +169,7 @@ function metaDescription(d) {
 
 export default function BlogPost({ post: initialPost, relatedPosts: initialRelated }) {
   const router = useRouter()
+  const ui = useKoreanCopy()
   const [post, setPost]           = useState(initialPost || null)
   const [relatedPosts, setRelated] = useState(initialRelated || [])
   const [loading, setLoading]     = useState(!initialPost)
@@ -220,7 +223,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-red-200 border-t-red-600 rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-slate-500 text-sm">Loading article…</p>
+            <p className="text-slate-500 text-sm">{ui("Loading article…")}</p>
           </div>
         </div>
       </Layout>
@@ -232,10 +235,10 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
       <Layout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-slate-900 mb-3">Post Not Found</h1>
-            <p className="text-slate-500 mb-6">The article you&apos;re looking for doesn&apos;t exist.</p>
+            <h1 className="text-3xl font-bold text-slate-900 mb-3">{ui("Post Not Found")}</h1>
+            <p className="text-slate-500 mb-6">{ui("The article you're looking for doesn't exist.")}</p>
             <Link href="/blog" className="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Back to Blog
+              <ArrowLeft className="w-4 h-4" /> {ui("Back to Blog")}
             </Link>
           </div>
         </div>
@@ -324,9 +327,9 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
 
             {/* Breadcrumb */}
             <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-6">
-              <Link href="/" className="hover:text-red-600 transition-colors">Home</Link>
+              <Link href="/" className="hover:text-red-600 transition-colors">{ui("Home")}</Link>
               <ChevronRight className="w-3 h-3" />
-              <Link href="/blog" className="hover:text-red-600 transition-colors">Blog</Link>
+              <Link href="/blog" className="hover:text-red-600 transition-colors">{ui("Blog")}</Link>
               <ChevronRight className="w-3 h-3" />
               <span className="text-slate-600 font-medium truncate max-w-[200px]">{post.category}</span>
             </nav>
@@ -356,15 +359,15 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
               </div>
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
-                {formatDate(post.createdAt)}
+                {formatDate(post.createdAt, router.locale)}
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4" />
-                {mins} min read
+                {mins} {ui("min read")}
               </div>
               <div className="flex items-center gap-1.5">
                 <Eye className="w-4 h-4" />
-                {post.views} views
+                {post.views} {ui("views")}
               </div>
             </div>
           </div>
@@ -435,7 +438,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-8">
                 <p className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
                   <Share2 className="w-4 h-4 text-slate-400" />
-                  Share this article
+                  {ui("Share this article")}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <button
@@ -469,13 +472,13 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
                   <div>
                     <p className="font-bold text-lg">{post.author || "SmallPDF.us Team"}</p>
                     <p className="text-slate-400 text-sm mt-1">
-                      Writing practical guides on PDF tools, file conversion, and document workflows.
+                      {ui("Writing practical guides on PDF tools, file conversion, and document workflows.")}
                     </p>
                     <Link
                       href="/blog"
                       className="inline-flex items-center gap-1.5 text-red-400 hover:text-red-300 text-sm font-medium mt-3 transition-colors"
                     >
-                      More articles <ArrowRight className="w-3.5 h-3.5" />
+                      {ui("More articles")} <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -484,7 +487,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
               {/* Related posts */}
               {relatedPosts.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 mb-5">Related Articles</h2>
+                  <h2 className="text-xl font-bold text-slate-900 mb-5">{ui("Related Articles")}</h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {relatedPosts.map(related => (
                       <Link
@@ -513,7 +516,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
                           </h3>
                           <p className="text-xs text-slate-500 line-clamp-2">{related.excerpt}</p>
                           <div className="flex items-center gap-1 text-red-600 text-xs font-semibold mt-3">
-                            Read More <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                            {ui("Read More")} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                           </div>
                         </div>
                       </Link>
@@ -528,7 +531,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
                   href="/blog"
                   className="inline-flex items-center gap-2 border-2 border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-600 px-6 py-3 rounded-xl font-semibold transition-colors text-sm"
                 >
-                  <ArrowLeft className="w-4 h-4" /> Back to Blog
+                  <ArrowLeft className="w-4 h-4" /> {ui("Back to Blog")}
                 </Link>
               </div>
             </article>
@@ -545,7 +548,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
                 {toc.length > 0 && (
                   <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
-                      Table of Contents
+                      {ui("Table of Contents")}
                     </p>
                     <nav className="space-y-1">
                       {toc.map(item => (
@@ -569,7 +572,7 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
 
                 {/* Quick share sidebar */}
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Share</p>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{ui("Share")}</p>
                   <div className="space-y-2">
                     {[
                       { platform: "facebook", label: "Facebook",  bg: "bg-[#1877F2]", Icon: Facebook },
@@ -589,13 +592,13 @@ export default function BlogPost({ post: initialPost, relatedPosts: initialRelat
 
                 {/* CTA box */}
                 <div className="bg-gradient-to-br from-red-600 to-orange-600 rounded-2xl p-5 text-white text-center">
-                  <p className="font-bold text-base mb-1">Try SmallPDF.us Free</p>
-                  <p className="text-red-100 text-xs mb-4 leading-snug">Compress, merge, convert PDFs - all tools free.</p>
+                  <p className="font-bold text-base mb-1">{ui("Try SmallPDF.us Free")}</p>
+                  <p className="text-red-100 text-xs mb-4 leading-snug">{ui("Compress, merge, convert PDFs - all tools free.")}</p>
                   <Link
                     href="/"
                     className="block bg-white text-red-600 font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-red-50 transition-colors"
                   >
-                    Start for Free →
+                    {ui("Start for Free →")}
                   </Link>
                 </div>
 

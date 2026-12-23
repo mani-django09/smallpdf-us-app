@@ -25,7 +25,7 @@ const {
 // taken from the line height, so words with descenders (y, p, g) don't drop.
 // Shared by OCR PDF and Redact PDF (which re-adds text to rasterised pages).
 function ocrWordsFromData(data, pxToPt, model = '') {
-  const compact = model.startsWith('jpn') || model.startsWith('kor')
+  const compact = model.startsWith('chi_') || model.startsWith('jpn') || model.startsWith('kor')
   const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
   const words = []
   const lines = (data.blocks || []).flatMap((b) => b.paragraphs || []).flatMap((p) => p.lines || [])
@@ -173,9 +173,32 @@ function drawInvisibleWords(page, font, words) {
 }
 
 
+// Very large Han glyphs can be split into radicals. Retry at a smaller
+// resolution only for oversized text, keeping the source PDF untouched.
+async function recognizePage(worker, pngPath, model, dpi) {
+  const recognize = async input => (await worker.recognize(input, {}, { blocks: true, text: true })).data
+  const data = await recognize(pngPath)
+  const original = { data, pxToPt: 72 / dpi }
+  if (!model.startsWith('chi_')) return original
+  const tokens = page => (page.blocks || []).flatMap(b => b.paragraphs || [])
+    .flatMap(p => p.lines || []).flatMap(l => l.words || [])
+    .filter(w => /\p{Script=Han}/u.test(w.text))
+  const han = tokens(data)
+  if (!han.length || !han.some(w => w.confidence < 80)) return original
+  const heights = han.map(w => w.bbox.y1 - w.bbox.y0).sort((a, b) => a - b)
+  if (heights[Math.floor(heights.length / 2)] < 75) return original
+  const image = require('sharp')(pngPath)
+  const { height } = await image.metadata()
+  const smaller = Math.round(height * 0.45)
+  const retry = await recognize(await image.resize({ height: smaller }).png().toBuffer())
+  const score = words => words.reduce((sum, w) => sum + w.confidence * w.text.trim().length, 0)
+  return score(tokens(retry)) > score(han) && retry.confidence >= data.confidence
+    ? { data: retry, pxToPt: original.pxToPt * height / smaller } : original
+}
+
 // ── OCR language ─────────────────────────────────────────────────────────────
 const OCR_CODES = new Map(Object.entries({
-  en: 'eng', nl: 'nld', hi: 'hin', ja: 'jpn', ko: 'kor', de: 'deu', es: 'spa', fr: 'fra', it: 'ita',
+  'zh-cn': 'chi_sim', 'zh-tw': 'chi_tra', en: 'eng', nl: 'nld', hi: 'hin', ja: 'jpn', ko: 'kor', de: 'deu', es: 'spa', fr: 'fra', it: 'ita',
   id: 'ind', pt: 'por', vi: 'vie', ar: 'ara', tr: 'tur', ru: 'rus', pl: 'pol',
 }))
 const OCR_LANGS = new Map()
@@ -212,5 +235,5 @@ async function embedOcrFont(doc, ocrLang) {
 
 module.exports = {
   ocrWordsFromData, ocrPdfWords, PDF_EXCEL_OCR_MAX_PAGES, drawInvisibleWords, ocrLangFrom,
-  embedOcrFont,
+  embedOcrFont, recognizePage,
 }

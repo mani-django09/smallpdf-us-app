@@ -769,6 +769,7 @@ function EditPreview() {
       const fd = new FormData()
       fd.append("file", editPdfStore.file, editPdfStore.name)
       fd.append("edits", JSON.stringify(payload))
+      if (router.locale === "zh-cn") fd.append("locale", "zh-cn")
 
       const resp = await postWithProgress(`${getApiUrl()}/api/edit-pdf`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()

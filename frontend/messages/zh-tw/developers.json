@@ -1,0 +1,108 @@
+{
+  "pageTitle": "PDF API 開發文件 | SmallPDF.us",
+  "pageDescription": "使用 PDF API 合併、轉換、壓縮和保護 PDF。檢視身分驗證、請求引數和程式碼示例。",
+  "heroBadge": "開發者 API * v1",
+  "heroTitle": "面向開發者的 PDF API",
+  "heroDesc": "使用 Python 或 Node.js SDK 合併、轉換、壓縮和保護 PDF，也可以用任何語言呼叫 REST API。",
+  "heroCtaPrimary": "取得 API 金鑰",
+  "heroCtaSecondary": "快速入門",
+  "heroCtaPostman": "在 Postman 中執行",
+  "trust": {
+    "endpoints": {
+      "title": "12 個介面",
+      "desc": "PDF、Word 和圖片"
+    },
+    "noSdk": {
+      "title": "無需 SDK",
+      "desc": "標準 HTTP 和 multipart 表單"
+    },
+    "private": {
+      "title": "隱私保護",
+      "desc": "安全掃描和自動刪除"
+    },
+    "anyLang": {
+      "title": "支援多種語言",
+      "desc": "cURL、Node.js、Python 等"
+    }
+  },
+  "toc": {
+    "label": "開發文件",
+    "quickstart": "快速入門",
+    "authentication": "身分驗證",
+    "baseUrl": "基礎 URL 和響應",
+    "endpoints": "介面",
+    "quota": "方案與配額",
+    "errors": "錯誤程式碼",
+    "apiKeys": "您的 API 金鑰"
+  },
+  "sections": {
+    "quickstart": "快速入門",
+    "authentication": "身分驗證",
+    "baseUrl": "基礎 URL 和響應",
+    "endpoints": "介面",
+    "quota": "方案與配額",
+    "errors": "狀態碼與錯誤程式碼",
+    "cta": "開始使用 API"
+  },
+  "steps": {
+    "getKey": {
+      "title": "1. 取得金鑰",
+      "desc": "登入後，在控制檯建立 API 金鑰。"
+    },
+    "callEndpoint": {
+      "title": "2. 呼叫介面",
+      "desc": "使用 POST 請求，以 multipart/form-data 格式上傳檔案。"
+    },
+    "getResult": {
+      "title": "3. 取得結果",
+      "desc": "處理完成後，介面直接返回檔案流。"
+    }
+  },
+  "auth": {
+    "desc": "每個請求都必須在",
+    "desc2": "請求頭中提供金鑰。您可以在這裡建立和管理金鑰：",
+    "dashboard": "控制檯",
+    "warning": "請將金鑰儲存在伺服器端，切勿在客戶端程式碼中公開。"
+  },
+  "baseUrl": {
+    "desc": "所有介面均使用",
+    "desc2": "請求，基礎地址如下：",
+    "bullet1": "請求成功時，響應正文直接返回處理後的檔案。",
+    "bullet2": "請求失敗時，響應正文會返回 JSON：",
+    "bullet3": "每次響應都包含",
+    "bullet4": "上傳的檔案會接受惡意軟體掃描，處理完成後立即從伺服器刪除。"
+  },
+  "params": {
+    "label": "引數",
+    "required": "必填",
+    "optional": "選填",
+    "returns": "返回值"
+  },
+  "categories": {
+    "organize": "整理",
+    "convert": "轉換",
+    "optimize": "最佳化",
+    "secure": "安全"
+  },
+  "quota": {
+    "cols": {
+      "plan": "方案",
+      "calls": "API 呼叫次數",
+      "price": "價格"
+    },
+    "note": "配額在每月 1 日（UTC）重置。僅成功的呼叫計入配額。",
+    "pricing": "檢視完整價格"
+  },
+  "errors": {
+    "cols": {
+      "http": "HTTP",
+      "code": "程式碼",
+      "meaning": "含義"
+    }
+  },
+  "cta": {
+    "title": "開始使用 API",
+    "desc": "建立免費 API 金鑰，快速完成第一次呼叫。",
+    "button": "取得 API 金鑰"
+  }
+}

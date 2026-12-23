@@ -1,0 +1,108 @@
+{
+  "pageTitle": "PDF API 开发文档 | SmallPDF.us",
+  "pageDescription": "使用 PDF API 合并、转换、压缩和保护 PDF。查看身份验证、请求参数和代码示例。",
+  "heroBadge": "开发者 API * v1",
+  "heroTitle": "面向开发者的 PDF API",
+  "heroDesc": "使用 Python 或 Node.js SDK 合并、转换、压缩和保护 PDF，也可以用任何语言调用 REST API。",
+  "heroCtaPrimary": "获取 API 密钥",
+  "heroCtaSecondary": "快速入门",
+  "heroCtaPostman": "在 Postman 中运行",
+  "trust": {
+    "endpoints": {
+      "title": "12 个接口",
+      "desc": "PDF、Word 和图片"
+    },
+    "noSdk": {
+      "title": "无需 SDK",
+      "desc": "标准 HTTP 和 multipart 表单"
+    },
+    "private": {
+      "title": "隐私保护",
+      "desc": "安全扫描和自动删除"
+    },
+    "anyLang": {
+      "title": "支持多种语言",
+      "desc": "cURL、Node.js、Python 等"
+    }
+  },
+  "toc": {
+    "label": "开发文档",
+    "quickstart": "快速入门",
+    "authentication": "身份验证",
+    "baseUrl": "基础 URL 和响应",
+    "endpoints": "接口",
+    "quota": "套餐与配额",
+    "errors": "错误代码",
+    "apiKeys": "您的 API 密钥"
+  },
+  "sections": {
+    "quickstart": "快速入门",
+    "authentication": "身份验证",
+    "baseUrl": "基础 URL 和响应",
+    "endpoints": "接口",
+    "quota": "套餐与配额",
+    "errors": "状态码与错误代码",
+    "cta": "开始使用 API"
+  },
+  "steps": {
+    "getKey": {
+      "title": "1. 获取密钥",
+      "desc": "登录后，在控制台创建 API 密钥。"
+    },
+    "callEndpoint": {
+      "title": "2. 调用接口",
+      "desc": "使用 POST 请求，以 multipart/form-data 格式上传文件。"
+    },
+    "getResult": {
+      "title": "3. 获取结果",
+      "desc": "处理完成后，接口直接返回文件流。"
+    }
+  },
+  "auth": {
+    "desc": "每个请求都必须在",
+    "desc2": "请求头中提供密钥。您可以在这里创建和管理密钥：",
+    "dashboard": "控制台",
+    "warning": "请将密钥保存在服务器端，切勿在客户端代码中公开。"
+  },
+  "baseUrl": {
+    "desc": "所有接口均使用",
+    "desc2": "请求，基础地址如下：",
+    "bullet1": "请求成功时，响应正文直接返回处理后的文件。",
+    "bullet2": "请求失败时，响应正文会返回 JSON：",
+    "bullet3": "每次响应都包含",
+    "bullet4": "上传的文件会接受恶意软件扫描，处理完成后立即从服务器删除。"
+  },
+  "params": {
+    "label": "参数",
+    "required": "必填",
+    "optional": "选填",
+    "returns": "返回值"
+  },
+  "categories": {
+    "organize": "整理",
+    "convert": "转换",
+    "optimize": "优化",
+    "secure": "安全"
+  },
+  "quota": {
+    "cols": {
+      "plan": "套餐",
+      "calls": "API 调用次数",
+      "price": "价格"
+    },
+    "note": "配额在每月 1 日（UTC）重置。仅成功的调用计入配额。",
+    "pricing": "查看完整价格"
+  },
+  "errors": {
+    "cols": {
+      "http": "HTTP",
+      "code": "代码",
+      "meaning": "含义"
+    }
+  },
+  "cta": {
+    "title": "开始使用 API",
+    "desc": "创建免费 API 密钥，快速完成第一次调用。",
+    "button": "获取 API 密钥"
+  }
+}

@@ -29,7 +29,7 @@ export default function GoogleSignIn({ mode, onCredential }) {
     try {
       id.initialize({ client_id: clientId, callback: result => callback.current(result) })
       id.renderButton(container, {
-        ...(['ko', 'nl'].includes(locale) ? { locale } : {}),
+        ...(['ko', 'nl', 'zh-cn', 'zh-tw'].includes(locale) ? { locale: locale === 'zh-cn' ? 'zh-CN' : locale === 'zh-tw' ? 'zh-TW' : locale } : {}),
         theme: 'outline', size: 'large', width: Math.min(360, container.clientWidth || 360),
         text: mode === 'signup' ? 'signup_with' : 'continue_with',
       })

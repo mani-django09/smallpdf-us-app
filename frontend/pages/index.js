@@ -51,7 +51,7 @@ const FEATURED_STYLE = {
 }
 
 function hrefFor(href, locale) {
-  const localizedSlug = ['ja','de','fr','es','it','id','pt','vi','hi','ar','tr','ru','pl','ko','nl'].includes(locale) ? getLocalizedRoute(href.replace(/^\//, ''), locale) : href.replace(/^\//, '')
+  const localizedSlug = ['ja','de','fr','es','it','id','pt','vi','hi','ar','tr','ru','pl','ko','nl','zh-tw','zh-cn'].includes(locale) ? getLocalizedRoute(href.replace(/^\//, ''), locale) : href.replace(/^\//, '')
   return locale && locale !== 'en' ? `/${locale}/${localizedSlug}` : (localizedSlug ? `/${localizedSlug}` : '/')
 }
 

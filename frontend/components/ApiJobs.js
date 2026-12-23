@@ -41,7 +41,7 @@ function BatchRow({ batch, download, onRetry }) {
     {open && (error ? <p role="alert">{ui("Could not load batch details.")}</p> : !detail ? <p>{ui("Loading…")}</p> : <>
       <ol className="max-h-60 overflow-auto divide-y">
         {detail.items.map(item => <li key={item.job_id} className="py-2 flex flex-wrap gap-2">
-          <span>#{item.index} · {item.inputs} input(s)</span>
+          <span>#{item.index} · {item.inputs} {ui("input(s)")}</span>
           <span>{ui(item.status)} {item.code}</span>
           {item.download_url && <button className="ml-auto text-emerald-700" onClick={() => download(item)}>{ui("Download #")}{item.index}</button>}
         </li>)}

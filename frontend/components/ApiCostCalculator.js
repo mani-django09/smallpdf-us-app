@@ -35,7 +35,7 @@ export default function ApiCostCalculator({ data }) {
         <div aria-live="polite">
           <p className="my-3 text-4xl font-bold tabular-nums text-white">{total.toLocaleString('en-US')}</p>
           {!total ? <p>{ui("Enter a volume to compare monthly subscriptions.")}</p> : plan ?
-            <p><strong className="capitalize text-emerald-300">{plan.tier}</strong> · {amount(plan.amount, data.currency)} / month for {plan.credits.toLocaleString('en-US')} {ui("credits")}{data.checkout === 'test' ? ui(' (test price)') : ''}</p> :
+            <p><strong className="capitalize text-emerald-300">{plan.tier}</strong> · {amount(plan.amount, data.currency)} {ui("/ month for")} {plan.credits.toLocaleString('en-US')} {ui("credits")}{data.checkout === 'test' ? ui(' (test price)') : ''}</p> :
             <p>{ui("No available monthly subscription covers this estimate. Check one-time packs.")}</p>}
         </div>
         <p className="my-4 text-xs leading-5 text-slate-300">{ui("Estimate excludes your existing balance, included calls and applicable taxes. New live keys use monthly calls until you select “Use credits”.")}</p>

@@ -12,7 +12,7 @@ export default function useOutput() {
     if (cache.current?.url === url) return cache.current.promise
     const promise = fetch(url).then(async response => {
       if (!response.ok || /text\/html/i.test(response.headers.get('content-type'))) {
-        throw Error('Download unavailable')
+        throw Object.assign(new Error('Download unavailable'), { status: response.status })
       }
       const blob = await response.blob()
       if (!blob.size) throw Error('Empty file')

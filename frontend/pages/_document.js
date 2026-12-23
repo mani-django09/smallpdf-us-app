@@ -2,7 +2,7 @@ import Document, { Html, Head, Main, NextScript } from 'next/document'
 
 export default function MyDocument({ locale }) {
   return (
-    <Html lang={locale || 'en'} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <Html lang={locale === 'zh-cn' ? 'zh-CN' : locale === 'zh-tw' ? 'zh-TW' : locale || 'en'} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <Head>
         {/* ========================================
             CRITICAL PERFORMANCE OPTIMIZATIONS

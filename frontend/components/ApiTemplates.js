@@ -104,7 +104,7 @@ export default function ApiTemplates({ keys, billing, onComplete }) {
       <form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();perform('save',e.currentTarget)}}>
         <p>{ui("One page, printable ASCII, up to 24 named fields. Save the layout only. Enter private values when generating the PDF.")}</p>
         <input required className={field} aria-label={ui("Template title")} name="title" maxLength={40} placeholder={ui("Order summary")}/>
-        <textarea required rows={5} className={field} aria-label={ui("Template body")} name="body" maxLength={1500} placeholder="Order for {{customer}}"/>
+        <textarea required rows={5} className={field} aria-label={ui("Template body")} name="body" maxLength={1500} placeholder={ui("Order for {{customer}}")}/>
         <button disabled={busy} className="rounded-lg bg-slate-900 px-4 py-2 text-white">{ui("Save template")}</button>
       </form>
     </details>

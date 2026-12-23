@@ -1,3 +1,4 @@
+import { useKoreanCopy } from '../lib/i18n'
 // context/AuthContext.js
 // Wrap your _app.js with <AuthProvider> to give auth access everywhere
 
@@ -262,6 +263,7 @@ export function useAuth() {
 export function withAuth(Component) {
   return function ProtectedPage(props) {
     const { user, loading } = useAuth()
+    const ui = useKoreanCopy()
     const router = useRouter()
 
     useEffect(() => {
@@ -273,7 +275,7 @@ export function withAuth(Component) {
     if (loading || !user) {
       return (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-          <div style={{ textAlign: 'center', color: '#6b7280' }}>Loading...</div>
+          <div style={{ textAlign: 'center', color: '#6b7280' }}>{ui('Loading...')}</div>
         </div>
       )
     }

@@ -4,15 +4,13 @@ import Link from "next/link"
 import { Dialog, Popover } from "react-aria-components"
 import { localePath } from "../../lib/route-translations"
 
-const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl", "ko", "nl"]
-const hrefFor = (href, locale) => (LOCALIZED.includes(locale) ? localePath(href, locale) : href)
 
 function ToolRow({ item, t, locale, active, onNavigate }) {
   const ui = useKoreanCopy()
   const { Icon } = item
   return (
     <Link
-      href={hrefFor(item.href, locale)}
+      href={localePath(item.href, locale)}
       locale={false}
       onClick={onNavigate}
       className={`group flex items-start gap-3 rounded-2xl px-3 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#14130F] ${active ? "bg-[#14130F] text-white" : "hover:bg-[#F1EEE6]"}`}

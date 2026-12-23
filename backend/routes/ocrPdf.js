@@ -1,7 +1,7 @@
 const fs = require('fs')
 const util = require('util')
 const path = require('path')
-const { ocrLangFrom, ocrWordsFromData, embedOcrFont, drawInvisibleWords } = require('../services/ocr')
+const { ocrLangFrom, ocrWordsFromData, embedOcrFont, drawInvisibleWords, recognizePage } = require('../services/ocr')
 const { pdfRequiresPassword, decryptPdfInPlace, getGhostscriptPath, displaySize, safeRenderDpi } = require('../services/pdf')
 const { PDFDocument: PDFLibOut } = require('pdf-lib')
 const { PDFParse } = require('pdf-parse')
@@ -195,8 +195,8 @@ module.exports = function registerOcrPdf({
                 // tesseract.js v5+ only returns word boxes when blocks are requested;
                 // without this every page came back with 0 words and the output
                 // PDF had no text layer at all.
-                const { data } = await worker.recognize(pngPath, {}, { blocks: true, text: true })
-                const words = ocrWordsFromData(data, 72 / dpi, ocrLang)
+                const { data, pxToPt } = await recognizePage(worker, pngPath, ocrLang, dpi)
+                const words = ocrWordsFromData(data, pxToPt, ocrLang)
                 if (ocrLang === 'eng+hin') {
                   for (const word of words) word.text = cleanHindiText(word.text)
                   data.text = cleanHindiText(data.text || '')

@@ -1,3 +1,4 @@
+import { useKoreanCopy, useTranslations } from "../../lib/i18n"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Layout from "../../components/Layout"
@@ -18,6 +19,9 @@ function toAbsoluteImageUrl(src) {
 
 export default function Blog({ initialPosts = [], initialCategories = [], initialTags = [], initialTotalPages = 1 }) {
   const [posts, setPosts] = useState(initialPosts)
+  const ui = useKoreanCopy()
+  const { locale } = useTranslations()
+  const chinese = locale === 'zh-cn' || locale === 'zh-tw'
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState(initialCategories)
   const [tags, setTags] = useState(initialTags)
@@ -84,8 +88,8 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
   return (
     <>
       <SEOHead
-        title="Blog - PDF Tips, Guides & How-Tos | SmallPDF.us"
-        description="Learn how to compress, merge, split, convert PDFs and more. Step-by-step guides, tips and tricks for PDF tools from SmallPDF.us."
+        title={ui("Blog - PDF Tips, Guides & How-Tos | SmallPDF.us")}
+        description={ui("Learn how to compress, merge, split, convert PDFs and more. Step-by-step guides, tips and tricks for PDF tools from SmallPDF.us.")}
         canonical="https://smallpdf.us/blog/"
         hreflang={false}
       />
@@ -98,9 +102,9 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
       <div className="bg-gradient-to-br from-red-600 via-orange-600 to-red-700 text-white py-16">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">SmallPDF.us Blog</h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">{ui("SmallPDF.us Blog")}</h1>
             <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-              Tips, tricks, and guides to make the most of your PDF tools
+              {ui("Tips, tricks, and guides to make the most of your PDF tools")}
             </p>
 
             {/* Search Bar */}
@@ -110,11 +114,12 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search blog posts..."
+                  placeholder={ui("Search blog posts...")}
                   className="w-full px-6 py-4 pr-12 rounded-xl text-slate-900 focus:ring-2 focus:ring-white focus:outline-none"
                 />
                 <button
                   type="submit"
+                  aria-label={ui("Search blog posts")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg hover:shadow-lg transition-all"
                 >
                   <Search className="w-5 h-5" />
@@ -140,7 +145,7 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                 }}
                 className="px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"
               >
-                <option value="">All Categories</option>
+                <option value="">{ui("All Categories")}</option>
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
@@ -160,7 +165,7 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                 }}
                 className="px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"
               >
-                <option value="">All Tags</option>
+                <option value="">{ui("All Tags")}</option>
                 {tags.map((tag) => (
                   <option key={tag} value={tag}>
                     {tag}
@@ -179,7 +184,7 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                 }}
                 className="text-sm text-red-600 hover:text-red-700 font-medium"
               >
-                Clear Filters
+                {ui("Clear Filters")}
               </button>
             )}
           </div>
@@ -191,11 +196,11 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
         {loading ? (
           <div className="text-center py-12">
             <div className="w-12 h-12 border-4 border-red-200 border-t-red-600 rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-slate-600">Loading posts...</p>
+            <p className="text-slate-600">{ui("Loading posts...")}</p>
           </div>
         ) : posts.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-slate-600 text-lg">No blog posts found</p>
+            <p className="text-slate-600 text-lg">{ui("No blog posts found")}</p>
           </div>
         ) : (
           <>
@@ -228,7 +233,7 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                     <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
-                        {post.createdAt && !isNaN(new Date(post.createdAt)) ? new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "-"}
+                        {post.createdAt && !isNaN(new Date(post.createdAt)) ? new Date(post.createdAt).toLocaleDateString(chinese ? locale : "en-US", { year: "numeric", month: "short", day: "numeric" }) : "-"}
                       </div>
                       <div className="flex items-center gap-1">
                         <User className="w-3 h-3" />
@@ -267,7 +272,7 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                       href={`/blog/${post.slug}`}
                       className="inline-flex items-center gap-2 text-red-600 hover:text-red-700 font-semibold text-sm group/link"
                     >
-                      Read More
+                      {ui("Read More")}
                       <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
                     </a>
                   </div>
@@ -283,17 +288,17 @@ export default function Blog({ initialPosts = [], initialCategories = [], initia
                   disabled={currentPage === 1}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Previous
+                  {ui("Previous")}
                 </button>
                 <span className="text-sm text-slate-600">
-                  Page {currentPage} of {totalPages}
+                  {chinese ? '第 ' + currentPage + ' / ' + totalPages + ' ' + ui('Page') : <>Page {currentPage} of {totalPages}</>}
                 </span>
                 <button
                   onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Next
+                  {ui("Next")}
                 </button>
               </div>
             )}

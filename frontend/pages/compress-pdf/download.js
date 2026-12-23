@@ -132,9 +132,6 @@ export default function DownloadCompressPdf() {
 
       const downloadUrl = `${API_URL}/api/download-compressed/${jobId}`
       const response = await output.read(downloadUrl)
-      if ([404, 410].includes(response.status)) { setExpired(true); return }
-      if (!response.ok) throw new Error(ui("Download failed"))
-
       const blob = await response.blob()
       setDownloadedBlob(blob)  // reuse for print
       const url = window.URL.createObjectURL(blob)
@@ -153,6 +150,7 @@ export default function DownloadCompressPdf() {
       setDownloadComplete(true)
       setTimeout(() => setDownloadComplete(false), 3000)
     } catch (error) {
+      if ([404, 410].includes(error?.status)) { setExpired(true); return }
       console.error("Download error:", error)
       setDownloadError(t('compressPdf.download.errorFailed'))
     } finally {

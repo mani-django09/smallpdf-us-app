@@ -1,0 +1,270 @@
+{
+  "seo": {
+    "title": "繁體中文 OCR 線上文字辨識：掃描 PDF 轉文字 | SmallPDF.us",
+    "description": "辨識掃描 PDF 中的繁體中文與英文，保留原始頁面並加入可搜尋的文字圖層。可免費下載 PDF，Pro 另支援 Word 和 TXT。",
+    "keywords": "繁體中文 OCR, 掃描 PDF 轉文字, PDF 文字辨識, 可搜尋 PDF, 中文辨識"
+  },
+  "hero": {
+    "title": "線上 PDF 文字辨識：",
+    "titleHighlight": "擷取文字",
+    "titleSuffix": "，讓掃描文件可供搜尋",
+    "subtitle": "將掃描版 PDF 轉為可搜尋的文件。中英混合文件請選擇「繁體中文 + English」。"
+  },
+  "upload": {
+    "dropActive": "把您的 PDF 丟到這裡",
+    "heading": "上傳掃描版 PDF",
+    "subheading": "拖放檔案，或按一下選擇 PDF",
+    "button": "選擇要辨識的 PDF",
+    "sslEncrypted": "SSL 加密",
+    "filesDeleted": "檔案將於 1 小時後刪除",
+    "noSignUp": "快速輕鬆",
+    "freeLimits": "免費方案",
+    "freeLimitsValue": "10 MB · 2 頁 · 每天 1 次",
+    "proLimits": "Pro 方案",
+    "proLimitsValue": "100 MB · 不限頁數 · 批次辨識",
+    "preparing": "正在準備文字辨識…",
+    "preparingSubtitle": "正在上傳文件並加入佇列",
+    "errorOnlyPdf": "僅支援 PDF，請上傳副檔名為 .pdf 的檔案。",
+    "errorSeePlans": "查看 Pro 方案 →"
+  },
+  "features": {
+    "sectionTitle": "辨識掃描文件中的文字",
+    "sectionSubtitle": "選擇正確的語言並上傳清晰的掃描文件，讓辨識結果更準確。",
+    "items": [
+      {
+        "title": "辨識印刷文字",
+        "desc": "建議使用 300 DPI 左右、光線均勻的掃描文件。手寫字、傾斜或模糊的頁面較容易出現誤差。"
+      },
+      {
+        "title": "同時辨識繁體中文與英文",
+        "desc": "選擇「繁體中文 + English」，即可辨識同一頁中的中文和英文。"
+      },
+      {
+        "title": "保留原始外觀",
+        "desc": "透過隱藏的文字圖層搜尋和複製文字，原有的圖片和版面會保留。"
+      },
+      {
+        "title": "Pro 優先處理",
+        "desc": "處理時間取決於檔案大小、頁數及掃描品質。"
+      },
+      {
+        "title": "檔案隱私保護",
+        "desc": "傳輸過程使用加密連線。檔案會依照您的方案與保留政策自動清除。"
+      },
+      {
+        "title": "匯出 Word 與 TXT（Pro）",
+        "desc": "若需要修改辨識內容，可以下載 DOCX；只需要文字時，請選擇 TXT。"
+      }
+    ]
+  },
+  "howItWorks": {
+    "sectionTitle": "三步驟完成文字辨識",
+    "sectionSubtitle": "從掃描文件建立可搜尋的 PDF。",
+    "steps": [
+      {
+        "title": "上傳掃描文件",
+        "desc": "選擇含有掃描頁面的 PDF，例如合約、收據或表單。",
+        "badge": "免費方案：10 MB、2 頁"
+      },
+      {
+        "title": "選擇辨識語言",
+        "desc": "依原稿選擇語言。若內文含有繁體中文和英文，請選擇「繁體中文 + English」。",
+        "badge": "選擇文件語言"
+      },
+      {
+        "title": "下載可搜尋的 PDF",
+        "desc": "下載後開啟文件，按 Ctrl+F 或 Command+F 搜尋一段原文，再複製並核對。",
+        "badge": "Pro 另提供 DOCX 與 TXT"
+      }
+    ]
+  },
+  "useCases": {
+    "sectionTitle": "文字辨識的常見用途",
+    "sectionSubtitle": "將紙本資料整理成能搜尋和複製文字的電子文件。",
+    "items": [
+      {
+        "title": "法律文件",
+        "desc": "在掃描合約中搜尋條款、日期和當事人名稱。"
+      },
+      {
+        "title": "醫療紀錄",
+        "desc": "在獲得授權的情況下整理印刷報告，逐項核對數字與單位。"
+      },
+      {
+        "title": "學術研究",
+        "desc": "搜尋期刊、書籍和歷史檔案的掃描頁面，引用時請核對原文。"
+      },
+      {
+        "title": "財務與會計",
+        "desc": "從發票和收據中擷取編號、日期和金額，入帳前先核對。"
+      },
+      {
+        "title": "雙語文件",
+        "desc": "在中英混合的表格、信件和證明文件中搜尋關鍵字。"
+      },
+      {
+        "title": "工程圖說",
+        "desc": "擷取圖面編號與註記，使用前請核對原始圖面。"
+      }
+    ]
+  },
+  "diveTitle": "OCR 如何運作？",
+  "diveSubtitle": "瞭解文字辨識的原理和影響準確度的因素。",
+  "dive1Title": "如何區分原生文字與掃描圖片？",
+  "dive1Desc": "有些 PDF 已有可選取的文字層，工具可以略過這些頁面。僅含掃描圖片的頁面才需要辨識文字。",
+  "dive2Title": "哪些因素會影響辨識準確度？",
+  "dive2Desc": "解析度、字體清晰度、文字與背景的對比，以及頁面的傾斜程度都會影響結果。建議使用清晰、平整的掃描檔。",
+  "dive3Title": "同一份文件包含多種語言",
+  "dive3Desc": "中英混合或繁體中文文件請選擇「繁體中文 + English」，純英文文件可選擇「English」。",
+  "dive4Title": "可搜尋的 PDF 和純文字檔有何不同？",
+  "dive4Desc": "OCR 在掃描圖片上加入隱藏文字層，保留頁面外觀，讓您可以搜尋和複製文字。若需要純文字檔，請另行匯出文字。",
+  "dive5Title": "OCR 能辨識手寫字嗎？",
+  "dive5Desc": "辨識模型主要針對印刷文字。工整的手寫字有時也能辨識，但連筆字容易出錯，請仔細核對。",
+  "dive6Title": "掃描表格與結構化資料",
+  "dive6Desc": "OCR 能辨識表格中的數字和文字，但不一定能保留原有的列與欄。若要編輯試算表，建議使用 PDF 轉 Excel 工具。",
+  "faq": {
+    "sectionTitle": "文字辨識常見問題",
+    "sectionSubtitle": "了解使用限制、辨識品質和輸出格式。",
+    "items": [
+      {
+        "q": "OCR 如何運作？",
+        "a": "系統會辨識掃描頁面中的文字，將結果放回原始位置，建立可搜尋和複製的隱藏文字圖層。"
+      },
+      {
+        "q": "哪種 PDF 需要辨識？",
+        "a": "如果無法用滑鼠選取文件中的文字，例如掃描的紙本收據，可以使用 OCR。已有文字圖層的頁面通常無須重複處理。"
+      },
+      {
+        "q": "如何提高辨識準確度？",
+        "a": "請使用清晰、對比足夠的印刷文件，避免歪斜、陰影和反光。手寫字和直排文字的效果可能較差。"
+      },
+      {
+        "q": "檔案會保留多久？",
+        "a": "檔案傳輸時會加密。免費方案的一般檔案會在處理後 1 小時內清除，轉檔失敗時原始檔案可能保留最多 24 小時，方便排查問題。"
+      },
+      {
+        "q": "支援哪些語言？",
+        "a": "繁體中文、簡體中文、英文、荷蘭文、印地文、日文、韓文、西班牙文、法文、德文、義大利文、葡萄牙文、印尼文、越南文、阿拉伯文、土耳其文、俄文和波蘭文。"
+      },
+      {
+        "q": "能處理多頁文件嗎？",
+        "a": "免費方案每次最多處理 2 頁。Pro 方案可處理更多頁面及批次檔案。"
+      },
+      {
+        "q": "可以下載哪些格式？",
+        "a": "免費方案可下載可搜尋的 PDF。Pro 另提供可編輯的 Word 文件及 TXT 純文字檔。"
+      },
+      {
+        "q": "為何免費方案每天限一次？",
+        "a": "辨識需要逐頁處理圖片，因此免費方案每天提供一次 OCR。若需更頻繁使用，可查看付費方案。"
+      }
+    ]
+  },
+  "seoContent": {
+    "h2": "掃描版 PDF 為什麼需要 OCR？",
+    "p1": "掃描文件常把整頁儲存為一張圖片。即使看得到文字，也未必能搜尋。光學文字辨識（OCR）可以把圖片中的字元轉成可選取的文字。",
+    "p2": "完成後可下載<strong>可搜尋的 PDF</strong>，用關鍵字尋找段落。Pro 使用者也能下載<strong>Word 文件（.docx）</strong>或<strong>純文字檔（.txt）</strong>，以便編輯與校對。",
+    "h3": "如何讓辨識結果更準確？",
+    "p3": "執行 OCR 前請選擇<strong>文件語言</strong>。若是<strong>中英混合掃描文件</strong>，請選擇<strong>繁體中文 + English</strong>。辨識結果會以<strong>可搜尋的文字圖層</strong>疊加至原始頁面。",
+    "p4": "建議以 300 DPI 掃描並保持頁面平整。陰影、歪斜、低對比或模糊的文字都可能影響辨識。重要資訊請逐項核對原文。"
+  },
+  "cta": {
+    "heading": "讓掃描 PDF 可以搜尋",
+    "subtitle": "上傳掃描文件，即可下載能搜尋並複製文字的 PDF。",
+    "button": "免費開始文字辨識"
+  },
+  "preview": {
+    "pageTitle": "OCR PDF 預覽 - SmallPDF.us",
+    "changeFile": "變更檔案",
+    "headerTitle": "準備擷取文字",
+    "headerSubtitle": "檢查您的檔案並執行 OCR",
+    "fileReady": "已就緒",
+    "freePlanTitle": "免費方案限制",
+    "freePlanDesc": "最多 2 頁 · 每個檔案 10 MB · 每天 1 次 OCR · 一般佇列",
+    "proPlanDesc": "Pro：不限頁數 · 100 MB · PDF、Word 與 TXT",
+    "whatYoullReceive": "可下載的檔案",
+    "receiveSearchablePdf": "含文字圖層的可搜尋 PDF",
+    "receiveDocx": "含辨識文字的 Word 文件（.docx）",
+    "receiveTxt": "方便複製的純文字檔（.txt）",
+    "receiveProOnly": "Word 與 TXT 匯出僅限 Pro",
+    "documentLanguage": "文件語言",
+    "runOcrButton": "執行 OCR 文字辨識",
+    "securePrivate": "安全與隱私",
+    "autoDeleted": "將於 1 小時後自動刪除",
+    "pleaseWait": "請稍候，處理期間請勿關閉分頁",
+    "ocrFailed": "文字辨識失敗",
+    "tryAgain": "再試一次",
+    "upgradeToPro": "升級到 Pro",
+    "uploadDifferent": "上傳不同的檔案",
+    "sidebarHowTitle": "文字辨識流程",
+    "sidebarSteps": [
+      "上傳 PDF",
+      "辨識頁面文字",
+      "建立可搜尋的 PDF",
+      "下載結果"
+    ],
+    "sidebarSecurityTitle": "安全",
+    "sidebarSecurityItems": [
+      "256 位元 SSL 加密",
+      "免費方案通常於 1 小時後自動刪除",
+      "不會出售您的資料",
+      "可隨時下載或刪除"
+    ],
+    "sidebarProTitle": "升級到 Pro",
+    "sidebarProDesc": "不限頁數、批次辨識、匯出 Word 和 TXT，並享有優先處理。",
+    "sidebarProButton": "查看方案 →",
+    "advertisement": "廣告"
+  },
+  "process": {
+    "pageTitle": "OCR 處理 - SmallPDF.us",
+    "backLink": "返回 PDF 文字辨識",
+    "processingTitle": "正在辨識文字…",
+    "standardQueue": "目前使用一般佇列。Pro 方案可優先處理。",
+    "doneTitle": "文字辨識完成！",
+    "pagesProcessed": "已處理 {count} 頁",
+    "wordsExtracted": "約擷取 {count} 個詞",
+    "downloadPdf": "下載可搜尋的 PDF",
+    "downloadDocx": "下載 Word 文件（.docx）",
+    "downloadTxt": "下載純文字檔（.txt）",
+    "upsellTitle": "需要匯出 Word 或純文字檔嗎？",
+    "upsellDesc": "Pro 方案可匯出 Word 和 TXT，文字辨識不限頁數，每批最多處理 10 份 PDF。",
+    "upgradePro": "升級到 Pro",
+    "ocrAnother": "辨識另一份文件",
+    "errorTitle": "文字辨識失敗",
+    "stages": [
+      "正在上傳檔案…",
+      "正在預先處理頁面…",
+      "正在辨識文字…",
+      "正在重建文字版面…",
+      "正在嵌入文字層…",
+      "正在產生 PDF…"
+    ]
+  },
+  "download": {
+    "pageTitle": "下載 OCR PDF - SmallPDF.us",
+    "successTitle": "文字辨識完成！",
+    "pagesProcessed": "已處理 {count} 頁",
+    "wordsExtracted": "約擷取 {count} 個詞",
+    "fileReady": "已就緒",
+    "downloadPdf": "下載可搜尋的 PDF",
+    "downloading": "下載中...",
+    "downloaded": "已下載！",
+    "downloadDocx": "下載 Word 文件（.docx）",
+    "downloadTxt": "下載純文字檔（.txt）",
+    "secureDownload": "安全下載",
+    "autoDeleted": "檔案將於 1 小時後自動刪除",
+    "imagePdfTitle": "偵測到以圖片為主的 PDF",
+    "imagePdfDesc": "此 PDF 包含圖片而非數位文字，所以無法自動擷取文字。已下載的 PDF 包含一個解釋頁面。",
+    "imagePdfUpgrade": "升級到 Pro",
+    "imagePdfUpgradeSuffix": "，即可使用進階掃描文件文字辨識功能。",
+    "alreadySearchableTitle": "這份 PDF 已包含可選取的文字",
+    "alreadySearchableDesc": "原始文件已可搜尋和複製，無須再次執行 OCR。",
+    "noTextTitle": "無法辨識文字",
+    "noTextDesc": "請換用清晰、方向正確、對比鮮明的掃描文件。建議使用 300 DPI 的印刷原稿。",
+    "proUpsellTitle": "需要更多 OCR 功能嗎？",
+    "proUpsellDesc": "升級至 Pro 即可批次辨識、匯出 Word 和 TXT，並享有優先處理。每份檔案最大 100 MB，不限頁數。",
+    "proUpsellLink": "升級到 Pro",
+    "ocrAnother": "辨識另一份文件",
+    "advertisement": "廣告"
+  }
+}

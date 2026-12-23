@@ -1,0 +1,270 @@
+{
+  "seo": {
+    "title": "简体中文 OCR 在线文字识别，扫描 PDF 转文字 | SmallPDF.us",
+    "description": "在线识别扫描 PDF 中的简体中文和英文，保留原始排版，生成可搜索、可复制文字的 PDF。Pro 用户还可导出 Word 和 TXT 文件。",
+    "keywords": "简体中文 OCR, 扫描 PDF 转文本, PDF 文本识别, 可搜索 PDF, 中文识别"
+  },
+  "hero": {
+    "title": "在线 PDF 文本识别：",
+    "titleHighlight": "提取文本",
+    "titleSuffix": "，让扫描文档可供搜索",
+    "subtitle": "将扫描版 PDF 转为可搜索的文档。中英混合文档请选择「简体中文 + English」。"
+  },
+  "upload": {
+    "dropActive": "将 PDF 拖放到这里",
+    "heading": "上传扫描版 PDF",
+    "subheading": "拖放文件，或点击选择 PDF",
+    "button": "选择要识别的 PDF",
+    "sslEncrypted": "SSL 加密",
+    "filesDeleted": "文件将于 1 小时后删除",
+    "noSignUp": "快速轻松",
+    "freeLimits": "免费套餐",
+    "freeLimitsValue": "10 MB · 2 页 · 每天 1 次",
+    "proLimits": "Pro 套餐",
+    "proLimitsValue": "100 MB · 不限页数 · 批量识别",
+    "preparing": "正在准备文本识别…",
+    "preparingSubtitle": "正在上传文档并加入队列",
+    "errorOnlyPdf": "仅支持 PDF，请上传扩展名为 .pdf 的文件。",
+    "errorSeePlans": "查看 Pro 套餐 →"
+  },
+  "features": {
+    "sectionTitle": "识别扫描文档中的文本",
+    "sectionSubtitle": "选择正确的语言并上传清晰的扫描文档，让识别结果更准确。",
+    "items": [
+      {
+        "title": "识别印刷文本",
+        "desc": "建议使用 300 DPI 左右、光线均匀的扫描文档。手写字、倾斜或模糊的页面较容易出现误差。"
+      },
+      {
+        "title": "同时识别简体中文与英文",
+        "desc": "选择「简体中文 + English」，即可识别同一页中的中文和英文。"
+      },
+      {
+        "title": "保留原始外观",
+        "desc": "通过隐藏的文本图层搜索和复制文本，原有的图片和版面会保留。"
+      },
+      {
+        "title": "Pro 优先处理",
+        "desc": "处理时间取决于文件大小、页数及扫描品质。"
+      },
+      {
+        "title": "文件隐私保护",
+        "desc": "传输过程使用加密连接。文件会依照您的套餐与保留政策自动清除。"
+      },
+      {
+        "title": "导出 Word 与 TXT（Pro）",
+        "desc": "若需要修改识别内容，可以下载 DOCX；只需要文本时，请选择 TXT。"
+      }
+    ]
+  },
+  "howItWorks": {
+    "sectionTitle": "三步骤完成文本识别",
+    "sectionSubtitle": "从扫描文档创建可搜索的 PDF。",
+    "steps": [
+      {
+        "title": "上传扫描文档",
+        "desc": "选择含有扫描页面的 PDF，例如合约、收据或表单。",
+        "badge": "免费套餐：10 MB、2 页"
+      },
+      {
+        "title": "选择识别语言",
+        "desc": "依原稿选择语言。若内文含有简体中文和英文，请选择「简体中文 + English」。",
+        "badge": "选择文档语言"
+      },
+      {
+        "title": "下载可搜索的 PDF",
+        "desc": "下载后打开文档，按 Ctrl+F 或 Command+F 搜索一段原文，再复制并核对。",
+        "badge": "Pro 另提供 DOCX 与 TXT"
+      }
+    ]
+  },
+  "useCases": {
+    "sectionTitle": "文本识别的常见用途",
+    "sectionSubtitle": "将纸本数据整理成能搜索和复制文本的电子文档。",
+    "items": [
+      {
+        "title": "法律文档",
+        "desc": "在扫描合约中搜索条款、日期和当事人名称。"
+      },
+      {
+        "title": "医疗纪录",
+        "desc": "在获得授权的情况下整理印刷报告，逐项核对数字与单位。"
+      },
+      {
+        "title": "学术研究",
+        "desc": "搜索期刊、书籍和历史文件的扫描页面，引用时请核对原文。"
+      },
+      {
+        "title": "财务与会计",
+        "desc": "从发票和收据中提取编号、日期和金额，入帐前先核对。"
+      },
+      {
+        "title": "双语文档",
+        "desc": "在中英混合的表格、信件和证明文档中搜索关键字。"
+      },
+      {
+        "title": "工程图说",
+        "desc": "提取图面编号与注记，使用前请核对原始图面。"
+      }
+    ]
+  },
+  "diveTitle": "OCR 如何运作？",
+  "diveSubtitle": "了解文本识别的原理和影响准确度的因素。",
+  "dive1Title": "如何区分原生文本与扫描图片？",
+  "dive1Desc": "有些 PDF 已有可选择的文本层，工具可以略过这些页面。仅含扫描图片的页面才需要识别文本。",
+  "dive2Title": "哪些因素会影响识别准确度？",
+  "dive2Desc": "分辨率、字体清晰度、文本与背景的对比，以及页面的倾斜程度都会影响结果。建议使用清晰、平整的扫描档。",
+  "dive3Title": "同一份文档包含多种语言",
+  "dive3Desc": "简体中文或中英混排的文件请选择「简体中文 + English」。繁体中文文件请选择「繁體中文 + English」，纯英文文件请选择「English」。",
+  "dive4Title": "可搜索的 PDF 和纯文本文件有何不同？",
+  "dive4Desc": "OCR 在扫描图片上加入隐藏文本层，保留页面外观，让您可以搜索和复制文本。若需要纯文本文件，请另行导出文本。",
+  "dive5Title": "OCR 能识别手写字吗？",
+  "dive5Desc": "识别模型主要针对印刷文本。工整的手写字有时也能识别，但连笔字容易出错，请仔细核对。",
+  "dive6Title": "扫描表格与结构化数据",
+  "dive6Desc": "OCR 能识别表格中的数字和文本，但不一定能保留原有的列与栏。若要编辑电子表格，建议使用 PDF 转 Excel 工具。",
+  "faq": {
+    "sectionTitle": "文本识别常见问题",
+    "sectionSubtitle": "了解使用限制、识别品质和输出格式。",
+    "items": [
+      {
+        "q": "OCR 如何运作？",
+        "a": "系统会识别扫描页面中的文本，将结果放回原始位置，创建可搜索和复制的隐藏文本图层。"
+      },
+      {
+        "q": "哪种 PDF 需要识别？",
+        "a": "如果无法用鼠标选择文档中的文本，例如扫描的纸本收据，可以使用 OCR。已有文本图层的页面通常无须重复处理。"
+      },
+      {
+        "q": "如何提高识别准确度？",
+        "a": "请使用清晰、对比足够的印刷文档，避免歪斜、阴影和反光。手写字和直排文本的效果可能较差。"
+      },
+      {
+        "q": "文件会保留多久？",
+        "a": "文件传输时会加密。免费套餐的一般文件会在处理后 1 小时内清除，转换失败时源文件可能保留最多 24 小时，方便排查问题。"
+      },
+      {
+        "q": "支持哪些语言？",
+        "a": "支持简体中文、繁体中文、英语、荷兰语、印地语、日语、韩语、西班牙语、法语、德语、意大利语、葡萄牙语、印尼语、越南语、阿拉伯语、土耳其语、俄语和波兰语。"
+      },
+      {
+        "q": "能处理多页文档吗？",
+        "a": "免费套餐每次最多处理 2 页。Pro 套餐可处理更多页面及批量文件。"
+      },
+      {
+        "q": "可以下载哪些格式？",
+        "a": "免费套餐可下载可搜索的 PDF。Pro 另提供可编辑的 Word 文档及 TXT 纯文本文件。"
+      },
+      {
+        "q": "为何免费套餐每天限一次？",
+        "a": "识别需要逐页处理图片，因此免费套餐每天提供一次 OCR。若需更频繁使用，可查看付费套餐。"
+      }
+    ]
+  },
+  "seoContent": {
+    "h2": "扫描版 PDF 为什么需要 OCR？",
+    "p1": "扫描文档常把整页保存为一张图片。即使看得到文本，也未必能搜索。光学文本识别（OCR）可以把图片中的字符转成可选择的文本。",
+    "p2": "完成后可下载<strong>可搜索的 PDF</strong>，用关键字寻找段落。Pro 用户也能下载<strong>Word 文档（.docx）</strong>或<strong>纯文本文件（.txt）</strong>，以便编辑与校对。",
+    "h3": "如何让识别结果更准确？",
+    "p3": "运行 OCR 前请选择<strong>文档语言</strong>。若是<strong>中英混合扫描文档</strong>，请选择<strong>简体中文 + English</strong>。识别结果会以<strong>可搜索的文本图层</strong>叠加至原始页面。",
+    "p4": "建议以 300 DPI 扫描并保持页面平整。阴影、歪斜、低对比或模糊的文本都可能影响识别。重要信息请逐项核对原文。"
+  },
+  "cta": {
+    "heading": "让扫描 PDF 可以搜索",
+    "subtitle": "上传扫描文档，即可下载能搜索并复制文本的 PDF。",
+    "button": "免费开始文本识别"
+  },
+  "preview": {
+    "pageTitle": "OCR PDF 预览 - SmallPDF.us",
+    "changeFile": "变更文件",
+    "headerTitle": "准备提取文本",
+    "headerSubtitle": "检查您的文件并运行 OCR",
+    "fileReady": "已就绪",
+    "freePlanTitle": "免费套餐限制",
+    "freePlanDesc": "最多 2 页 · 每个文件 10 MB · 每天 1 次 OCR · 一般队列",
+    "proPlanDesc": "Pro：不限页数 · 100 MB · PDF、Word 与 TXT",
+    "whatYoullReceive": "可下载的文件",
+    "receiveSearchablePdf": "含文本图层的可搜索 PDF",
+    "receiveDocx": "含识别文本的 Word 文档（.docx）",
+    "receiveTxt": "方便复制的纯文本文件（.txt）",
+    "receiveProOnly": "Word 与 TXT 导出仅限 Pro",
+    "documentLanguage": "文档语言",
+    "runOcrButton": "运行 OCR 文本识别",
+    "securePrivate": "安全与隐私",
+    "autoDeleted": "将于 1 小时后自动删除",
+    "pleaseWait": "请稍候，处理期间请勿关闭标签页",
+    "ocrFailed": "文本识别失败",
+    "tryAgain": "再试一次",
+    "upgradeToPro": "升级到 Pro",
+    "uploadDifferent": "上传不同的文件",
+    "sidebarHowTitle": "文本识别流程",
+    "sidebarSteps": [
+      "上传 PDF",
+      "识别页面文本",
+      "创建可搜索的 PDF",
+      "下载结果"
+    ],
+    "sidebarSecurityTitle": "安全",
+    "sidebarSecurityItems": [
+      "256 比特 SSL 加密",
+      "免费套餐通常于 1 小时后自动删除",
+      "不会出售您的数据",
+      "可随时下载或删除"
+    ],
+    "sidebarProTitle": "升级到 Pro",
+    "sidebarProDesc": "不限页数、批量识别、导出 Word 和 TXT，并享有优先处理。",
+    "sidebarProButton": "查看套餐 →",
+    "advertisement": "广告"
+  },
+  "process": {
+    "pageTitle": "OCR 处理 - SmallPDF.us",
+    "backLink": "返回 PDF 文本识别",
+    "processingTitle": "正在识别文本…",
+    "standardQueue": "目前使用一般队列。Pro 套餐可优先处理。",
+    "doneTitle": "文本识别完成！",
+    "pagesProcessed": "已处理 {count} 页",
+    "wordsExtracted": "约提取 {count} 个词",
+    "downloadPdf": "下载可搜索的 PDF",
+    "downloadDocx": "下载 Word 文档（.docx）",
+    "downloadTxt": "下载纯文本文件（.txt）",
+    "upsellTitle": "需要导出 Word 或纯文本文件吗？",
+    "upsellDesc": "Pro 套餐可导出 Word 和 TXT，文本识别不限页数，每批最多处理 10 份 PDF。",
+    "upgradePro": "升级到 Pro",
+    "ocrAnother": "识别另一份文档",
+    "errorTitle": "文本识别失败",
+    "stages": [
+      "正在上传文件…",
+      "正在预先处理页面…",
+      "正在识别文本…",
+      "正在重建文本版面…",
+      "正在嵌入文本层…",
+      "正在产生 PDF…"
+    ]
+  },
+  "download": {
+    "pageTitle": "下载 OCR PDF - SmallPDF.us",
+    "successTitle": "文本识别完成！",
+    "pagesProcessed": "已处理 {count} 页",
+    "wordsExtracted": "约提取 {count} 个词",
+    "fileReady": "已就绪",
+    "downloadPdf": "下载可搜索的 PDF",
+    "downloading": "下载中...",
+    "downloaded": "已下载！",
+    "downloadDocx": "下载 Word 文档（.docx）",
+    "downloadTxt": "下载纯文本文件（.txt）",
+    "secureDownload": "安全下载",
+    "autoDeleted": "文件将于 1 小时后自动删除",
+    "imagePdfTitle": "侦测到以图片为主的 PDF",
+    "imagePdfDesc": "此 PDF 包含图片而非数字文本，所以无法自动提取文本。已下载的 PDF 包含一个解释页面。",
+    "imagePdfUpgrade": "升级到 Pro",
+    "imagePdfUpgradeSuffix": "，即可使用高端扫描文档文本识别功能。",
+    "alreadySearchableTitle": "这份 PDF 已包含可选择的文本",
+    "alreadySearchableDesc": "原始文档已可搜索和复制，无须再次运行 OCR。",
+    "noTextTitle": "无法识别文本",
+    "noTextDesc": "请换用清晰、方向正确、对比鲜明的扫描文档。建议使用 300 DPI 的印刷原稿。",
+    "proUpsellTitle": "需要更多 OCR 功能吗？",
+    "proUpsellDesc": "升级至 Pro 即可批量识别、导出 Word 和 TXT，并享有优先处理。每份文件最大 100 MB，不限页数。",
+    "proUpsellLink": "升级到 Pro",
+    "ocrAnother": "识别另一份文档",
+    "advertisement": "广告"
+  }
+}

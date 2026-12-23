@@ -132,7 +132,15 @@ function getPageMessages(locale, namespaces = [], developer = false, section = n
     result.nlLabels = { ...require('./nlLabels.json') }
     if (developer) Object.assign(result.nlLabels, require('./nlDeveloper.json'))
   }
-  if (loc === 'ko' || loc === 'nl') {
+  if (loc === 'zh-cn') {
+    result['zh-cnLabels'] = { ...require('./zh-cnLabels.json') }
+    if (developer) Object.assign(result['zh-cnLabels'], require('./zh-cnDeveloper.json'))
+  }
+  if (loc === 'zh-tw') {
+    result['zh-twLabels'] = { ...require('./zh-twLabels.json') }
+    if (developer) Object.assign(result['zh-twLabels'], require('./zh-twDeveloper.json'))
+  }
+  if (loc === 'ko' || loc === 'nl' || loc === 'zh-tw' || loc === 'zh-cn') {
     const labelKey = loc + 'Labels'
     const source = NAMESPACE_SOURCES[namespaces[0]]
     const entry = typeof developer === 'string' ? developer

@@ -73,7 +73,9 @@ function Ink({ labels: m, add, disabled }) {
         canvas.height = 260
         const ctx = canvas.getContext('2d')
         ctx.fillStyle = '#152c59'
-        ctx.font = 'italic 140px Georgia, serif'
+        ctx.font = document.documentElement.lang.toLowerCase() === 'zh-cn'
+          ? 'italic 140px Georgia, "PingFang SC", "Microsoft YaHei", "SmallPDF SC", serif'
+          : 'italic 140px Georgia, "PingFang TC", "Microsoft JhengHei", "SmallPDF TC", serif'
         ctx.textBaseline = 'middle'
         ctx.textAlign = 'center'
         ctx.fillText(name.trim(), 800, 130, 1580)

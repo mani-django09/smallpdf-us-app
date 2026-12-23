@@ -40,7 +40,7 @@ function fmtSize(bytes) {
 function fmtDate(iso, locale) {
   if (!iso) return '-'
   const d = new Date(iso)
-  return d.toLocaleDateString(locale === 'ko' ? 'ko-KR' : locale === 'nl' ? 'nl-NL' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString(['zh-cn', 'zh-tw'].includes(locale) ? locale : locale === 'ko' ? 'ko-KR' : locale === 'nl' ? 'nl-NL' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function AccountPage() {
@@ -139,7 +139,7 @@ function AccountPage() {
 
   function historyLabel(tool) {
     const original = TOOL_LABELS[tool] || tool
-    if (!['ko', 'nl'].includes(locale) || !tool) return original
+    if (!['ko', 'nl', 'zh-cn', 'zh-tw'].includes(locale) || !tool) return original
     const key = 'nav.' + tool.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
     return t(key) === key ? ui(original) : t(key)
   }

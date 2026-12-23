@@ -66,7 +66,7 @@ export default function Contact() {
     {
       icon: MapPin,
       title: t('contact.basedInTitle'),
-      value: "New Delhi, India",
+      value: ui("New Delhi, India"),
       href: null,
       gradient: "from-emerald-500 to-green-500",
       bg: "bg-emerald-50",

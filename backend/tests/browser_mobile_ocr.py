@@ -35,7 +35,7 @@ def check(page, url):
             page.wait_for_url('**/preview/**')
             select = page.locator('#main-content select').first
             expect(select).to_have_value('hin')
-            expect(select.locator('option')).to_have_count(16)
+            expect(select.locator('option')).to_have_count(18)
             submit = page.get_by_role('button', name='OCR चलाएँ - टेक्स्ट निकालें')
             submit.click()
             expect(page.locator('#main-content [role=alert]').first).to_contain_text('2 पेज')

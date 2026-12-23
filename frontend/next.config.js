@@ -18,7 +18,7 @@ const nextConfig = {
   trailingSlash: true,
 
   i18n: {
-    locales: ['en', 'ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl'],
+    locales: ['en', 'ja', 'de', 'fr', 'es', 'it', 'id', 'pt', 'vi', 'hi', 'ar', 'tr', 'ru', 'pl', 'ko', 'nl', 'zh-tw', 'zh-cn'],
     defaultLocale: 'en',
     localeDetection: false, // ← Prevent Accept-Language header causing redirects for Googlebot
   },
@@ -176,7 +176,7 @@ const nextConfig = {
           // set by nginx (sites-enabled/smallpdf.us). Setting them here too sent each header twice.
           { key: 'X-DNS-Prefetch-Control',  value: 'on' },
           { key: 'Permissions-Policy',       value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'Content-Language',         value: 'en, ja, de, fr, es, it, id, pt, vi, hi, ar, tr, ru, pl, ko, nl' },
+          { key: 'Content-Language',         value: 'en, ja, de, fr, es, it, id, pt, vi, hi, ar, tr, ru, pl, ko, nl, zh-TW, zh-CN' },
         ],
       },
       // ── Immutable cache for Next.js JS/CSS chunks (fingerprinted filenames) ──

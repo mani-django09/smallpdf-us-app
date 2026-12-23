@@ -42,7 +42,9 @@ export function artwork(options) {
     if (!text) return null
     source = document.createElement('canvas')
     const ctx = source.getContext('2d')
-    const font = 'bold 128px Arial, sans-serif'
+    const font = document.documentElement.lang.toLowerCase() === 'zh-cn'
+      ? 'bold 128px Arial, "PingFang SC", "Microsoft YaHei", "SmallPDF SC", sans-serif'
+      : 'bold 128px Arial, "PingFang TC", "Microsoft JhengHei", "SmallPDF TC", sans-serif'
     ctx.font = font
     const scale = Math.min(1, 2000 / (ctx.measureText(text).width + 40))
     source.width = Math.ceil((ctx.measureText(text).width + 40) * scale)

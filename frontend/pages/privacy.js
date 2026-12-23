@@ -217,9 +217,9 @@ export default function Privacy() {
                   <p className="text-sm text-gray-600 leading-relaxed mb-4">{t('privacy.paymentPara')}</p>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[
-                      { name: "Razorpay (India)", desc: t('privacy.payIndiaDesc'), url: "https://razorpay.com/privacy/" },
-                      { name: "Dodo Payments (Intl)", desc: t('privacy.payIntlDesc', { provider: 'Dodo Payments' }), url: "https://dodopayments.com/privacy-policy.html" },
-                      { name: "Lemon Squeezy (Intl)", desc: t('privacy.payIntlDesc', { provider: 'Lemon Squeezy' }), url: "https://www.lemonsqueezy.com/privacy" },
+                      { name: ui("Razorpay (India)"), desc: t('privacy.payIndiaDesc'), url: "https://razorpay.com/privacy/" },
+                      { name: ui("Dodo Payments (Intl)"), desc: t('privacy.payIntlDesc', { provider: 'Dodo Payments' }), url: "https://dodopayments.com/privacy-policy.html" },
+                      { name: ui("Lemon Squeezy (Intl)"), desc: t('privacy.payIntlDesc', { provider: 'Lemon Squeezy' }), url: "https://www.lemonsqueezy.com/privacy" },
                     ].map((p, i) => (
                       <div key={i} className="bg-purple-50 border border-purple-100 rounded-xl p-4">
                         <p className="text-xs font-black text-purple-900 mb-1">{p.name}</p>

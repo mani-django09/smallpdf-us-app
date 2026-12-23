@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { CheckCircle, Zap, ArrowRight, Loader2, Receipt, Building2, FileText } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { track } from '../../lib/funnel'
-import { useTranslations } from '../../lib/i18n'
+import { useTranslations, useKoreanCopy } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
 const PLAN_ICONS = {
@@ -27,6 +27,7 @@ export default function PaymentSuccess() {
   const router = useRouter()
   const { user, refreshUser, authFetch } = useAuth()
   const { t } = useTranslations()
+  const ui = useKoreanCopy()
   const [ready, setReady] = useState(false)
   const [pending, setPending] = useState(false)
   const [verificationFailed, setVerificationFailed] = useState(false)
@@ -124,7 +125,7 @@ export default function PaymentSuccess() {
           ) : pending ? (
             <div>
               <p className="mb-4" role="status">{verificationFailed
-                ? (router.locale === 'nl' ? 'De betaling kon niet worden bevestigd. Controleer je abonnement voordat je opnieuw betaalt.' : router.locale === 'ko' ? '결제를 확인하지 못했습니다. 다시 결제하기 전에 구독 내역을 확인하세요.' : 'Payment could not be verified. Check your subscription before paying again.')
+                ? (router.locale === 'nl' ? 'De betaling kon niet worden bevestigd. Controleer je abonnement voordat je opnieuw betaalt.' : router.locale === 'ko' ? '결제를 확인하지 못했습니다. 다시 결제하기 전에 구독 내역을 확인하세요.' : ui('Payment could not be verified. Check your subscription before paying again.'))
                 : t('auth.subscription.statusPending')}</p>
               <Link href="/account/subscription" className="text-blue-600 underline">
                 {t('auth.paymentSuccess.manageBtn')}

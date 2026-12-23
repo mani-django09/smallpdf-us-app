@@ -38,7 +38,7 @@ def dutch_journey(page, url):
         if tool == 'ocr-pdf/':
             select = page.locator('main select').first
             expect(select).to_have_value('nld')
-            expect(select.locator('option')).to_have_count(16)
+            expect(select.locator('option')).to_have_count(18)
             print('PASS Dutch OCR selection', flush=True)
     page.get_by_role('button', name='2 PDF-bestanden samenvoegen').first.click()
     page.wait_for_url('**/nl/merge-pdf/download/**')

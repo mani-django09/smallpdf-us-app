@@ -9,6 +9,7 @@ import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
 import HeaderAd from "../../components/HeaderAd"
 import SEOHead from "../../components/SEOHead"
+import { localePath } from "../../lib/route-translations"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
@@ -564,7 +565,7 @@ const router = useLocalizedRouter()
               ].map((tool) => (
                 <a
                   key={tool.name}
-                  href={tool.href}
+                  href={localePath(tool.href, locale) + "/"}
                   className="px-5 py-2.5 bg-[#F7F5F0] text-[#14130F] rounded-full hover:bg-[#F7F5F0] hover:text-[#14130F] transition-colors font-medium text-sm"
                 >
                   {ui(tool.name)}

@@ -3,6 +3,8 @@ export const ocrLanguages = {
   es: ['spa', 'Español'], fr: ['fra', 'Français'], de: ['deu', 'Deutsch'], it: ['ita', 'Italiano'],
   pt: ['por', 'Português'], id: ['ind', 'Bahasa Indonesia'], vi: ['vie', 'Tiếng Việt'],
   ar: ['ara', 'العربية'], tr: ['tur', 'Türkçe'], ru: ['rus', 'Русский'], pl: ['pol', 'Polski'],
+  'zh-cn': ['chi_sim', '简体中文'],
+  'zh-tw': ['chi_tra', '繁體中文'],
 }
 export const languageOptions = Object.values(ocrLanguages).map(([code, name]) =>
   [code, code === 'eng' ? name : name + ' + English'])

@@ -143,6 +143,11 @@ module.exports = function registerEditPdf({
         const out = {}
         try {
           doc.registerFontkit(require("@pdf-lib/fontkit"))
+          if (Object.values(editsByPage).some(list => list.some(e => /\p{Script=Han}/u.test(e.text)))) {
+            const file = req.body.locale === 'zh-cn' ? 'NotoSansSC-Regular.ttf' : 'NotoSansTC-Regular.ttf'
+            const cjk = path.join(__dirname, '..', 'fonts', file)
+            if (fs.existsSync(cjk)) out.cjk = await doc.embedFont(fs.readFileSync(cjk), { subset: true })
+          }
           for (const [key, file] of Object.entries(UNI_FONT_FILES)) {
             const fp = path.join(UNI_FONT_DIR, file)
             if (fs.existsSync(fp)) out[key] = await doc.embedFont(fs.readFileSync(fp), { subset: true })
@@ -167,6 +172,7 @@ module.exports = function registerEditPdf({
       const pickFont = (fonts, e) => {
         const suffix = e.bold && e.italic ? "BI" : e.bold ? "B" : e.italic ? "I" : ""
         const std = fonts[familyOf(e) + suffix] || fonts.sans
+        if (fonts.cjk && /\p{Script=Han}/u.test(e.text) && coversText(fonts.cjk, e.text)) return fonts.cjk
         if (fonts.uni && !encodable(std, e.text)) {
           const uni = fonts["uni" + suffix] || fonts.uni
           if (encodable(uni, e.text) && coversText(uni, e.text)) return uni

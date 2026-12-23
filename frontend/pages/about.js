@@ -153,7 +153,7 @@ const TeamCard = memo(({ member, index }) => (
 TeamCard.displayName = "TeamCard"
 
 // ─── Page
-export default function AboutPage() {
+export default function AboutPage({ languageCount }) {
   const ui = useKoreanCopy()
   const [mounted, setMounted] = useState(false)
   const { t } = useTranslations()
@@ -187,8 +187,8 @@ export default function AboutPage() {
   // Translated stats labels
   const statsTranslated = [
     { value: String(TOOL_COUNT),     label: t("about.statTools"),      icon: FileText },
-    { value: "14",      label: t("about.statLanguages"),  icon: Users },
-    { value: "256-bit",label: t("about.statEncryption"), icon: Lock },
+    { value: String(languageCount), label: t("about.statLanguages"), icon: Users },
+    { value: ui("256-bit"),label: t("about.statEncryption"), icon: Lock },
     { value: t("account.files.hour1"),   label: `${t("common.free")} · ${t("about.statAutoDelete")}`, icon: Clock },
     { value: "2024",   label: t("about.statLaunched"),   icon: Star },
     { value: t("common.free"),   label: t("about.statPrice"),      icon: Server },
@@ -299,15 +299,15 @@ export default function AboutPage() {
                   </div>
                   <div className="space-y-2.5 font-mono text-sm">
                     {[
-                      { c: "text-purple-400", t: "UPLOAD" },
+                      { c: "text-purple-400", t: ui("UPLOAD") },
                       { c: "text-slate-400",  t: `  └─ ${t("about.archUpload")}` },
-                      { c: "text-purple-400", t: "PROCESS" },
+                      { c: "text-purple-400", t: ui("PROCESS") },
                       { c: "text-slate-400",  t: `  └─ ${t("about.archProcess1")}` },
                       { c: "text-slate-400",  t: `  └─ ${t("about.archProcess2")}` },
-                      { c: "text-purple-400", t: "SERVE" },
+                      { c: "text-purple-400", t: ui("SERVE") },
                       { c: "text-slate-400",  t: `  └─ ${t("about.archServe")}` },
-                      { c: "text-green-400",  t: `AUTO_DELETE  →  ${retentionSummary(t)}` },
-                      { c: "text-cyan-400",   t: `EXCEPTIONS   →  ${t("about.archExceptions")}` },
+                      { c: "text-green-400",  t: `${ui("AUTO_DELETE")}  →  ${retentionSummary(t)}` },
+                      { c: "text-cyan-400",   t: `${ui("EXCEPTIONS")}   →  ${t("about.archExceptions")}` },
                     ].map((line, i) => <div key={i} className={`${line.c} leading-tight`}>{line.t}</div>)}
                   </div>
                   <div className="mt-5 flex items-center gap-2 bg-green-500/10 border border-green-500/25 rounded-lg px-3 py-2">
@@ -415,9 +415,9 @@ export default function AboutPage() {
   )
 }
 
-export async function getStaticProps({ locale }) {
+export async function getStaticProps({ locale, locales }) {
   return {
-    props: { messages: getPageMessages(locale, ["about", "homepage"]) },
+    props: { languageCount: locales.length, messages: getPageMessages(locale, ["about", "homepage"]) },
     revalidate: 86400,
   }
 }

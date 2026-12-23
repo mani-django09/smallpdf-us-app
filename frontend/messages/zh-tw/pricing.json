@@ -1,0 +1,214 @@
+{
+  "pageTitle": "PDF 工具方案比較與價格 | SmallPDF.us",
+  "metaDescription": "比較 SmallPDF.us 的免費、Starter 和 Pro 方案，瞭解檔案大小限制、批次處理、優先處理和按月或按年付費的區別。",
+  "badge": "價格透明，無隱藏費用",
+  "hero": {
+    "title": "選擇適合您的方案",
+    "subtitle": "所有方案均可使用全部 PDF 和圖片工具。升級後可處理更大的檔案，享受更快的處理速度和無廣告體驗。"
+  },
+  "billing": {
+    "monthly": "按月付費",
+    "yearly": "按年付費",
+    "monthsFree": "贈送 2 個月",
+    "saveAnnually": "按年付費每年最多可省 98 美元",
+    "billedAnnually": "${total}/年，按年付費",
+    "billedMonthly": "按月付費，可隨時取消",
+    "save": "節省 ${amount}"
+  },
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "description": "適合個人",
+      "cta": "訂閱 Starter"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "適合經常處理檔案的使用者",
+      "cta": "訂閱 Pro",
+      "badge": "最受歡迎"
+    },
+    "free": {
+      "name": "免費",
+      "description": "適合偶爾使用",
+      "cta": "免費開始使用"
+    }
+  },
+  "features": {
+    "allTools": "所有 PDF 和圖片工具",
+    "upTo200MB": "每個檔案最大 100 MB，合併時總計最多 200 MB",
+    "officeUpTo50MB": "Office 轉換最大 20 MB",
+    "standardProcessing": "標準處理",
+    "retain24h": "檔案保留 24 小時",
+    "adFree": "無廣告體驗",
+    "batch10": "每批最多 10 份檔案",
+    "priorityProcessing": "優先處理",
+    "apiAccess": "API 存取",
+    "everythingInStarter": "包含 Starter 的所有功能",
+    "unlimitedFileSize": "所有工具均支援最大 100 MB 的檔案",
+    "officeUnlimited": "Office 轉換最大 100 MB",
+    "priorityQueue": "優先處理佇列",
+    "retain48h": "檔案保留 48 小時",
+    "batch20": "每批最多 20 份檔案",
+    "emailSupport": "郵件支援",
+    "everythingInPro": "包含 Pro 的所有功能",
+    "dedicatedProcessing": "專用處理資源",
+    "retain72h": "檔案保留 72 小時",
+    "batch50": "每批多達 50 份檔案",
+    "fullApiWebhooks": "完整 API 許可權和 Webhook 支援",
+    "teamSeats": "團隊管理（5 個席位）",
+    "priorityPhoneEmail": "優先電話和郵件支援",
+    "customInvoicing": "支援定製發票",
+    "upTo100MB": "單個檔案上限為 5 至 25 MB，具體取決於工具",
+    "officeUpTo15MB": "Office 轉換最大 5 MB",
+    "retain1h": "1 小時後刪除檔案",
+    "adsShown": "顯示廣告"
+  },
+  "currentPlan": "當前方案",
+  "perMonth": "/月",
+  "freeBanner": {
+    "title": "免費方案，長期可用",
+    "subtitle": "每天免費使用 5 次 · 所有工具 · 單個檔案上限 5 至 25 MB · 檔案保留 1 小時 · 顯示廣告",
+    "signupLink": "免費註冊 →"
+  },
+  "trustBadges": {
+    "ssl": {
+      "title": "SSL 加密",
+      "subtitle": "所有檔案均加密傳輸"
+    },
+    "autoDelete": {
+      "title": "自動刪除",
+      "subtitle": "儲存期限結束後自動刪除檔案"
+    },
+    "fast": {
+      "title": "快速處理",
+      "subtitle": "付費使用者可優先處理"
+    },
+    "noFees": {
+      "title": "無隱藏費用",
+      "subtitle": "隨時可以取消訂閱"
+    }
+  },
+  "compareTable": {
+    "title": "方案功能對比",
+    "featureCol": "功能",
+    "rows": {
+      "dailyUses": "每日免費次數",
+      "pdfToolSize": "PDF 檔案大小上限",
+      "officeConversions": "Office 檔案轉換",
+      "imageTools": "圖片工具",
+      "batchFiles": "每批檔案數量",
+      "processingSpeed": "處理速度",
+      "fileRetention": "檔案保留時間",
+      "ads": "廣告",
+      "apiAccess": "API 許可權",
+      "teamSeats": "團隊席位",
+      "emailSupport": "郵件支援",
+      "phoneSupport": "電話支援"
+    },
+    "values": {
+      "fivePerDay": "每天 5 次",
+      "standard": "標準",
+      "priority": "優先",
+      "dedicated": "專用",
+      "unlimited": "不限",
+      "yes": "是",
+      "none": "無",
+      "fiveSeats": "5 個席位"
+    }
+  },
+  "toolLimits": {
+    "title": "各工具的使用限制",
+    "subtitle": "按方案檢視每個工具的檔案大小上限和單次可處理的檔案數量。",
+    "singleFileNote": "「-」表示每次只能處理一個檔案。",
+    "colSize": "檔案大小 · 每批數量",
+    "groups": {
+      "pdfTools": "PDF 工具",
+      "officeConversions": "Office 檔案轉換",
+      "imageTools": "圖片工具"
+    }
+  },
+  "faq": {
+    "title": "常見問題",
+    "items": [
+      {
+        "q": "按月付費和按年付費有什麼區別？",
+        "a": "按月付費每月扣款一次，按年付費每年扣款一次。年付只需支付 10 個月的費用即可使用 12 個月。您可以在結賬時選擇計費週期。"
+      },
+      {
+        "q": "可以隨時取消訂閱嗎？",
+        "a": "可以。在帳號的訂閱頁面即可取消。當前方案會持續到本計費週期結束，之後自動恢復為免費方案。"
+      },
+      {
+        "q": "訂閱後可以更改計費週期嗎？",
+        "a": "可以。請先取消當前訂閱，再按新的計費週期重新訂閱。您可以繼續使用 Pro 功能，直到當前計費週期結束。"
+      },
+      {
+        "q": "支援哪些付款方式？",
+        "a": "可透過 Razorpay 使用 Visa、Mastercard、RuPay 等信用卡或簽帳金融卡、UPI、網上銀行和電子錢包付款。具體選項以結賬頁面為準。"
+      },
+      {
+        "q": "檔案的保留期限結束後會怎樣？",
+        "a": "系統會自動從伺服器永久刪除檔案。檔案透過 SSL 加密傳輸，我們不會出售或分享您的檔案。"
+      },
+      {
+        "q": "可以申請退款嗎？",
+        "a": "首次扣款後 5 天內，如對服務不滿意，可以聯絡我們申請全額退款。詳情請檢視退款政策。"
+      }
+    ]
+  },
+  "bottomCta": {
+    "title": "升級您的方案",
+    "subtitle": "和世界各地的專業人士一起使用 SmallPDF.us，隨時可以取消訂閱。",
+    "proBtnMonthly": "訂閱 Pro，每月 19 美元",
+    "proBtnYearly": "訂閱 Pro，每年 190 美元",
+    "starterBtn": "訂閱 Starter，每月 9 美元"
+  },
+  "notices": {
+    "checkoutCancelled": "已取消結賬，未扣款。",
+    "dismiss": "關閉",
+    "contactSupport": "聯絡客服"
+  },
+  "noCardRequired": "無需信用卡",
+  "socialProof": {
+    "moneyBack": "5 天退款保障",
+    "cancelAnytime": "隨時取消",
+    "noHiddenFees": "無隱藏費用"
+  },
+  "stats": {
+    "tools": "PDF 和圖片工具",
+    "languages": "支援的語言",
+    "autoDelete": "檔案自動刪除",
+    "encrypted": "加密傳輸"
+  },
+  "whatYouGet": {
+    "title": "升級後可以使用哪些功能？",
+    "subtitle": "免費方案已包含全部 {count} 款工具。升級後可處理更大檔案、批次轉換、優先處理，並享受無廣告體驗。",
+    "items": {
+      "bigger": {
+        "title": "支援更大檔案",
+        "desc": "Starter 和 Pro 的單個檔案上限為 100 MB，合併檔案時總計最多 200 MB。"
+      },
+      "batch": {
+        "title": "批次處理",
+        "desc": "一次轉換或壓縮多個檔案。"
+      },
+      "noAds": {
+        "title": "無廣告",
+        "desc": "專注處理檔案，免受廣告干擾。"
+      }
+    }
+  },
+  "units": {
+    "file": "{n} 個檔案",
+    "files": "{n} 個檔案",
+    "pages": "{n} 頁",
+    "perDay": "每天 {n} 次",
+    "hour": "{n} 小時",
+    "hours": "{n} 小時"
+  },
+  "perYear": "/年",
+  "secureCheckout": "安全結賬",
+  "payPalInstead": "改用 PayPal 付款",
+  "annualSelected": "已選擇按年付費，結賬時自動減免 17%",
+  "poweredBy": "由 {name} 提供服務"
+}

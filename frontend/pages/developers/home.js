@@ -59,7 +59,7 @@ function Sample() {
         <button onClick={copy} aria-live="polite" className="inline-flex items-center gap-2 text-slate-300 hover:text-white"><Copy size={14}/>{feedback || ui('Copy')}</button>
       </div>
       <div className="font-mono text-sm"><b className="mr-2 text-emerald-300">POST</b>/api/v1/{id}</div>
-      <pre tabIndex={0} aria-label="Request example" className="my-4 min-h-40 overflow-x-auto text-xs leading-6 text-sky-100 sm:text-sm sm:leading-6"><code>{code.split(/("[^"]*")/g).map((part,i) =>
+      <pre tabIndex={0} aria-label={ui("Request example")} className="my-4 min-h-40 overflow-x-auto text-xs leading-6 text-sky-100 sm:text-sm sm:leading-6"><code>{code.split(/("[^"]*")/g).map((part,i) =>
         <span key={i} className={i % 2 ? 'text-emerald-200' : ''}>{part}</span>)}</code></pre>
       <div className="border-t border-white/10 pt-4 text-sm text-slate-300">
         {index === 0 ? <><div className="flex flex-wrap items-center justify-between gap-2 text-xs">{ui("Sample files · 100 KB target")}<span className="flex items-center gap-1 text-emerald-300"><Check size={14}/>{ui("68% smaller")}</span></div>

@@ -1,0 +1,214 @@
+{
+  "pageTitle": "PDF 工具套餐与价格 | SmallPDF.us",
+  "metaDescription": "比较 SmallPDF.us 的免费、Starter 和 Pro 套餐，了解文件大小限制、批量处理、优先处理和按月或按年付费的区别。",
+  "badge": "价格透明，无隐藏费用",
+  "hero": {
+    "title": "选择适合您的套餐",
+    "subtitle": "所有套餐均可使用全部 PDF 和图片工具。升级后可处理更大的文件，享受更快的处理速度和无广告体验。"
+  },
+  "billing": {
+    "monthly": "按月付费",
+    "yearly": "按年付费",
+    "monthsFree": "赠送 2 个月",
+    "saveAnnually": "按年付费每年最多可省 98 美元",
+    "billedAnnually": "${total}/年，按年付费",
+    "billedMonthly": "按月付费，可随时取消",
+    "save": "节省 ${amount}"
+  },
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "description": "适合个人",
+      "cta": "订阅 Starter"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "适合经常处理文件的用户",
+      "cta": "订阅 Pro",
+      "badge": "最受欢迎"
+    },
+    "free": {
+      "name": "免费",
+      "description": "适合偶尔使用",
+      "cta": "免费开始使用"
+    }
+  },
+  "features": {
+    "allTools": "所有 PDF 和图片工具",
+    "upTo200MB": "每个文件最大 100 MB，合并时总计最多 200 MB",
+    "officeUpTo50MB": "Office 转换最大 20 MB",
+    "standardProcessing": "标准处理",
+    "retain24h": "文件保留 24 小时",
+    "adFree": "无广告体验",
+    "batch10": "每批最多 10 份文件",
+    "priorityProcessing": "优先处理",
+    "apiAccess": "API 访问",
+    "everythingInStarter": "包含 Starter 的所有功能",
+    "unlimitedFileSize": "所有工具均支持最大 100 MB 的文件",
+    "officeUnlimited": "Office 转换最大 100 MB",
+    "priorityQueue": "优先处理队列",
+    "retain48h": "文件保留 48 小时",
+    "batch20": "每批最多 20 份文件",
+    "emailSupport": "邮件支持",
+    "everythingInPro": "包含 Pro 的所有功能",
+    "dedicatedProcessing": "专用处理资源",
+    "retain72h": "文件保留 72 小时",
+    "batch50": "每批多达 50 份文件",
+    "fullApiWebhooks": "完整 API 权限和 Webhook 支持",
+    "teamSeats": "团队管理（5 个席位）",
+    "priorityPhoneEmail": "优先电话和邮件支持",
+    "customInvoicing": "支持定制发票",
+    "upTo100MB": "单个文件上限为 5 至 25 MB，具体取决于工具",
+    "officeUpTo15MB": "Office 转换最大 5 MB",
+    "retain1h": "1 小时后删除文件",
+    "adsShown": "显示广告"
+  },
+  "currentPlan": "当前套餐",
+  "perMonth": "/月",
+  "freeBanner": {
+    "title": "免费套餐，长期可用",
+    "subtitle": "每天免费使用 5 次 · 所有工具 · 单个文件上限 5 至 25 MB · 文件保留 1 小时 · 显示广告",
+    "signupLink": "免费注册 →"
+  },
+  "trustBadges": {
+    "ssl": {
+      "title": "SSL 加密",
+      "subtitle": "所有文件均加密传输"
+    },
+    "autoDelete": {
+      "title": "自动删除",
+      "subtitle": "保存期限结束后自动删除文件"
+    },
+    "fast": {
+      "title": "快速处理",
+      "subtitle": "付费用户可优先处理"
+    },
+    "noFees": {
+      "title": "无隐藏费用",
+      "subtitle": "随时可以取消订阅"
+    }
+  },
+  "compareTable": {
+    "title": "套餐功能对比",
+    "featureCol": "功能",
+    "rows": {
+      "dailyUses": "每日免费次数",
+      "pdfToolSize": "PDF 文件大小上限",
+      "officeConversions": "Office 文件转换",
+      "imageTools": "图片工具",
+      "batchFiles": "每批文件数量",
+      "processingSpeed": "处理速度",
+      "fileRetention": "文件保留时间",
+      "ads": "广告",
+      "apiAccess": "API 权限",
+      "teamSeats": "团队席位",
+      "emailSupport": "邮件支持",
+      "phoneSupport": "电话支持"
+    },
+    "values": {
+      "fivePerDay": "每天 5 次",
+      "standard": "标准",
+      "priority": "优先",
+      "dedicated": "专用",
+      "unlimited": "不限",
+      "yes": "是",
+      "none": "无",
+      "fiveSeats": "5 个席位"
+    }
+  },
+  "toolLimits": {
+    "title": "各工具的使用限制",
+    "subtitle": "按套餐查看每个工具的文件大小上限和单次可处理的文件数量。",
+    "singleFileNote": "「-」表示每次只能处理一个文件。",
+    "colSize": "文件大小 · 每批数量",
+    "groups": {
+      "pdfTools": "PDF 工具",
+      "officeConversions": "Office 文件转换",
+      "imageTools": "图片工具"
+    }
+  },
+  "faq": {
+    "title": "常见问题",
+    "items": [
+      {
+        "q": "按月付费和按年付费有什么区别？",
+        "a": "按月付费每月扣款一次，按年付费每年扣款一次。年付只需支付 10 个月的费用即可使用 12 个月。您可以在结账时选择计费周期。"
+      },
+      {
+        "q": "可以随时取消订阅吗？",
+        "a": "可以。在账号的订阅页面即可取消。当前套餐会持续到本计费周期结束，之后自动恢复为免费套餐。"
+      },
+      {
+        "q": "订阅后可以更改计费周期吗？",
+        "a": "可以。请先取消当前订阅，再按新的计费周期重新订阅。您可以继续使用 Pro 功能，直到当前计费周期结束。"
+      },
+      {
+        "q": "支持哪些付款方式？",
+        "a": "可通过 Razorpay 使用 Visa、Mastercard、RuPay 等信用卡或借记卡、UPI、网上银行和电子钱包付款。具体选项以结账页面为准。"
+      },
+      {
+        "q": "文件的保留期限结束后会怎样？",
+        "a": "系统会自动从服务器永久删除文件。文件通过 SSL 加密传输，我们不会出售或分享您的文件。"
+      },
+      {
+        "q": "可以申请退款吗？",
+        "a": "首次扣款后 5 天内，如对服务不满意，可以联系我们申请全额退款。详情请查看退款政策。"
+      }
+    ]
+  },
+  "bottomCta": {
+    "title": "升级您的套餐",
+    "subtitle": "和世界各地的专业人士一起使用 SmallPDF.us，随时可以取消订阅。",
+    "proBtnMonthly": "订阅 Pro，每月 19 美元",
+    "proBtnYearly": "订阅 Pro，每年 190 美元",
+    "starterBtn": "订阅 Starter，每月 9 美元"
+  },
+  "notices": {
+    "checkoutCancelled": "已取消结账，未扣款。",
+    "dismiss": "关闭",
+    "contactSupport": "联系客服"
+  },
+  "noCardRequired": "无需信用卡",
+  "socialProof": {
+    "moneyBack": "5 天退款保障",
+    "cancelAnytime": "随时取消",
+    "noHiddenFees": "无隐藏费用"
+  },
+  "stats": {
+    "tools": "PDF 和图片工具",
+    "languages": "支持的语言",
+    "autoDelete": "文件自动删除",
+    "encrypted": "加密传输"
+  },
+  "whatYouGet": {
+    "title": "升级后可以使用哪些功能？",
+    "subtitle": "免费套餐已包含全部 {count} 款工具。升级后可处理更大文件、批量转换、优先处理，并享受无广告体验。",
+    "items": {
+      "bigger": {
+        "title": "支持更大文件",
+        "desc": "Starter 和 Pro 的单个文件上限为 100 MB，合并文件时总计最多 200 MB。"
+      },
+      "batch": {
+        "title": "批量处理",
+        "desc": "一次转换或压缩多个文件。"
+      },
+      "noAds": {
+        "title": "无广告",
+        "desc": "专注处理文件，免受广告干扰。"
+      }
+    }
+  },
+  "units": {
+    "file": "{n} 个文件",
+    "files": "{n} 个文件",
+    "pages": "{n} 页",
+    "perDay": "每天 {n} 次",
+    "hour": "{n} 小时",
+    "hours": "{n} 小时"
+  },
+  "perYear": "/年",
+  "secureCheckout": "安全结账",
+  "payPalInstead": "改用 PayPal 付款",
+  "annualSelected": "已选择按年付费，结账时自动减免 17%",
+  "poweredBy": "由 {name} 提供服务"
+}

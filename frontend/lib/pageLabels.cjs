@@ -14,8 +14,8 @@ function indexSources() {
       if (item.isDirectory()) visit(name)
       else if (/\.(?:jsx?|mjs)$/.test(name)) {
         const text = fs.readFileSync(path.join(root, name), 'utf8')
-        const deps = [...text.matchAll(/(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]([.][^'"]+)['"]/g)]
-          .map(m => path.posix.normalize(path.posix.join(dir, m[1])).replace(/\.(jsx?|mjs)$/, ''))
+        const deps = [...text.matchAll(/(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]((?:[.]|@\/)[^'"]+)['"]/g)]
+          .map(m => path.posix.normalize(m[1].startsWith('@/') ? m[1].slice(2) : path.posix.join(dir, m[1])).replace(/\.(jsx?|mjs)$/, ''))
         files.set(name.replace(/\.(jsx?|mjs)$/, ''), { deps, text: text.replace(/\\(['"])/g, '$1').replace(/\s+/g, ' ') })
       }
     }

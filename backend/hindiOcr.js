@@ -10,18 +10,20 @@ function createHindiWorker(logger) {
 }
 
 async function createLocalWorker(model, logger = () => {}) {
-  if (!/^[a-z]{3}(?:\+[a-z]{3})?$/.test(model)) throw new Error('Invalid OCR model')
+  if (!/^(?:[a-z]{3}|chi_(?:tra|sim))(?:\+(?:[a-z]{3}|chi_(?:tra|sim)))?$/.test(model)) throw new Error('Invalid OCR model')
   // Verify each packaged gzip before starting a worker. A truncated stream
   // inside Tesseract's worker can otherwise leave initialization pending.
   const langPath = await fs.mkdtemp(path.join(os.tmpdir(), 'ocr-model-'))
   try {
     for (const code of model.split('+')) {
-      const file = require.resolve(`@tesseract.js-data/${code}/4.0.0_best_int/${code}.traineddata.gz`)
+      // The compact Chinese model misreads dense Han glyphs such as 繁.
+      const version = code.startsWith('chi_') ? '4.0.0' : '4.0.0_best_int'
+      const file = require.resolve(`@tesseract.js-data/${code}/${version}/${code}.traineddata.gz`)
       const data = await gunzip(await fs.readFile(file))
       // These packaged horizontal models request optional files that are
       // absent in Tesseract.js. Comment only the directive in the temporary
       // config block, keeping the binary section offsets and weights intact.
-      const optional = { jpn: 'tessedit_load_sublangs jpn_vert', ita: 'user_words_suffix special-words' }[code]
+      const optional = { chi_sim: 'tessedit_load_sublangs chi_sim_vert', chi_tra: 'tessedit_load_sublangs chi_tra_vert', jpn: 'tessedit_load_sublangs jpn_vert', ita: 'user_words_suffix special-words' }[code]
       if (optional) {
         const config = Number(data.readBigInt64LE(4))
         if (config >= 0 && data.toString('ascii', config, config + optional.length) === optional) {

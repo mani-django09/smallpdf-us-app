@@ -6,8 +6,6 @@ import { Button, Dialog, Disclosure, DisclosureGroup, DisclosurePanel, Heading, 
 import { localePath } from "../../lib/route-translations"
 import LanguageSwitcher from "../LanguageSwitcher"
 
-const LOCALIZED = ["ja", "de", "fr", "es", "it", "id", "pt", "vi", "hi", "ar", "tr", "ru", "pl", "ko", "nl"]
-const hrefFor = (href, locale) => (LOCALIZED.includes(locale) ? localePath(href, locale) : href)
 
 export default function MobileDrawer({ nav, t, locale, isActive, user, loading, logout, redirect, onClose, logo }) {
   const ui = useKoreanCopy()
@@ -25,7 +23,7 @@ export default function MobileDrawer({ nav, t, locale, isActive, user, loading, 
             <ul className="mb-2 space-y-1">
               {nav.filter((n) => n.type === "link").map((n) => (
                 <li key={n.id}>
-                  <Link href={hrefFor(n.href, locale)} locale={false} onClick={onClose} className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#14130F] ${isActive(n.href) ? "bg-[#14130F] text-white" : "hover:bg-[#14130F]/[0.06]"}`}>
+                  <Link href={localePath(n.href, locale)} locale={false} onClick={onClose} className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#14130F] ${isActive(n.href) ? "bg-[#14130F] text-white" : "hover:bg-[#14130F]/[0.06]"}`}>
                     {n.Icon && <n.Icon className="h-4 w-4 text-[#B86A00]" aria-hidden="true" />}{ui(n.label)}
                   </Link>
                 </li>
@@ -43,7 +41,7 @@ export default function MobileDrawer({ nav, t, locale, isActive, user, loading, 
                   <DisclosurePanel>
                     <div className="grid grid-cols-2 gap-1 pb-3">
                       {g.items.map((it) => (
-                        <Link key={it.href} href={hrefFor(it.href, locale)} locale={false} onClick={onClose} className={`flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#14130F] ${isActive(it.href) ? "bg-[#14130F] text-white" : "hover:bg-[#14130F]/[0.06]"}`}>
+                        <Link key={it.href} href={localePath(it.href, locale)} locale={false} onClick={onClose} className={`flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#14130F] ${isActive(it.href) ? "bg-[#14130F] text-white" : "hover:bg-[#14130F]/[0.06]"}`}>
                           <it.Icon className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
                           <span className="truncate">{t(it.labelKey)}</span>
                         </Link>

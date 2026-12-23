@@ -6,6 +6,7 @@ import Layout from "../../components/Layout"
 import RelatedTools from '../../components/RelatedTools'
 import HeaderAd from "../../components/HeaderAd"
 import SEOHead from "../../components/SEOHead"
+import { localePath } from "../../lib/route-translations"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
@@ -39,7 +40,7 @@ export const pptToPdfStore = { files: [] }
 export default function PptToPdf() {
   const ui = useKoreanCopy()
 const router = useLocalizedRouter()
-  const { t } = useTranslations()
+  const { t, locale } = useTranslations()
   const { checkFiles, PremiumGateModal } = useFileSizeGuard('ppt-to-pdf')
   const { checkBatch, BatchGateModal } = useBatchGuard('ppt-to-pdf')
   const fileInputRef = useRef(null)
@@ -773,7 +774,7 @@ const router = useLocalizedRouter()
             ].map((tool) => (
               <a
                 key={tool.name}
-                href={tool.href}
+                href={localePath(tool.href, locale) + "/"}
                 className="group p-4 bg-[#F7F5F0] rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 text-center"
               >
                 <div

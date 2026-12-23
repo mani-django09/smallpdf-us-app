@@ -20,6 +20,8 @@ const LANGUAGES = [
   { code: 'id', name: 'Bahasa Indonesia' },
   { code: 'vi', name: 'Tiếng Việt' },
   { code: 'ja', name: '日本語' },
+  { code: 'zh-cn', name: '简体中文' },
+  { code: 'zh-tw', name: '繁體中文' },
   { code: 'ko', name: '한국어' },
 ]
 
@@ -70,7 +72,7 @@ export default function LanguageSwitcher({ inline = false }) {
   const panel = (
     <ul
       role="listbox"
-      aria-label={locale === 'nl' ? 'Taal' : 'Language'}
+      aria-label={locale === 'zh-cn' ? '语言' : locale === 'zh-tw' ? '語言' : locale === 'nl' ? 'Taal' : 'Language'}
       className={
         inline
           ? 'mt-2 grid grid-cols-2 gap-1'
@@ -115,7 +117,7 @@ export default function LanguageSwitcher({ inline = false }) {
             ? 'flex w-full items-center gap-2 rounded-2xl border-2 border-[#14130F]/15 bg-white px-4 py-3 text-sm font-bold text-[#14130F] outline-none focus-visible:ring-2 focus-visible:ring-[#14130F]'
             : 'flex items-center gap-1.5 rounded-lg px-2 py-2 text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[#14130F] xl:px-2.5'
         }
-        aria-label={locale === 'nl' ? 'Taal wijzigen' : 'Switch language'}
+        aria-label={locale === 'zh-cn' ? '切换语言' : locale === 'zh-tw' ? '切換語言' : locale === 'nl' ? 'Taal wijzigen' : 'Switch language'}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => {

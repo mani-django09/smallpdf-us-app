@@ -317,7 +317,7 @@ export default function ApiPlayground({ billing, keys, onComplete, retry, clearR
             }}/>{ui("Enable sandbox jobs")}</label>}
           </div>}
           {retry ? <div className="rounded-lg p-3 bg-amber-50 text-sm">
-            {ui("Re-upload failed items in order (")}{failed.map(i => i.index).join(', ')}) and check conversion settings.
+            {ui("Re-upload failed items in order (")}{failed.map(i => i.index).join(', ')}{ui(") and check conversion settings.")}
             {!selected && ui(' Original API key unavailable.')}
             <button type="button" className="block underline mt-2" onClick={clearRetry}>{ui("Exit retry")}</button>
           </div> : (!sandbox || advanced) && <label className="flex gap-2 items-center"><input type="checkbox" checked={batch}

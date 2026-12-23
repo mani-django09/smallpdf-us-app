@@ -63,10 +63,20 @@ def check(page, url):
     print('PASS copy denied and allowed', flush=True)
 
     meta = '**/api/compress-meta/*'
-    page.route(meta, lambda r: r.fulfill(status=503), times=1)
+    # Strict Mode can cancel the first fetch and immediately issue another.
+    # Keep the outage active until the user actually sees the retry control.
+    page.route(meta, lambda r: r.fulfill(status=503))
     page.reload(wait_until='domcontentloaded')
-    page.get_by_role('button', name='Try again', exact=True).click()
+    retry = page.get_by_role('button', name='Try again', exact=True)
+    expect(retry).to_be_visible()
+    page.unroute(meta)
+    retry.click()
     expect(panel).to_be_visible()
+    # The file can expire after the metadata request has succeeded.
+    page.route('**/api/download-compressed/*', lambda r: r.fulfill(status=410))
+    page.locator('#main-content').get_by_role('button', name=re.compile('^Download')).first.click()
+    expect(page.locator('h1[role=alert]')).to_contain_text('could not be found or has expired')
+    print('PASS expiry between preview and download', flush=True)
     page.route(meta, lambda r: r.fulfill(status=404))
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('h1[role=alert]')).to_contain_text('could not be found or has expired')
