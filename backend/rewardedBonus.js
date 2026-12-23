@@ -42,7 +42,7 @@ async function bonusUsed(idents) {
 function registerRewardedRoutes(app) {
   app.post('/api/rewarded/start', async (req, res) => {
     try {
-      const { dlimit, idents } = dailyIdents(req)
+      const { dlimit, idents } = await dailyIdents(req)
       if (dlimit === 0) return res.status(400).json({ error: 'NOT_LIMITED' })
       const left = MAX_BONUS - (await bonusUsed(capIdents(idents)))
       if (left <= 0) return res.json({ token: null, left: 0 })
@@ -56,7 +56,7 @@ function registerRewardedRoutes(app) {
 
   app.post('/api/rewarded/grant', async (req, res) => {
     try {
-      const { dlimit, idents } = dailyIdents(req)
+      const { dlimit, idents } = await dailyIdents(req)
       if (dlimit === 0) return res.status(400).json({ error: 'NOT_LIMITED' })
 
       const token = String(req.body?.token || '')

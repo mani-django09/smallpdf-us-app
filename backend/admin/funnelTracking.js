@@ -25,6 +25,7 @@ const STEPS = [
   ['pricing_view', 'Pricing page opened'],
   ['plan_click', 'Pricing: plan button clicked'],
   ['signup_view', 'Signup page opened (with a plan)'],
+  ['signup_error', 'Signup error or validation issue'],
   ['signup_done', 'Signed up / logged in (with a plan)'],
   ['checkout_resume', 'Returned to pricing, checkout auto-started'],
   ['checkout_start', 'Checkout requested from server'],
@@ -37,6 +38,12 @@ const STEP_SET = new Set(STEPS.map(([k]) => k))
 const PLANS = new Set(['starter', 'pro', 'agency'])
 const GATEWAYS = new Set(['razorpay', 'lemonsqueezy', 'dodo'])
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) || null
+
+// Never store form values, account identifiers or provider messages in signup analytics.
+function signupReason(value) {
+  return typeof value === 'string' && /^(invalid_(name|email|password|confirmPassword)|password_mismatch|google_unavailable|google_auth_failed|email_in_use|signup_http_[45]\d\d|signup_request_failed)$/.test(value)
+    ? value : 'signup_request_failed'
+}
 
 let ready = null
 function ensureTable() {
@@ -87,7 +94,7 @@ function registerFunnelBeacon(app) {
         `INSERT INTO funnel_events (step, ip, session, logged_in, plan, interval, gateway, src, path, detail, country)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [step, ip, clean(b.s, 40), b.u ? 1 : 0, plan, interval, gateway, clean(b.src, 20), clean(b.p, 200),
-          clean(b.d, 160), countryOf(ip, req.headers['cf-ipcountry'])]
+          step === 'signup_error' ? signupReason(b.d) : clean(b.d, 160), countryOf(ip, req.headers['cf-ipcountry'])]
       )
     } catch (e) { console.warn('[funnel] beacon failed:', e.message) }
   })
@@ -104,7 +111,7 @@ function registerFunnelRoutes(app, adminAuth) {
       const [rows, gw, errors, recent, since] = await Promise.all([
         dbAll(`SELECT step, COUNT(*) AS events, COUNT(DISTINCT COALESCE(session, ip)) AS visitors FROM funnel_events WHERE created_at >= ? GROUP BY step`, [from]),
         dbAll(`SELECT step, gateway, COUNT(DISTINCT COALESCE(session, ip)) AS visitors FROM funnel_events WHERE created_at >= ? AND gateway IS NOT NULL GROUP BY step, gateway`, [from]),
-        dbAll(`SELECT detail, gateway, COUNT(*) AS n, MAX(created_at) AS last FROM funnel_events WHERE step = 'checkout_error' AND created_at >= ? GROUP BY detail, gateway ORDER BY n DESC LIMIT 10`, [from]),
+        dbAll(`SELECT detail, gateway, COUNT(*) AS n, MAX(created_at) AS last FROM funnel_events WHERE step IN ('signup_error', 'checkout_error') AND created_at >= ? GROUP BY detail, gateway ORDER BY n DESC LIMIT 10`, [from]),
         dbAll(`SELECT created_at, step, plan, interval, gateway, src, logged_in, country, detail FROM funnel_events ORDER BY id DESC LIMIT 30`),
         dbGet(`SELECT MIN(created_at) AS since FROM funnel_events`),
       ])

@@ -1,6 +1,8 @@
 import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/forgot-password.js
 
+import { useRouter } from 'next/router'
+import { checkoutPlan } from '../../lib/checkoutPlan'
 import { useState } from 'react'
 import Link from 'next/link'
 import Head from 'next/head'
@@ -9,6 +11,9 @@ import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
 
 export default function ForgotPasswordPage() {
+  const { redirect } = useRouter().query
+  const purchase = checkoutPlan(redirect)
+  const loginLink = purchase ? { pathname: '/auth/login', query: { redirect } } : '/auth/login'
   const ui = useKoreanCopy()
   const { forgotPassword } = useAuth()
   const { t } = useTranslations()
@@ -22,7 +27,7 @@ export default function ForgotPasswordPage() {
     setError('')
     setLoading(true)
     try {
-      await forgotPassword(email)
+      await forgotPassword(email, purchase)
       setSubmitted(true)
     } catch (err) {
       setError(err.message)
@@ -51,7 +56,7 @@ export default function ForgotPasswordPage() {
               <p style={{ color: '#6b7280', fontSize: 15, margin: '0 0 24px', lineHeight: 1.6 }}>
                 {t('auth.forgotPassword.sentDesc')} <strong>{email}</strong>, {t('auth.forgotPassword.sentDescSuffix')}
               </p>
-              <Link href="/auth/login" style={styles.link}>{t('auth.forgotPassword.backToLogin')}</Link>
+              <Link href={loginLink} style={styles.link}>{t('auth.forgotPassword.backToLogin')}</Link>
             </div>
           ) : (
             <>
@@ -78,7 +83,7 @@ export default function ForgotPasswordPage() {
               </form>
 
               <p style={styles.switchText}>
-                <Link href="/auth/login" style={styles.link}>{t('auth.forgotPassword.backToLogin')}</Link>
+                <Link href={loginLink} style={styles.link}>{t('auth.forgotPassword.backToLogin')}</Link>
               </p>
             </>
           )}

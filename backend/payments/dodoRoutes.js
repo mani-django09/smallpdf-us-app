@@ -22,7 +22,6 @@ const https   = require('https')
 const crypto  = require('crypto')
 const router  = express.Router()
 const { dbRun, dbGet } = require('../database')
-const { recordPayment } = require('../admin/paymentLog')
 const { requireAuth }   = require('../middleware/authMiddleware')
 const {
   sendPlanActivatedEmail,
@@ -206,7 +205,7 @@ router.get('/subscription-status', requireAuth, async (req, res) => {
       }
     }
 
-    const status   = live?.status || row.status
+    const status   = row.status === 'refunded' ? 'refunded' : live?.status || row.status
     const interval = getPlanFromProduct(live?.product_id)?.interval
       || (live?.payment_frequency_interval === 'Year' ? 'yearly' : 'monthly')
     res.json({
@@ -217,7 +216,7 @@ router.get('/subscription-status', requireAuth, async (req, res) => {
         id:                row.gateway_subscription_id,
         status,
         interval,
-        currentPeriodEnd:  live?.next_billing_date || row.current_period_end || user?.plan_expires_at,
+        currentPeriodEnd:  row.current_period_end || null,
         cancelAtPeriodEnd: !!live?.cancel_at_next_billing_date || status === 'cancelled' || row.cancel_at_period_end === 1,
       },
       // Dodo's portal covers card updates, invoices and cancel.
@@ -286,6 +285,94 @@ function verifySignature(headers, rawBody) {
   })
 }
 
+// Entitlements are based on Dodo's payment and service period, not on delivery
+// order, checkout redirects or the next date announced by an unpaid subscription.
+const { savePeriod, refundPeriod, recordFailure } = require('./dodoPeriods')
+async function readDodo(path) {
+  const result = await module.exports.dodoRequest('GET', path)
+  if (result.status !== 200 || !result.body) throw Error('Dodo verification unavailable')
+  return result.body
+}
+
+function subscriptionOf(payment) {
+  return payment.subscription_id || (payment.subscription_ids?.length === 1 && payment.subscription_ids[0])
+}
+
+function refundAmount(payment) {
+  if (payment.refund_status === 'full') return payment.total_amount
+  const refunds = (payment.refunds || []).filter(r => r.status === 'succeeded')
+  if (refunds.some(r => !Number.isSafeInteger(r.amount) || r.amount <= 0)) throw Error('Invalid Dodo refund')
+  const total = refunds.reduce((sum, r) => sum + r.amount, 0)
+  if (total > payment.total_amount || (payment.refund_status === 'partial' && !total))
+    throw Error('Unconfirmed Dodo refund')
+  return total
+}
+
+function priceMatches(sub, payment, info) {
+  const regional = PRODUCT_IDS_IDN[info.plan]?.[info.interval] === sub.product_id
+  const prices = regional ? { starter: [199, 1999], pro: [399, 3999] }
+    : { starter: [900, 9000], pro: [1900, 19000], agency: [4900, 49000] }
+  const price = prices[info.plan]?.[Number(info.interval === 'yearly')]
+  if (!price || sub.currency !== 'USD' || sub.recurring_pre_tax_amount !== price ||
+      sub.quantity !== 1 || sub.payment_frequency_count !== 1 ||
+      sub.payment_frequency_interval !== (info.interval === 'yearly' ? 'Year' : 'Month')) return false
+  if (!Number.isSafeInteger(payment.total_amount) || payment.total_amount <= 0 ||
+      !payment.currency || payment.is_multi_subscription || payment.is_update_payment_method) return false
+  const usd = payment.currency === 'USD'
+  if (!usd && payment.settlement_currency !== 'USD') return false
+  const amount = usd ? payment.total_amount : payment.settlement_amount
+  const tax = (usd ? payment.tax : payment.settlement_tax) ?? 0
+  return Number.isSafeInteger(amount) && Number.isSafeInteger(tax) && tax >= 0 &&
+    amount === price + (sub.tax_inclusive ? 0 : tax)
+}
+
+function coversCycle(payment, sub) {
+  const periods = payment.service_periods || []
+  const end = Date.parse(sub.next_billing_date)
+  return periods.some(p => p.subscription_id === sub.subscription_id &&
+    Date.parse(p.ends_at) === end && Date.parse(p.starts_at) <= Date.now() &&
+    Date.parse(p.starts_at) < end)
+}
+
+async function verifyPeriod(subId, paymentId, existing, announcedProduct) {
+  const sub = await readDodo('/subscriptions/' + encodeURIComponent(subId))
+  const info = getPlanFromProduct(sub.product_id)
+  const owner = Number(sub.metadata?.user_id)
+  const userId = existing?.user_id || owner
+  if (sub.subscription_id !== subId || !info || sub.metadata?.purpose === 'developer_api' ||
+      !Number.isSafeInteger(userId) || userId <= 0 || (sub.metadata?.user_id && userId !== owner) ||
+      (announcedProduct && sub.product_id !== announcedProduct)) throw Error('Unconfirmed Dodo subscription')
+  if (['cancelled','expired','failed'].includes(sub.status)) return
+  if (sub.status !== 'active' || !(Date.parse(sub.next_billing_date) > Date.now()))
+    throw Error('Dodo cycle not active')
+  if (!paymentId) {
+    const rows = await readDodo('/payments?subscription_id=' + encodeURIComponent(subId) + '&status=succeeded&page_size=10')
+    paymentId = rows.items?.find(p => subscriptionOf(p) === subId && p.status === 'succeeded' &&
+      (coversCycle(p, sub) || (!p.service_periods?.length && Date.parse(p.created_at) === Date.parse(sub.previous_billing_date))))?.payment_id
+  }
+  if (!paymentId) throw Error('Awaiting Dodo payment')
+  const payment = await readDodo('/payments/' + encodeURIComponent(paymentId))
+  if (payment.payment_id !== paymentId || subscriptionOf(payment) !== subId ||
+      payment.status !== 'succeeded' || !sub.customer?.customer_id ||
+      payment.customer?.customer_id !== sub.customer.customer_id) throw Error('Unconfirmed Dodo payment')
+  if (!coversCycle(payment, sub)) {
+    if (payment.service_periods?.some(p => p.subscription_id === subId &&
+        Date.parse(p.ends_at) < Date.parse(sub.next_billing_date))) return
+    throw Error('Unconfirmed Dodo period')
+  }
+  if (!priceMatches(sub, payment, info)) throw Error('Dodo amount mismatch')
+  const refunds = refundAmount(payment)
+  if (refunds >= payment.total_amount) {
+    await refundPeriod(subId, payment, refunds)
+    return
+  }
+  const end = sub.next_billing_date
+  const result = await savePeriod({ subId, userId, ...info, end, payment,
+    cancelling: !!sub.cancel_at_next_billing_date })
+  if (refunds) await refundPeriod(subId, payment, refunds)
+  return result && { ...result, userId, ...info, end }
+}
+
 // Retries of the same delivery carry the same webhook-id. Handlers are
 // idempotent anyway; this just keeps emails from going out twice.
 const seenIds = new Map()
@@ -309,172 +396,71 @@ async function webhookHandler(req, res) {
 
   try {
     const event = JSON.parse(rawBody.toString())
-    const type  = event.type
-    const data  = event.data || {}
-    const meta  = data.metadata || {}
-
-    // Payment events carry subscription_id; subscription events carry it too.
-    const subId     = String(data.subscription_id || '')
-    const planInfo  = getPlanFromProduct(data.product_id)
-    const periodEnd = data.next_billing_date || null
-
-    console.log('[Dodo webhook]', type, '| sub:', subId || '-', '| delivery:', deliveryId)
-
-    // A billing email can differ from the signed-in account. Never transfer
-    // ownership on the basis of a mutable billing email.
-    const existingSub = subId && await dbGet(
-      'SELECT * FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId]
-    )
-    if (meta.purpose === 'developer_api' || (!existingSub && !planInfo &&
+    const { type, data = {} } = event
+    const meta = data.metadata || {}
+    const subId = subscriptionOf(data)
+    const existing = subId && await dbGet(
+      'SELECT * FROM subscriptions WHERE gateway=? AND gateway_subscription_id=?', [GATEWAY, subId])
+    const product = getPlanFromProduct(data.product_id)
+    if (meta.purpose === 'developer_api' || (!existing && !product &&
         (type === 'payment.succeeded' || type === 'refund.succeeded' || subId))) {
       if (await require('../api/dodoSubscriptions').handleEvent(event)) return res.json({ received: true })
     }
-    const planName = planInfo?.plan || existingSub?.plan || meta.plan
-    const userId = existingSub?.user_id || Number(meta.user_id) || null
-    const custEmail = data.customer?.email
-    if (type.startsWith('subscription.')) {
-      if (!subId || !Number.isSafeInteger(userId) || userId <= 0) return res.sendStatus(422)
-      if (!planInfo && (!existingSub || data.product_id || type === 'subscription.plan_changed')) {
-        return res.status(422).json({ error: 'Unrecognized subscription product' })
-      }
-      if (existingSub?.current_period_end && periodEnd && Date.parse(periodEnd) < Date.parse(existingSub.current_period_end)) {
-        return res.json({ received: true, stale: true })
-      }
-    }
+    if (type.startsWith('subscription.') && (!subId || (!product && (!existing || data.product_id))))
+      return res.sendStatus(422)
+    if (alreadySeen(deliveryId)) return res.json({ received: true, duplicate: true })
 
-    if (alreadySeen(deliveryId)) return res.status(200).json({ received: true, duplicate: true })
-
-    async function upsertSub(newStatus, cancelAtEnd) {
-      if (!userId || !subId) return
-      const existing = existingSub
-      const cae = cancelAtEnd === undefined ? null : (cancelAtEnd ? 1 : 0)
-      if (existing) {
-        await dbRun(
-          'UPDATE subscriptions SET status=?, plan=?, current_period_end=COALESCE(?,current_period_end), cancel_at_period_end=COALESCE(?,cancel_at_period_end), updated_at=CURRENT_TIMESTAMP WHERE id=?',
-          [newStatus, planName, periodEnd, cae, existing.id]
-        )
-      } else {
-        await dbRun(
-          'INSERT INTO subscriptions (user_id,gateway,gateway_subscription_id,plan,status,current_period_end,cancel_at_period_end,created_at,updated_at) VALUES(?,?,?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)',
-          [userId, GATEWAY, subId, planName, newStatus, periodEnd, cae || 0]
-        )
+    async function mail(sender, userId, plan, end, interval) {
+      const u = await dbGet('SELECT email, name FROM users WHERE id=?', [userId])
+      if (u?.email) await sender({ name: u.name, email: u.email, plan, interval,
+        expiresAt: end, gateway: 'Dodo Payments' }).catch(() => console.warn('[Dodo] notification failed'))
+    }
+    if (type === 'refund.succeeded') {
+      if (!data.payment_id) throw Error('Missing Dodo refund payment')
+      const p = await readDodo('/payments/' + encodeURIComponent(data.payment_id))
+      const id = subscriptionOf(p)
+      if (p.payment_id !== data.payment_id || (subId && subId !== id) ||
+          !Number.isSafeInteger(p.total_amount) || p.total_amount <= 0) throw Error('Invalid refund reference')
+      if (id) {
+        const amount = refundAmount(p)
+        if (!amount) throw Error('Awaiting Dodo refund confirmation')
+        await refundPeriod(id, p, amount)
+      }
+    } else if (subId && (type === 'payment.succeeded' || type === 'subscription.active' ||
+        type === 'subscription.renewed' || (['subscription.updated','subscription.plan_changed'].includes(type) &&
+        data.status === 'active'))) {
+      const paid = await verifyPeriod(subId, type === 'payment.succeeded' ? data.payment_id : null,
+        existing, type.startsWith('subscription.') ? data.product_id : null)
+      if (paid?.event) await mail(paid.event === 'renewed' ? sendPlanRenewedEmail : sendPlanActivatedEmail,
+        paid.userId, paid.plan, paid.end, paid.interval)
+      if (paid?.scheduled) await mail(sendCancellationScheduledEmail, paid.userId, paid.plan, paid.end, paid.interval)
+    } else if (existing && existing.status !== 'refunded') {
+      // Non-payment events never write a new paid-through date.
+      const end = existing.current_period_end
+      if (Date.parse(data.next_billing_date) < Date.parse(end)) return res.json({ received: true, stale: true })
+      const setStatus = status => dbRun(`UPDATE subscriptions SET status=?,
+        cancel_at_period_end=CASE WHEN ?='cancelled' THEN 1 ELSE cancel_at_period_end END,
+        updated_at=CURRENT_TIMESTAMP WHERE id=? AND current_period_end IS ? AND status!='refunded'`,
+        [status, status, existing.id, end])
+      const notify = sender => mail(sender, existing.user_id, existing.plan, end, product?.interval || meta.interval)
+      if (type === 'subscription.cancelled') {
+        await setStatus('cancelled')
+        if (!existing.cancel_at_period_end) await notify(sendCancellationScheduledEmail)
+      } else if (type === 'subscription.expired' && Date.parse(end) <= Date.now()) {
+        await setStatus('expired')
+        const result = await dbRun(`UPDATE users SET plan='free',plan_expires_at=NULL
+          WHERE id=? AND plan=? AND plan_expires_at=? AND julianday(plan_expires_at)<=julianday('now')`,
+          [existing.user_id, existing.plan, end])
+        if (result.changes) await notify(sendPlanExpiredEmail)
+      } else if (['subscription.on_hold','subscription.past_due','subscription.failed'].includes(type)) {
+        await setStatus(type.split('.')[1])
+        if (type !== 'subscription.failed' && existing.status === 'active') await notify(sendPaymentFailedEmail)
       }
     }
-    // users table has NO updated_at column — do not add it here (see LS file).
-    async function activateUser(plan) {
-      if (!userId) return
-      if (!periodEnd || !Number.isFinite(Date.parse(periodEnd))) throw new Error('Missing billing date')
-      // A late event must never shorten paid access or overwrite a legacy
-      // subscription. An existing Dodo subscriber can still renew/change plans.
-      const result = await dbRun(`UPDATE users SET plan=?, plan_expires_at=?
-        WHERE id=? AND datetime(?) > datetime('now')
-        AND (plan='free' OR datetime(plan_expires_at)<=datetime('now') OR
-          (plan_expires_at=? AND plan=? AND datetime(plan_expires_at)<=datetime(?)))
-        AND NOT EXISTS (SELECT 1 FROM subscriptions WHERE user_id=users.id
-          AND gateway!='dodo' AND status IN ('active','cancelled')
-          AND datetime(current_period_end)>datetime('now'))`,
-        [plan, periodEnd, userId, periodEnd, existingSub?.current_period_end || null, existingSub?.plan || null, periodEnd])
-      return result.changes > 0
-    }
-    async function deactivateUser() {
-      if (!existingSub?.current_period_end) return false
-      const result = await dbRun(`UPDATE users SET plan='free', plan_expires_at=NULL
-        WHERE id=? AND plan=? AND plan_expires_at=? AND datetime(plan_expires_at)<=datetime('now')`,
-        [userId, existingSub.plan, existingSub.current_period_end])
-      return result.changes > 0
-    }
-    const mail = async (sender) => {
-      if (!userId) return // never email someone who has no account here
-      const u = await dbGet('SELECT email, name, plan_expires_at FROM users WHERE id=?', [userId]).catch(() => null)
-      const email = u?.email || custEmail
-      if (!email) return
-      sender({
-        name: u?.name || data.customer?.name || '', email, plan: planName,
-        interval: planInfo?.interval || meta.interval,
-        expiresAt: periodEnd || u?.plan_expires_at || null, gateway: 'Dodo Payments',
-      }).catch(e => console.error('[Dodo webhook] email failed:', e.message))
-    }
-
-    switch (type) {
-      case 'subscription.active': {
-        await upsertSub('active', !!data.cancel_at_next_billing_date)
-        if (await activateUser(planName)) await mail(sendPlanActivatedEmail)
-        break
-      }
-      case 'subscription.renewed': {
-        // Dodo also fires subscription.renewed for the FIRST charge (seen in
-        // test 2026-12-15, before subscription.active). Only a charge that
-        // moves an existing period forward is a real renewal.
-        const before = existingSub
-        const isRealRenewal = !!(before?.current_period_end && periodEnd && before.current_period_end !== periodEnd)
-        await upsertSub('active', !!data.cancel_at_next_billing_date)
-        if (await activateUser(planName) && isRealRenewal) await mail(sendPlanRenewedEmail)
-        break
-      }
-      case 'subscription.updated':
-      case 'subscription.plan_changed': {
-        const st = data.status || existingSub?.status
-        if (!st) return res.sendStatus(422)
-        // Cancel-at-period-end (from our account page or Dodo's portal) only
-        // shows up here, as cancel_at_next_billing_date flipping to true.
-        const prev = existingSub
-        const nowCancelling = !!data.cancel_at_next_billing_date
-        await upsertSub(st, nowCancelling)
-        if (st === 'active') await activateUser(planName)
-        if (nowCancelling && prev && !prev.cancel_at_period_end) await mail(sendCancellationScheduledEmail)
-        break
-      }
-      case 'subscription.cancelled': {
-        // Keep access until the paid period ends; cleanupExpiredPlans()
-        // downgrades after plan_expires_at.
-        const prevC = existingSub
-        await upsertSub('cancelled', true)
-        // Do not rewrite the account expiry from a cancellation event.
-        // Already told them when they scheduled the cancel (subscription.updated).
-        if (!prevC?.cancel_at_period_end) await mail(sendCancellationScheduledEmail)
-        break
-      }
-      case 'subscription.failed': {
-        // The first charge/mandate failed: this subscription never gave the
-        // user anything, so never touch their plan. They may already be paid
-        // through Razorpay or Lemon Squeezy (seen 2026-12-15: an India card
-        // failed with PAYMENT_METHOD_UNSUPPORTED and the old code downgraded).
-        await upsertSub('failed', false)
-        break
-      }
-      case 'subscription.expired': {
-        await upsertSub('expired', false)
-        // No "plan expired" email to someone who keeps a paid plan elsewhere.
-        if (await deactivateUser()) await mail(sendPlanExpiredEmail)
-        break
-      }
-      case 'subscription.on_hold':
-      case 'subscription.past_due': {
-        // Renewal charge failed. Access runs to the current plan_expires_at.
-        await upsertSub(data.status || 'on_hold')
-        recordPayment({ userId, gateway: GATEWAY, event: 'failed', plan: planName, ref: subId })
-        await mail(sendPaymentFailedEmail)
-        break
-      }
-      case 'payment.succeeded': {
-        if (subId) {
-          recordPayment({
-            userId, gateway: GATEWAY,
-            event: data.charge_type === 'renewal' ? 'renewed' : 'activated',
-            plan: planName,
-            amount: Number(data.total_amount) || null, // smallest unit, like LS
-            currency: data.currency || 'USD',
-            ref: String(data.payment_id || subId),
-          })
-        }
-        break
-      }
-      case 'payment.failed': {
-        if (subId) recordPayment({ userId, gateway: GATEWAY, event: 'failed', plan: planName, ref: String(data.payment_id || subId) })
-        break
-      }
-      default:
-        console.log('[Dodo webhook] unhandled event:', type)
+    if (type === 'payment.failed' && subId && data.payment_id) {
+      const userId = existing?.user_id || Number(meta.user_id)
+      if (userId && (existing || product || meta.plan)) await recordFailure(
+        userId, existing?.plan || product?.plan || meta.plan, data.payment_id)
     }
     res.status(200).json({ received: true })
   } catch (err) {

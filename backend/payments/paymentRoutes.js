@@ -73,18 +73,18 @@ const INTL_PLANS = {
 const PLANS = {
   starter: {
     label:   'Starter',
-    monthly: { planId: process.env.RAZORPAY_STARTER_PLAN_ID         },
-    yearly:  { planId: process.env.RAZORPAY_STARTER_YEARLY_PLAN_ID  },
+    monthly: { planId: process.env.RAZORPAY_STARTER_PLAN_ID, paise: 39900 },
+    yearly:  { planId: process.env.RAZORPAY_STARTER_YEARLY_PLAN_ID, paise: 399000 },
   },
   pro: {
     label:   'Pro',
-    monthly: { planId: process.env.RAZORPAY_PRO_PLAN_ID             },
-    yearly:  { planId: process.env.RAZORPAY_PRO_YEARLY_PLAN_ID      },
+    monthly: { planId: process.env.RAZORPAY_PRO_PLAN_ID, paise: 79900 },
+    yearly:  { planId: process.env.RAZORPAY_PRO_YEARLY_PLAN_ID, paise: 799000 },
   },
   agency: {
     label:   'Agency',
-    monthly: { planId: process.env.RAZORPAY_AGENCY_PLAN_ID          },
-    yearly:  { planId: process.env.RAZORPAY_AGENCY_YEARLY_PLAN_ID   },
+    monthly: { planId: process.env.RAZORPAY_AGENCY_PLAN_ID, paise: 249900 },
+    yearly:  { planId: process.env.RAZORPAY_AGENCY_YEARLY_PLAN_ID, paise: 2499000 },
   },
 }
 
@@ -126,6 +126,59 @@ async function setUserPlan(userId, plan, expiresAt = null, subscriptionId = null
 
 async function getUserBySubId(subId) {
   return dbGet('SELECT * FROM users WHERE razorpay_subscription_id = ?', [subId])
+}
+
+// Both Checkout and subscription webhooks must prove the same paid cycle.
+// An authenticated mandate (or an active subscription alone) isn't a receipt.
+async function reconcileSubscription(user, subscriptionId, paymentId) {
+  const rzp = getRazorpay()
+  const sub = await rzp.subscriptions.fetch(subscriptionId)
+  const bought = planFromRazorpayPlanId(sub.plan_id)
+  if (sub.id !== subscriptionId || !bought ||
+      String(sub.notes?.userId) !== String(user.id) || sub.quantity !== 1) return null
+
+  const now = Date.now() / 1000
+  if (sub.status !== 'active' || !Number.isSafeInteger(sub.paid_count) || sub.paid_count < 1 ||
+      !Number.isSafeInteger(sub.current_end) || sub.current_end <= now ||
+      !Number.isSafeInteger(sub.current_start) || sub.current_start <= 0 || sub.current_start > now) return null
+
+  const { plan, interval } = bought
+  const amount = PLANS[plan][interval].paise
+  // subscription.activated may arrive without a payment entity. Look up the
+  // paid invoice for this period, never a previous cycle or a mandate charge.
+  const invoices = await rzp.invoices.all({ subscription_id: sub.id, count: 100 })
+  const invoice = invoices.items.find(i =>
+    i.id && i.subscription_id === sub.id && i.payment_id && (!paymentId || i.payment_id === paymentId) &&
+    i.status === 'paid' && i.currency === 'INR' && i.amount === amount &&
+    i.amount_paid === amount && i.amount_due === 0 && i.billing_end === sub.current_end)
+  if (!invoice) return null
+
+  const pay = await rzp.payments.fetch(invoice.payment_id)
+  if (pay.id !== invoice.payment_id || pay.status !== 'captured' || pay.captured !== true ||
+      pay.currency !== 'INR' || pay.amount !== amount || pay.amount_refunded !== 0 ||
+      pay.refund_status != null || pay.invoice_id !== invoice.id ||
+      (invoice.order_id && pay.order_id !== invoice.order_id)) return null
+
+  const expiresAt = new Date(sub.current_end * 1000).toISOString()
+  // Only the first delivery of a newer cycle may update access or send mail.
+  // A cancellation or a replacement checkout can race with provider requests.
+  const result = await dbRun(
+    `UPDATE users SET plan = ?, plan_expires_at = ?
+     WHERE id = ? AND razorpay_subscription_id = ?
+       AND (plan = 'free' OR (plan = ? AND julianday(plan_expires_at) < julianday(?)))
+       AND julianday(?) > julianday('now')`,
+    [plan, expiresAt, user.id, sub.id, plan, expiresAt, expiresAt])
+  if (!result.changes) {
+    const saved = await getUserBySubId(sub.id)
+    return saved?.id === user.id && saved.plan === plan && saved.plan_expires_at === expiresAt
+      ? { plan, expiresAt } : null
+  }
+  const renewal = sub.paid_count > 1
+  await recordPayment({ userId: user.id, gateway: 'razorpay', event: renewal ? 'renewed' : 'activated',
+    plan, interval, amount, currency: 'INR', ref: pay.id })
+  const notify = renewal ? sendPlanRenewedEmail : sendPlanActivatedEmail
+  notify({ name: user.name, email: user.email, plan, interval, expiresAt, gateway: 'razorpay' })
+  return { plan, expiresAt }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -248,37 +301,16 @@ router.post('/verify-payment', requireAuth, async (req, res) => {
 
     // The subscription must be the one THIS user started (create-subscription
     // stores it) and Razorpay must say what plan it is for.
-    const me = await dbGet('SELECT razorpay_subscription_id FROM users WHERE id = ?', [req.user.id])
+    const me = await dbGet('SELECT id, name, email, razorpay_subscription_id FROM users WHERE id = ?', [req.user.id])
     if (!me || me.razorpay_subscription_id !== razorpay_subscription_id) {
       console.warn(`❌ verify-payment: subscription ${razorpay_subscription_id} does not belong to user ${req.user.id}`)
       return res.status(403).json({ error: 'This subscription does not belong to your account.' })
     }
-    const sub = await getRazorpay().subscriptions.fetch(razorpay_subscription_id)
-    const bought = planFromRazorpayPlanId(sub.plan_id)
-    if (!bought || (sub.notes?.userId && String(sub.notes.userId) !== String(req.user.id))) {
-      console.warn(`❌ verify-payment: unknown plan_id ${sub.plan_id} / owner mismatch for user ${req.user.id}`)
-      return res.status(400).json({ error: 'Could not match this subscription to a plan. Please contact support.' })
+    const paid = await reconcileSubscription(me, razorpay_subscription_id, razorpay_payment_id)
+    if (!paid) {
+      return res.status(409).json({ error: 'Full payment has not been confirmed. If charged, check your account shortly before retrying.' })
     }
-    if (!['active', 'authenticated'].includes(sub.status)) {
-      return res.status(400).json({ error: `Subscription is not active (status: ${sub.status}).` })
-    }
-    const { plan, interval } = bought
-
-    // Expiry from Razorpay's current billing period when available
-    const expiresAt = sub.current_end
-      ? new Date((sub.current_end + 2 * 24 * 60 * 60) * 1000).toISOString()
-      : new Date(Date.now() + (interval === 'yearly' ? 366 : 32) * 24 * 60 * 60 * 1000).toISOString()
-    await setUserPlan(req.user.id, plan, expiresAt, razorpay_subscription_id)
-    // Admin revenue history (prices = pricing page INR list)
-    const INR = { starter: { monthly: 399, yearly: 3990 }, pro: { monthly: 799, yearly: 7990 } }
-    recordPayment({ userId: req.user.id, gateway: 'razorpay', event: 'activated', plan, interval,
-      amount: (INR[plan]?.[interval] ?? 0) * 100 || null, currency: 'INR', ref: razorpay_payment_id })
-
-    const activatedUser = await dbGet('SELECT * FROM users WHERE id = ?', [req.user.id])
-    sendPlanActivatedEmail({ name: activatedUser?.name, email: activatedUser?.email, plan, interval, expiresAt, gateway: 'razorpay' })
-
-    console.log(`✅ Plan activated: userId=${req.user.id} plan=${plan} sub=${razorpay_subscription_id} payment=${razorpay_payment_id}`)
-    res.json({ success: true, plan })
+    res.json({ success: true, ...paid })
   } catch (error) {
     console.error('verify-payment error:', error)
     res.status(500).json({ error: razorpayErrorMessage(error) })
@@ -328,9 +360,7 @@ router.get('/subscription-status', requireAuth, async (req, res) => {
         id:                subscription.id,
         status:            subscription.status,
         interval:          subscription.notes?.interval || 'monthly',
-        currentPeriodEnd:  subscription.current_end
-          ? new Date(subscription.current_end * 1000).toISOString()
-          : user.plan_expires_at,
+        currentPeriodEnd:  user.plan_expires_at,
         cancelAtPeriodEnd: isCancelled,
         chargeAt: subscription.charge_at
           ? new Date(subscription.charge_at * 1000).toISOString()
@@ -434,43 +464,18 @@ async function webhookHandler(req, res) {
     }
     switch (event.event) {
 
-      // First successful payment — activate plan
-      case 'subscription.activated': {
-        const sub  = event.payload.subscription.entity
-        const user = await getUserBySubId(sub.id)
-        if (!user) { console.warn(`No user found for sub ${sub.id}`); break }
-
-        const planName  = sub.notes?.plan || 'starter'
-        const interval  = sub.notes?.interval || 'monthly'
-        const expiresAt = sub.current_end
-          ? new Date(sub.current_end * 1000).toISOString()
-          : new Date(Date.now() + 32 * 24 * 60 * 60 * 1000).toISOString()
-
-        await setUserPlan(user.id, planName, expiresAt, sub.id)
-        sendPlanActivatedEmail({ name: user.name, email: user.email, plan: planName, interval, expiresAt, gateway: 'razorpay' })
-        console.log(`✅ Activated: ${user.email} → ${planName} (expires ${expiresAt})`)
-        break
-      }
-
-      // Recurring renewal payment — extend expiry
+      case 'subscription.activated':
       case 'subscription.charged': {
-        const sub  = event.payload.subscription.entity
+        const sub = event.payload.subscription.entity
         const user = await getUserBySubId(sub.id)
         if (!user) break
-
-        const planName  = sub.notes?.plan || user.plan || 'starter'
-        const expiresAt = sub.current_end
-          ? new Date(sub.current_end * 1000).toISOString()
-          : new Date(Date.now() + 32 * 24 * 60 * 60 * 1000).toISOString()
-
-        await setUserPlan(user.id, planName, expiresAt, sub.id)
-        {
-          const pay = event.payload.payment?.entity
-          recordPayment({ userId: user.id, gateway: 'razorpay', event: 'renewed', plan: planName,
-            interval: sub.notes?.interval || null, amount: pay?.amount ?? null, currency: pay?.currency || 'INR', ref: pay?.id || sub.id })
-        }
-        sendPlanRenewedEmail({ name: user.name, email: user.email, plan: planName, expiresAt, gateway: 'razorpay' })
-        console.log(`💳 Renewal: ${user.email} → ${planName} (expires ${expiresAt})`)
+        // Ignore old deliveries once this period (or a later one) was granted.
+        if (user.plan !== 'free' && sub.current_end &&
+            Date.parse(user.plan_expires_at) >= sub.current_end * 1000) break
+        if (sub.current_end && sub.current_end * 1000 <= Date.now()) break
+        const paid = await reconcileSubscription(user, sub.id, event.payload.payment?.entity?.id)
+        // An invoice or capture may not yet be visible when the event arrives.
+        if (!paid) return res.sendStatus(503)
         break
       }
 
@@ -482,7 +487,12 @@ async function webhookHandler(req, res) {
         if (!user) break
 
         const prevPlan = user.plan
-        await setUserPlan(user.id, 'free', null, null)
+        // Completion can arrive before the last paid period has elapsed.
+        if (event.event === 'subscription.completed' && Date.parse(user.plan_expires_at) > Date.now()) break
+        const cleared = await dbRun(
+          "UPDATE users SET plan = 'free', plan_expires_at = NULL, razorpay_subscription_id = NULL WHERE id = ? AND razorpay_subscription_id = ?",
+          [user.id, sub.id])
+        if (!cleared.changes) break
         sendPlanExpiredEmail({ name: user.name, email: user.email, plan: prevPlan })
         console.log(`⬇️  ${user.email} → free (${event.event})`)
         break
@@ -506,7 +516,7 @@ async function webhookHandler(req, res) {
     }
   } catch (err) {
     console.error('Webhook handler error:', err)
-    // Always return 200 — prevents Razorpay from retrying
+    if (['subscription.activated', 'subscription.charged'].includes(event.event)) return res.sendStatus(503)
   }
 
   res.json({ received: true })

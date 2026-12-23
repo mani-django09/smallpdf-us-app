@@ -156,7 +156,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ name, email, password }),
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.error || 'Signup failed')
+    if (!res.ok) throw Object.assign(new Error(data.error || 'Signup failed'), { status: res.status })
     // Signup now returns a token immediately (before email verification) so the
     // user's free-account daily quota (5/day) applies right away instead of
     // leaving them on the guest quota (3/day) until they verify + log in.
@@ -199,11 +199,11 @@ export function AuthProvider({ children }) {
     router.push('/')
   }, [router])
 
-  const forgotPassword = useCallback(async (email) => {
+  const forgotPassword = useCallback(async (email, purchase) => {
     const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, purchase }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Request failed')

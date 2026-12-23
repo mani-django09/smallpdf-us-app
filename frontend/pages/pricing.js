@@ -7,6 +7,7 @@ import { useKoreanCopy } from '../lib/i18n'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { INR_PRICES, USD_PRICES } from '../lib/checkoutPlan'
 import { USD_PRICES_ID, IDR_PRICES, rupiahEstimate } from '../lib/indonesiaPricing'
 import SEOHead from '../components/SEOHead'
 import {
@@ -27,12 +28,6 @@ import { PRICING_TOOL_GROUPS, RETENTION_HOURS, MAX_FILE_MB, describeLimits, maxF
 // yearly = monthly × 10  (2 months free = ~17% off)
 // NOTE: plan.name, plan.description, plan.cta, plan.badge are now translation keys
 //       resolved in PlanCard via t(`pricing.plans.${plan.id}.xxx`)
-// INR prices for Indian users (₹) — actually charged via Razorpay
-const INR_PRICES = {
-  starter: { monthly: 399, yearly: 3990 },
-  pro:     { monthly: 799, yearly: 7990 },
-}
-
 const FREE_PLAN_FEATURE_KEYS = [
   { key: 'allTools',           included: true   },
   { key: 'upTo100MB',          included: true   },
@@ -58,8 +53,8 @@ const PLANS = [
   {
     id:           'starter',
     icon:         FileText,
-    monthlyPrice: 9,
-    yearlyPrice:  90,
+    monthlyPrice: USD_PRICES.starter.monthly,
+    yearlyPrice:  USD_PRICES.starter.yearly,
     highlight:    false,
     color:        'blue',
     featureKeys: [
@@ -77,8 +72,8 @@ const PLANS = [
   {
     id:           'pro',
     icon:         Zap,
-    monthlyPrice: 19,
-    yearlyPrice:  190,
+    monthlyPrice: USD_PRICES.pro.monthly,
+    yearlyPrice:  USD_PRICES.pro.yearly,
     highlight:    true,
     color:        'red',
     featureKeys: [

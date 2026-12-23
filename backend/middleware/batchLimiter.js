@@ -6,7 +6,7 @@
 // Place AFTER upload.array(), BEFORE fileValidation:
 //   app.post('/api/merge-pdf', upload.array('files', 500), batchLimiter('merge-pdf'), fileValidation, ...)
 
-const jwt = require('jsonwebtoken')
+const { verifyPlanToken } = require('./planToken')
 const fs  = require('fs')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change-this-secret-in-production'
@@ -41,11 +41,11 @@ const BATCH_LIMITS = {
   'protect-pdf':    { free: 1,  starter: 10, pro: 20,  ent: 20  },
 }
 
-function getUserFromRequest(req) {
+async function getUserFromRequest(req) {
   try {
     const header = req.headers.authorization
     if (!header?.startsWith('Bearer ')) return null
-    return jwt.verify(header.replace('Bearer ', '').trim(), JWT_SECRET)
+    return await verifyPlanToken(header.replace('Bearer ', '').trim(), JWT_SECRET)
   } catch { return null }
 }
 
@@ -68,7 +68,7 @@ function batchLimiter(toolName) {
     return (_req, _res, next) => next()
   }
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const files = Array.isArray(req.files) ? req.files
                 : req.files ? Object.values(req.files).flat()
                 : req.file  ? [req.file]
@@ -77,7 +77,7 @@ function batchLimiter(toolName) {
     const fileCount = files.length
     if (fileCount === 0) return next()
 
-    const user    = getUserFromRequest(req)
+    const user    = await getUserFromRequest(req)
     const isGuest = !user
 
     const allowedCount =

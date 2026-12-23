@@ -128,7 +128,7 @@ async function cleanupExpiredRateLimits() {
 //            batchLimiter(...), dailyConversionLimiter(), fileValidation, handler)
 
 const fs  = require('fs')
-const jwt = require('jsonwebtoken')
+const { verifyPlanToken } = require('./planToken')
 const JWT_SECRET_DC = process.env.JWT_SECRET || 'change-this-secret-in-production'
 
 const DAILY_CONV_BUCKET = 'conv-daily'
@@ -142,11 +142,11 @@ const DAILY_CONV_LIMITS = {
   enterprise: 0,
 }
 
-function getUserFromRequestDC(req) {
+async function getUserFromRequestDC(req) {
   try {
     const header = req.headers.authorization
     if (!header?.startsWith('Bearer ')) return null
-    return jwt.verify(header.replace('Bearer ', '').trim(), JWT_SECRET_DC)
+    return await verifyPlanToken(header.replace('Bearer ', '').trim(), JWT_SECRET_DC)
   } catch { return null }
 }
 
@@ -184,8 +184,8 @@ async function dailyConvCheckAndIncrement(identifier, limit) {
  * Who a daily-limit counter belongs to: the account (or IP for guests) plus the
  * browser id. Shared by the limiter and the rewarded-ad bonus (rewardedBonus.js).
  */
-function dailyIdents(req) {
-  const user   = getUserFromRequestDC(req)
+async function dailyIdents(req) {
+  const user   = await getUserFromRequestDC(req)
   const plan   = user?.plan || (user ? 'free' : 'guest')
   const dlimit = DAILY_CONV_LIMITS[plan] ?? DAILY_CONV_LIMITS.free
 
@@ -212,7 +212,7 @@ function dailyIdents(req) {
 function dailyConversionLimiter() {
   return async (req, res, next) => {
     try {
-      const { user, plan, dlimit, idents } = dailyIdents(req)
+      const { user, plan, dlimit, idents } = await dailyIdents(req)
 
       // Paid plans: skip entirely
       if (dlimit === 0) return next()

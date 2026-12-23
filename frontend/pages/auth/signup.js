@@ -9,6 +9,7 @@ import GoogleSignIn from '../../components/GoogleSignIn'
 import { useAuth } from '../../context/AuthContext'
 import { useTranslations } from '../../lib/i18n'
 import { getPageMessages } from '../../lib/i18nLoader'
+import { checkoutPlan, checkoutPrice } from '../../lib/checkoutPlan'
 import { safeRedirect } from "../../lib/safeRedirect"
 import { track, planInRedirect } from "../../lib/funnel"
 
@@ -32,7 +33,13 @@ export default function SignupPage() {
   const redirect = safeRedirect(router.query.redirect)
 
   // Funnel: a would-be buyer reached signup (only when they came from a buy button).
+  const purchase = checkoutPlan(redirect)
+  const [zone, setZone] = useState(null)
+  useEffect(() => { setZone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC') }, [])
   const buyPlan = planInRedirect(redirect)
+  function signupError(reason) {
+    track('signup_error', { ...purchase, src: 'signup', d: reason })
+  }
   useEffect(() => {
     if (router.isReady && buyPlan) track('signup_view', { plan: buyPlan, src: 'signup' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -51,16 +58,19 @@ export default function SignupPage() {
   const handleGoogleSuccess = async (response) => {
     setError(''); setLoading(true)
     try { await loginWithGoogle(response.credential); trackDone(); router.push(redirect) }
-    catch (err) { setError(err.message) }
+    catch (err) { signupError('google_auth_failed'); setError(err.message) }
     finally { setLoading(false) }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault(); setError(''); setSuccess('')
-    if (form.password !== form.confirmPassword) return setError(t('auth.signup.mismatchError') || 'Passwords do not match')
+    if (!purchase && form.password !== form.confirmPassword) {
+      signupError('password_mismatch')
+      return setError(t('auth.signup.mismatchError') || 'Passwords do not match')
+    }
     setLoading(true)
     try {
-      const data = await signup({ name: form.name, email: form.email, password: form.password })
+      const data = await signup({ name: purchase ? 'Member' : form.name, email: form.email, password: form.password })
       setForm({ name: '', email: '', password: '', confirmPassword: '' })
       // Signup already returns a working token, so someone who came here from a
       // paid-plan CTA can go straight on to checkout. Showing them the "check
@@ -72,7 +82,10 @@ export default function SignupPage() {
         return
       }
       setSuccess(data.message || t('auth.signup.successTitle'))
-    } catch (err) { setError(err.message) }
+    } catch (err) {
+      signupError(err.status === 409 ? 'email_in_use' : err.status ? 'signup_http_' + err.status : 'signup_request_failed')
+      setError(err.message)
+    }
     finally { setLoading(false) }
   }
 
@@ -89,11 +102,14 @@ export default function SignupPage() {
   const strength = getStrength(form.password)
   const passwordMatch = form.confirmPassword && form.password === form.confirmPassword
 
+  // Static HTML has no query string. Wait for hydration before showing free or paid copy.
+  if (zone === null || !router.isReady) return <main aria-busy="true" />
+
   return (
     <>
       <Head>
-        <title>{t('auth.signup.pageTitle')}</title>
-        <meta name="description" content={t('auth.signup.metaDesc')} />
+        <title>{t(purchase ? 'auth.signup.purchaseTitle' : 'auth.signup.pageTitle')}</title>
+        <meta name="description" content={t(purchase ? 'auth.signup.purchaseTitle' : 'auth.signup.metaDesc')} />
         <style>{`
           *, *::before, *::after { box-sizing: border-box; }
           body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; }
@@ -119,7 +135,7 @@ export default function SignupPage() {
       <div style={{ minHeight: '100vh', display: 'flex', background: '#f8fafc', fontFamily: "'DM Sans', system-ui, sans-serif" }}>
 
         {/* ── Left Panel ── */}
-        <div className="panel-left" style={{
+        {!purchase && <div className="panel-left" style={{
           width: '42%', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
           display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
           padding: '60px 44px', position: 'relative', overflow: 'hidden'
@@ -172,7 +188,7 @@ export default function SignupPage() {
               </p>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* ── Right Panel: Form ── */}
         <div className="panel-right" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '32px 24px', overflow: 'auto' }}>
@@ -182,9 +198,14 @@ export default function SignupPage() {
             {!success && (
               <div style={{ marginBottom: 28 }}>
                 <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', margin: '0 0 6px', letterSpacing: '-0.5px' }}>
-                  {t('auth.signup.heading')}
+                  {t(purchase ? 'auth.signup.purchaseTitle' : 'auth.signup.heading')}
                 </h1>
-                <p style={{ fontSize: 14, color: '#64748b', margin: 0 }}>{t('auth.signup.subheading')}</p>
+                {purchase ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '14px 16px', marginTop: 16, borderRadius: 12, background: '#fff', border: '1px solid #e2e8f0', color: '#0f172a' }}>
+                    <strong>{purchase.plan === 'starter' ? 'Starter' : 'Pro'}</strong>
+                    <bdi>{checkoutPrice(purchase, zone)}{t(purchase.interval === 'yearly' ? 'pricing.perYear' : 'pricing.perMonth')}</bdi>
+                  </div>
+                ) : <p style={{ fontSize: 14, color: '#64748b', margin: 0 }}>{t('auth.signup.subheading')}</p>}
               </div>
             )}
 
@@ -221,7 +242,7 @@ export default function SignupPage() {
                 )}
 
                 {/* Google */}
-                <GoogleSignIn mode="signup" onCredential={handleGoogleSuccess} />
+                <GoogleSignIn mode={purchase ? 'checkout' : 'signup'} onUnavailable={() => signupError('google_unavailable')} onCredential={handleGoogleSuccess} />
 
                 {/* Divider */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0' }}>
@@ -231,10 +252,10 @@ export default function SignupPage() {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <form onInvalid={e => signupError('invalid_' + e.target.name)} onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
                   {/* Name */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {!purchase && <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <label style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>{t('auth.signup.nameLabel')}</label>
                     <div style={{ position: 'relative' }}>
                       <div style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: focused === 'name' ? '#DC2626' : '#9ca3af', transition: 'color 0.2s', pointerEvents: 'none' }}>
@@ -246,7 +267,7 @@ export default function SignupPage() {
                         style={{ width: '100%', paddingLeft: 40, paddingRight: 14, paddingTop: 12, paddingBottom: 12, border: '1.5px solid #e2e8f0', borderRadius: 11, fontSize: 14.5, color: '#0f172a', background: '#f8fafc', fontFamily: 'inherit' }}
                         autoComplete="name" />
                     </div>
-                  </div>
+                  </div>}
 
                   {/* Email */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -298,7 +319,7 @@ export default function SignupPage() {
                   </div>
 
                   {/* Confirm Password */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {!purchase && <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <label style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>{t('auth.signup.confirmPasswordLabel')}</label>
                     <div style={{ position: 'relative' }}>
                       <div style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: focused === 'confirm' ? '#DC2626' : '#9ca3af', transition: 'color 0.2s', pointerEvents: 'none' }}>
@@ -326,14 +347,14 @@ export default function SignupPage() {
                     {form.confirmPassword && !passwordMatch && (
                       <p style={{ fontSize: 11.5, color: '#ef4444', margin: '2px 0 0', fontWeight: 500 }}>{ui("Passwords don't match")}</p>
                     )}
-                  </div>
+                  </div>}
 
                   {/* Submit */}
                   <button type="submit" disabled={loading} className="auth-btn"
                     style={{ background: loading ? '#6b7280' : '#DC2626', color: '#fff', border: 'none', borderRadius: 12, padding: '13px', fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: loading ? 'none' : '0 2px 12px rgba(220,38,38,0.25)', fontFamily: 'inherit', marginTop: 4 }}>
                     {loading ? (
                       <><svg width="16" height="16" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24" style={{ animation: 'spin 1s linear infinite' }}><circle cx="12" cy="12" r="10" strokeOpacity="0.25"/><path d="M12 2a10 10 0 0110 10" strokeLinecap="round"/></svg>{t('auth.signup.loadingBtn')}</>
-                    ) : <>{t('auth.signup.submitBtn')}</>}
+                    ) : <>{t(purchase ? 'auth.signup.paymentButton' : 'auth.signup.submitBtn')}</>}
                   </button>
 
                   {/* Terms */}
@@ -366,8 +387,10 @@ export default function SignupPage() {
 }
 
 export async function getStaticProps({ locale }) {
+  const messages = getPageMessages(locale, ['auth', 'pricing'])
+  const { perMonth, perYear } = messages.pricing
   return {
-    props: { messages: getPageMessages(locale, ["auth"]) },
+    props: { messages: { ...messages, pricing: { perMonth, perYear } } },
     revalidate: 86400,
   }
 }

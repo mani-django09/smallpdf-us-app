@@ -8,7 +8,7 @@
 //   const { fileSizeLimiter } = require('./middleware/fileSizeLimiter')
 //   app.post('/api/compress-pdf-batch', fileSizeLimiter('compress-pdf'), upload.array(...), ...)
 
-const jwt = require('jsonwebtoken')
+const { verifyPlanToken } = require('./planToken')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change-this-secret-in-production'
 
@@ -89,12 +89,12 @@ const STARTER_LIMITS = {
 }
 
 // ── Helper: decode JWT without throwing ────────────────────────────────────
-function getUserFromRequest(req) {
+async function getUserFromRequest(req) {
   try {
     const header = req.headers.authorization
     if (!header || !header.startsWith('Bearer ')) return null
     const token = header.replace('Bearer ', '').trim()
-    return jwt.verify(token, JWT_SECRET)
+    return await verifyPlanToken(token, JWT_SECRET)
   } catch {
     return null
   }
@@ -121,9 +121,9 @@ function fileSizeLimiter(toolName) {
   const freeLimit    = FREE_LIMITS[toolName]    ?? FREE_DEFAULT
   const starterLimit = STARTER_LIMITS[toolName] ?? STARTER_DEFAULT
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     // ── 1. Identify user ───────────────────────────────────────────────────
-    const user = getUserFromRequest(req)
+    const user = await getUserFromRequest(req)
 
     // Pro and Agency/Enterprise users bypass all size limits
     if (user && (user.plan === 'pro' || user.plan === 'agency' || user.plan === 'enterprise')) {

@@ -164,7 +164,7 @@ router.post('/login', async (req, res) => {
     await dbRun('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?', [user.id])
 
     const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name, plan: user.plan },
+      { id: user.id, email: user.email, name: user.name, plan: user.plan, planExpiresAt: user.plan_expires_at },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
     )
@@ -269,7 +269,11 @@ router.post('/forgot-password', async (req, res) => {
       [resetToken, resetExpires, user.id]
     )
 
-    const resetUrl = `${FRONTEND_URL}/auth/reset-password?token=${resetToken}`
+    const { plan, interval } = req.body.purchase || {}
+    const resume = ['starter', 'pro'].includes(plan) && ['monthly', 'yearly'].includes(interval)
+      ? '&redirect=' + encodeURIComponent(`/pricing?plan=${plan}&interval=${interval}&autostart=1`)
+      : ''
+    const resetUrl = `${FRONTEND_URL}/auth/reset-password?token=${resetToken}${resume}`
     await sendEmail({
       to: user.email,
       subject: 'Reset your SmallPDF.us password',
@@ -378,7 +382,7 @@ router.post('/refresh-token', requireAuth, async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name, plan: user.plan },
+      { id: user.id, email: user.email, name: user.name, plan: user.plan, planExpiresAt: user.plan_expires_at },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
     )
@@ -512,7 +516,7 @@ router.post('/google', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name, plan: user.plan },
+      { id: user.id, email: user.email, name: user.name, plan: user.plan, planExpiresAt: user.plan_expires_at },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
     )

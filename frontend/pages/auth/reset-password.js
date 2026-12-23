@@ -2,6 +2,7 @@ import { useKoreanCopy } from '../../lib/i18n'
 // pages/auth/reset-password.js
 
 import { useState } from 'react'
+import { checkoutPlan } from '../../lib/checkoutPlan'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Head from 'next/head'
@@ -14,7 +15,7 @@ export default function ResetPasswordPage() {
   const router = useRouter()
   const { resetPassword } = useAuth()
   const { t } = useTranslations()
-  const { token } = router.query
+  const { token, redirect } = router.query
 
   const [form, setForm] = useState({ password: '', confirmPassword: '' })
   const [error, setError] = useState('')
@@ -53,7 +54,7 @@ export default function ResetPasswordPage() {
               <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
               <h2 style={{ color: '#111827', margin: '0 0 10px' }}>{t('auth.resetPassword.successTitle')}</h2>
               <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>{ui(success)}</p>
-              <Link href="/auth/login">
+              <Link href={checkoutPlan(redirect) ? { pathname: '/auth/login', query: { redirect } } : '/auth/login'}>
                 <button style={styles.btn}>{t('auth.resetPassword.successGoLogin')}</button>
               </Link>
             </div>

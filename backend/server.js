@@ -469,7 +469,7 @@ app.post("/api/subscribe", subscribeLimiter, async (req, res) => {
         SET plan = 'free', plan_expires_at = NULL
         WHERE plan != 'free'
           AND plan_expires_at IS NOT NULL
-          AND plan_expires_at < datetime('now')
+          AND julianday(plan_expires_at) <= julianday('now')
       `)
       if (result?.changes > 0) {
         console.log(`🧹 Expired plan cleanup: ${result.changes} user(s) downgraded to free`)

@@ -237,7 +237,7 @@ export default function LoginPage() {
                   <label style={{ fontSize: 13, fontWeight: 600, color: '#374151', letterSpacing: '0.01em' }}>
                     {t('auth.login.passwordLabel')}
                   </label>
-                  <Link href="/auth/forgot-password" style={{ fontSize: 12, color: '#DC2626', textDecoration: 'none', fontWeight: 600 }}>
+                  <Link href={buyPlan ? { pathname: '/auth/forgot-password', query: { redirect } } : '/auth/forgot-password'} style={{ fontSize: 12, color: '#DC2626', textDecoration: 'none', fontWeight: 600 }}>
                     {t('auth.login.forgotPassword')}
                   </Link>
                 </div>

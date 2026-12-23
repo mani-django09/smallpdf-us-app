@@ -3,9 +3,12 @@ const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
 const { openTestDb } = require('./fixtures/sqlite.cjs')
+const fs = require('node:fs')
+const path = require('node:path')
+const filename = path.join(require('node:os').tmpdir(), 'dodo-test-' + crypto.randomUUID() + '.sqlite')
 let db
 before(async () => {
-  db = await openTestDb()
+  db = await openTestDb(filename)
   await db.exec(`
   CREATE TABLE api_dodo_sessions(intent TEXT, remote_id TEXT);
   CREATE TABLE users(id INTEGER PRIMARY KEY, plan TEXT, plan_expires_at TEXT, name TEXT, email TEXT);
@@ -16,17 +19,18 @@ before(async () => {
   INSERT INTO subscriptions VALUES(1,1,'lemonsqueezy','old','pro','active','2090-01-01',0,NULL,NULL);
   `)
 })
-after(() => db?.close())
+after(async () => { await db?.close(); fs.rmSync(filename, { force: true }) })
 function stub(path, exports) {
   const id = require.resolve(path)
   require.cache[id] = { id, loaded: true, exports }
 }
 stub('../database', {
+  db: { filename },
   dbGet: (sql, args) => db.get(sql, args || []),
   dbRun: (sql, args) => db.run(sql, args),
 })
 stub('../middleware/authMiddleware', { requireAuth: () => {} })
-stub('../admin/paymentLog', { recordPayment: () => {} })
+stub('../api/dodoSubscriptions', { handleEvent: async () => false })
 stub('../payments/emailService', {})
 Object.assign(process.env, {
   DODO_MODE: 'live', DODO_API_KEY: 'dodo_test_mock', DODO_WEBHOOK_SECRET: 'sandbox',
@@ -73,11 +77,39 @@ const user = id => db.get('SELECT * FROM users WHERE id=?', [id])
 function response() {
   return { code: 200, status(n) { this.code = n; return this }, json() {}, sendStatus(n) { this.code = n } }
 }
+function sample(id, product, end, serial = end) {
+  const regional = product.startsWith('pdt_idn_')
+  const info = [...products, ...regionalProducts].find(p => p[2] === product) || products[0]
+  const price = (regional ? { starter: [199,1999], pro: [399,3999] } :
+    { starter: [900,9000], pro: [1900,19000] })[info[0]][Number(info[1] === 'yearly')]
+  const customer = { customer_id: 'customer_' + id }
+  const subscription_id = 'sub_' + id
+  const start = new Date(Date.now() - 10000).toISOString()
+  const sub = { subscription_id, product_id: product, customer, metadata: { user_id: String(id) },
+    status: 'active', previous_billing_date: start, next_billing_date: end, quantity: 1, currency: 'USD',
+    tax_inclusive: true, recurring_pre_tax_amount: price, payment_frequency_count: 1,
+    payment_frequency_interval: info[1] === 'monthly' ? 'Month' : 'Year' }
+  const pay = { payment_id: 'pay_' + id + '_' + Date.parse(serial), customer, subscription_id, status: 'succeeded',
+    currency: 'USD', total_amount: price, created_at: start, refunds: [],
+    service_periods: [{ subscription_id, starts_at: start, ends_at: end }] }
+  return { sub, pay }
+}
+function provider(gateway, { sub, pay }) {
+  gateway.dodoRequest = async (method, path) => {
+    assert.equal(method, 'GET')
+    if (path === '/subscriptions/' + sub.subscription_id) return { status: 200, body: sub }
+    if (path === '/payments/' + pay.payment_id) return { status: 200, body: pay }
+    if (path.startsWith('/payments?subscription_id=' + sub.subscription_id + '&')) return { status: 200, body: { items: [pay] } }
+    throw Error('Unexpected provider request')
+  }
+}
 async function deliver(type, userId, end, product = products[2][2], expected = 200, gateway = dodo) {
-  const body = Buffer.from(JSON.stringify({ type: 'subscription.' + type, data: {
-    subscription_id: 'sub_' + userId, product_id: product, metadata: { user_id: String(userId) },
-    next_billing_date: end,
-  } }))
+  const data = sample(userId, product, end)
+  provider(gateway, data)
+  await webhook('subscription.' + type, data.sub, expected, gateway)
+}
+async function webhook(type, data, expected = 200, gateway = dodo) {
+  const body = Buffer.from(JSON.stringify({ type, data }))
   const id = crypto.randomUUID()
   const ts = Math.floor(Date.now() / 1000)
   const sig = crypto.createHmac('sha256', 'secret').update(id + '.' + ts + '.').update(body).digest('base64')
@@ -192,4 +224,122 @@ test('Indonesia Starter and Pro activate from the regional subscription IDs', as
     assert.equal((await user(id)).plan, plan)
     assert.equal((await user(id)).plan_expires_at, end)
   }
+})
+
+const until = days => new Date(Date.now() + days * 86400e3).toISOString()
+async function account(id, data) {
+  await db.run("INSERT INTO users(id,plan) VALUES(?, 'free')", [id])
+  provider(dodo, data)
+}
+const receiptCount = async id => (await db.get("SELECT COUNT(*) n FROM payment_events WHERE user_id=? AND event IN ('activated','renewed')", [id])).n
+const stored = id => db.get("SELECT * FROM subscriptions WHERE gateway='dodo' AND user_id=?", [id])
+
+test('active, update, plan change and renewal cannot grant an unconfirmed period', async () => {
+  const data = sample(30, products[0][2], until(30))
+  const { sub, pay } = data
+  await account(30, data)
+  for (const [obj, changes] of [
+    [pay, { total_amount: 0 }], [pay, { total_amount: 899 }], [pay, { status: 'processing' }],
+    [pay, { status: 'failed' }], [pay, { subscription_id: 'other' }], [pay, { service_periods: [] }],
+    [pay, { customer: { customer_id: 'someone_else' } }], [pay, { currency: 'INR' }],
+    [sub, { next_billing_date: until(90) }], [sub, { next_billing_date: null }],
+    [sub, { next_billing_date: until(-1) }], [sub, { recurring_pre_tax_amount: 899 }],
+    [sub, { payment_frequency_interval: 'Year' }], [sub, { quantity: 2 }]
+  ]) {
+    const previous = {...obj}
+    Object.assign(obj, changes)
+    for (const type of ['subscription.active','subscription.renewed','subscription.updated','subscription.plan_changed'])
+      await webhook(type, sub, 500)
+    assert.equal((await user(30)).plan, 'free')
+    assert.equal(await receiptCount(30), 0)
+    Object.assign(obj, previous)
+  }
+  pay.total_amount = 899
+  await webhook('payment.succeeded', pay, 500)
+  assert.equal((await user(30)).plan, 'free')
+})
+
+test('full settlement across currencies, concurrent webhooks and duplicate charge notifications', async () => {
+  const data = sample(31, products[0][2], until(30))
+  const { sub, pay } = data
+  Object.assign(pay, { currency: 'INR', total_amount: 86829, tax: 13245,
+    settlement_currency: 'USD', settlement_amount: 899, settlement_tax: 137 })
+  await account(31, data)
+  await webhook('payment.succeeded', pay, 500)
+  assert.equal((await user(31)).plan, 'free')
+  pay.settlement_amount = 900
+  await Promise.all([webhook('subscription.renewed', sub), webhook('subscription.active', sub),
+    webhook('payment.succeeded', pay)])
+  await webhook('payment.succeeded', pay)
+  assert.equal(await receiptCount(31), 1)
+  assert.equal((await user(31)).plan, 'starter')
+  assert.equal((await user(31)).plan_expires_at, sub.next_billing_date)
+})
+
+test('failed renewal cannot advance dates; retry, delayed event and old refund leave correct new expiry', async () => {
+  const first = sample(32, products[2][2], until(30))
+  await account(32, first)
+  await webhook('payment.succeeded', first.pay)
+  const next = sample(32, products[2][2], until(60))
+  provider(dodo, next)
+  await webhook('subscription.on_hold', { ...next.sub, status: 'on_hold' })
+  await webhook('payment.failed', next.pay)
+  await webhook('payment.failed', next.pay)
+  assert.equal((await stored(32)).current_period_end, first.sub.next_billing_date)
+  assert.equal((await user(32)).plan_expires_at, first.sub.next_billing_date)
+  assert.equal((await db.get("SELECT count(*) n FROM payment_events WHERE event='failed' AND user_id=32")).n, 1)
+  await webhook('subscription.renewed', next.sub)
+  await webhook('payment.succeeded', next.pay)
+  assert.equal(await receiptCount(32), 2)
+  provider(dodo, first)
+  await webhook('subscription.active', first.sub)
+  first.pay.refund_status = 'full'
+  await webhook('refund.succeeded', { payment_id: first.pay.payment_id })
+  assert.equal((await user(32)).plan_expires_at, next.sub.next_billing_date)
+  assert.equal((await stored(32)).current_period_end, next.sub.next_billing_date)
+  assert.equal((await stored(32)).status, 'active')
+  const key = crypto.randomUUID()
+  const session = require('jsonwebtoken').sign({ id: 32, plan: 'pro', planExpiresAt: until(-1) }, key)
+  const current = await require('../middleware/planToken').verifyPlanToken(session, key)
+  assert.equal(current.plan, 'pro')
+  assert.equal(current.planExpiresAt, next.sub.next_billing_date)
+})
+
+test('partial refund retains access, cumulative full refund revokes only once even after replay', async () => {
+  const data = sample(33, products[0][2], until(30))
+  const { sub, pay } = data
+  await account(33, data)
+  await webhook('subscription.active', sub)
+  const { verifyPlanToken } = require('../middleware/planToken')
+  const key = crypto.randomUUID()
+  const token = require('jsonwebtoken').sign({ id: 33, plan: 'starter', planExpiresAt: sub.next_billing_date }, key)
+  assert.equal((await verifyPlanToken(token, key)).plan, 'starter')
+  const refund = () => webhook('refund.succeeded', { payment_id: pay.payment_id })
+  pay.refunds.push({ status: 'succeeded', amount: 100 })
+  await refund()
+  await refund()
+  assert.equal((await user(33)).plan, 'starter')
+  pay.refunds.push({ status: 'succeeded', amount: 800 })
+  await refund()
+  await refund()
+  pay.refunds = []
+  await webhook('subscription.active', sub)
+  assert.equal((await user(33)).plan, 'free')
+  assert.equal((await stored(33)).status, 'refunded')
+  assert.equal((await verifyPlanToken(token, key)).plan, 'free')
+  assert.equal((await db.get("SELECT sum(amount) n FROM payment_events WHERE user_id=33")).n, 0)
+})
+
+test('refund before activation and no successful provider record cannot enable access', async () => {
+  const data = sample(34, products[0][2], until(30))
+  await account(34, data)
+  data.pay.refund_status = 'full'
+  await webhook('refund.succeeded', { payment_id: data.pay.payment_id })
+  data.pay.refund_status = null
+  await webhook('payment.succeeded', data.pay)
+  assert.equal((await user(34)).plan, 'free')
+  assert.equal(await receiptCount(34), 0)
+  dodo.dodoRequest = async () => ({ status: 503 })
+  await webhook('subscription.active', data.sub, 500)
+  assert.equal((await user(34)).plan, 'free')
 })

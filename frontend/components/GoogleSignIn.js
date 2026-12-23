@@ -3,14 +3,19 @@ import { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { useRouter } from 'next/router'
 
-export default function GoogleSignIn({ mode, onCredential }) {
+export default function GoogleSignIn({ mode, onCredential, onUnavailable }) {
   const ui = useKoreanCopy()
   const { isReady, locale } = useRouter()
   const target = useRef(null)
   const callback = useRef(onCredential)
+  const failure = useRef(onUnavailable)
+  useEffect(() => { failure.current = onUnavailable }, [onUnavailable])
   const [loaded, setLoaded] = useState(false)
   const [status, setStatus] = useState('loading')
   useEffect(() => { callback.current = onCredential }, [onCredential])
+  useEffect(() => {
+    if (status === 'failed') failure.current?.()
+  }, [status])
   useEffect(() => {
     const timer = setTimeout(() => setStatus(s => s === 'loading' ? 'failed' : s), 15000)
     return () => clearTimeout(timer)

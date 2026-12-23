@@ -5,7 +5,7 @@ import { useState } from "react"
 import { Badge, Card, EmptyState, ErrorNote, RangeTabs, Skeleton, fmtNum, useAdminData } from "./adminUi"
 import { formatIST, timeAgo } from "../../lib/adminTime"
 
-const TONE = { checkout_error: "red", checkout_dismiss: "amber", payment_success: "green" }
+const TONE = { signup_error: "red", checkout_error: "red", checkout_dismiss: "amber", payment_success: "green" }
 const GW = { razorpay: "Razorpay", lemonsqueezy: "Lemon Squeezy", dodo: "Dodo" }
 
 export default function FunnelCard({ api, token, onUnauthorized }) {
@@ -43,7 +43,7 @@ export default function FunnelCard({ api, token, onUnauthorized }) {
 
           {data.errors.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-slate-500 mb-1.5">Checkout errors people saw</p>
+              <p className="text-xs font-semibold text-slate-500 mb-1.5">Signup and checkout errors</p>
               <ul className="space-y-1">
                 {data.errors.map((e, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs"><Badge tone="red">{e.n}×</Badge><span className="text-slate-700 flex-1 break-words">{e.detail || "(no message)"}</span><span className="text-slate-400 whitespace-nowrap">{GW[e.gateway] || ""} · {timeAgo(e.last)}</span></li>
