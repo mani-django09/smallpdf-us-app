@@ -1,0 +1,15 @@
+[Unit]
+Description=Compressed memory reserve for server load peaks
+ConditionPathExists=!/dev/zram0
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/modprobe zram num_devices=1
+ExecStart=/usr/sbin/zramctl --size 1G /dev/zram0
+ExecStart=/usr/sbin/mkswap /dev/zram0
+ExecStart=/usr/sbin/swapon --priority 100 /dev/zram0
+
+[Install]
+WantedBy=multi-user.target

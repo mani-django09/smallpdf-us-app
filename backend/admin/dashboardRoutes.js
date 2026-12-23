@@ -66,6 +66,33 @@ async function revenueInWindow(fromMs, toMs) {
 }
 
 // ── alerts & system health (shared by /overview and /health) ─────────────────
+// Linux counts tasks waiting for I/O in loadavg. Only count busy CPU ticks
+// for the gauge. Guest time is already included in user and nice.
+function cpuTicks() {
+  try {
+    const fields = fs.readFileSync('/proc/stat', 'utf8').split('\n', 1)[0].trim().split(/\s+/)
+    if (fields[0] !== 'cpu' || fields.length < 9) return null
+    const [user, nice, system, idle, wait, irq, softirq, steal] = fields.slice(1, 9).map(Number)
+    const busy = user + nice + system + irq + softirq
+    return { busy, total: busy + idle + wait + steal, wait }
+  } catch { return null }
+}
+
+let previousCpu = cpuTicks()
+let cpuPct = null, ioWaitPct = null
+if (previousCpu) setInterval(() => {
+  const next = cpuTicks()
+  const elapsed = next && next.total - previousCpu.total
+  if (elapsed > 0) {
+    const percent = ticks => Math.min(100, Math.max(0, Math.round(100 * ticks / elapsed)))
+    cpuPct = percent(next.busy - previousCpu.busy)
+    ioWaitPct = percent(next.wait - previousCpu.wait)
+  } else {
+    cpuPct = ioWaitPct = null
+  }
+  if (next) previousCpu = next
+}, 5000).unref()
+
 function readMemAvailablePct() {
   try {
     const txt = fs.readFileSync('/proc/meminfo', 'utf8')
@@ -120,6 +147,22 @@ async function computeAlerts() {
   if (disk) {
     if (disk.usedPct > 90) push('critical', 'Disk almost full', `${disk.usedPct.toFixed(0)}% used - conversions will start failing`, { area: 'system' })
     else if (disk.usedPct > 80) push('warning', 'Disk filling up', `${disk.usedPct.toFixed(0)}% used`, { area: 'system' })
+    if (disk.usedPct >= 75) {
+      // Age alone cannot establish that a release is safe to remove.
+      const root = path.resolve(__dirname, '..', '..', 'releases')
+      try {
+        const entries = await fs.promises.readdir(root, { withFileTypes: true })
+        let old = 0
+        for (const entry of entries) {
+          if (!entry.isDirectory() || entry.name.startsWith('portal-')) continue
+          const build = path.join(root, entry.name, 'site', '.next', 'BUILD_ID')
+          const stat = await fs.promises.lstat(build).catch(() => null)
+          if (stat?.isFile() && now - stat.mtimeMs > 7 * DAY) old++
+        }
+        if (old > 5) push('warning', 'Review frontend releases',
+          `${old} builds older than 7 days. Check live and rollback targets before cleanup.`, { area: 'system' })
+      } catch { /* Some installations use a single frontend directory. */ }
+    }
   }
   const mem = readMemAvailablePct()
   if (mem.usedPct > 92) push('critical', 'Memory very high', `${mem.usedPct.toFixed(0)}% of RAM in use`, { area: 'system' })
@@ -127,8 +170,8 @@ async function computeAlerts() {
   const cores = os.cpus().length || 1
   const load = os.loadavg()[0] / cores
   if (os.platform() !== 'win32') {
-    if (load > 3) push('critical', 'CPU overloaded', `Load ${os.loadavg()[0].toFixed(1)} on ${cores} cores`, { area: 'system' })
-    else if (load > 1.5) push('warning', 'CPU busy', `Load ${os.loadavg()[0].toFixed(1)} on ${cores} cores`, { area: 'system' })
+    if (load > 1.5) push(load > 3 ? 'critical' : 'warning', 'High system load',
+      `Load ${os.loadavg()[0].toFixed(1)} on ${cores} cores · CPU ${cpuPct ?? '—'}% · I/O wait ${ioWaitPct ?? '—'}%`, { area: 'system' })
   }
   const up = uploadsInfo()
   if (up.oldFiles > 150) push('warning', 'Temp files not being cleaned', `${up.oldFiles} files older than 2 h in uploads/ (oldest ${Math.round(up.oldestMinutes / 60)} h)`, { area: 'system' })
@@ -461,7 +504,7 @@ module.exports = function registerDashboardRoutes(app, adminAuth) {
       generatedAt: new Date().toISOString(),
       system: {
         platform: `${os.type()} ${os.release()}`, cpus: os.cpus().length, load: load.map((x) => Number(x.toFixed(2))),
-        loadPct: Math.min(100, Math.round((load[0] / (os.cpus().length || 1)) * 100)),
+        cpuPct, ioWaitPct, loadPct: cpuPct, // compatibility with the existing HealthPanel
         memory: { total: mem.total, used: mem.used, usedPct: Number(mem.usedPct.toFixed(1)) }, disk: diskInfo(),
         uptimeSeconds: Math.round(os.uptime()),
       },
