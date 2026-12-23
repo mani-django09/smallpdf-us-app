@@ -196,7 +196,7 @@ export default function PdfUtilityPreview({ tool }) {
                 </div>
               )}
             </div>
-            {!processing && <PrivacyNotice variant="inline" className="mt-4" />}
+            {!processing && <PrivacyNotice className="mt-4" />}
           </div>
 
           {/* Sidebar */}

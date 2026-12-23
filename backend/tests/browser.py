@@ -122,11 +122,7 @@ def journey(page, url, tool, verify=None):
             if request.headers.get('content-type', '').startswith('multipart/form-data'):
                 uploads.append(request.url.split('?')[0])
         page.on('request', track_upload)
-    dialogs = []
-    def dialog(d):
-        dialogs.append(d.type)
-        d.accept()
-    page.on('dialog', dialog)
+    page.on('dialog', lambda d: d.accept())
     page.set_default_timeout(20000)
     page.set_default_navigation_timeout(180000)
     def check_width(stage):
@@ -148,6 +144,7 @@ def journey(page, url, tool, verify=None):
     page.goto(url + '/' + tool + '/', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.next?.router?.isReady')
     check_width('upload')
+    expect(page.get_by_test_id('plan-limits-note')).to_have_count(0)
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
     page.wait_for_url('**/preview/**', wait_until='commit', timeout=60000)
     action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
@@ -203,6 +200,8 @@ def journey(page, url, tool, verify=None):
         else:
             button('^Download').click()
     check_width('result')
+    expect(button('^Delete now$')).to_have_count(0)
+    expect(page.locator('main a[href$="#retention"]')).to_have_count(0)
     path = event.value.path()
     print('  checking', event.value.suggested_filename, flush=True)
     check_download(path, tool)
@@ -211,14 +210,18 @@ def journey(page, url, tool, verify=None):
         assert not uploads, f'Local editor sent a file: {uploads}'
         return
     assert created, 'No stored output'
-    delete = button('^Delete now$')
-    delete.wait_for()
-    with page.expect_response(lambda r: r.url == Conversions.base + '/api/guest-file'
-                              and r.request.method == 'DELETE') as response:
-        delete.click()
-    assert response.value.ok and response.value.json()['success']
-    delete.wait_for(state='hidden')
-    assert 'confirm' in dialogs and 'alert' in dialogs, dialogs
+    # Clean up via the API even though results no longer show a Delete now button.
+    token = page.evaluate("""() => {
+        for (const raw of Object.values(sessionStorage)) {
+            try {
+                const result = JSON.parse(raw)
+                if (result?.guestDeleteToken) return result.guestDeleteToken
+            } catch {}
+        }
+    }""")
+    assert token, 'Missing guest cleanup token'
+    response = page.request.delete(Conversions.base + '/api/guest-file', data={'token': token})
+    assert response.ok and response.json()['success']
     left = [str(p.relative_to(Conversions.d)) for p in created if p.exists()]
     assert not left, f'Files still present: {left}'
 

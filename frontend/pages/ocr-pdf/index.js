@@ -21,7 +21,6 @@ import { useBatchGuard } from "../../hooks/useBatchGuard"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // ── In-memory file store — survives client-side Next.js navigation ────────────
 export const ocrPdfStore = {
@@ -222,8 +221,7 @@ export default function OcrPdf() {
                   onClick={() => document.getElementById("ocr-file-upload").click()}
                 >
                   <input type="file" id="ocr-file-upload" className="hidden" accept=".pdf,application/pdf" multiple onChange={handleFileChange} />
-                  <PlanLimitsNote tool="ocr-pdf" />
-                  <div className="px-3 pb-4 sm:p-10 text-center">
+                  <div className="px-3 py-4 sm:p-10 text-center">
                     <div className="hidden sm:inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-3 sm:mb-4 shadow-lg animate-float">
                       <ScanText className="w-8 h-8 text-white" />
                     </div>

@@ -13,7 +13,6 @@ import { useTranslations } from "@/lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 import { prepareWordPreview, getWordPreview, clearWordPreview } from "../../lib/wordPreview"
 
@@ -480,7 +479,6 @@ export default function PdfToWord() {
  }`}
                       style={{ borderWidth: dragActive ? "4px" : "3px" }}
                     >
-<PlanLimitsNote tool="pdf-to-word" />
 
                       <div className="p-6 sm:p-10 text-center">
                         <div className="mb-3">

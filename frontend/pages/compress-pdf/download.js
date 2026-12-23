@@ -6,7 +6,6 @@ import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -491,7 +490,6 @@ export default function DownloadCompressPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <PrivacyNotice className="mt-4" result={compressResult} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="compress-pdf" blob={downloadedBlob} />
                   <ContinueWith current="compress-pdf" blob={downloadedBlob} getUrl={() => `/api/download-compressed/${compressResult?.jobId}`} fileName={"compressed.pdf"} />
                   {/* ── Upgrade upsell ── */}

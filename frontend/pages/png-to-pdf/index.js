@@ -11,7 +11,6 @@ import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import { Upload, FileText, AlertCircle, CheckCircle2, Shield, ChevronDown, ImageIcon } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Picked files stay in memory (object URLs), not base64 in sessionStorage —
 // that hit the ~5 MB quota and silently failed for images/PDFs over ~3.7 MB.
@@ -316,7 +315,6 @@ export default function PngToPdf() {
                       multiple
                       onChange={handleFileChange}
                     />
-<PlanLimitsNote tool="png-to-pdf" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

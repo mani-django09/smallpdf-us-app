@@ -5,7 +5,6 @@ import { getApiUrl } from '../lib/getApiUrl'
 import { inspectPdf } from '../lib/inspectPdf'
 import { postWithProgress } from '../lib/postWithProgress'
 import { recordConversion } from '../lib/usage.mjs'
-import { GuestDelete, RetentionDetails } from './PrivacyNotice'
 
 import { languageOptions, defaultOcrLanguage, ocrError } from '../lib/ocrLanguages.mjs'
 
@@ -61,7 +60,7 @@ function FileBatch({ tool, files, close }) {
     // One active conversion at a time, with independent results and retries.
     for (const [i, row] of rows.entries()) {
       if (controller.signal.aborted) break
-      if (row.result || row.deleted) continue
+      if (row.result) continue
       const { file } = row
       update(i, { active: true, error: '' })
       try {
@@ -108,7 +107,7 @@ function FileBatch({ tool, files, close }) {
     setBusy(false)
   }
 
-  const pending = rows.filter(row => !row.result && !row.deleted)
+  const pending = rows.filter(row => !row.result)
   return (
     <dialog ref={dialog} onCancel={e => { e.preventDefault(); if (!busy) close() }}
       aria-labelledby="batch-title" className="m-auto w-[94vw] max-w-xl rounded-2xl p-5 text-slate-900 shadow-xl backdrop:bg-black/50">
@@ -128,16 +127,14 @@ function FileBatch({ tool, files, close }) {
             <div className="break-all font-semibold">{i + 1}. {row.file.name}</div>
             {row.active && <span>{t('toolProgress.processing')}</span>}
             {row.error && <p role="alert" className="text-red-700">{ui(row.error)}</p>}
-            {row.deleted ? t('fileActions.deletedServer') : row.links?.map(([label, path]) => (
+            {row.links?.map(([label, path]) => (
               <a className="mr-4 inline-block py-2 font-semibold text-blue-700 underline" key={label}
                 href={new URL(path, getApiUrl()).href} download>{t('download.downloadButton')} · {ui(label)}</a>
             ))}
-            {!row.deleted && row.result && <GuestDelete result={row.result} onDeleted={() => update(i, { deleted: true })} />}
           </li>
         ))}
       </ol>
-      <p className="my-4 text-xs text-gray-600"><RetentionDetails /></p>
-      <div className="flex flex-wrap gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         {pending.length > 0 && <button type="button" disabled={busy} onClick={run} className="rounded-full bg-black px-5 py-3 font-semibold text-white disabled:opacity-50">
           {t(pending.some(row => row.error) ? 'batchRun.retry' : 'batchRun.start')} ({pending.length})
         </button>}

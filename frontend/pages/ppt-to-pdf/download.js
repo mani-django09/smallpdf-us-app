@@ -5,7 +5,6 @@ import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -418,7 +417,6 @@ export default function DownloadPptToPdf() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="ppt-to-pdf" blob={downloadedBlob} />
                   <ContinueWith current="ppt-to-pdf" blob={downloadedBlob} getUrl={() => `/api/download-ppt-pdf/${convertResult?.jobId}`} fileName={"converted.pdf"} />
                   {/* ── Upgrade upsell ── */}

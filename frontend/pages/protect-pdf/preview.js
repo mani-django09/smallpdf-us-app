@@ -192,7 +192,7 @@ function ProtectPreview() {
                 </div>
               )}
             </div>
-            {!processing && <PrivacyNotice variant="inline" className="mt-4" />}
+            {!processing && <PrivacyNotice className="mt-4" />}
           </div>
 
           <div className="lg:col-span-4 space-y-4">

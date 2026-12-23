@@ -5,7 +5,6 @@ import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -404,7 +403,6 @@ export default function DownloadPDFtoPNG() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <PrivacyNotice className="mt-4" result={downloadData} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="pdf-to-png" blob={downloadedBlob} />
                   <ContinueWith current="pdf-to-png" blob={downloadedBlob} getUrl={() => `/api/download/${downloadData?.jobId}${pagesQuery}`} fileName={"page.png"} />
                   {/* ── Upgrade upsell ── */}

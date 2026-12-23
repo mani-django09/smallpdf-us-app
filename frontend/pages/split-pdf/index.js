@@ -17,7 +17,6 @@ import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import { Upload, FileText, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, Trash2, Scissors, Eye, X } from "lucide-react"
 import useDailyLimit from '../../hooks/useDailyLimit'
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Module-level store — no size limit unlike sessionStorage (5MB)
 // Survives Next.js client-side navigation within the same tab
@@ -620,7 +619,6 @@ export default function SplitPdf() {
                       multiple
                       onChange={handleFileChange}
                     />
-<PlanLimitsNote tool="split-pdf" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

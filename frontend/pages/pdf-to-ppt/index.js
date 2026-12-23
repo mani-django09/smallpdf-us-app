@@ -32,7 +32,6 @@ import {
   AlertCircle,
   Trash2,
 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory hand-off of the selected File objects to the preview page.
 export const pdfToPptStore = { files: [] }
@@ -414,7 +413,6 @@ export default function PdfToPpt() {
                     multiple
                     onChange={handleFileSelect}
                   />
-<PlanLimitsNote tool="pdf-to-ppt" />
 
                   <div className="p-6 sm:p-10 text-center">
                     <div className="mb-3">

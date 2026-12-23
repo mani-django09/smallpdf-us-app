@@ -6,7 +6,6 @@ import useOutput, { PREVIEW } from '../../hooks/useOutput'
 import { useState, useEffect } from "react"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -341,7 +340,6 @@ export default function OcrPdfDownload() {
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
-                <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
                 {(result.docxUrl || result.txtUrl) && <label className="mt-4 flex items-center justify-between gap-2 text-sm">
                   {locale === 'hi' ? 'प्रीव्यू और शेयर का फ़ॉर्मैट' : ui('Preview and sharing format')}
                   <select className="rounded-lg border p-2" value={format} disabled={!!downloading}

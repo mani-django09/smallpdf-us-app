@@ -12,7 +12,6 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Picked File objects live in memory for the preview page. They used to be
 // base64'd into sessionStorage, which silently failed (quota ~5 MB) for PDFs
@@ -287,7 +286,6 @@ export default function UnlockPdf() {
                   className="hidden"
                   disabled={isProcessing}
                 />
-<PlanLimitsNote tool="unlock-pdf" />
 
                 {isProcessing ? (
                   <div className="space-y-3">

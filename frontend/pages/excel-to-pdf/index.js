@@ -26,7 +26,6 @@ import {
   BarChart2,
   Layers,
 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Store raw File object in memory — no base64, no sessionStorage size limit
 export const excelToPdfStore = { file: null, meta: null }
@@ -311,7 +310,6 @@ export default function ExcelToPDF() {
               onChange={handleFileChange}
               disabled={isProcessing}
             />
-<PlanLimitsNote tool="excel-to-pdf" />
 
             <div
               onDragEnter={handleDrag}

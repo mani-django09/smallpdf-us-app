@@ -10,7 +10,6 @@ import HeaderAd from "./HeaderAd"
 import PromoBanner from "./PromoBanner"
 import SidebarAd from "./SidebarAd"
 import RelatedTools from "./RelatedTools"
-import PrivacyNotice from "./PrivacyNotice"
 import ResultTools from "./ResultTools"
 import UpgradeUpsell from "./UpgradeUpsell"
 import { useTranslations } from "../lib/i18n"
@@ -137,7 +136,6 @@ export default function PdfUtilityDownload({ tool }) {
               {error && <p className="mt-3 text-sm text-[#D6293E] font-medium text-center">{ui(error, 'Request failed')}</p>}
 
               {text && result.emptyPages > 0 && <p className="my-3 text-sm text-amber-800">{tr("empty", { count: result.emptyPages })} <button className="underline" onClick={() => router.push("/ocr-pdf")}>{tr("ocr")}</button></p>}
-              <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
               <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current={tool} blob={downloadedBlob} previewKey={result.previewKey} />
 
               {/* Upgrade upsell — free users only */}

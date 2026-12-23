@@ -1,8 +1,7 @@
 // lib/planLimits.js
 // SINGLE SOURCE OF TRUTH for plan limits on the frontend.
 //
-// Used by: hooks/useFileSizeGuard, hooks/useBatchGuard, pages/pricing.js,
-// components/PlanLimitsNote (the line shown inside every upload box).
+// Used by: hooks/useFileSizeGuard, hooks/useBatchGuard, pages/pricing.js.
 //
 // The backend enforces the same numbers in:
 //   backend/middleware/fileSizeLimiter.js  (size)

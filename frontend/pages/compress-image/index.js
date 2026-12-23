@@ -13,7 +13,6 @@ import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import HeaderAd from "../../components/HeaderAd"
 import { Upload, AlertCircle, ChevronDown, Trash2, Minimize2 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 import PhoneUploadButton from "../../components/PhoneUploadButton"
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -268,7 +267,6 @@ export default function CompressImage() {
                   onChange={handleFileChange}
                   className="hidden"
                 />
-<PlanLimitsNote tool="compress-image" />
               </div>
             </div>
 

@@ -21,7 +21,6 @@ import {
   ChevronDown,
   Layers,
 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory store — File objects survive client-side navigation within the same tab.
 // Avoids sessionStorage base64 bloat that causes QuotaExceededError on large PDFs.
@@ -300,9 +299,8 @@ const router = useLocalizedRouter()
                           multiple
                           onChange={handleFileChange}
                         />
-                        <PlanLimitsNote tool="merge-pdf" />
 
-                        <div className="px-3 pb-4 sm:p-10 text-center">
+                        <div className="px-3 py-4 sm:p-10 text-center">
                           <div className="hidden sm:block mb-3">
                             <div className="hidden sm:inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-[#14130F] rounded-2xl mb-2 sm:mb-3 shadow-xl transform hover:scale-110 transition-transform duration-300">
                               <Layers className="w-8 h-8 text-white animate-bounce-slow" />

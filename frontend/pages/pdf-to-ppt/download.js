@@ -4,7 +4,6 @@ import useOutput, { PREVIEW } from '../../hooks/useOutput'
 ﻿import { useState, useEffect, useCallback } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -428,7 +427,6 @@ export default function DownloadPdfToPpt() {
                     </button>
                   </div>
                   {/* ── Upgrade upsell ── */}
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="pdf-to-ppt" blob={downloadedBlob} name={resultFileName} />
                   <UpgradeUpsell className="mt-4" />
 

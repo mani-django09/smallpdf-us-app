@@ -11,7 +11,6 @@ import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
 import { Upload, ImageIcon, AlertCircle, CheckCircle2, Zap, Shield, ChevronDown, FileImage } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Picked files stay in memory (object URLs), not base64 in sessionStorage —
 // that hit the ~5 MB quota and silently failed for images/PDFs over ~3.7 MB.
@@ -252,7 +251,6 @@ const router = useLocalizedRouter()
                       multiple
                       onChange={handleFileChange}
                     />
-<PlanLimitsNote tool="webp-to-png" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

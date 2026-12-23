@@ -26,7 +26,6 @@ import {
   Sparkles,
   Monitor,
 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 export default function PDFtoPNG() {
   const ui = useKoreanCopy()
@@ -319,7 +318,6 @@ const router = useLocalizedRouter()
                       multiple
                       onChange={handleFileChange}
                     />
-<PlanLimitsNote tool="pdf-to-png" />
 
                     <div className="p-6 sm:p-10 text-center">
                       <div className="mb-3">

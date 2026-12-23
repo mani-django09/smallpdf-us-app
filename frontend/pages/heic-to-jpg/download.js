@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -300,7 +299,6 @@ export default function DownloadHeicToJpg() {
                       <RotateCcw className="w-4 h-4" />
                     </button>
                   </div>
-                  <PrivacyNotice className="mt-4" result={convertResult} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="heic-to-jpg" blob={downloadedBlob} />
                   <ContinueWith current="heic-to-jpg" blob={downloadedBlob} getUrl={() => `/api/download-heic-jpg/${jobId || convertResult?.jobId}`} fileName={"photo.jpg"} />
 

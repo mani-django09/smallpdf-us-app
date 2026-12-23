@@ -7,7 +7,6 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -414,7 +413,6 @@ export default function DownloadPage() {
                       {copied ? <CheckCircle className="w-4 h-4 text-[#0F8F4F]" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
-                  <PrivacyNotice className="mt-4" result={conversionResult} onDeleted={clearResult} />
                   <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="word-to-pdf" blob={downloadedBlob} />
                   <ContinueWith current="word-to-pdf" blob={downloadedBlob} getUrl={() => file} fileName={"converted.pdf"} />
                   {/* ── Upgrade upsell ── */}

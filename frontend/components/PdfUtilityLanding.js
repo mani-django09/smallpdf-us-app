@@ -14,7 +14,6 @@ import {
   Upload, RotateCw, AlertCircle, CheckCircle2, Shield, Zap, Clock,
   ChevronDown, Eye, Sparkles, MonitorSmartphone, Gift,
 } from "lucide-react"
-import PlanLimitsNote from "./PlanLimitsNote"
 
 
 export default function PdfUtilityLanding({ tool }) {
@@ -136,7 +135,6 @@ export default function PdfUtilityLanding({ tool }) {
                 type="file" id="pdf-utility-upload" accept=".pdf,application/pdf" className="hidden" disabled={isProcessing}
                 multiple onChange={(e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = "" }}
               />
-              <PlanLimitsNote tool={tool} />
               {isProcessing ? (
                 <div className="space-y-3 py-2">
                   <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#14130F] to-[#14130F] rounded-xl flex items-center justify-center shadow-lg animate-pulse">

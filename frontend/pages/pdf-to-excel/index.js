@@ -31,7 +31,6 @@ import {
   AlertCircle,
   Trash2,
 } from "lucide-react"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // In-memory hand-off of the selected File objects to the preview page.
 export const pdfToExcelStore = { files: [] }
@@ -394,7 +393,6 @@ export default function PdfToExcel() {
                     multiple
                     onChange={handleFileSelect}
                   />
-<PlanLimitsNote tool="pdf-to-excel" />
 
                   <div className="p-6 sm:p-10 text-center">
                     <div className="mb-3">

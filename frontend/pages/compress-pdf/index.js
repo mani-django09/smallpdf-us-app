@@ -12,7 +12,6 @@ import { useTranslations } from "../../lib/i18n"
 import { getPageMessages } from '../../lib/i18nLoader'
 import { useFileSizeGuard } from "../../hooks/useFileSizeGuard"
 import { useBatchGuard } from "../../hooks/useBatchGuard"
-import PlanLimitsNote from "../../components/PlanLimitsNote"
 
 // Store raw File objects in memory — no base64 conversion, no sessionStorage size limit
 // File objects survive Next.js client-side navigation within the same tab
@@ -278,7 +277,6 @@ export default function CompressPdf() {
                       multiple
                       onChange={handleFileChange}
                     />
-                    <PlanLimitsNote tool="compress-pdf" className="pt-3 px-3 !text-[#14130F]/60" />
 
                     <div className="px-3 pb-5 sm:pt-4 sm:px-10 sm:pb-10 text-center">
                       <div className="mb-3 hidden sm:inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D5F1DE]">

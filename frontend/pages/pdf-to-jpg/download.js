@@ -5,7 +5,6 @@ import { useState, useEffect } from "react"
 import { useLocalizedRouter } from "../../lib/useLocalizedRouter"
 import Layout from "../../components/Layout"
 import ContinueWith from "../../components/ContinueWith"
-import PrivacyNotice from "../../components/PrivacyNotice"
 import ResultTools from "../../components/ResultTools"
 import UpgradeUpsell from "../../components/UpgradeUpsell"
 import SEOHead from "../../components/SEOHead"
@@ -388,7 +387,6 @@ export default function DownloadJPG() {
           </div>
 
           {/* ── Upgrade upsell ── */}
-          <PrivacyNotice className="mt-4" result={result} onDeleted={clearResult} />
           <ResultTools output={output} busy={!!downloading} prepare={() => handleDownload(PREVIEW)} current="pdf-to-jpg" blob={downloadedBlob} />
           <UpgradeUpsell className="mt-4" />
 

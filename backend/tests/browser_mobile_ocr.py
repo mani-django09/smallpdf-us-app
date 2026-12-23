@@ -13,16 +13,9 @@ def check(page, url):
                route.request.url.startswith((url + '/', Conversions.base + '/')) else route.abort())
     for tool in ['merge-pdf', 'compress-pdf', 'ocr-pdf']:
         page.goto(url + '/hi/' + tool + '/', wait_until='domcontentloaded')
-        note = page.get_by_test_id('plan-limits-note')
-        expect(note).to_be_visible()
+        expect(page.get_by_test_id('plan-limits-note')).to_have_count(0)
         expect(page.locator('a[href="#main-content"]').first).to_have_text('मुख्य सामग्री पर जाएँ')
-        if tool == 'ocr-pdf':
-            expect(note).to_contain_text('दिन में 1 बार OCR')
-            expect(note).not_to_contain_text('5 रूपांतरण')
-        else:
-            expect(note).to_contain_text('5 रूपांतरण')
-        toggle = note.locator('button')
-        upload = note.locator('..').locator('button').filter(has_text='चुनें').first
+        upload = page.locator('input[type=file]').first.locator('..').locator('button').filter(has_text='चुनें').first
         for width in [320, 360, 390]:
             page.set_viewport_size(dict(width=width, height=780))
             expect(upload).to_be_visible()
@@ -32,10 +25,6 @@ def check(page, url):
                   e.getBoundingClientRect().right > innerWidth).slice(0,4).map(e => e.outerHTML.slice(0,100))'''))
             assert box['height'] >= 44 and box['y'] + box['height'] <= 780, (tool, width, box)
             print('PASS', tool, width, round(box['y'] + box['height']), flush=True)
-        toggle.click()
-        expect(toggle).to_have_attribute('aria-expanded', 'true')
-        expect(note.locator('a[href*="privacy"]')).to_be_visible()
-        toggle.click()
         with page.expect_file_chooser() as chooser:
             upload.click()
         if tool == 'ocr-pdf':
