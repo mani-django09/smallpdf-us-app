@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF in Text",
+    "organizePdf": "PDF organisieren",
     "addPageNumbers": "PDF-Seiten nummerieren",
     "addWatermarkPdf": "PDF-Wasserzeichen",
     "signPdf": "PDF unterschreiben",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Kostenlose PDF-Tools: Zusammenfügen, Teilen | SmallPDF.us",
-      "description": "31 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten.",
+      "description": "32 kostenlose Online-Tools für PDF und Bilder. PDF zusammenfügen, teilen, komprimieren, umwandeln und bearbeiten.",
       "keywords": "kostenlose PDF-Tools, PDF konvertieren, PDF zusammenführen, PDF komprimieren, PDF teilen, PDF zu Word, Word zu PDF, kostenlos online"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Text als TXT speichern",
+    "organizePdf": "Seiten sortieren, drehen, kopieren oder löschen",
     "addPageNumbers": "Seitenzahlen einfügen",
     "addWatermarkPdf": "Text oder Logo einfügen",
     "signPdf": "Unterschrift einfügen",

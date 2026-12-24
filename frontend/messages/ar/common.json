@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "تحويل PDF إلى نص",
+    "organizePdf": "تنظيم صفحات PDF",
     "addPageNumbers": "ترقيم صفحات PDF",
     "addWatermarkPdf": "علامة مائية PDF",
     "signPdf": "توقيع PDF",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "أدوات PDF مجانية: دمج وتقسيم وضغط | SmallPDF.us",
-      "description": "31 أداة مجانية أونلاين لملفات PDF والصور. دمج PDF وتقسيمه وضغطه وتحويله وتحريره وفتح قفله في ثوانٍ.",
+      "description": "32 أداة مجانية أونلاين لملفات PDF والصور. دمج PDF وتقسيمه وضغطه وتحويله وتحريره وفتح قفله في ثوانٍ.",
       "keywords": "أدوات pdf مجانية, تحويل pdf, ضغط pdf, دمج pdf, pdf إلى word, word إلى pdf, تقسيم pdf, تعديل pdf اون لاين"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "حفظ النص بصيغة TXT",
+    "organizePdf": "رتّب الصفحات ودوّرها وانسخها أو احذفها",
     "addPageNumbers": "إضافة أرقام الصفحات",
     "addWatermarkPdf": "أضف نصًا أو شعارًا",
     "signPdf": "إضافة التوقيع",

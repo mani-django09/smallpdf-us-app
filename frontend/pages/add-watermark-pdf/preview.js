@@ -56,7 +56,7 @@ function Sheet({ doc, page, art, options, included, m }) {
 
 function Studio({ doc, m }) {
   const ui = useKoreanCopy()
-  const { countExport, DailyLimitGate } = useLocalPdfUsage('add-watermark-pdf')
+  const { countExport, DailyLimitGate, setCopy, fallback } = useLocalPdfUsage('add-watermark-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(watermark.page)
   const [o, setOptions] = useState(watermark.options || {
@@ -95,6 +95,7 @@ function Studio({ doc, m }) {
       if (watermark.file !== file) return
       watermark.elapsed = elapsed
       watermark.result = result
+      setCopy(result)
       recordConversion()
       discardPreview()
       await router.push('/add-watermark-pdf/download')
@@ -103,6 +104,7 @@ function Studio({ doc, m }) {
   }
   return <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_350px] items-start" data-clarity-mask="true">
     {DailyLimitGate}
+    {fallback(m.save)}
     <section className="bg-[#E7EAF0] rounded-2xl p-3 sm:p-5 min-w-0 lg:sticky lg:top-4">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
         <span dir="auto" className="text-sm font-semibold truncate max-w-full">{watermark.file?.name}</span>

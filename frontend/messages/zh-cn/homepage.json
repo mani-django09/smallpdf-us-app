@@ -33,6 +33,7 @@
     "heic-to-png": "将 HEIC 或 HEIF 照片转为 PNG",
     "unlock-pdf": "输入文档的打开密码",
     "pdf-to-text": "提取 PDF 中可选择的文本",
+    "organize-pdf": "调整顺序、旋转、复制或删除页面",
     "add-page-numbers": "为 PDF 设置起始页码、位置与格式",
     "rotate-pdf": "将指定页面向左或向右旋转",
     "protect-pdf": "设置打开密码",

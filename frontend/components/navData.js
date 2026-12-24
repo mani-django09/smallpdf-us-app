@@ -1,6 +1,6 @@
 // Nav data: ONE config drives the desktop bar, mega menus and mobile drawer (see DynamicHeader.jsx).
 import {
-  Merge, Scissors, Gauge, Unlock, Lock, RotateCw, Hash, Stamp, EyeOff, ScanText, PenLine,
+  Merge, Scissors, Gauge, Unlock, Lock, RotateCw, LayoutGrid, Hash, Stamp, EyeOff, ScanText, PenLine,
   FileText, FileImage, Image as ImageIcon, Table, Presentation, Sparkles,
 } from "lucide-react"
 
@@ -10,6 +10,7 @@ export const PDF_ORGANIZE = [
   { href: "/merge-pdf",    Icon: Merge,    labelKey: 'nav.mergePdf',    descKey: 'navDesc.mergePdf' },
   { href: "/split-pdf",    Icon: Scissors, labelKey: 'nav.splitPdf',    descKey: 'navDesc.splitPdf' },
   { href: "/rotate-pdf",   Icon: RotateCw, labelKey: 'nav.rotatePdf',   descKey: 'navDesc.rotatePdf' },
+  { href: "/organize-pdf",   Icon: LayoutGrid, labelKey: 'nav.organizePdf',   descKey: 'navDesc.organizePdf', isNew: true },
   { href: "/add-page-numbers",   Icon: Hash, labelKey: 'nav.addPageNumbers',   descKey: 'navDesc.addPageNumbers', isNew: true },
   { href: "/compress-pdf", Icon: Gauge,    labelKey: 'nav.compressPdf', descKey: 'navDesc.compressPdf' },
   { href: "/add-watermark-pdf", Icon: Stamp, labelKey: 'nav.addWatermarkPdf', descKey: 'navDesc.addWatermarkPdf', isNew: true },

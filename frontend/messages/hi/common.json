@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF से टेक्स्ट निकालें",
+    "organizePdf": "PDF के पेज व्यवस्थित करें",
     "addPageNumbers": "PDF में पेज नंबर जोड़ें",
     "addWatermarkPdf": "PDF वॉटरमार्क",
     "signPdf": "PDF पर हस्ताक्षर करें",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "फ्री PDF टूल्स: Merge, Split, Compress | SmallPDF.us",
-      "description": "PDF और इमेज के 31 फ्री ऑनलाइन टूल। PDF merge, split, compress, convert, edit और unlock सेकंड में करें।",
+      "description": "PDF और इमेज के 32 फ्री ऑनलाइन टूल। PDF merge, split, compress, convert, edit और unlock सेकंड में करें।",
       "keywords": "फ़्री pdf टूल, pdf कन्वर्टर, pdf कंप्रेस, pdf छोटी करें, pdf जोड़ें, pdf से word, word से pdf, pdf अलग करें, ऑनलाइन pdf एडिटर"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "लिखावट को TXT में सेव करें",
+    "organizePdf": "पेजों का क्रम बदलें, घुमाएँ, कॉपी करें या हटाएँ",
     "addPageNumbers": "पन्नों पर क्रमांक लगाएँ",
     "addWatermarkPdf": "टेक्स्ट या लोगो लगाएँ",
     "signPdf": "हस्ताक्षर लगाएँ",

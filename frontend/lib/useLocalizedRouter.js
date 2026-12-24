@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useRouter } from 'next/router'
+import { resultQuery } from './resultSession.mjs'
 import { localePath } from './route-translations'
 
 // ✅ FIX: useLocalizedRouter now correctly translates ALL path segments
@@ -15,8 +16,14 @@ export function useLocalizedRouter() {
   const router = useRouter()
   const { locale } = router
 
+  // On a full navigation Next can wait for a second JSON request before
+  // exposing the query. DownloadGuard and the result page need the same
+  // identifiers while that request is outstanding.
+  const fromAddress = !router.isReady && router.pathname.endsWith('/download') &&
+    typeof window !== 'undefined'
   return useMemo(() => ({
     ...router,
+    ...(fromAddress ? { query: resultQuery(window.location.search), isReady: true } : {}),
     push: (enPath, as, options) => {
       const localizedUrl = localePath(enPath, locale)
       return router.push(localizedUrl, localizedUrl, { locale: false, ...options })
@@ -27,5 +34,5 @@ export function useLocalizedRouter() {
     },
     // Helper to build a localized URL without navigating (useful for <a href>)
     href: (enPath) => localePath(enPath, locale),
-  }), [router, locale])
+  }), [router, locale, fromAddress])
 }

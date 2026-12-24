@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF’den metne",
+    "organizePdf": "PDF sayfalarını düzenle",
     "addPageNumbers": "PDF sayfalarını numaralandır",
     "addWatermarkPdf": "PDF filigranı",
     "signPdf": "PDF imzala",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Ücretsiz PDF Araçları: Birleştir, Böl | SmallPDF.us",
-      "description": "PDF ve görseller için 31 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın.",
+      "description": "PDF ve görseller için 32 ücretsiz online araç. PDF birleştirin, bölün, sıkıştırın, dönüştürün, düzenleyin ve kilidini açın.",
       "keywords": "ücretsiz pdf araçları, pdf dönüştürücü, pdf sıkıştır, pdf birleştir, pdf'den word'e, word'den pdf'e, pdf böl, online pdf düzenleyici"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Metni TXT olarak kaydet",
+    "organizePdf": "Sayfaları sırala, döndür, çoğalt veya sil",
     "addPageNumbers": "Sayfa numarası ekle",
     "addWatermarkPdf": "Yazı veya logo ekle",
     "signPdf": "İmzayı yerleştir",

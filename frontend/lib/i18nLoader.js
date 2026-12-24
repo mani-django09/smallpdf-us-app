@@ -79,6 +79,7 @@ const NAMESPACE_SOURCES = {
   webpToPng: 'webp-to-png.json',
   unlockPdf: 'unlock-pdf.json',
   pdfToText: 'pdf-to-text.json',
+  organizePdf: 'organize-pdf.json',
   addPageNumbers: 'add-page-numbers.json',
   rotatePdf: 'rotate-pdf.json',
   redactPdf: 'redact-pdf.json',

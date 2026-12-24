@@ -26,10 +26,11 @@ const PNG_NEXT = ['compress-image', 'png-to-webp', 'png-to-pdf']
 export const CHAIN = {
   'add-watermark-pdf': ['compress-pdf', 'protect-pdf', 'sign-pdf', 'merge-pdf', 'add-page-numbers'],
   'sign-pdf': ['compress-pdf', 'protect-pdf', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'pdf-to-jpg'],
+  'organize-pdf': PDF_NEXT,
   'add-page-numbers': PDF_NEXT,
-  'merge-pdf':   ['add-watermark-pdf', 'add-page-numbers', 'compress-pdf', 'split-pdf', 'rotate-pdf', 'protect-pdf', 'edit-pdf', 'pdf-to-word'],
+  'merge-pdf':   ['organize-pdf', 'add-watermark-pdf', 'add-page-numbers', 'compress-pdf', 'split-pdf', 'rotate-pdf', 'protect-pdf', 'edit-pdf', 'pdf-to-word'],
   'compress-pdf':['merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'pdf-to-jpg', 'edit-pdf'],
-  'split-pdf':   ['compress-pdf', 'merge-pdf', 'rotate-pdf', 'pdf-to-word', 'pdf-to-jpg', 'protect-pdf'],
+  'split-pdf':   ['organize-pdf', 'compress-pdf', 'merge-pdf', 'rotate-pdf', 'pdf-to-word', 'pdf-to-jpg', 'protect-pdf'],
   'rotate-pdf':  ['compress-pdf', 'merge-pdf', 'split-pdf', 'protect-pdf', 'pdf-to-word', 'edit-pdf'],
   'edit-pdf':    ['add-watermark-pdf', 'sign-pdf', 'compress-pdf', 'protect-pdf', 'merge-pdf', 'redact-pdf', 'pdf-to-jpg', 'split-pdf'],
   'redact-pdf':  ['compress-pdf', 'protect-pdf', 'merge-pdf', 'pdf-to-jpg', 'split-pdf', 'edit-pdf'],

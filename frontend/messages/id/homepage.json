@@ -11,6 +11,7 @@
   },
   "tools": {
     "pdf-to-text": "Simpan teks sebagai TXT",
+    "organize-pdf": "Urutkan, putar, salin, atau hapus halaman",
     "add-page-numbers": "Tambahkan nomor halaman",
     "merge-pdf": "Gabungkan beberapa PDF",
     "split-pdf": "Ekstrak halaman dari PDF",

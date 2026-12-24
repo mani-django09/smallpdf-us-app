@@ -11,6 +11,7 @@
   },
   "tools": {
     "pdf-to-text": "حفظ النص بصيغة TXT",
+    "organize-pdf": "رتّب الصفحات ودوّرها وانسخها أو احذفها",
     "add-page-numbers": "إضافة أرقام الصفحات",
     "merge-pdf": "اجمع عدة ملفات PDF",
     "split-pdf": "استخرج صفحات من PDF",

@@ -7,7 +7,7 @@ let pending
 
 // Secrets and editing instructions are handed directly to the mounted
 // download component. Never serialize them to sessionStorage or IndexedDB.
-const privateJobs = new Set(['edit-pdf','redact-pdf','unlock-pdf','protect-pdf','protect-pdf-batch','split-pdf'])
+const privateJobs = new Set(['organize-pdf','organize-pdf-batch','edit-pdf','redact-pdf','unlock-pdf','protect-pdf','protect-pdf-batch','split-pdf'])
 export function releaseReceipt(receipt) {
   if (pending === receipt) pending = null
 }

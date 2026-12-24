@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF na tekst",
+    "organizePdf": "Porządkuj PDF",
     "addPageNumbers": "Numerowanie stron PDF",
     "addWatermarkPdf": "Znak wodny PDF",
     "signPdf": "Podpisz PDF",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Darmowe narzędzia PDF online: łącz, dziel, konwertuj | SmallPDF.us",
-      "description": "31 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund.",
+      "description": "32 darmowych narzędzi online do PDF i obrazów. Łącz, dziel, kompresuj, konwertuj, edytuj i odblokowuj pliki PDF w kilka sekund.",
       "keywords": "darmowe narzędzia pdf, konwerter pdf, kompresja pdf, łączenie pdf, pdf na word, word na pdf, dzielenie pdf, edytor pdf online"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Zapisz tekst jako TXT",
+    "organizePdf": "Przenoś, obracaj, powielaj i usuwaj strony",
     "addPageNumbers": "Dodaj numery stron",
     "addWatermarkPdf": "Dodaj tekst lub logo",
     "signPdf": "Wstaw podpis",

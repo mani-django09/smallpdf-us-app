@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF a texto",
+    "organizePdf": "Organizar PDF",
     "addPageNumbers": "Numerar páginas de PDF",
     "addWatermarkPdf": "Marca de agua PDF",
     "signPdf": "Firmar PDF",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Herramientas PDF gratis: unir, dividir | SmallPDF.us",
-      "description": "31 herramientas gratuitas online para PDF e imágenes. Unir, dividir, comprimir, convertir, editar y desbloquear PDF en segundos.",
+      "description": "32 herramientas gratuitas online para PDF e imágenes. Unir, dividir, comprimir, convertir, editar y desbloquear PDF en segundos.",
       "keywords": "herramientas pdf gratis, comprimir pdf, convertir pdf, combinar pdf, dividir pdf, pdf a word, pdf a jpg, pdf en línea gratis"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Guardar texto en TXT",
+    "organizePdf": "Ordena, gira, duplica o elimina páginas",
     "addPageNumbers": "Añadir números de página",
     "addWatermarkPdf": "Añadir texto o logo",
     "signPdf": "Colocar firma",

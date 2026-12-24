@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF en texte",
+    "organizePdf": "Organiser un PDF",
     "addPageNumbers": "Numéroter les pages PDF",
     "addWatermarkPdf": "Filigrane PDF",
     "signPdf": "Signer un PDF",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Outils PDF gratuits : fusionner, diviser | SmallPDF.us",
-      "description": "31 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF.",
+      "description": "32 outils gratuits en ligne pour PDF et images. Fusionner, diviser, compresser, convertir et modifier un PDF.",
       "keywords": "outils pdf gratuits, compresser pdf, convertir pdf, fusionner pdf, diviser pdf, pdf en word, pdf en jpg, pdf en ligne gratuit"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Enregistrer le texte en TXT",
+    "organizePdf": "Trier, pivoter, dupliquer ou supprimer des pages",
     "addPageNumbers": "Ajouter des numéros de page",
     "addWatermarkPdf": "Insérer un texte ou un logo",
     "signPdf": "Placer la signature",

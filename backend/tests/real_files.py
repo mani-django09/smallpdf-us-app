@@ -196,11 +196,11 @@ class Conversions(unittest.TestCase):
         key = 'files' if tool in {
             'merge-pdf', 'jpg-to-pdf', 'png-to-pdf', 'png-to-webp', 'webp-to-png',
             'heic-to-jpg', 'heic-to-png', 'compress-image', 'compress-pdf-batch',
-            'unlock-pdf', 'rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch',
+            'unlock-pdf', 'rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch', 'organize-pdf-batch',
             'pdf-to-word', 'pdf-to-excel', 'pdf-to-ppt', 'ppt-to-pdf',
         } else ('pdf' if tool == 'pdf-to-png' else 'file')
         files = [(key, (n, (self.d / n).read_bytes(), mimetypes.guess_type(n)[0] or 'application/octet-stream')) for n in names]
-        batch = tool in ('rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch')
+        batch = tool in ('organize-pdf-batch', 'rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch')
         endpoint = self.base + '/api/' + tool
         headers = {}
         if batch:
@@ -252,6 +252,22 @@ class Conversions(unittest.TestCase):
         if text:
             self.assertIn(text, pdf[0].get_text())
         return pdf
+
+    def test_organize_pdf(self):
+        for plans in ['null', '[[]]', '[[[2,0]]]', '[[[0,45]]]', '[[[-1,0]]]']:
+            self.convert('organize-pdf', 'pages.pdf', expected_status=422, plans=plans)
+        data = self.convert('organize-pdf', 'pages.pdf', plans='[[[1,90],[1,0]]]')
+        result = self.pdf(data, 2, 'BETA')
+        self.assertEqual([p.rotation for p in result], [90, 0])
+        self.assertIn('BETA', result[1].get_text())
+        self.assertTrue(result[0].get_pixmap().width)
+        self.login_for_batch()
+        batch = self.convert('organize-pdf-batch', ['pages.pdf', 'one.pdf'],
+                             plans='[[[1,0]],[[0,180]]]')
+        with ZipFile(io.BytesIO(batch)) as archive:
+            first, second = sorted(archive.namelist())
+            self.pdf(archive.read(first), 1, 'BETA')
+            self.assertEqual(self.pdf(archive.read(second), 1, 'ALPHA')[0].rotation, 180)
 
     def test_pdf_utilities(self):
         txt = self.convert('pdf-to-text', 'pages.pdf', labels='true').decode('utf8')
@@ -338,11 +354,14 @@ class Conversions(unittest.TestCase):
         data = self.convert('unlock-pdf', 'locked.pdf', passwords=json.dumps({'locked.pdf': PASSWORD}))
         self.assertFalse(self.pdf(data, text='ALPHA').needs_pass)
 
-    def test_batches(self):
+    def login_for_batch(self):
         login = self.http.post(self.base + '/api/auth/login', timeout=15,
                                json={'email': 'batch@example.invalid', 'password': PASSWORD})
         self.assertEqual(login.status_code, 200, login.text[:80] if not login.ok else '')
         self.pro_headers = {'Authorization': 'Bearer ' + login.json()['token']}
+
+    def test_batches(self):
+        self.login_for_batch()
         for tool in ('rotate-pdf-batch', 'protect-pdf-batch', 'pdf-to-text-batch', 'add-page-numbers-batch'):
             with self.subTest(tool=tool):
                 data = self.convert(tool, ['one.pdf', 'two.pdf'], angle='90', password=PASSWORD)

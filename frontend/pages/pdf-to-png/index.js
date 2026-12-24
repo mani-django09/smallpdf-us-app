@@ -64,7 +64,7 @@ const router = useLocalizedRouter()
     return { valid: true }
   }
 
-  const processFile = async (newFile) => {
+  const processFile = async (newFile, rewarded = false) => {
     if (!checkFiles([newFile])) return
     if (!checkBatch([newFile])) return
     const validation = validateFile(newFile)
@@ -90,7 +90,7 @@ const router = useLocalizedRouter()
 
       const result = await response.json()
 
-      if (handleDailyLimitError(response.status, result, () => processFile(newFile))) { setIsProcessing(false); return }  // daily-limit upgrade modal
+      if (handleDailyLimitError(response.status, result, () => processFile(newFile, true))) { setIsProcessing(false); return }  // daily-limit upgrade modal
 
       if (response.ok) {
         setProgress(100)
@@ -104,7 +104,8 @@ const router = useLocalizedRouter()
         )
 
         setTimeout(() => {
-          router.push("/pdf-to-png/preview")
+          if (rewarded) window.location.assign(router.href("/pdf-to-png/preview") + "/")
+          else router.push("/pdf-to-png/preview")
         }, 600)
       } else {
         setError(result.error === 'PASSWORD_PROTECTED' ? t('toolErrors.passwordProtected', { name: newFile.name }) : result.error === 'CORRUPT_PDF' ? t('toolErrors.corrupt', { name: newFile.name }) : result.error === 'FILE_TOO_LARGE' ? t('toolErrors.fileTooLarge', { name: newFile.name }) : t('pdfToPng.errorConversionFailed'))

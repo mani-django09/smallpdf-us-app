@@ -11,7 +11,7 @@ import { bindResult } from './resultSession.mjs'
 // which survive a reload.
 import { localePath } from './route-translations'
 
-export async function goToDownload(router, enPath) {
+export async function goToDownload(router, enPath, { freshPage = false, onReady } = {}) {
   if (typeof window === 'undefined') return router.push(enPath)
   discardPreview()
   const bound = bindResult(enPath)
@@ -22,10 +22,25 @@ export async function goToDownload(router, enPath) {
   if (!path.endsWith('/')) url = path + '/' + (q === -1 ? '' : url.slice(q))
   const memoryOnly = await saveReceipt(enPath, url)
   recordConversion()
+  onReady?.(url)
   // A hard navigation would discard the in-memory replay inputs for
   // password and editing tools. Keep these in this tab only.
-  if (memoryOnly) {
-    try { if (await router.push(bound)) return } catch { /* fallback below */ }
+  if (memoryOnly && !freshPage) {
+    const start = window.location.href
+    let timer
+    try {
+      const moved = await Promise.race([
+        router.push(bound),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), 6000) }),
+      ])
+      if (moved || window.location.href !== start) return
+    } catch {
+      if (window.location.href !== start) return
+    } finally {
+      clearTimeout(timer)
+    }
+    // The client transition stalled. Open the already saved result, never
+    // submit a second conversion or persist private replay inputs.
   }
   window.location.assign(url)
 }

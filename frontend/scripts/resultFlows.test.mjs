@@ -4,7 +4,17 @@ import { randomBytes } from 'node:crypto'
 import { zipSync } from 'fflate'
 import { zipFiles } from '../lib/zipFiles.mjs'
 import { conversionsThisMonth, recordConversion } from '../lib/usage.mjs'
-import { validResult, bindResult } from '../lib/resultSession.mjs'
+import { validResult, bindResult, resultQuery } from '../lib/resultSession.mjs'
+
+test('delayed router data uses the actual URL and refuses ambiguous result keys', () => {
+  globalThis.sessionStorage = storage()
+  sessionStorage.setItem('mergeResult', JSON.stringify({ downloadUrl: '/a b.pdf' }))
+  assert.equal(validResult('merge-pdf', resultQuery('?file=%2Fa%20b.pdf')), true)
+  assert.equal(validResult('merge-pdf', resultQuery('?file=%2Fb.pdf')), false)
+  for (const key of ['file', 'jobId', 'resultRef']) {
+    assert.equal(validResult('merge-pdf', resultQuery('?' + key + '=a&' + key + '=b')), false)
+  }
+})
 
 function storage() {
   const values = new Map()

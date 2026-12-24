@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDFをテキストに変換",
+    "organizePdf": "PDFのページを整理",
     "addPageNumbers": "PDFにページ番号を追加",
     "addWatermarkPdf": "PDFに透かし",
     "signPdf": "PDFに署名",
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "文字をTXTで保存",
+    "organizePdf": "ページの移動、回転、複製、削除",
     "addPageNumbers": "各ページに番号を付ける",
     "addWatermarkPdf": "文字やロゴを追加",
     "signPdf": "署名を配置",

@@ -108,7 +108,7 @@ function Ink({ labels: m, add, disabled }) {
 
 function Editor({ doc, file, close, m }) {
   const ui = useKoreanCopy()
-  const { countExport, DailyLimitGate } = useLocalPdfUsage('sign-pdf')
+  const { countExport, DailyLimitGate, setCopy, fallback } = useLocalPdfUsage('sign-pdf')
   const router = useLocalizedRouter()
   const [page, setPage] = useState(signing.page)
   const [ready, setReady] = useState(0)
@@ -184,6 +184,7 @@ function Editor({ doc, file, close, m }) {
       if (signing.file !== file) return
       signing.elapsed = elapsed
       signing.result = result
+      setCopy(result)
       recordConversion()
       discardPreview()
       await router.push('/sign-pdf/download')
@@ -192,6 +193,7 @@ function Editor({ doc, file, close, m }) {
   }
   return <section className={s.editor} data-clarity-mask="true">
     {DailyLimitGate}
+    {fallback(m.save)}
     <div className={s.toolbar}>
       <strong dir="auto">{file.name}</strong>
       <button onClick={() => { if (!marks.length || window.confirm(m.confirm)) close() }} disabled={busy}><X size={16}/>{m.reset}</button>

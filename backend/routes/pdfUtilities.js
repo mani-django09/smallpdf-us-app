@@ -1,6 +1,6 @@
 const fs = require('fs/promises')
 const path = require('path')
-const { StandardFonts, degrees } = require('pdf-lib')
+const { PDFDocument, StandardFonts, degrees } = require('pdf-lib')
 const { loadPdfForEditing } = require('../services/pdf')
 const { genJobId, safeUnlink } = require('../services/files')
 const zipOutputs = require('../services/zipOutputs')
@@ -75,10 +75,36 @@ async function numberPages(file, { position = 'bottom-center', format = 'number'
   return { bytes: await pdf.save(), pageCount: pages.length }
 }
 
+async function organizePages(file, options, report, index, count) {
+  let plans
+  try { plans = JSON.parse(options.plans) }
+  catch { throw invalid('INVALID_OPTIONS', file) }
+  if (!Array.isArray(plans) || plans.length !== count) throw invalid('INVALID_OPTIONS', file)
+  const plan = plans[index]
+  const source = await loadPdfForEditing(file.path, file.originalname)
+  const size = source.getPageCount()
+  if (!Array.isArray(plan) || !plan.length || plan.length > size + 1000 ||
+      !plan.every(item => Array.isArray(item) && item.length === 2 &&
+        Number.isInteger(item[0]) && item[0] >= 0 && item[0] < size &&
+        [0, 90, 180, 270].includes(item[1]))) throw invalid('INVALID_OPTIONS', file)
+
+  // Only copy selected pages. A single copy operation shares fonts and images.
+  const output = await PDFDocument.create()
+  const pages = await output.copyPages(source, plan.map(([number]) => number))
+  pages.forEach((page, i) => {
+    page.setRotation(degrees((page.getRotation().angle + plan[i][1]) % 360))
+    output.addPage(page)
+  })
+  report(pages.length, pages.length)
+  return { bytes: await output.save(), pageCount: pages.length }
+}
+
 module.exports = function registerUtilities({
   conversionPost, upload, fileSizeLimiter, batchLimiter, dailyConversionLimiter,
   fileValidation, virusScan, optionalAuth, logActivity, recordUserFile,
 }) {
+  conversionPost('/api/organize-pdf', ...steps('organize-pdf', organizePages, 'pdf', false))
+  conversionPost('/api/organize-pdf-batch', ...steps('organize-pdf', organizePages, 'pdf', true))
   conversionPost('/api/pdf-to-text', ...steps('pdf-to-text', extractText, 'txt', false))
   conversionPost('/api/pdf-to-text-batch', ...steps('pdf-to-text', extractText, 'txt', true))
   conversionPost('/api/add-page-numbers', ...steps('add-page-numbers', numberPages, 'pdf', false))
@@ -100,11 +126,13 @@ module.exports = function registerUtilities({
             req.reportProgress?.('file', index + 1, files.length, 0)
             const data = await convert(file, req.body, (done, total) => {
               if (total) req.reportProgress?.('file', index + 1, files.length, done / total)
-            })
+            }, index, files.length)
             pageCount += data.pageCount
             emptyPages += data.emptyPages || 0
             const base = path.parse(file.originalname).name || 'document'
-            const name = ext === 'txt' ? `${base}.txt` : `numbered-${base}.pdf`
+            const name = tool === 'organize-pdf'
+              ? `${batch ? (index + 1) + '-' : ''}organized-${base}.pdf`
+              : ext === 'txt' ? `${base}.txt` : `numbered-${base}.pdf`
             const output = { path: path.join('uploads', `${genJobId()}-${tool}.${ext}`), name }
             outputs.push(output)
             await fs.writeFile(output.path, data.bytes)

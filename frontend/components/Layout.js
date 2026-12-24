@@ -124,6 +124,7 @@ export default function Layout({ children, title, description }) {
                     { href: "/redact-pdf",   label: t('nav.redactPdf') },
                     { href: "/rotate-pdf",   label: t('nav.rotatePdf') },
                     { href: "/add-watermark-pdf", label: t('nav.addWatermarkPdf') },
+          { href: "/organize-pdf",   label: t('nav.organizePdf') },
           { href: "/add-page-numbers",   label: t('nav.addPageNumbers') },
                     { href: "/ocr-pdf",      label: t('nav.ocrPdf') },
                     { href: "/edit-pdf",     label: t('nav.editPdf') },

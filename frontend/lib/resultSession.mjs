@@ -23,7 +23,20 @@ const keys = {
   "word-to-pdf": "conversionResult",
   "rotate-pdf": "rotateResult",
   "pdf-to-text": "pdfTextResult",
+  "organize-pdf": "organizeResult",
   "add-page-numbers": "pageNumbersResult"
+}
+
+// Match Next's handling of repeated query keys instead of silently
+// choosing one of two conflicting result references.
+export function resultQuery(search) {
+  const params = new URLSearchParams(search)
+  const query = {}
+  for (const key of ['file', 'jobId', 'resultRef']) {
+    const values = params.getAll(key)
+    if (values.length) query[key] = values.length === 1 ? values[0] : values
+  }
+  return query
 }
 
 // Bind tab-only downloads (no jobId/file in the URL) to their own history
@@ -43,6 +56,7 @@ export function bindResult(path) {
 // Compress PDF restores shared jobs from its metadata endpoint. Local-only
 // tools own their blob lifecycle and do not use these session keys.
 export function validResult(tool, query) {
+  if (['file', 'jobId', 'resultRef'].some(k => Array.isArray(query[k]))) return false
   const key = keys[tool]
   if (!key) return true
   try {

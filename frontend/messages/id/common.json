@@ -79,6 +79,7 @@
   },
   "nav": {
     "pdfToText": "PDF ke teks",
+    "organizePdf": "Atur halaman PDF",
     "addPageNumbers": "Nomori halaman PDF",
     "addWatermarkPdf": "Tanda air PDF",
     "signPdf": "Tanda tangani PDF",
@@ -144,7 +145,7 @@
   "seo": {
     "home": {
       "title": "Alat PDF Gratis: Gabung, Pisah, Kompres | SmallPDF.us",
-      "description": "31 alat online gratis untuk PDF dan gambar. Gabung, pisah, kompres, ubah, edit, dan buka kunci PDF dalam hitungan detik.",
+      "description": "32 alat online gratis untuk PDF dan gambar. Gabung, pisah, kompres, ubah, edit, dan buka kunci PDF dalam hitungan detik.",
       "keywords": "alat pdf gratis, konversi pdf, kompres pdf, gabung pdf, pdf ke word, word ke pdf, pisah pdf, editor pdf online"
     }
   },
@@ -228,6 +229,7 @@
   },
   "navDesc": {
     "pdfToText": "Simpan teks sebagai TXT",
+    "organizePdf": "Urutkan, putar, salin, atau hapus halaman",
     "addPageNumbers": "Tambahkan nomor halaman",
     "addWatermarkPdf": "Tambahkan teks atau logo",
     "signPdf": "Bubuhkan tanda tangan",

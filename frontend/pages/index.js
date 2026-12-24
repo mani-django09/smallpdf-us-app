@@ -21,7 +21,7 @@ import HeroUpload from "../components/HeroUpload"
 import {
   FileText, Merge, Scissors, Gauge, FileImage, ArrowRight, ArrowUpRight, Check,
   Lock, Zap, Shield, Clock, Users, ChevronDown, Search,
-  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, Hash, Stamp, EyeOff, PenLine
+  Presentation, Table, Sparkles, Crown, Award, ScanText, RotateCw, LayoutGrid, Hash, Stamp, EyeOff, PenLine
 } from "lucide-react"
 
 const INK = "text-[#14130F]"
@@ -41,7 +41,7 @@ const TONE_BY_HREF = {
   "/jpg-to-pdf": "rose", "/png-to-pdf": "sand", "/pdf-to-png": "violet", "/compress-image": "green",
   "/compress-image-to-20kb": "blue", "/compress-image-to-50kb": "blue", "/compress-image-to-100kb": "blue",
   "/webp-to-png": "sand", "/png-to-webp": "sand", "/heic-to-jpg": "amber", "/heic-to-png": "amber", "/unlock-pdf": "amber",
-  "/pdf-to-text": "amber", "/add-page-numbers": "blue", "/add-watermark-pdf": "blue",
+  "/pdf-to-text": "amber", "/organize-pdf": "blue", "/add-page-numbers": "blue", "/add-watermark-pdf": "blue",
   "/rotate-pdf": "blue", "/protect-pdf": "green", "/redact-pdf": "ink", "/ocr-pdf": "violet", "/edit-pdf": "ink",
 }
 const FEATURED_STYLE = {
@@ -219,6 +219,7 @@ export default function HomePage() {
     { name: t('nav.heicToPng'), shortDesc: t('homepage.tools.heic-to-png'), href: "/heic-to-png", Icon: FileImage, gradient: "from-teal-500 to-cyan-500" },
     { name: t('nav.unlockPdf'), shortDesc: t('homepage.tools.unlock-pdf'), href: "/unlock-pdf", Icon: Lock, gradient: "from-amber-500 to-orange-500" },
     { name: t('nav.rotatePdf'), shortDesc: t('homepage.tools.rotate-pdf'), href: "/rotate-pdf", Icon: RotateCw, gradient: "from-indigo-500 to-blue-500" },
+    { name: t('nav.organizePdf'), shortDesc: t('homepage.tools.organize-pdf'), href: "/organize-pdf", Icon: LayoutGrid, gradient: "from-indigo-500 to-blue-500", isNew: true },
     { name: t('nav.addPageNumbers'), shortDesc: t('homepage.tools.add-page-numbers'), href: "/add-page-numbers", Icon: Hash, gradient: "from-indigo-500 to-blue-500", isNew: true },
     { name: t('nav.protectPdf'), shortDesc: t('homepage.tools.protect-pdf'), href: "/protect-pdf", Icon: Lock, gradient: "from-emerald-500 to-teal-500" },
     { name: t('nav.redactPdf'), shortDesc: t('homepage.tools.redact-pdf'), href: "/redact-pdf", Icon: EyeOff, gradient: "from-slate-600 to-slate-800", isNew: true },
@@ -266,7 +267,7 @@ export default function HomePage() {
     { title: t('homepage.groups.convert'),
       hrefs: ['/pdf-to-word', '/pdf-to-text', '/word-to-pdf', '/pdf-to-excel', '/excel-to-pdf', '/pdf-to-ppt', '/ppt-to-pdf', '/pdf-to-jpg', '/pdf-to-png', '/jpg-to-pdf', '/png-to-pdf', '/ocr-pdf'] },
     { title: t('homepage.groups.organize'),
-      hrefs: ['/merge-pdf', '/split-pdf', '/rotate-pdf', '/add-page-numbers', '/compress-pdf'] },
+      hrefs: ['/merge-pdf', '/split-pdf', '/organize-pdf', '/rotate-pdf', '/add-page-numbers', '/compress-pdf'] },
     { title: t('homepage.groups.editSecure'),
       hrefs: ['/edit-pdf', '/sign-pdf', '/add-watermark-pdf', '/redact-pdf', '/protect-pdf', '/unlock-pdf'] },
     { title: t('homepage.groups.images'),

@@ -33,6 +33,7 @@ export const FREE_DEFAULT_MB = 10
 export const FREE_LIMITS_MB = {
   'ocr-pdf': 10, 'merge-pdf': 25, 'split-pdf': 10, 'compress-pdf': 20, 'unlock-pdf': 10,
   'pdf-to-text': 10,
+  'organize-pdf': 10,
   'add-page-numbers': 10,
   'rotate-pdf': 10, 'protect-pdf': 10, 'redact-pdf': 10, 'edit-pdf': 10,
   'word-to-pdf': 5, 'ppt-to-pdf': 5, 'excel-to-pdf': 5, 'pdf-to-word': 5, 'pdf-to-ppt': 5, 'pdf-to-excel': 5,
@@ -44,6 +45,7 @@ export const STARTER_DEFAULT_MB = 100
 export const STARTER_LIMITS_MB = {
   'ocr-pdf': 100, 'merge-pdf': 200, 'split-pdf': 100, 'compress-pdf': 100, 'unlock-pdf': 100,
   'pdf-to-text': 100,
+  'organize-pdf': 100,
   'add-page-numbers': 100,
   'rotate-pdf': 100, 'protect-pdf': 100, 'redact-pdf': 100, 'edit-pdf': 100,
   'word-to-pdf': 20, 'ppt-to-pdf': 20, 'excel-to-pdf': 20, 'pdf-to-word': 20, 'pdf-to-ppt': 20, 'pdf-to-excel': 20,
@@ -79,6 +81,7 @@ export const BATCH_LIMITS = {
   'heic-to-jpg':    { free: 5,  starter: 10, pro: 20,  ent: 20  },
   'heic-to-png':    { free: 5,  starter: 10, pro: 20,  ent: 20  },
   'pdf-to-text':     { free: 1,  starter: 10, pro: 20,  ent: 20  },
+  'organize-pdf':     { free: 1,  starter: 10, pro: 20,  ent: 20  },
   'add-page-numbers':     { free: 1,  starter: 10, pro: 20,  ent: 20  },
   'rotate-pdf':     { free: 1,  starter: 10, pro: 20,  ent: 20  },
   'protect-pdf':    { free: 1,  starter: 10, pro: 20,  ent: 20  },
@@ -88,7 +91,7 @@ export const BATCH_LIMITS = {
 export const PRICING_TOOL_GROUPS = [
   { groupKey: 'pdfTools', tools: [
     ['OCR PDF', 'ocr-pdf'], ['Merge PDF', 'merge-pdf'], ['Split PDF', 'split-pdf'], ['Compress PDF', 'compress-pdf'],
-    ['PDF to Text', 'pdf-to-text'], ['Add Page Numbers', 'add-page-numbers'],
+    ['PDF to Text', 'pdf-to-text'], ['Organize PDF', 'organize-pdf'], ['Add Page Numbers', 'add-page-numbers'],
     ['Rotate PDF', 'rotate-pdf'], ['Unlock PDF', 'unlock-pdf'], ['Protect PDF', 'protect-pdf'],
     ['Sign PDF', 'sign-pdf'], ['Add Watermark', 'add-watermark-pdf'],
     ['Redact PDF', 'redact-pdf'], ['Edit PDF', 'edit-pdf'],

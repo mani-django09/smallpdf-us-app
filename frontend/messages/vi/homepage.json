@@ -11,6 +11,7 @@
   },
   "tools": {
     "pdf-to-text": "Lưu chữ dưới dạng TXT",
+    "organize-pdf": "Đổi thứ tự, xoay, sao chép hoặc xóa trang",
     "add-page-numbers": "Thêm số trang",
     "merge-pdf": "Gộp nhiều PDF",
     "split-pdf": "Trích xuất trang từ PDF",

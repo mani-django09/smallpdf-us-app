@@ -32,7 +32,21 @@ function run(mode, fn) {
 }
 
 // files: File[]  ->  stored as { name, type, blob }
+// Keeping an optional copy for comparison or replay should never block
+// a finished conversion when IndexedDB is busy or blocked in another tab.
 export async function stashFiles(jobId, files) {
+  let timer
+  try {
+    return await Promise.race([
+      storeOriginals(jobId, files),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000) }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function storeOriginals(jobId, files) {
   try {
     await sweepStash()
     const rows = files.map((f) => ({ name: f.name, type: f.type || 'application/pdf', blob: f }))

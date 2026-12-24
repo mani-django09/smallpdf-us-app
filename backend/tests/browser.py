@@ -17,6 +17,7 @@ from real_files import Conversions, ROOT, PASSWORD, slides
 
 FRONT = ROOT.parent / 'frontend'
 FILES = {
+    'organize-pdf': ['pages.pdf'],
     'merge-pdf': ['one.pdf', 'two.pdf'], 'split-pdf': ['pages.pdf'],
     'compress-pdf': ['large.pdf'], 'unlock-pdf': ['locked.pdf'], 'ocr-pdf': ['scan.pdf'],
     'pdf-to-excel': ['table.pdf'], 'word-to-pdf': ['input.docx'],
@@ -28,6 +29,7 @@ FILES = {
 TOOLS = sorted({p.parent.name for p in (FRONT / 'pages').glob('*/download.js')} |
                {p.stem for p in (FRONT / 'pages').glob('compress-image-to-*kb.js')})
 ACTION = {
+    'organize-pdf': '^Save PDF',
     'sign-pdf': '^Apply signatures', 'add-watermark-pdf': '^Apply watermark',
     'merge-pdf': r'^Merge 2 PDF Files', 'split-pdf': '^Split PDF & Extract',
     'pdf-to-text': '^Extract Text', 'add-page-numbers': '^Add Page Numbers',
@@ -106,6 +108,9 @@ def check_download(path, tool, chinese=False):
             assert not pdf.is_encrypted and len(pdf) > 0
             if tool == 'merge-pdf':
                 assert len(pdf) == 2 and 'BETA' in pdf[1].get_text()
+            if tool == 'organize-pdf':
+                assert len(pdf) == 3 and [p.rotation for p in pdf] == [90, 0, 0]
+                assert [p.get_text().split()[0] for p in pdf] == ['BETA', 'BETA', 'ALPHA']
             if tool == 'add-page-numbers':
                 assert 'Page 7' in pdf[0].get_text() and 'ALPHA' in pdf[0].get_text()
             if tool == 'rotate-pdf':
@@ -120,6 +125,7 @@ def check_download(path, tool, chinese=False):
 
 
 TC_ACTION = {
+    'organize-pdf': '^儲存 PDF',
     'add-page-numbers': '^新增頁碼', 'add-watermark-pdf': '^套用浮水印',
     'merge-pdf': '^合併 2 份 PDF', 'split-pdf': '^分割 PDF 並擷取',
     'pdf-to-text': '^擷取文字', 'rotate-pdf': '^向右旋轉 PDF|^旋轉 PDF',
@@ -131,6 +137,7 @@ TC_ACTION = {
 
 
 SC_ACTION = {
+    'organize-pdf': '^保存 PDF',
     'add-page-numbers': '^添加页码', 'add-watermark-pdf': '^应用水印',
     'merge-pdf': '^合并 2 份 PDF', 'split-pdf': '^拆分 PDF 并提取',
     'pdf-to-text': '^提取文本', 'rotate-pdf': '^向右旋转 PDF|^旋转 PDF',
@@ -151,6 +158,11 @@ def journey(page, url, tool, verify=None, chinese=False):
     with closing(sqlite3.connect(Conversions.d / 'database.sqlite')) as db:
         db.execute("DELETE FROM rate_limits WHERE bucket IN ('conv-daily','ocr-daily')")
         db.commit()
+    rewarded = os.getenv('REWARDED_TEST') == '1'
+    if rewarded:
+        from rewarded_flow import prepare, resume_conversion, finish
+        events = prepare(page, url, Conversions.base, Conversions.d / 'database.sqlite')
+        pending = []
     before = outputs()
     uploads = []
     if tool in ('sign-pdf', 'add-watermark-pdf'):
@@ -200,13 +212,15 @@ def journey(page, url, tool, verify=None, chinese=False):
     check_width('upload')
     expect(page.get_by_test_id('plan-limits-note')).to_have_count(0)
     page.locator('input[type=file]').first.set_input_files([Conversions.d / n for n in names])
-    page.wait_for_url('**/preview/**', wait_until='commit', timeout=60000)
+    if rewarded and tool == 'pdf-to-png':
+        resume_conversion(page, pending)
+    page.wait_for_url('**/preview/**', wait_until='commit', timeout=180000)
     action = '^Compress 1' if tool.startswith('compress-') else ACTION.get(tool, r'^Convert (?:1|to)\b')
     if chinese:
         action = '^壓縮 1' if tool.startswith('compress-') else TC_ACTION.get(tool, '^轉[換檔]')
         if SIMPLIFIED:
             action = '^压缩 1' if tool.startswith('compress-') else SC_ACTION.get(tool, '^转换')
-    for reload in (False, True):
+    for reload in ((False,) if rewarded else (False, True)):
         if reload:
             page.reload(wait_until='domcontentloaded')
         expect(button(action)).to_be_visible(timeout=60000)
@@ -224,6 +238,17 @@ def journey(page, url, tool, verify=None, chinese=False):
         page.locator('input[type=password]').first.fill(PASSWORD)
         if tool == 'protect-pdf':
             page.locator('input[type=password]').nth(1).fill(PASSWORD)
+    if tool == 'organize-pdf':
+        cards = page.locator('main ol li[draggable=true]')
+        expect(cards).to_have_count(2)
+        if page.viewport_size['width'] >= 900:
+            cards.nth(1).drag_to(cards.first)
+        else:
+            page.locator('main button[data-operation="earlier"]').nth(1).click()
+        for key in ('duplicate', 'rotate', 'remove'):
+            page.locator(f'main button[data-operation="{key}"]').first.click()
+        expect(cards).to_have_count(2)
+        page.locator('main button[data-operation="undo"]').click()
     if tool == 'add-page-numbers':
         page.get_by_label(label('Starting number', '起始頁碼', '起始页码')).fill('7')
         page.get_by_role('combobox', name=label('Format', '格式')).select_option('page')
@@ -245,7 +270,12 @@ def journey(page, url, tool, verify=None, chinese=False):
     check_width('preview')
     print('  converting', flush=True)
     button(action).click()
-    page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 180000)
+    if rewarded and tool != 'pdf-to-png':
+        resume_conversion(page, pending)
+    if rewarded and tool in ('sign-pdf', 'add-watermark-pdf'):
+        expect(page.locator('#main-content a[download]').first).to_be_visible(timeout=30000)
+    else:
+        page.wait_for_url('**/download/**', wait_until='domcontentloaded', timeout=45000 if verify else 180000)
     if tool == 'merge-pdf':
         expect(page.get_by_text(label('2 files combined into one document', '已將 2 個檔案合併成一份文件', '已将 2 个文件合并成一份文档'), exact=True)).to_be_visible()
         expect(page.get_by_text(label('Pages', '頁數', '页数'), exact=True).first).to_be_visible()
@@ -265,6 +295,8 @@ def journey(page, url, tool, verify=None, chinese=False):
     path = event.value.path()
     print('  checking', event.value.suggested_filename, flush=True)
     check_download(path, tool, chinese)
+    if rewarded:
+        finish(events, pending)
     created = outputs() - before
     if tool in ('sign-pdf', 'add-watermark-pdf'):
         assert not uploads, f'Local editor sent a file: {uploads}'

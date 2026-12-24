@@ -23,6 +23,7 @@ const TOOL_LABELS = {
   'compress-pdf':   'Compress PDF',
   'unlock-pdf':     'Unlock PDF',
   'pdf-to-text': 'PDF to Text',
+  'organize-pdf': 'Organize PDF',
   'add-page-numbers': 'Add Page Numbers',
   'rotate-pdf':     'Rotate PDF',
   'word-to-pdf':    'Word to PDF',

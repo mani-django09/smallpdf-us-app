@@ -101,6 +101,7 @@
     "compressPdf": "壓縮 PDF",
     "unlockPdf": "解除 PDF 密碼",
     "pdfToText": "PDF 轉文字",
+    "organizePdf": "整理 PDF 頁面",
     "addPageNumbers": "新增頁碼",
     "rotatePdf": "旋轉 PDF",
     "redactPdf": "遮蔽 PDF 敏感資訊",
@@ -159,7 +160,7 @@
   "seo": {
     "home": {
       "title": "免費線上 PDF 工具：合併、分割、壓縮與轉檔 | SmallPDF.us",
-      "description": "31 款免費線上 PDF 與圖片工具。合併、分割、壓縮、編輯 PDF，或將掃描文件轉為可搜尋的繁體中文 PDF。",
+      "description": "32 款免費線上 PDF 與圖片工具。合併、分割、壓縮、編輯 PDF，或將掃描文件轉為可搜尋的繁體中文 PDF。",
       "keywords": "PDF 工具，PDF 合併，PDF 分割，PDF 壓縮，PDF 轉 Word, PDF 編輯，繁體中文 OCR"
     }
   },
@@ -247,6 +248,7 @@
     "mergePdf": "將多份 PDF 合併為一份",
     "splitPdf": "擷取或分割頁面",
     "pdfToText": "將可選取的文字匯出為 TXT",
+    "organizePdf": "調整順序、旋轉、複製或刪除頁面",
     "addPageNumbers": "編排頁碼，可略過封面",
     "rotatePdf": "向左或向右旋轉頁面",
     "compressPdf": "減少 PDF 檔案大小",

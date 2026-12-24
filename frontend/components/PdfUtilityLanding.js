@@ -120,7 +120,7 @@ export default function PdfUtilityLanding({ tool }) {
       <div className="bg-gradient-to-br from-[#F7F5F0] via-[#F7F5F0] to-[#F7F5F0] py-10 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-6">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">{tr("heroTitle")}</h1>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#14130F] mb-3">{tr("heroTitle")}{tool === "organize-pdf" && <span className="text-[#2B5BFF]"> {tr("heroOnlineFree")}</span>}</h1>
             <p className="text-base text-slate-600 max-w-2xl mx-auto">{tr("heroSubtitle")}</p>
           </div>
 
@@ -279,11 +279,11 @@ export default function PdfUtilityLanding({ tool }) {
           <div className="space-y-3">
             {faqs.map((faq, i) => (
               <div key={i} className="bg-white border-2 border-slate-200 rounded-lg overflow-hidden">
-                <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50">
+                <button aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50">
                   <span className="font-semibold text-[#14130F] pr-4">{ui(faq.q)}</span>
                   <ChevronDown className={`w-5 h-5 text-[#14130F] flex-shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
                 </button>
-                {openFaq === i && <div className="px-5 pb-4 pt-1"><p className="text-slate-600 leading-relaxed">{ui(faq.a)}</p></div>}
+                <div hidden={openFaq !== i} className="px-5 pb-4 pt-1"><p className="text-slate-600 leading-relaxed">{ui(faq.a)}</p></div>
               </div>
             ))}
           </div>
@@ -295,6 +295,16 @@ export default function PdfUtilityLanding({ tool }) {
         <div className="max-w-4xl mx-auto prose prose-slate max-w-none">
           <h2 className="text-2xl font-bold text-[#14130F] mb-4">{tr("seoSectionTitle")}</h2>
           <p className="text-slate-700 mb-4">{tr("seoP1")}</p>
+          {tool === "organize-pdf" && (
+            <div aria-hidden="true" dir="ltr" className="my-6 flex items-center justify-center gap-1 sm:gap-3 rounded-2xl bg-[#F7F5F0] py-6">
+              {[1, 2, 3, 4, null, 4, 1, 3].map((n, i) => n === null
+                ? <span key={i} className="text-xl">→</span>
+                : <span key={i} className={`grid h-10 w-7 sm:h-16 sm:w-12 place-items-center rounded-md border font-bold shadow-sm ${
+                    n === 2 ? "border-red-200 bg-red-50 text-red-700 line-through" :
+                    n === 4 ? "border-blue-600 bg-[#2B5BFF] text-white" : "border-slate-200 bg-white"
+                  }`}><span className={i === 2 ? "-rotate-90" : ""}>{n}</span></span>)}
+            </div>
+          )}
           <p className="text-slate-700 mb-4">{tr("seoP2")}</p>
           <h3 className="text-xl font-bold text-[#14130F] mb-3 mt-6">{tr("seoSubtitle")}</h3>
           <p className="text-slate-700">{tr("seoP3")}</p>

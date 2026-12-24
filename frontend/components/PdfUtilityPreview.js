@@ -1,5 +1,6 @@
 import { useKoreanCopy } from '../lib/i18n'
 import NextImage from 'next/image'
+import OrganizePages from './OrganizePages'
 import PdfUtilityOptions from './PdfUtilityOptions'
 import { pdfUtilities } from '../lib/pdfUtility'
 import ToolProgress from './ToolProgress'
@@ -34,12 +35,15 @@ export default function PdfUtilityPreview({ tool }) {
   const [thumb, setThumb] = useState(null)
   const [pageCount, setPageCount] = useState(0)
   const [rotation, setRotation] = useState(0)
+  const organizing = tool === "organize-pdf"
   const rotating = tool === "rotate-pdf"
   const text = tool === "pdf-to-text"
   const [options, setOptions] = useState(text ? { labels: false } : {
     position: "bottom-center", start: "1", format: "number", skip: false,
   })
   const [processing, setProcessing] = useState(false)
+  const [readyUrl, setReadyUrl] = useState("")
+  const inFlight = useRef(false)
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState("")
 
@@ -57,25 +61,26 @@ export default function PdfUtilityPreview({ tool }) {
   // Thumbnail once PDF.js ready.
   useEffect(() => {
     let cancelled = false
-    if (store.file && pdfReady) {
+    if (!organizing && store.file && pdfReady) {
       ;(async () => {
         const { thumbnail, pageCount } = await generateThumbnail(store.file, 0.9)
         if (!cancelled) { setThumb(thumbnail); setPageCount(pageCount) }
       })()
     }
     return () => { cancelled = true }
-  }, [pdfReady, generateThumbnail, store.file])
+  }, [organizing, pdfReady, generateThumbnail, store.file])
 
   const rotateLeft = () => setRotation((r) => (r + 270) % 360)
   const rotateRight = () => setRotation((r) => (r + 90) % 360)
   const flip = () => setRotation((r) => (r + 180) % 360)
 
-  const handleProcess = async () => {
-    if (!store.file) return
+  const handleProcess = async (plans, rewarded = false) => {
+    if (!store.file || inFlight.current) return
     if (rotating && rotation === 0) { setError(tr("errorPickRotation")); return }
     if (tool === "add-page-numbers" && !/^[1-9]\d{0,5}$/.test(options.start)) {
       setError(tr("invalidStart")); return
     }
+    inFlight.current = true
     setProcessing(true); setError(""); setProgress(0)
 
     try {
@@ -83,12 +88,16 @@ export default function PdfUtilityPreview({ tool }) {
       const files = store.files?.length ? store.files : [store.file]
       const multi = files.length > 1
       files.forEach((f) => fd.append(multi ? "files" : "file", f, f.name))
-      if (rotating) fd.append("angle", String(rotation))
+      if (organizing) fd.append("plans", JSON.stringify(plans))
+      else if (rotating) fd.append("angle", String(rotation))
       else Object.entries(options).forEach(([key, value]) => fd.append(key, String(value)))
 
       const resp = await postWithProgress(`${getApiUrl()}/api/${tool}${multi ? "-batch" : ""}`, { method: "POST", body: fd }, setProgress)
       const data = await resp.json()
-      if (handleDailyLimitError(resp.status, data, handleProcess)) { setProcessing(false); setProgress(0); return }  // daily-limit upgrade modal
+      if (handleDailyLimitError(resp.status, data, () => handleProcess(plans, true))) {
+        inFlight.current = false
+        setProcessing(false); setProgress(0); return
+      }
       if (!resp.ok || !data.success) {
         // Server sends codes (English text is only a fallback) → localized message.
         if (data.error === "PASSWORD_PROTECTED") throw new Error(t("toolErrors.passwordProtected", { name: data.fileName || store.name }))
@@ -107,8 +116,14 @@ export default function PdfUtilityPreview({ tool }) {
         guestDeleteToken: data.guestDeleteToken,
         downloadUrl: absoluteUrl, convertedName: data.convertedName, fileCount: data.fileCount || 1, pageCount: data.pageCount || pageCount, angle: rotation, emptyPages: data.emptyPages,
       }))
-      setTimeout(() => goToDownload(router, "/" + tool + "/download"), 400)
+      // After a rewarded retry leave the ad document entirely. The result
+      // reference survives a reload without another upload or quota charge.
+      await goToDownload(router, "/" + tool + "/download", {
+        freshPage: rewarded,
+        onReady: setReadyUrl,
+      })
     } catch (e) {
+      inFlight.current = false
       setError(e.message || tr("errorGeneric"))
       setProcessing(false); setProgress(0)
     }
@@ -153,9 +168,13 @@ export default function PdfUtilityPreview({ tool }) {
       <div className="bg-[#F7F5F0] min-h-screen py-6 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-10 gap-5">
           {/* Main */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-              {!processing ? (
+          <div className={organizing ? "lg:col-span-10 min-w-0" : "lg:col-span-6"}>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-5">
+              {organizing && <div hidden={processing}>
+                <OrganizePages files={store.files} onSave={handleProcess} />
+                {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+              </div>}
+              {!processing ? organizing ? null : (
                 <div className="grid sm:grid-cols-2 gap-6 items-center">
                   {/* Preview */}
                   <div className="flex flex-col items-center">
@@ -190,9 +209,11 @@ export default function PdfUtilityPreview({ tool }) {
                 </div>
               ) : (
                 <div className="py-8 text-center">
-                  <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />
+                  {!readyUrl && <div className="w-14 h-14 mx-auto mb-4 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />}
                   <ToolProgress progress={progress} />
-
+                  {readyUrl && <a href={readyUrl} className="inline-flex rounded-xl bg-[#14130F] px-5 py-3 font-bold text-white">
+                    {tr(store.files?.length > 1 && !rotating ? "download.zip" : "download.downloadBtn")}
+                  </a>}
                 </div>
               )}
             </div>
@@ -200,7 +221,7 @@ export default function PdfUtilityPreview({ tool }) {
           </div>
 
           {/* Sidebar */}
-          <div className="lg:col-span-4 space-y-4">
+          <div hidden={organizing} className="lg:col-span-4 space-y-4">
             <div className="hidden lg:block bg-white rounded-xl p-3 shadow-sm border border-slate-200">
               <PromoBanner slot={0} />
             </div>

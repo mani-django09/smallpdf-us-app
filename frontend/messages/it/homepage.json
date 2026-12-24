@@ -11,6 +11,7 @@
   },
   "tools": {
     "pdf-to-text": "Salva il testo in TXT",
+    "organize-pdf": "Riordina, ruota, duplica o elimina pagine",
     "add-page-numbers": "Aggiungi numeri di pagina",
     "merge-pdf": "Combina più PDF",
     "split-pdf": "Estrai pagine dal PDF",

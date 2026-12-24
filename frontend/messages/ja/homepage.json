@@ -11,6 +11,7 @@
   },
   "tools": {
     "pdf-to-text": "文字をTXTで保存",
+    "organize-pdf": "ページの移動、回転、複製、削除",
     "add-page-numbers": "各ページに番号を付ける",
     "merge-pdf": "複数のPDFを結合",
     "split-pdf": "PDFからページを抽出",
